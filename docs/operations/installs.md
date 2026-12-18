@@ -392,3 +392,18 @@ No backup: the site had no `mailweb` folder and WP-CLI listed no MailWeb plugin 
 | test.wugweb.com | not installed | 3.9.0, active, 853 files | home 200, login 200; `admin_init` runs under WP-CLI with no error; cron events `mailweb_flush`, `mailweb_dashboard_build`, `mailweb_crm_sync`, `mailweb_daily_dns_check`, `mailweb_purge_log` scheduled; `error_log` unchanged (22,279 bytes) |
 
 Not checked: the MailWeb admin screens in a browser; no mail sent; no settings entered.
+
+### 18 Dec 2026: RankWeb 2.7.0 and MailWeb 3.9.0 on test.wugweb.com, over SSH
+
+At the owner's word, after PRs #40 (RankWeb SEO Score), #41 (MailWeb header) and #42 (RankWeb header) were merged ("ok"). test.wugweb.com only; wugweb.com and every other site untouched. CI green on `4b7e8fd5` (main) before the copy. Built with `tools/build/build-dist.py --target <plugin> --track commercial`: RankWeb 163 files (sha256 `c5c38cd184cd8ad8`), MailWeb 854 files (sha256 `5de334d6e2802718`); every PHP file lints clean. Copied with `rsync -a --delete`; checksum dry run afterwards: 0 differences for each.
+
+Backups first, in `~/aw-backups` (`<stamp>-testwugweb-rankweb.tgz`, 159 files, and `<stamp>-testwugweb-mailweb.tgz`, 853 files; both counts match the folders on the site).
+
+| Site | Plugin | Before | After | Checks |
+| --- | --- | --- | --- | --- |
+| test.wugweb.com | RankWeb | 2.7.0, active, 159 files | 2.7.0 (main `4b7e8fd5`), active, 163 files | new top bar prints on `in_admin_header` with the two-part wordmark; SEO Score computes for post 3588 (scored 83, coverage 91) |
+| test.wugweb.com | MailWeb | 3.9.0, active, 853 files | 3.9.0 (main `4b7e8fd5`), active, 854 files | new top bar prints on `in_admin_header` with the two-part wordmark |
+
+Both: home 200, login 200; `admin_init` runs under WP-CLI with no error; `error_log` unchanged (22,279 bytes).
+
+Not checked: the admin screens in a browser. Commit `11efb763` (SEO Score reads images and the viewport tag) was not in main and is not in this install.
