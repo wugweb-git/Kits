@@ -91,6 +91,34 @@ function rankweb_seo_score_site_canonical(): ?string {
 }
 
 /**
+ * Whether the site's pages carry a viewport tag: the home page's head, fetched once a day from this site (a failed fetch is
+ * Missing and tried again in an hour, never a fail). Filter rankweb_seo_score_viewport supplies it instead.
+ */
+function rankweb_seo_score_viewport(): ?bool {
+	$pre = apply_filters( 'rankweb_seo_score_viewport', null );
+	if ( null !== $pre ) {
+		return (bool) $pre;
+	}
+	$kept = get_transient( 'rankweb_seo_score_viewport' );
+	if ( 'yes' === $kept || 'no' === $kept ) {
+		return 'yes' === $kept;
+	}
+	if ( 'unknown' === $kept || ! function_exists( 'wp_remote_get' ) ) {
+		return null;
+	}
+	$res  = wp_remote_get( home_url( '/' ), array( 'timeout' => 5, 'redirection' => 3 ) );
+	$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
+	if ( $code < 200 || $code >= 300 ) {
+		set_transient( 'rankweb_seo_score_viewport', 'unknown', HOUR_IN_SECONDS );
+		return null;
+	}
+	$head = (string) substr( (string) wp_remote_retrieve_body( $res ), 0, 60000 );
+	$has  = (bool) preg_match( '/<meta[^>]+name=["\']viewport["\'][^>]*>/i', $head );
+	set_transient( 'rankweb_seo_score_viewport', $has ? 'yes' : 'no', DAY_IN_SECONDS );
+	return $has;
+}
+
+/**
  * What Search Insights (InsightWeb) already stored for an item, read only: Chrome's real-user Core Web Vitals (mobile, 75th
  * percentile, from the weekly PageSpeed run) and Google's index state (URL Inspection). Anything not stored is null, which
  * the score treats as Missing, never a fail. Filter rankweb_seo_score_reads can supply or replace the figures.
@@ -152,6 +180,9 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 	$desc     = '' !== trim( $desc ) ? $desc : (string) get_post_meta( $id, '_rankweb_description', true );
 	$focus    = trim( explode( ',', (string) get_post_meta( $id, 'rank_math_focus_keyword', true ) )[0] );
 	$content  = strip_shortcodes( (string) $post->post_content );
+	if ( function_exists( 'wp_filter_content_tags' ) ) {
+		$content = wp_filter_content_tags( $content, 'the_content' ); // width, height and loading as WordPress prints them
+	}
 	$facts    = RankWeb_Seo_Score_Facts::from_html( $content, rankweb_seo_score_host() );
 	$rendered = in_array( $post->post_type, rankweb_seo_score_rendered_types(), true );
 	$noindex  = rankweb_is_noindex_item( $id ) || '1' === (string) get_post_meta( $id, '_rankweb_noindex', true );
@@ -194,7 +225,7 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 		)
 	);
 
-	// SEO-C2: what RankWeb knows. Core Web Vitals and indexed come from Search Insights when it has them; images and the viewport are not read here: Missing until a source supplies them.
+	// SEO-C2: what RankWeb knows. Core Web Vitals and indexed come from Search Insights when it has them; images come from the page's own images and the viewport from the home page's head.
 	$schema_type = (string) get_post_meta( $id, '_rankweb_schema_type', true );
 	$known       = function_exists( 'rankweb_schema_types' ) ? (array) rankweb_schema_types() : array();
 	$https       = 'https' === (string) wp_parse_url( home_url(), PHP_URL_SCHEME );
@@ -205,8 +236,8 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 		'canonical'       => RankWeb_Seo_Score::canonical( rankweb_seo_score_site_canonical() ),
 		'sitemap'         => ( 'publish' === $post->post_status && ! $noindex && '' === $post->post_password ) ? 100.0 : 0.0,
 		'structured_data' => RankWeb_Seo_Score::structured_data( $schema_type, true, in_array( $schema_type, $known, true ) ),
-		'images'          => RankWeb_Seo_Score::MISSING,
-		'https_mobile'    => RankWeb_Seo_Score::https_mobile( $https, null ),
+		'images'          => RankWeb_Seo_Score::images( $facts['img_tags'] ),
+		'https_mobile'    => RankWeb_Seo_Score::https_mobile( $https, rankweb_seo_score_viewport() ),
 	);
 
 	// SEO-C4: the link audit and the anchor mix.

@@ -36,6 +36,11 @@ final class SeoScoreFactsTest extends PHPUnit\Framework\TestCase {
 		$this->assertTrue( false === strpos( $f['body'], 'hidden' ), 'script text is not page text' );
 	}
 
+	public function testImageSizeAndLoadingAreRead(): void {
+		$f = RankWeb_Seo_Score_Facts::from_html( '<img src="a.jpg" width="10" height="5" loading="lazy" alt="a"><img src="b.jpg" alt="b">' );
+		$this->assertSame( array( array( 'sized' => true, 'lazy' => true ), array( 'sized' => false, 'lazy' => false ) ), $f['img_tags'] );
+	}
+
 	public function testParagraphLengths(): void {
 		$f = RankWeb_Seo_Score_Facts::from_html( $this->html(), 'example.org' );
 		$this->assertSame( array( 6, 130 ), $f['paragraph_words'] );
