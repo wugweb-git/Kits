@@ -454,6 +454,19 @@ SourceWeb is not active on either site, so the Fetched and Published columns of 
 
 Not checked: the admin screens in a browser on either site, including the new sub-tab and a real CSV download.
 
+### 18 Dec 2026: InsightWeb from main `b21e5924` on test.wugweb.com and wugweb.com, over SSH
+
+At the owner's word ("ssh and update pluygin in test/proid"). One build for both: 228 files, sha256 `4995aad9c209`, `php -l` failures 0, version 1.7.0. It adds, over `c7348fd3`: the Recommendations list and inspector redesign (pull request 83), one sub-tab component with the shared confirm dialog and switch (87), table widths at 1280 (86), the accessible name on the AI search table (85), and Search Console query-page rows keeping a `?p=N` address (88). No schema step: `insightweb_db` stays 9. Amplitude is not in this build, and the theme was not touched. staging.animalwrites.in was not named and was not copied; it stays on main `048570c3`.
+
+Backups taken first on each site, as their own step, and read before either copy, under `~/aw-backups` on the server: `test.wugweb.com-insightweb-20261218-pre-b21e5924` (plugin folder 227 files; 14 tables, 624,035 bytes; options file) and `wugweb.com-insightweb-20261218-pre-b21e5924` (227 files; 14 tables, 636,151 bytes; options file). Both dumps: gzip verified, end with "Dump completed", no error lines.
+
+| Site | Copy | Checks |
+| --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `c7348fd3`) to 1.7.0 (main `b21e5924`), active, 228 files, `insightweb_db` 9, keyword schema 4; copy exit 0, checksum comparison 0 differences | 14 tables; keywords 817 and score rows 817, as before; 20 cron events; the redesign's and the page-key functions load; home 200, login 200; no `debug.log`; no `error_log` line after the copy |
+| wugweb.com | 1.7.0 (main `c7348fd3`) to 1.7.0 (main `b21e5924`), active, 228 files, `insightweb_db` 9, keyword schema 4; copy exit 0, checksum comparison 0 differences | 14 tables; keywords 856 and score rows 856, as before; 20 cron events; the redesign's and the page-key functions load; home 200, login 200; no `debug.log`; no `error_log` line after the copy |
+
+Not checked: the admin screens in a browser on either site, including the redesigned Recommendations screen and the sub-tabs. Query-page rows stored before this copy are not migrated: a past `?p=N` row stays folded into "/" until that day is fetched again.
+
 ### 18 Dec 2026: InsightWeb from main `c7348fd3` on test.wugweb.com and wugweb.com, over SSH, and 20 seeded keywords deleted
 
 At the owner's word ("yes..do SSH", to "Copy the current main to test.wugweb.com and wugweb.com, and delete the 20 seeded keyword rows from the InsightWeb keywords table on both, after a backup of each?"). One build for both: 227 files, sha256 `d048d122c88c`, `php -l` failures 0, version 1.7.0. It adds, over `1e7c34ca`: Sourcing keywords lists only SourceWeb's keywords (pull request 78), more Google Alerts feeds (77), the one Keyword Rank eligibility rule (75), the audit fixes to Export selected (80) and the gap-estimate label (82). staging.animalwrites.in was not named and was not touched; it stays on main `048570c3`.
