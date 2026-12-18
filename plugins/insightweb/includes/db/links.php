@@ -225,6 +225,7 @@ function insightweb_si_link_sqlite_chunk( string $t, array $new, array $upd ): b
 		}
 		$args[] = $t;
 		$n      = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $selects is only repeated SELECT groups of %s and %d placeholders; every value is bound by prepare().
 			$wpdb->prepare(
 				'INSERT INTO %i (link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note) SELECT link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note FROM (' . $selects . ') n WHERE NOT EXISTS (SELECT 1 FROM %i k WHERE k.link_key = n.link_key)',
 				...$args
@@ -273,7 +274,7 @@ function insightweb_si_link_put_many( array $rows ): array {
 		$keys  = array_values( array_unique( array_map( fn( $r ) => $r['key'], $chunk ) ) );
 		$state = array(); // link_key => stored first_seen, last_seen and links, as the chunk's rows change them
 		$in    = implode( ', ', array_fill( 0, count( $keys ), '%s' ) );
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT link_key, first_seen, last_seen, links FROM %i WHERE link_key IN (' . $in . ')', ...array_merge( array( $t ), $keys ) ) ) as $have ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT link_key, first_seen, last_seen, links FROM %i WHERE link_key IN (' . $in . ')', ...array_merge( array( $t ), $keys ) ) ) as $have ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- $in is only %s placeholders, one per key; the keys are bound by prepare().
 			$state[ $have->link_key ?? '' ] = array(
 				'first_seen' => $have->first_seen ?? null,
 				'last_seen'  => $have->last_seen ?? null,

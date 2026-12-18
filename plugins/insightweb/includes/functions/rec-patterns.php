@@ -1370,14 +1370,12 @@ function insightweb_rec_oi_days( string $from, string $to ): array {
 	global $wpdb;
 	$o   = insightweb_si_table( 'obs' );
 	$out = array();
-	$q   = array(
-		'gsc'     => "SELECT COUNT(DISTINCT d) FROM %i WHERE period = 'day' AND src = 'gsc' AND metric = 'p' AND d BETWEEN %s AND %s",
-		'ga4'     => "SELECT COUNT(DISTINCT d) FROM %i WHERE period = 'day' AND src = 'ga4' AND metric = 'organic' AND d BETWEEN %s AND %s",
-		'clarity' => "SELECT COUNT(DISTINCT d) FROM %i WHERE period = 'day' AND src = 'clarity' AND d BETWEEN %s AND %s",
-	);
-	foreach ( $q as $src => $sql ) {
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$n           = $wpdb->get_var( $wpdb->prepare( $sql, $o, $from, $to ) );
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- reads the plugin's own table.
+	$n_gsc     = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT d) FROM %i WHERE period = 'day' AND src = 'gsc' AND metric = 'p' AND d BETWEEN %s AND %s", $o, $from, $to ) );
+	$n_ga4     = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT d) FROM %i WHERE period = 'day' AND src = 'ga4' AND metric = 'organic' AND d BETWEEN %s AND %s", $o, $from, $to ) );
+	$n_clarity = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT d) FROM %i WHERE period = 'day' AND src = 'clarity' AND d BETWEEN %s AND %s", $o, $from, $to ) );
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery
+	foreach ( array( 'gsc' => $n_gsc, 'ga4' => $n_ga4, 'clarity' => $n_clarity ) as $src => $n ) {
 		$out[ $src ] = null === $n ? null : (int) $n;
 	}
 	return $out;

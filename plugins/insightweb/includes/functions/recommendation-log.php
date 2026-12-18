@@ -776,7 +776,7 @@ function insightweb_rec_figures( string $type, string $target ): array {
  *
  * @param string $metric 'p' (pages, keyed by page_key) or 'q' (queries, keyed by txt).
  * @param array  $win    array{from: string, to: string} Y-m-d.
- * @param string $where  Extra condition, with its placeholders.
+ * @param string $where  Extra condition: '', ' AND page_key = %s' or ' AND txt = %s' (nothing else is read).
  * @param array  $args   Values for the placeholders in $where.
  * @return array{days: int, impr: int, clicks: int, pos_x_impr: float}
  */
@@ -786,8 +786,17 @@ function insightweb_rec_window_sums( string $metric, array $win, string $where =
 	if ( ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() ) {
 		return $zero;
 	}
-	$sql = "SELECT COUNT(DISTINCT d) AS days, SUM(impr) AS impr, SUM(clicks) AS clicks, SUM(pos * impr) AS pos_x FROM %i WHERE src = 'gsc' AND metric = %s AND period = 'day' AND d BETWEEN %s AND %s" . $where;
-	$row = $wpdb->get_row( $wpdb->prepare( $sql, array_merge( array( insightweb_si_table( 'obs' ), $metric, $win['from'], $win['to'] ), $args ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$args = array_merge( array( insightweb_si_table( 'obs' ), $metric, $win['from'], $win['to'] ), $args );
+	// The only conditions callers add, each written whole so every statement is a literal.
+	if ( '' === $where ) {
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(DISTINCT d) AS days, SUM(impr) AS impr, SUM(clicks) AS clicks, SUM(pos * impr) AS pos_x FROM %i WHERE src = 'gsc' AND metric = %s AND period = 'day' AND d BETWEEN %s AND %s", $args ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	} elseif ( ' AND page_key = %s' === $where ) {
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(DISTINCT d) AS days, SUM(impr) AS impr, SUM(clicks) AS clicks, SUM(pos * impr) AS pos_x FROM %i WHERE src = 'gsc' AND metric = %s AND period = 'day' AND d BETWEEN %s AND %s AND page_key = %s", $args ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	} elseif ( ' AND txt = %s' === $where ) {
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(DISTINCT d) AS days, SUM(impr) AS impr, SUM(clicks) AS clicks, SUM(pos * impr) AS pos_x FROM %i WHERE src = 'gsc' AND metric = %s AND period = 'day' AND d BETWEEN %s AND %s AND txt = %s", $args ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	} else {
+		return $zero; // No other condition is supported.
+	}
 	if ( ! is_array( $row ) ) {
 		return $zero;
 	}

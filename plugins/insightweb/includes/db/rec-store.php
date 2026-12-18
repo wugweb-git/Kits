@@ -88,15 +88,14 @@ function insightweb_rec_issue_exists( string $id ): bool {
 function insightweb_rec_list( string $place = '', string $state = '' ): array {
 	global $wpdb;
 	$t    = insightweb_rec_table( 'issues' );
-	$tail = ' ORDER BY (priority IS NULL), priority DESC, impact DESC, id';
 	if ( '' !== $place && '' !== $state ) {
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE place = %s AND state = %s' . $tail, $t, $place, $state ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $tail is a fixed clause.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE place = %s AND state = %s ORDER BY (priority IS NULL), priority DESC, impact DESC, id', $t, $place, $state ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- $tail is a fixed clause.
 	} elseif ( '' !== $place ) {
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE place = %s' . $tail, $t, $place ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE place = %s ORDER BY (priority IS NULL), priority DESC, impact DESC, id', $t, $place ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	} elseif ( '' !== $state ) {
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE state = %s' . $tail, $t, $state ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE state = %s ORDER BY (priority IS NULL), priority DESC, impact DESC, id', $t, $state ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	} else {
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i' . $tail, $t ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY (priority IS NULL), priority DESC, impact DESC, id', $t ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 	$now = time();
 	$out = array();
