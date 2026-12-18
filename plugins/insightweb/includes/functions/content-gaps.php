@@ -24,11 +24,14 @@ function insightweb_si_searches_gaps(): array {
 	// A keyword-map gap note stays on the record; the gap is shown only while no page carries the search and none of
 	// our pages ranks in the top 20 for it.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only list.
-	$rows   = $wpdb->get_results( $wpdb->prepare( "SELECT label, note, status, action, impr28, pos28 FROM %i WHERE status = 'gap' OR ( note LIKE %s AND COALESCE(status, '') NOT IN ('has-page', 'conflict') AND NOT ( COALESCE(page, '') <> '' AND pos28 IS NOT NULL AND pos28 <= 20 ) ) ORDER BY impr28 DESC, label", $k, $wpdb->esc_like( 'Gap' ) . '%' ) );
+	$rows   = $wpdb->get_results( $wpdb->prepare( "SELECT label, note, status, action, impr28, pos28, roles FROM %i WHERE status = 'gap' OR ( note LIKE %s AND COALESCE(status, '') NOT IN ('has-page', 'conflict') AND NOT ( COALESCE(page, '') <> '' AND pos28 IS NOT NULL AND pos28 <= 20 ) ) ORDER BY impr28 DESC, label", $k, $wpdb->esc_like( 'Gap' ) . '%' ) );
 	$groups = array();
 	foreach ( (array) $rows as $r ) {
 		if ( insightweb_si_gap_variant_covered( (string) $r->label ) ) {
 			continue; // "order/judgement": one of the phrases has a page already.
+		}
+		if ( (int) $r->roles & INSIGHTWEB_SI_ROLE_BRAND ) {
+			continue; // Keyword Rank F8: a brand term is classified apart, not a generic gap.
 		}
 		$title = 0 === strpos( (string) $r->note, 'Gap' ) ? trim( (string) preg_replace( '/^Gap \([^)]*\):\s*/', '', (string) $r->note ) ) : __( 'High demand, no page yet (P2)', 'insightweb' );
 		/* translators: 1: search phrase, 2: impressions in 28 days, 3: average position. */
