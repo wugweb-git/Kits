@@ -81,7 +81,7 @@ function insightweb_si_kr_store_columns( array $model, array $signals, array $ct
  *
  * @param array    $in    insightweb_si_kr_signals() inputs, plus optional 'ctx' (insightweb_si_kr_store_columns() context).
  * @param int|null $floor The floor; null = insightweb_si_score_floor().
- * @return array{score: int, parts: array{s_demand: int, s_opportunity: int, s_engagement: int, s_momentum: int}, status: string, at_floor: bool, ned: bool, model: array, signals: array, columns: array}
+ * @return array{score: int, parts: array{s_demand: int, s_opportunity: int, s_engagement: int, s_momentum: int}, status: string, at_floor: bool, eligible: bool, ned: bool, model: array, signals: array, columns: array}
  *         score is the shown score, or 0 for "not enough data" (the column cannot be NULL; status says which it is).
  */
 function insightweb_si_kr_compute( array $in, ?int $floor = null ): array {
@@ -103,9 +103,69 @@ function insightweb_si_kr_compute( array $in, ?int $floor = null ): array {
 		),
 		'status'   => (string) $mod['status'],
 		'at_floor' => ! $ned && ! empty( $mod['at_floor'] ),
+		'eligible' => insightweb_si_kr_eligible( $mod ), // the one rule (F3): every decision reads this
 		'ned'      => $ned,
 		'model'    => $mod,
 		'signals'  => $sig,
 		'columns'  => insightweb_si_kr_store_columns( $mod, $sig, (array) ( $in['ctx'] ?? array() ) ),
+	);
+}
+
+/**
+ * The one eligibility decision for a keyword (Keyword Rank F3), from a model result or insightweb_si_kr_from_columns():
+ * 'eligible' = a valid score, coverage of 50% or more, and the unrounded score at or above the floor;
+ * 'below_floor' = a valid score and enough coverage, under the floor;
+ * 'no_score' = no valid score, or coverage under 50% (not enough data): the caller says it is unknown, never 0.
+ *
+ * Coverage is judged on the exact whole numbers when the result carries them (with_data of applies), else on the
+ * display percentage. The floor is the model's own unrounded test (at_floor), never the rounded shown score.
+ *
+ * @param array $m Model result: status, score, coverage, at_floor; optionally with_data and applies.
+ * @return string 'eligible' | 'below_floor' | 'no_score'
+ */
+function insightweb_si_kr_decision( array $m ): string {
+	if ( 'scored' !== ( $m['status'] ?? '' ) || ! isset( $m['score'] ) || ! is_numeric( $m['score'] ) ) {
+		return 'no_score';
+	}
+	if ( isset( $m['with_data'], $m['applies'] ) && (int) $m['applies'] > 0 ) {
+		$enough = 2 * (int) $m['with_data'] >= (int) $m['applies'];
+	} else {
+		$enough = isset( $m['coverage'] ) && (float) $m['coverage'] >= 50.0;
+	}
+	if ( ! $enough ) {
+		return 'no_score';
+	}
+	return ! empty( $m['at_floor'] ) ? 'eligible' : 'below_floor';
+}
+
+/**
+ * Whether a keyword is eligible: the single rule every "worth doing" decision reads (recommended use, focus candidate,
+ * exclude, the striking rule). See insightweb_si_kr_decision().
+ *
+ * @param array $m Model result or insightweb_si_kr_from_columns().
+ * @return bool
+ */
+function insightweb_si_kr_eligible( array $m ): bool {
+	return 'eligible' === insightweb_si_kr_decision( $m );
+}
+
+/**
+ * A stored scores row read back into the model result's shape, for the decisions that run on stored data (the Recommendations).
+ * A row with no model result (an old row, or none) has no valid score: its stored score of 0 is never read as one.
+ *
+ * @param array    $row   Columns: score, kr_status, kr_coverage, kr_num, kr_den.
+ * @param int|null $floor The floor; null = insightweb_si_score_floor().
+ * @return array{status: string, score: int|null, coverage: float, at_floor: bool}
+ */
+function insightweb_si_kr_from_columns( array $row, ?int $floor = null ): array {
+	$status = (string) ( $row['kr_status'] ?? '' );
+	$num    = isset( $row['kr_num'] ) && is_numeric( $row['kr_num'] ) ? (int) $row['kr_num'] : null;
+	$den    = isset( $row['kr_den'] ) && is_numeric( $row['kr_den'] ) ? (int) $row['kr_den'] : null;
+	$valid  = 'scored' === $status && null !== $num && null !== $den && $den > 0 && isset( $row['score'] ) && is_numeric( $row['score'] );
+	return array(
+		'status'   => $status,
+		'score'    => $valid ? (int) $row['score'] : null,
+		'coverage' => isset( $row['kr_coverage'] ) && is_numeric( $row['kr_coverage'] ) ? (float) $row['kr_coverage'] : 0.0,
+		'at_floor' => $valid && $num >= ( $floor ?? insightweb_si_score_floor() ) * $den,
 	);
 }
