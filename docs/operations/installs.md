@@ -454,6 +454,19 @@ SourceWeb is not active on either site, so the Fetched and Published columns of 
 
 Not checked: the admin screens in a browser on either site, including the new sub-tab and a real CSV download.
 
+### 18 Dec 2026: InsightWeb from main `1e7c34ca` on test.wugweb.com and wugweb.com, over SSH
+
+At the owner's word (a yes to "Copy the current main to test.wugweb.com and wugweb.com now?"), after pull requests 68 (one CSV formula guard) and 72 (every table is a standard data table) merged with all checks passed. One build for both: 227 files, sha256 `7593c562dc32`, `php -l` failures 0, version 1.7.0. staging.animalwrites.in was not named and was not copied; it stays on main `048570c3`.
+
+Backups taken first on each site, as their own step, and read before each copy, under `~/aw-backups` on the server: `test.wugweb.com-insightweb-20261218-pre-1e7c34ca` (plugin folder 226 files; 14 tables, 624,412 bytes; options file) and `wugweb.com-insightweb-20261218-pre-1e7c34ca` (226 files; 14 tables, 636,308 bytes; options file). Both dumps: gzip verified, end with "Dump completed", no error lines.
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `a52c784e`), 226 files, `insightweb_db` 9 | 1.7.0 (main `1e7c34ca`), active, 227 files, `insightweb_db` 9 | copy exit 0, checksum comparison 0 differences; counts the same (837 keywords, 837 score rows, 6,678 observation rows, 282 recommendation items); 20 cron events; home 200, login 200; no `debug.log`; no new `error_log` line |
+| wugweb.com | 1.7.0 (main `a52c784e`), 226 files, `insightweb_db` 9 | 1.7.0 (main `1e7c34ca`), active, 227 files, `insightweb_db` 9 | copy exit 0, checksum comparison 0 differences; counts the same (876 keywords, 876 score rows, 7,237 observation rows, 282 recommendation items); 20 cron events; home 200, login 200; no `debug.log`; no new `error_log` line (newest is 17 Dec) |
+
+Not checked: the admin screens in a browser on either site, including the new table controls and a real CSV download.
+
 ### 18 Dec 2026: MailWeb 3.9.0 on test.wugweb.com, over SSH
 
 At the owner's word ("use ssh to install mailweb (atest to test.wugeb.com)"). test.wugweb.com only; wugweb.com and every other site untouched. CI green on `e8568c33` (main) before the copy. Built with `tools/build/build-dist.py --target mailweb --track commercial` (853 files, sha256 `d45490b922b89d62`, every PHP file lints clean), copied with `rsync -a`; checksum dry run with `--delete` afterwards: 0 differences. Activated with `wp plugin activate mailweb`.
