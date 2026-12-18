@@ -45,6 +45,49 @@ function insightweb_si_kr_cohort( ?float $pos ): string {
 }
 
 /**
+ * The name of a cohort, as the Keywords table shows it (the spec's cohort table, approved 3 Dec 2026).
+ *
+ * @param string|null $cohort KR-C1 to KR-C5.
+ * @return string The name, or '' when there is no such cohort.
+ */
+function insightweb_si_kr_cohort_name( ?string $cohort ): string {
+	$names = array(
+		'KR-C1' => __( 'Top 3', 'insightweb' ),
+		'KR-C2' => __( 'Page 1', 'insightweb' ),
+		'KR-C3' => __( 'Striking distance', 'insightweb' ),
+		'KR-C4' => __( 'Far', 'insightweb' ),
+		'KR-C5' => __( 'Gap', 'insightweb' ),
+	);
+	return $names[ (string) $cohort ] ?? '';
+}
+
+/**
+ * The coverage of a keyword as text: a whole percentage, one decimal when it has one. Not known is "Not yet", never 0.
+ *
+ * @param float|null $coverage Coverage, 0 to 100.
+ * @return string
+ */
+function insightweb_si_kr_coverage_text( ?float $coverage ): string {
+	if ( null === $coverage ) {
+		return __( 'Not yet', 'insightweb' );
+	}
+	$text = number_format( $coverage, 1, '.', '' );
+	return ( '.0' === substr( $text, -2 ) ? substr( $text, 0, -2 ) : $text ) . '%';
+}
+
+/**
+ * The ORDER BY of the Keywords table's score sort: each cohort on its own (KR-C1 first), then the keywords with no
+ * valid score last inside it, then the score in the chosen direction.
+ *
+ * @param string $order ASC or DESC (the score's direction).
+ * @return string
+ */
+function insightweb_si_kr_score_order_sql( string $order ): string {
+	$dir = 'ASC' === strtoupper( $order ) ? 'ASC' : 'DESC';
+	return "s.kr_cohort IS NULL, s.kr_cohort ASC, s.score IS NULL OR s.kr_status = 'not_enough_data', s.score " . $dir;
+}
+
+/**
  * The Option B weights of a cohort (approved 2 Dec 2026, judgment): whole numbers that add to 100. A null weight means the
  * signal does not apply in that cohort (KR-C5 opportunity and engagement).
  *

@@ -97,6 +97,8 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			'cb'          => '<input type="checkbox">',
 			'label'       => __( 'Keyword', 'insightweb' ),
 			'score'       => __( 'Score', 'insightweb' ),
+			'cohort'      => __( 'Cohort', 'insightweb' ),
+			'coverage'    => __( 'Coverage', 'insightweb' ),
 			'recommended' => __( 'Recommended use', 'insightweb' ),
 			'priority'    => __( 'Priority', 'insightweb' ),
 			'status'      => __( 'Status', 'insightweb' ),
@@ -123,6 +125,8 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		return array(
 			'label'    => array( 'label', false ),
 			'score'    => array( 'score', true ),
+			'cohort'   => array( 'cohort', false ),
+			'coverage' => array( 'coverage', true ),
 			'priority' => array( 'priority', false ),
 			'topic'    => array( 'topic', false ),
 			'impr28'   => array( 'impr28', true ),
@@ -380,7 +384,9 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			'trends'   => 'trends',
 		);
 		if ( $store ) {
-			$cols['score'] = 's.score';
+			$cols['score']    = 's.score';
+			$cols['cohort']   = 's.kr_cohort';
+			$cols['coverage'] = 's.kr_coverage';
 		}
 		$order = 'asc' === $this->arg( 'order' ) ? 'ASC' : 'DESC';
 		if ( ! isset( $cols[ $orderby ] ) ) {
@@ -390,7 +396,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( 'pos28' === $orderby ) {
 			$by = 'pos28 IS NULL, pos28 ' . $order;
 		} elseif ( 'score' === $orderby ) {
-			$by = "s.score IS NULL OR s.kr_status = 'not_enough_data', s.score " . $order; // Unscored keywords and "not enough data" last.
+			$by = insightweb_si_kr_score_order_sql( $order ); // Each cohort on its own, KR-C1 first; unscored and "not enough data" last inside it.
 		} else {
 			$by .= ' ' . $order;
 		}
@@ -400,7 +406,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		$agg    = $this->plain_all() ? $this->entity_row() : null; // Counts as the first row of page 1.
 		$shift  = $agg ? 1 : 0;
 		$from   = $store ? '%i k LEFT JOIN %i s ON s.kw_id = k.id' : '%i';
-		$select = $store ? 'k.*, s.score iw_score, s.kr_status iw_kr_status, s.kr_num iw_kr_num, s.kr_den iw_kr_den, s.kr_coverage iw_kr_coverage, s.recommended iw_recommended, s.focus_health iw_focus_health, s.owner_path iw_owner_path, s.owner_type iw_owner_type, s.owner_flag iw_owner_flag' : '*';
+		$select = $store ? 'k.*, s.score iw_score, s.kr_status iw_kr_status, s.kr_num iw_kr_num, s.kr_den iw_kr_den, s.kr_coverage iw_kr_coverage, s.kr_cohort iw_kr_cohort, s.recommended iw_recommended, s.focus_health iw_focus_health, s.owner_path iw_owner_path, s.owner_type iw_owner_type, s.owner_flag iw_owner_flag' : '*';
 		$lbl    = $store ? 'k.label' : 'label';
 		$pre    = $store ? array( $t, $sc ) : array( $t );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber,PluginCheck.Security.DirectDB.UnescapedDBParameter -- conditions and order built from fixed parts with placeholders; table names via %i.
@@ -698,6 +704,34 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			$title .= ' ' . __( 'Scored by the earlier method; the next daily update re-scores it.', 'insightweb' );
 		}
 		return '<span class="insightweb-score insightweb-score--' . esc_attr( $band ) . '" title="' . esc_attr( $title ) . '">' . insightweb_ring( $score, $title, 'insightweb-ring--' . $band ) . '<strong>' . esc_html( number_format_i18n( $score ) ) . '</strong></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
+
+	/**
+	 * The cohort: its code and name (KR-C1 to KR-C5), or "Not yet" when the model has not run for the keyword.
+	 *
+	 * @param object $item Keyword record (joined with the score store).
+	 */
+	protected function column_cohort( $item ) {
+		if ( ! empty( $item->aggregate ) ) {
+			return '–';
+		}
+		$cohort = (string) ( $item->iw_kr_cohort ?? '' );
+		if ( '' === $cohort ) {
+			return esc_html__( 'Not yet', 'insightweb' );
+		}
+		return esc_html( $cohort . ' · ' . insightweb_si_kr_cohort_name( $cohort ) );
+	}
+
+	/**
+	 * The coverage: the share of the weight that applies that has data, as text (Not yet when not known).
+	 *
+	 * @param object $item Keyword record (joined with the score store).
+	 */
+	protected function column_coverage( $item ) {
+		if ( ! empty( $item->aggregate ) ) {
+			return '–';
+		}
+		return esc_html( insightweb_si_kr_coverage_text( isset( $item->iw_kr_coverage ) && null !== $item->iw_kr_coverage ? (float) $item->iw_kr_coverage : null ) );
 	}
 
 	/**
