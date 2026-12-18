@@ -22,7 +22,8 @@ function wp_parse_url( $u ) {
 }
 
 $src = file_get_contents( __DIR__ . '/../admin/sections/settings/icons.php' );
-foreach ( array( 'insightweb_svg_clean', 'insightweb_is_png', 'insightweb_contextdev_host_ok', 'insightweb_contextdev_pick', 'insightweb_contextdev_refused_host', 'insightweb_contextdev_host_message' ) as $fn ) {
+require __DIR__ . '/../includes/functions/svg-clean.php'; // the cleaner lives in its own file (A32); its full test is svg-clean-test.php.
+foreach ( array( 'insightweb_is_png', 'insightweb_contextdev_host_ok', 'insightweb_contextdev_pick', 'insightweb_contextdev_refused_host', 'insightweb_contextdev_host_message' ) as $fn ) {
 	if ( ! preg_match( '/^function ' . $fn . '\(.*?^\}/ms', $src, $m ) ) {
 		fwrite( STDERR, "FAIL: $fn not found\n" );
 		exit( 1 );
@@ -36,7 +37,7 @@ $ok   = function ( $name, $cond ) use ( &$fail ) {
 		echo "FAIL: $name\n";
 	}
 };
-$dirty = '<svg xmlns="http://www.w3.org/2000/svg" onload="x()"><script>alert(1)</script><foreignObject><div/></foreignObject><a href="https://evil.example/x"><path d="M0 0h1" onclick="y()"/></a><use xlink:href="#a"/><style>@import url(x)</style></svg>';
+$dirty = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" onload="x()"><script>alert(1)</script><foreignObject><div/></foreignObject><a href="https://evil.example/x"><path d="M0 0h1" onclick="y()"/></a><use xlink:href="#a"/><style>.k{fill:red}</style></svg>';
 $clean = insightweb_svg_clean( $dirty );
 $ok( 'svg kept', '' !== $clean && false !== strpos( $clean, '<path' ) );
 foreach ( array( '<script', 'foreignObject', 'onload', 'onclick', 'evil.example', '<style' ) as $gone ) {

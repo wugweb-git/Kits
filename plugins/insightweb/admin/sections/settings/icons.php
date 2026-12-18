@@ -20,6 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once INSIGHTWEB_DIR . 'includes/functions/svg-clean.php'; // A32: the SVG cleaner (pure; tested on its own).
+
 const INSIGHTWEB_LOGOS_OPTION      = 'insightweb_brand_logos';
 const INSIGHTWEB_ICON_STATUS       = 'insightweb_icon_status';
 const INSIGHTWEB_LOGO_MAX          = 307200; // bytes: the largest logo file taken.
@@ -31,32 +33,6 @@ const INSIGHTWEB_CONTEXTDEV_HOSTS  = array( 'media.context.dev' ); // A15: Conte
 function insightweb_contextdev_host_ok( string $url ): bool {
 	$p = wp_parse_url( $url );
 	return is_array( $p ) && 'https' === ( $p['scheme'] ?? '' ) && empty( $p['port'] ) && empty( $p['user'] ) && in_array( strtolower( (string) ( $p['host'] ?? '' ) ), INSIGHTWEB_CONTEXTDEV_HOSTS, true );
-}
-
-/**
- * Clean an SVG: no scripts, no foreign objects, no event attributes, no external references. '' when it is not safe or not an SVG.
- *
- * @param string $svg Markup.
- */
-function insightweb_svg_clean( string $svg ): string {
-	$svg = trim( $svg );
-	if ( '' === $svg || strlen( $svg ) > INSIGHTWEB_LOGO_MAX || false === stripos( $svg, '<svg' ) || preg_match( '/<!(DOCTYPE|ENTITY)/i', $svg ) ) {
-		return '';
-	}
-	$svg = (string) preg_replace( '#<(script|foreignObject|iframe|object|embed|audio|video|style)\b.*?</\1\s*>#is', '', $svg );
-	$svg = (string) preg_replace( '#<(script|foreignObject|iframe|object|embed|audio|video|style)\b[^>]*/?>#i', '', $svg );
-	$svg = (string) preg_replace( '#\son[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $svg );
-	// A link may point inside the file (#id) or at an inline PNG or JPEG; anything else goes.
-	$svg = (string) preg_replace_callback(
-		'#\s(xlink:href|href)\s*=\s*("([^"]*)"|\'([^\']*)\')#i',
-		function ( $m ) {
-			$v = trim( '' !== ( $m[3] ?? '' ) ? $m[3] : ( $m[4] ?? '' ) );
-			return ( 0 === strpos( $v, '#' ) || preg_match( '#^data:image/(png|jpeg);base64,#i', $v ) ) ? $m[0] : '';
-		},
-		$svg
-	);
-	$svg = (string) preg_replace( '#javascript\s*:#i', '', $svg );
-	return false !== stripos( $svg, '<svg' ) ? $svg : '';
 }
 
 /** A PNG starts with its eight signature bytes. */
