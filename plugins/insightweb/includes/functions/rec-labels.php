@@ -17,6 +17,7 @@ function insightweb_rec_type_labels(): array {
 		'low-ctr'        => __( 'Pages few people click', 'insightweb' ),
 		'duplicate'      => __( 'Pages under more than one address', 'insightweb' ),
 		'real-conflict'  => __( 'Two pages share the clicks for one term', 'insightweb' ),
+		'decay'          => __( 'Fewer clicks', 'insightweb' ),
 		'gap'            => __( 'Content gaps', 'insightweb' ),
 		'rising'         => __( 'Trending terms', 'insightweb' ),
 		'not-indexed'    => __( 'Pages not indexed', 'insightweb' ),

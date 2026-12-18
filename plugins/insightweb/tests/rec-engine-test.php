@@ -390,7 +390,7 @@ re_chk( insightweb_rec_path_key( '/index.html' ) === '/' && insightweb_rec_path_
 
 /* ---------- 9. Registry and rule set version ---------- */
 $registry = insightweb_rec_registry();
-$reg_ok   = 11 === count( $registry ); // eleven rules: real-conflict added in rule set 2 (B8)
+$reg_ok   = 12 === count( $registry ); // twelve rules: real-conflict added in rule set 2 (B8), decay in B9
 foreach ( $registry as $id => $r ) {
 	foreach ( array( 'cohort', 'purpose', 'inputs', 'thresholds', 'sources', 'status', 'version' ) as $k ) {
 		$reg_ok = $reg_ok && array_key_exists( $k, $r );

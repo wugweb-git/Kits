@@ -86,6 +86,7 @@ function insightweb_rec_oi_candidates( array $item ): array {
 		'REC-C2' => array( 'ctr_down_engagement_up', 'visibility_up_sessions_down' ),
 		'REC-C3' => array( 'demand_up_visibility_flat' ),
 		'REC-C4' => array( 'traffic_up_quality_down', 'visibility_up_outcome_flat' ),
+		'REC-C9' => array(), // decay (Plan B9): no Opportunity Intelligence pattern applies; an empty list, not the fallback.
 	);
 	$by_type   = array(
 		'striking'  => 'REC-C1',

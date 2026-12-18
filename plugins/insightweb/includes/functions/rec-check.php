@@ -59,6 +59,43 @@ function insightweb_rec_check_windows( int $done_at, int $days, int $lag, ?DateT
 }
 
 /**
+ * Content decay, judged after "done" (Plan B9): helped when the page's clicks after the change, scaled by the site, are 10%
+ * or more above its clicks before it. The page is scaled by the site's clicks in each window, so a fall across the whole site
+ * is not read as the page's own. Pure, in whole numbers: 10 x pa x sb >= 11 x pb x sa. The plan defines "helped" only, so
+ * anything else reads as same; nothing here calls a page worse.
+ *
+ * @param int $pb Page clicks in the before-window.
+ * @param int $pa Page clicks in the after-window.
+ * @param int $sb Site clicks in the before-window.
+ * @param int $sa Site clicks in the after-window.
+ * @return array{result: string, reason: string}
+ */
+function insightweb_rec_decay_judge( int $pb, int $pa, int $sb, int $sa ): array {
+	if ( $pb <= 0 ) {
+		return array(
+			'result' => 'unclear',
+			'reason' => 'the page had no clicks before the change',
+		);
+	}
+	if ( $sb <= 0 || $sa <= 0 ) {
+		return array(
+			'result' => 'unclear',
+			'reason' => 'the site had no clicks in one of the windows to scale by',
+		);
+	}
+	if ( 10 * $pa * $sb >= 11 * $pb * $sa ) {
+		return array(
+			'result' => 'helped',
+			'reason' => 'scaled by the site, the page\'s clicks rose by 10% or more',
+		);
+	}
+	return array(
+		'result' => 'same',
+		'reason' => 'scaled by the site, the page\'s clicks did not rise by 10%',
+	);
+}
+
+/**
  * Judge one recommendation from its two windows against the rest of the site (the control).
  *
  * Click types (low-ctr) compare click rates: the control's click rate change is taken out, and a two-proportion z-test
@@ -96,6 +133,24 @@ function insightweb_rec_check_eval( string $type, array $target, array $control,
 			/* translators: %d: the fewest days of Search Console data a period needs. */
 			return $unclear( sprintf( __( 'Search Console had data on fewer than %d days in one of the two periods', 'insightweb' ), $min_days ) );
 		}
+	}
+
+	if ( 'decay' === $type ) {
+		// Plan B9: the page's clicks against the site's, each window. Only "helped" is a verdict the plan defines.
+		if ( (int) ( $b['days'] ?? 0 ) < $min_days || (int) ( $a['days'] ?? 0 ) < $min_days ) {
+			return $unclear( sprintf( 'Search Console had data on fewer than %d days in one of the windows', $min_days ) );
+		}
+		$j = insightweb_rec_decay_judge( (int) ( $b['clicks'] ?? 0 ), (int) ( $a['clicks'] ?? 0 ), (int) ( $cb['clicks'] ?? 0 ), (int) ( $ca['clicks'] ?? 0 ) );
+		if ( 'unclear' === $j['result'] ) {
+			return $unclear( $j['reason'] );
+		}
+		return array(
+			'result'  => $j['result'],
+			'effect'  => null,
+			'z'       => null,
+			'reason'  => ucfirst( $j['reason'] ) . '.',
+			'control' => true,
+		);
 	}
 
 	if ( 'low-ctr' === $type ) {

@@ -114,6 +114,17 @@ function insightweb_rec_registry(): array {
 			'status'          => 'live',
 			'version'         => $v,
 		),
+		'decay'          => array(
+			'cohort'          => 'REC-C9',
+			'purpose'         => 'A page getting fewer search clicks than it did: its last three full months against its earlier level (the same months a year before when the site has 15 months of history, else its best earlier three months), when the page fell more than the site did. Not shown when a not-indexed, crawler-access or duplicate issue, or a redirect from the page, is open, or when the page is young or has too little history.',
+			'inputs'          => array( 'monthly page clicks', 'site clicks by month', 'monthly search terms', 'redirects', 'not-indexed, crawler-access and duplicate issues' ),
+			'thresholds'      => array( 'recent_max_ratio' => 0.8, 'min_earlier_per_month' => 30, 'page_vs_site_gap' => 0.10, 'min_stored_months' => 6, 'min_age_months' => 6, 'min_site_months_for_year_earlier' => 15 ),
+			'sources'         => array( 'search_console', 'redirects' ),
+			'impact_sources'  => array( 'search_console' ),
+			'support_sources' => array(),
+			'status'          => 'live',
+			'version'         => $v,
+		),
 		'real-conflict'  => array(
 			'cohort'          => 'REC-C3',
 			'purpose'         => 'Two of this site\'s addresses share one query\'s clicks, the leading address swaps between them, and their titles share the head term: merge or link them.',
@@ -207,7 +218,7 @@ function insightweb_rec_registry(): array {
 
 /** The feed keys the builder accepts (see the top of this file). */
 function insightweb_rec_feed_keys(): array {
-	return array( 'gaps', 'rising', 'not_indexed', 'crawler_access', 'bing_crawl', 'clarity_flags', 'pagespeed_flags', 'duplicate_evidence', 'query_pages' );
+	return array( 'gaps', 'rising', 'not_indexed', 'crawler_access', 'bing_crawl', 'clarity_flags', 'pagespeed_flags', 'duplicate_evidence', 'query_pages', 'decay' );
 }
 
 /**
@@ -1417,7 +1428,74 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 			);
 		}
 	}
-	$ranked = array_merge( $ranked, $conflicts );
+	// 5. Content decay (REC-C9, rule decay, Plan B9): a page getting fewer search clicks than it did. The feed has already left
+	// out pages with an open issue, a redirect, a young page or too little history (rec-sources.php); the gates are in its shaper.
+	$decay = array();
+	if ( $runs( 'decay' ) ) {
+		foreach ( $feed['decay'] as $row ) {
+			$t = insightweb_rec_text( $row['target'] ?? '' );
+			if ( '' === $t ) {
+				continue;
+			}
+			$yoy     = ! empty( $row['yoy'] );
+			$recent  = number_format_i18n( (float) $row['recent_avg'], 0 );
+			$earlier = number_format_i18n( (float) $row['earlier_avg'], 0 );
+			$span    = sprintf( '%s to %s', (string) $row['baseline_from'], (string) $row['baseline_to'] );
+			$now     = sprintf( '%s to %s', (string) $row['recent_from'], (string) $row['recent_to'] );
+			if ( $yoy ) {
+				$detail = sprintf(
+					/* translators: 1: recent clicks a month, 2: recent months, 3: earlier clicks a month, 4: earlier months. */
+					__( 'Recent clicks were %1$s a month (%2$s), against %3$s a month in the same three months a year earlier (%4$s). Those are the same months of the year, so the season is ruled out.', 'insightweb' ),
+					$recent,
+					$now,
+					$earlier,
+					$span
+				);
+			} else {
+				$detail = sprintf(
+					/* translators: 1: recent clicks a month, 2: recent months, 3: earlier clicks a month, 4: earlier months. */
+					__( 'Recent clicks were %1$s a month (%2$s), against %3$s a month in the page\'s best earlier three months (%4$s). The site has less than 15 months of history, so there is no year-earlier figure and the season is not ruled out.', 'insightweb' ),
+					$recent,
+					$now,
+					$earlier,
+					$span
+				);
+			}
+			$detail .= ' ' . __( 'Do these by hand, in order, and nothing is automated: check the search terms that lost clicks (listed in the facts), update the page\'s facts and intent, add internal links from pages that gained, then request indexing.', 'insightweb' );
+			$terms   = array();
+			foreach ( (array) ( $row['terms'] ?? array() ) as $x ) {
+				$terms[] = sprintf( '%s (%s fewer clicks)', (string) $x['term'], number_format_i18n( (int) $x['lost'], 0 ) );
+			}
+			$facts = sprintf(
+				/* translators: 1: page address, 2: terms that lost clicks. */
+				__( 'Page path: %1$s. Search terms that lost the most clicks over the three months: %2$s.', 'insightweb' ),
+				$t,
+				$terms ? implode( '; ', $terms ) : __( 'none recorded', 'insightweb' )
+			);
+			$decay[] = insightweb_rec_item(
+				array(
+					'id'          => insightweb_rec_id( 'decay', $t ),
+					'type'        => 'decay',
+					'cohort'      => 'REC-C9',
+					'target'      => $t,
+					'title'       => sprintf( __( '%s is getting fewer search clicks than it did', 'insightweb' ), $t ),
+					'detail'      => $detail,
+					'facts'       => $facts,
+					'score'       => (int) min( 100, 40 + (float) $row['impact'] / 10 ),
+					'rule_id'     => 'decay',
+					'place'       => 'ranked',
+					'impact_kind' => 'clicks',
+					'impact'      => (float) $row['impact'],
+					'confidence'  => (float) $row['confidence'],
+					'baseline'    => (string) $row['baseline'],
+					'na'          => array(),
+					'sources'     => array( 'search_console', 'redirects' ),
+					'severity'    => 'medium',
+				)
+			);
+		}
+	}
+	$ranked = array_merge( $ranked, $conflicts, $decay );
 	// Freshness and ease go on before the sorts: the ease changes Priority, and Priority orders the ranked items.
 	$fresh_map = insightweb_rec_fresh_map( (array) ( $opt['source_states'] ?? $opt['sources'] ?? array() ) );
 	$ease_map  = (array) ( $opt['ease'] ?? array() );

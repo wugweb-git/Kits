@@ -500,6 +500,11 @@ function insightweb_rec_membership_change( array $old, array $new ): ?array {
  * @param array  $after  Figures now.
  */
 function insightweb_rec_verdict( string $type, array $before, array $after ): string {
+	if ( 'decay' === $type ) {
+		// Plan B9: judged on clicks scaled by the site, never on CTR. Only "helped" is a verdict the plan defines.
+		$j = insightweb_rec_decay_judge( (int) ( $before['clicks'] ?? 0 ), (int) ( $after['clicks'] ?? 0 ), (int) ( $before['site'] ?? 0 ), (int) ( $after['site'] ?? 0 ) );
+		return 'helped' === $j['result'] ? 'helped' : 'same';
+	}
 	if ( 'duplicate' === $type ) {
 		return (int) ( $after['addresses'] ?? 2 ) <= 1 ? 'helped' : 'same';
 	}
@@ -821,6 +826,14 @@ function insightweb_rec_window_sums( string $metric, array $win, string $where =
  */
 function insightweb_rec_check_inputs( string $type, string $target, array $wins, int $done_at = 0 ): array {
 	$out = array( 'target' => array(), 'control' => array(), 'opts' => array() );
+	if ( 'decay' === $type ) {
+		// Plan B9: the page's clicks (page_key) against the whole site's, the page included, in each window.
+		foreach ( array( 'before', 'after' ) as $side ) {
+			$out['target'][ $side ]  = insightweb_rec_window_sums( 'p', $wins[ $side ], ' AND page_key = %s', array( md5( $target ) ) );
+			$out['control'][ $side ] = insightweb_rec_window_sums( 'p', $wins[ $side ] );
+		}
+		return $out;
+	}
 	if ( 'low-ctr' === $type || 'striking' === $type ) {
 		$metric = 'low-ctr' === $type ? 'p' : 'q';
 		$where  = 'low-ctr' === $type ? ' AND page_key = %s' : ' AND txt = %s';
