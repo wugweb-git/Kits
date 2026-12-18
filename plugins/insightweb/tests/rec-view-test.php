@@ -418,6 +418,49 @@ rv_chk( $num === $gsc['impact_text'] && false === strpos( $gsc['impact_text'], '
 rv_chk( $num === $gst['impact_text'], 'F33: a striking figure from the fallback table is not changed (only content gaps are labelled)' );
 rv_chk( false !== strpos( $gfb['baseline_text'], 'Fallback estimate (benchmark' ) && false === strpos( $gsc['baseline_text'], 'benchmark' ), 'F33: the evidence line for a gap says it is a benchmark estimate; a site-curve gap does not' );
 rv_chk( 1200.0 === $gfb['impact'] && 1200.0 === $gsc['impact'] && 1200.0 === $gst['impact'], 'F33: the stored impact number is unchanged' );
+/* ---------- Phase 2, commit 1: the three places, one group at a time, 50 a page ---------- */
+$pg_rows = array();
+for ( $i = 1; $i <= 2; $i++ ) {
+	$pg_rows[] = rv_row( 'c' . str_pad( dechex( $i ), 11, '0', STR_PAD_LEFT ), 'crawler-access', '/crawl' . $i . '/', 'fix_first', array(), array( 'fix_tier' => 1 ) );
+}
+for ( $i = 1; $i <= 3; $i++ ) {
+	$pg_rows[] = rv_row( 'd' . str_pad( dechex( $i ), 11, '0', STR_PAD_LEFT ), 'clarity-flag', '/clar' . $i . '/', 'fix_first', array(), array( 'fix_tier' => 2, 'severity' => 'medium' ) );
+}
+$pg_rows[] = rv_row( 'e00000000001', 'duplicate', '/dup/', 'fix_first', array(), array( 'fix_tier' => 3, 'confirmed' => true, 'group_size' => 3 ) );
+for ( $i = 1; $i <= 120; $i++ ) {
+	$pg_rows[] = rv_row( 'f' . str_pad( dechex( $i ), 11, '0', STR_PAD_LEFT ), 'low-ctr', '/low' . $i . '/', 'ranked', array(), array( 'impr' => 1000 - $i ) );
+}
+for ( $i = 1; $i <= 4; $i++ ) {
+	$pg_rows[] = rv_row( '1' . str_pad( dechex( $i ), 11, '0', STR_PAD_LEFT ), 'gap', 'gap ' . $i, 'ranked', array(), array( 'impr' => 10 ) );
+}
+for ( $i = 1; $i <= 3; $i++ ) {
+	$pg_rows[] = rv_row( '2' . str_pad( dechex( $i ), 11, '0', STR_PAD_LEFT ), 'not-indexed', '/ni' . $i . '/', 'investigate', array(), array( 'impr' => 5 ) );
+}
+$pg_views = insightweb_rec_view_groups( insightweb_rec_view_open_rows( $pg_rows ) );
+$pg       = insightweb_rec_view_place_groups( $pg_views );
+rv_chk( array( 'crawler-access', 'page-quality', 'duplicate' ) === array_column( $pg['fix_first'], 'key' ), 'places: fix first has three groups, crawler access, page quality, duplicates, in that order' );
+rv_chk( array( 2, 3, 1 ) === array_map( fn( $g ) => count( $g['views'] ), $pg['fix_first'] ), 'places: fix first groups count 2, 3 and 1 items' );
+rv_chk( array( 'low-ctr', 'gap' ) === array_column( $pg['ranked'], 'key' ) && array( 'not-indexed' ) === array_column( $pg['investigate'], 'key' ), 'places: ranked groups by kind, investigate groups by kind' );
+rv_chk( 'Page quality' === $pg['fix_first'][1]['label'] && 'Pages few people click' === $pg['ranked'][0]['label'], 'places: each group has its plain name' );
+rv_chk( 'gap' === insightweb_rec_view_select_group( $pg['ranked'], 'gap' ) && 'low-ctr' === insightweb_rec_view_select_group( $pg['ranked'], 'nope' ) && '' === insightweb_rec_view_select_group( array(), 'x' ), 'selection: the asked group, else the first group of the place, else nothing' );
+$pp = insightweb_rec_view_page( $pg['ranked'][0]['views'], 2 );
+rv_chk( 50 === count( $pp['rows'] ) && 3 === $pp['pages'] && 51 === $pp['from'] && 100 === $pp['to'] && 120 === $pp['total'], 'paging: page 2 of 120 shows items 51 to 100, 50 a page' );
+$pp9 = insightweb_rec_view_page( $pg['ranked'][0]['views'], 9 );
+$pp0 = insightweb_rec_view_page( $pg['ranked'][0]['views'], 0 );
+rv_chk( 3 === $pp9['page'] && 101 === $pp9['from'] && 120 === $pp9['to'] && 20 === count( $pp9['rows'] ) && 1 === $pp0['page'], 'paging: a page past the end is the last page; zero is page one' );
+rv_chk( 0 === insightweb_rec_view_page( array(), 1 )['total'] && 0 === insightweb_rec_view_page( array(), 1 )['from'], 'paging: an empty group has no items and no range' );
+rv_chk( 'Last run: 18 Dec 2026, 06:55. 129 items.' === insightweb_rec_view_last_run_line( '18 Dec 2026, 06:55', 129 ) && false === strpos( insightweb_rec_view_last_run_line( '18 Dec 2026, 06:55', 129 ), 'rule set' ), 'status: the last run line has the date and the items, and no rule set' );
+rv_chk( 'Last run: 18 Dec 2026, 06:55. 1 item.' === insightweb_rec_view_last_run_line( '18 Dec 2026, 06:55', 1 ), 'status: one item is singular' );
+rv_chk( '2 sources not judged today: Search volume, Bing crawl report. Their items stay as they were.' === insightweb_rec_view_unjudged_line( array( 'Search volume', 'Bing crawl report' ) ), 'status: two unjudged sources are named, and their items are said to stay' );
+rv_chk( '1 source not judged today: Search volume. Its items stay as they were.' === insightweb_rec_view_unjudged_line( array( 'Search volume' ) ), 'status: one unjudged source is singular' );
+rv_chk( '' === insightweb_rec_view_unjudged_line( array() ), 'status: nothing unjudged, nothing said' );
+$pl_html = insightweb_rec_render_place( 'insightweb-rec-place-ranked', 'Ranked by priority', 'Best first.', $pg['ranked'], 'gap', 1, 'Nothing ranked.', array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
+rv_chk( false !== strpos( $pl_html, '<h2 id="insightweb-rec-place-ranked-h">Ranked by priority</h2>' ), 'place: heading is an h2 that names the place' );
+rv_chk( 1 === substr_count( $pl_html, 'aria-current="true"' ) && false !== strpos( $pl_html, 'rec_group=gap' ) && false !== strpos( $pl_html, 'Content gaps' ), 'place: the group selector is links, one of them current' );
+rv_chk( false !== strpos( $pl_html, 'Showing 1 to 4 of 4 in Content gaps.' ) && 0 === substr_count( $pl_html, 'rec_page=' ) , 'place: the selected group states its range; one page needs no Next or Previous' );
+$pl_html2 = insightweb_rec_render_place( 'insightweb-rec-place-ranked', 'Ranked by priority', 'Best first.', $pg['ranked'], 'low-ctr', 2, 'Nothing ranked.', array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
+rv_chk( false !== strpos( $pl_html2, 'Showing 51 to 100 of 120 in Pages few people click.' ) && false !== strpos( $pl_html2, 'rec_page=1' ) && false !== strpos( $pl_html2, 'rec_page=3' ), 'place: page 2 shows 51 to 100 of 120, with Previous and Next in the address' );
+rv_chk( false !== strpos( insightweb_rec_render_place( 'x', 'Investigate', 'i', array(), '', 1, 'Nothing to investigate.', array() ), 'Nothing to investigate.' ), 'place: an empty place says so in words' );
 
 if ( isset( $GLOBALS['iw_fail'] ) ) {
 	$GLOBALS['iw_fail'] += $rv_fail;

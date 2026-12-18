@@ -393,6 +393,51 @@ function insightweb_rec_render_list( array $views, array $ctx ): string {
 	return $out;
 }
 
+/** The address of this screen with these arguments added. The view is open unless the arguments say otherwise. */
+function insightweb_rec_url( array $args = array() ): string {
+	return add_query_arg( $args + array( 'view' => 'open' ), insightweb_si_url( 'recommendations' ) );
+}
+
+/**
+ * One place of the open view: its heading and intro, a group selector (links, so it works with scripts off), the
+ * selected group's page of at most INSIGHTWEB_REC_VIEW_MAX items, and Previous and Next when there is more than one page.
+ * The group and page come from the address (rec_group, rec_page). A group that is not in this place is not selected here.
+ *
+ * @param array[] $groups Groups of this place (insightweb_rec_view_place_groups()).
+ * @param string  $key    The group the address asks for, or ''.
+ * @param int     $page   The page the address asks for, for the selected group only.
+ * @param string  $empty  What the place says when it has nothing.
+ * @param array   $ctx    See insightweb_rec_render_item().
+ */
+function insightweb_rec_render_place( string $id, string $title, string $intro, array $groups, string $key, int $page, string $empty, array $ctx ): string {
+	$out = '<section class="insightweb-rec-place" id="' . esc_attr( $id ) . '" aria-labelledby="' . esc_attr( $id ) . '-h"><h2 id="' . esc_attr( $id ) . '-h">' . esc_html( $title ) . '</h2>';
+	$out .= '<p class="description">' . esc_html( $intro ) . '</p>';
+	if ( ! $groups ) {
+		return $out . '<p>' . esc_html( $empty ) . '</p></section>';
+	}
+	$sel    = insightweb_rec_view_select_group( $groups, $key );
+	$chosen = $groups[0];
+	$out   .= '<nav class="insightweb-rec__groups" aria-label="' . esc_attr( sprintf( /* translators: %s: name of a place. */ __( 'Kinds in %s', 'insightweb' ), $title ) ) . '"><ul>';
+	foreach ( $groups as $g ) {
+		$is = (string) $g['key'] === $sel;
+		if ( $is ) {
+			$chosen = $g;
+		}
+		$out .= '<li><a href="' . esc_url( insightweb_rec_url( array( 'rec_group' => (string) $g['key'] ) ) ) . '"' . ( $is ? ' aria-current="true"' : '' ) . '>' . esc_html( (string) $g['label'] ) . ' <span class="insightweb-rec__count">' . esc_html( number_format_i18n( count( $g['views'] ) ) ) . '</span></a></li>';
+	}
+	$out .= '</ul></nav>';
+	$pg   = insightweb_rec_view_page( (array) $chosen['views'], $sel === $key ? $page : 1 );
+	$out .= insightweb_rec_render_list( $pg['rows'], $ctx );
+	$out .= '<div class="insightweb-rec__pager"><p class="description">' . esc_html( sprintf( /* translators: 1: first item shown, 2: last item shown, 3: items in the kind, 4: the kind. */ __( 'Showing %1$s to %2$s of %3$s in %4$s.', 'insightweb' ), number_format_i18n( $pg['from'] ), number_format_i18n( $pg['to'] ), number_format_i18n( $pg['total'] ), (string) $chosen['label'] ) ) . '</p>';
+	if ( $pg['pages'] > 1 ) {
+		$base = array( 'rec_group' => (string) $chosen['key'] );
+		$prev = $pg['page'] > 1 ? '<a href="' . esc_url( insightweb_rec_url( $base + array( 'rec_page' => $pg['page'] - 1 ) ) ) . '">' . esc_html__( 'Previous', 'insightweb' ) . '</a>' : '<span aria-disabled="true">' . esc_html__( 'Previous', 'insightweb' ) . '</span>';
+		$next = $pg['page'] < $pg['pages'] ? '<a href="' . esc_url( insightweb_rec_url( $base + array( 'rec_page' => $pg['page'] + 1 ) ) ) . '">' . esc_html__( 'Next', 'insightweb' ) . '</a>' : '<span aria-disabled="true">' . esc_html__( 'Next', 'insightweb' ) . '</span>';
+		$out .= '<p class="insightweb-rec__pagelinks">' . $prev . ' ' . $next . '</p>';
+	}
+	return $out . '</div></section>';
+}
+
 /** The empty state before the first run, and under it today's list worked out on the fly, marked as a preview. */
 function insightweb_rec_render_no_run( int $limit ): string {
 	$out  = insightweb_state( 'empty', __( 'No run is stored yet', 'insightweb' ), __( 'The first run happens with the next daily job. To start one by hand, run: wp insightweb rec-run', 'insightweb' ) );
@@ -458,6 +503,8 @@ function insightweb_page_recommendations(): void {
 	$msg     = isset( $_GET['rec_msg'] ) ? sanitize_key( wp_unslash( $_GET['rec_msg'] ) ) : '';
 	$focus   = isset( $_GET['rec'] ) ? preg_replace( '/[^a-f0-9]/', '', sanitize_text_field( wp_unslash( $_GET['rec'] ) ) ) : '';
 	$history = isset( $_GET['history'] ) ? preg_replace( '/[^a-f0-9]/', '', sanitize_text_field( wp_unslash( $_GET['history'] ) ) ) : '';
+	$group   = isset( $_GET['rec_group'] ) ? sanitize_key( wp_unslash( $_GET['rec_group'] ) ) : '';
+	$page    = isset( $_GET['rec_page'] ) ? absint( wp_unslash( $_GET['rec_page'] ) ) : 1;
 	// phpcs:enable
 	$views = insightweb_rec_view_states();
 	$view  = ( isset( $views[ $view ] ) || 'indexing' === $view ) ? $view : 'open';
@@ -485,18 +532,21 @@ function insightweb_page_recommendations(): void {
 		echo '<p class="description">' . esc_html( insightweb_rec_view_failed_line( $why, wp_date( get_option( 'date_format' ), insightweb_rec_unix( (string) $latest['ran_at'] ) ), wp_date( get_option( 'date_format' ), insightweb_rec_unix( (string) $data['run']['ran_at'] ) ) ) ) . '</p>';
 	}
 
-	// The last run and the track record.
+	// The last run, the track record, and the sources the run could not judge.
 	if ( $data['run'] ) {
-		/* translators: 1: date and time of the run, 2: rule set version, 3: number of items. */
-		$line = sprintf( __( 'Last run: %1$s, rule set %2$d, %3$d items.', 'insightweb' ), wp_date( get_option( 'date_format' ) . ' H:i', insightweb_rec_unix( (string) $data['run']['ran_at'] ) ), (int) $data['run']['rule_version'], (int) $data['run']['items'] );
+		$line = insightweb_rec_view_last_run_line( wp_date( 'j M Y, H:i', insightweb_rec_unix( (string) $data['run']['ran_at'] ) ), (int) $data['run']['items'] );
 		$rec  = insightweb_rec_view_record( $log );
 		if ( array_sum( $rec ) ) {
 			/* translators: 1: checked count, 2: helped, 3: no change, 4: worse. */
 			$line .= ' ' . sprintf( __( 'Track record: of %1$d checked, %2$d helped, %3$d no change, %4$d worse, each compared with the figures when it was marked done.', 'insightweb' ), array_sum( $rec ), $rec['helped'], $rec['same'], $rec['worse'] );
 		}
 		echo '<p class="description">' . esc_html( $line ) . '</p>';
-		// A partial run, or a run the per-rule quota cut: say which rules were not judged and what is not shown.
 		$rules = insightweb_rec_view_run_rules( insightweb_rec_attempt_rules( (string) ( $data['run']['attempt_id'] ?? '' ) ), insightweb_rec_registry(), insightweb_rec_type_labels() );
+		$unjudged = insightweb_rec_view_unjudged_line( (array) $rules['sources'] );
+		if ( '' !== $unjudged ) {
+			echo '<p class="insightweb-rec__status">' . esc_html( $unjudged ) . ' <a href="' . esc_url( add_query_arg( 'section', 'connections', insightweb_si_url( 'settings' ) ) ) . '">' . esc_html__( 'Test connection', 'insightweb' ) . '</a></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
+		// A partial run, or a run the per-rule quota cut: say which rules were not judged and what is not shown.
 		if ( $rules['not_judged'] || $rules['cut'] ) {
 			echo '<ul class="description">';
 			foreach ( array_merge( $rules['not_judged'], $rules['cut'] ) as $rule_line ) {
@@ -504,16 +554,18 @@ function insightweb_page_recommendations(): void {
 			}
 			echo '</ul>';
 		}
+		// The rule set is for support, not for the owner's decision: it is kept here, out of the status line.
+		echo '<details class="insightweb-rec__run"><summary>' . esc_html__( 'Run details', 'insightweb' ) . '</summary><p>' . esc_html( sprintf( /* translators: %d: rule set version. */ __( 'Rule set %d.', 'insightweb' ), (int) $data['run']['rule_version'] ) ) . '</p></details>';
 	}
 
-	// Views, the WordPress way.
+	// The views, as pills: links with counts, the current one marked.
 	$counts = insightweb_rec_view_counts( $data['rows'] );
 	$links  = array();
 	foreach ( $views as $k => $state ) {
-		$links[] = '<li><a href="' . esc_url( add_query_arg( 'view', $k, insightweb_si_url( 'recommendations' ) ) ) . '"' . ( $k === $view ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( insightweb_rec_view_state_label( $k ) ) . ' <span class="count">(' . (int) $counts[ $k ] . ')</span></a></li>';
+		$links[] = '<li><a class="insightweb-rec__pill" href="' . esc_url( add_query_arg( 'view', $k, insightweb_si_url( 'recommendations' ) ) ) . '"' . ( $k === $view ? ' aria-current="page"' : '' ) . '>' . esc_html( insightweb_rec_view_state_label( $k ) ) . ' <span class="insightweb-rec__count">' . esc_html( number_format_i18n( (int) $counts[ $k ] ) ) . '</span></a></li>';
 	}
-	$links[] = '<li><a href="' . esc_url( add_query_arg( 'view', 'indexing', insightweb_si_url( 'recommendations' ) ) ) . '"' . ( 'indexing' === $view ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html__( 'Indexing', 'insightweb' ) . '</a></li>';
-	echo '<ul class="subsubsub">' . implode( '', $links ) . '</ul><br class="clear">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$links[] = '<li><a class="insightweb-rec__pill insightweb-rec__pill--apart" href="' . esc_url( add_query_arg( 'view', 'indexing', insightweb_si_url( 'recommendations' ) ) ) . '"' . ( 'indexing' === $view ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'Indexing', 'insightweb' ) . '</a></li>';
+	echo '<nav class="insightweb-rec__pills" aria-label="' . esc_attr__( 'Recommendation views', 'insightweb' ) . '"><ul>' . implode( '', $links ) . '</ul></nav>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
 	// The ids offered when a dependency or a bundle is added: the open and deferred issues, once for the whole page.
 	echo '<datalist id="insightweb-rec-ids">';
@@ -533,30 +585,15 @@ function insightweb_page_recommendations(): void {
 			echo insightweb_rec_render_no_run( INSIGHTWEB_REC_VIEW_MAX ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			return;
 		}
-		$places = insightweb_rec_view_places( insightweb_rec_view_groups( insightweb_rec_view_open_rows( $data['rows'] ) ) );
-		if ( ! array_filter( $places ) ) {
+		$pg = insightweb_rec_view_place_groups( insightweb_rec_view_groups( insightweb_rec_view_open_rows( $data['rows'] ) ) );
+		if ( ! array_filter( $pg ) ) {
 			echo insightweb_state( 'empty', __( 'Nothing to recommend', 'insightweb' ), __( 'The last run found nothing that is still open.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			return;
 		}
 		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- every list is escaped where it is built.
-		echo '<section class="insightweb-rec-place"><h3>' . esc_html__( 'Fix first', 'insightweb' ) . '</h3><p class="description">' . esc_html__( 'Problems that stop a page from being found or read. They are not ranked against the list below: fix them before it.', 'insightweb' ) . '</p>';
-		if ( ! $places['tier1'] && ! $places['quality'] && ! $places['duplicates'] ) {
-			echo '<p>' . esc_html__( 'Nothing to fix first.', 'insightweb' ) . '</p>';
-		}
-		if ( $places['tier1'] ) {
-			echo insightweb_rec_render_list( $places['tier1'], $ctx );
-		}
-		if ( $places['quality'] || $places['duplicates'] ) {
-			echo '<div class="insightweb-rec-cols"><div><h4>' . esc_html__( 'Page quality', 'insightweb' ) . '</h4>' . ( $places['quality'] ? insightweb_rec_render_list( $places['quality'], $ctx ) : '<p>' . esc_html__( 'None.', 'insightweb' ) . '</p>' ) . '</div>';
-			echo '<div><h4>' . esc_html__( 'Duplicates', 'insightweb' ) . '</h4>' . ( $places['duplicates'] ? insightweb_rec_render_list( $places['duplicates'], $ctx ) : '<p>' . esc_html__( 'None.', 'insightweb' ) . '</p>' ) . '</div></div>';
-		}
-		echo '</section>';
-		echo '<section class="insightweb-rec-place"><h3>' . esc_html__( 'Ranked by priority', 'insightweb' ) . '</h3><p class="description">' . esc_html__( 'Best first: the extra clicks expected in 28 days, weighed by how sure the figures are.', 'insightweb' ) . '</p>';
-		echo $places['ranked'] ? insightweb_rec_render_list( $places['ranked'], $ctx ) : '<p>' . esc_html__( 'Nothing ranked.', 'insightweb' ) . '</p>';
-		echo '</section>';
-		echo '<section class="insightweb-rec-place"><h3>' . esc_html__( 'Investigate', 'insightweb' ) . '</h3><p class="description">' . esc_html__( 'Not ranked: an input needed to work out the impact is missing, or a signal challenges the trigger. Each names what is missing.', 'insightweb' ) . '</p>';
-		echo $places['investigate'] ? insightweb_rec_render_list( $places['investigate'], $ctx ) : '<p>' . esc_html__( 'Nothing to investigate.', 'insightweb' ) . '</p>';
-		echo '</section>';
+		echo insightweb_rec_render_place( 'insightweb-rec-place-fix', __( 'Fix first', 'insightweb' ), __( 'Problems that stop a page from being found or read. They are not ranked against the list below: fix them before it.', 'insightweb' ), $pg['fix_first'], $group, $page, __( 'Nothing to fix first.', 'insightweb' ), $ctx );
+		echo insightweb_rec_render_place( 'insightweb-rec-place-ranked', __( 'Ranked by priority', 'insightweb' ), __( 'Best first: the extra clicks expected in 28 days, weighed by how sure the figures are.', 'insightweb' ), $pg['ranked'], $group, $page, __( 'Nothing ranked.', 'insightweb' ), $ctx );
+		echo insightweb_rec_render_place( 'insightweb-rec-place-investigate', __( 'Investigate', 'insightweb' ), __( 'Not ranked: an input needed to work out the impact is missing, or a signal challenges the trigger. Each names what is missing.', 'insightweb' ), $pg['investigate'], $group, $page, __( 'Nothing to investigate.', 'insightweb' ), $ctx );
 		// phpcs:enable
 		return;
 	}

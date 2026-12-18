@@ -21,8 +21,8 @@ function t( bool $ok, string $name ): void {
 
 t( false === strpos( $src, "implode( ' | ', \$links )" ), 'view links: no separator text between the links' );
 t( false !== strpos( $src, "implode( '', \$links )" ), 'view links: the links are joined with nothing (the pills carry the spacing)' );
-t( false !== strpos( $src, "( \$k === \$view ? ' class=\"current\" aria-current=\"page\"' : '' )" ), 'view links: the open view keeps aria-current' );
-t( false !== strpos( $src, "( 'indexing' === \$view ? ' class=\"current\" aria-current=\"page\"' : '' )" ), 'view links: the Indexing link keeps aria-current' );
+t( false !== strpos( $src, "( \$k === \$view ? ' aria-current=\"page\"' : '' )" ), 'view links: the open view keeps aria-current' );
+t( false !== strpos( $src, "( 'indexing' === \$view ? ' aria-current=\"page\"' : '' )" ), 'view links: the Indexing link keeps aria-current' );
 t( false !== strpos( $src, "add_query_arg( 'view', \$k, insightweb_si_url( 'recommendations' ) )" ) && false !== strpos( $src, "add_query_arg( 'view', 'indexing', insightweb_si_url( 'recommendations' ) )" ), 'view links: the addresses are unchanged' );
 
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
