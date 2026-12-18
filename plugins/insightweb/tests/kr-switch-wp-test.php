@@ -396,6 +396,54 @@ foreach ( array( 'desc', 'asc' ) as $dir ) {
 }
 unset( $_GET['orderby'], $_GET['order'] );
 
+// 5. Keyword Rank G9: the default order is cohort, then score (KR-C1 first, unscored last); an explicit Score sort is plain score
+// across every cohort; the cohort cell reads as the spec's name, the code only in a data attribute.
+$def_rows = function () use ( $wpdb ) {
+	$_GET = array();
+	$_REQUEST = $_GET;
+	$tt = new InsightWeb_SI_Keywords_Table();
+	$wpdb->last_error = '';
+	$tt->prepare_items();
+	return array( (array) $tt->items, (string) $wpdb->last_error );
+};
+list( $items, $err ) = $def_rows();
+$coh = array_map( fn( $i ) => (string) ( $i->iw_kr_cohort ?? '' ), $items );
+$cohorts = array_values( array_filter( $coh, fn( $c ) => '' !== $c ) );
+$ok( '' === $err && count( $cohorts ) > 1 && $cohorts === array_values( array_merge( array_filter( $cohorts, fn( $c ) => 'KR-C1' === $c ), array_filter( $cohorts, fn( $c ) => 'KR-C2' === $c ), array_filter( $cohorts, fn( $c ) => 'KR-C3' === $c ), array_filter( $cohorts, fn( $c ) => 'KR-C4' === $c ), array_filter( $cohorts, fn( $c ) => 'KR-C5' === $c ) ) ), 'G9 default order: the cohorts run KR-C1 to KR-C5 down the table (no error)' );
+$last_scored = array_keys( $coh, '', true );
+$ok( empty( $last_scored ) || min( $last_scored ) > max( array_keys( array_filter( $coh, fn( $c ) => '' !== $c ) ) ), 'G9 default order: a row with no cohort (not yet, or not enough data) sits after every cohorted row' );
+
+$_GET = array( 'orderby' => 'score', 'order' => 'desc' );
+$_REQUEST = $_GET;
+$tt = new InsightWeb_SI_Keywords_Table();
+$wpdb->last_error = '';
+$tt->prepare_items();
+$scores = array();
+foreach ( (array) $tt->items as $i ) {
+	if ( '' !== (string) ( $i->iw_kr_status ?? '' ) && 'scored' === $i->iw_kr_status ) {
+		$scores[] = (int) $i->iw_score;
+	}
+}
+$want = $scores;
+rsort( $want );
+$ok( '' === (string) $wpdb->last_error && count( $scores ) > 1 && $scores === $want, 'G9 explicit Score sort: scored rows run by score across all cohorts, highest first' );
+$_GET = array();
+$_REQUEST = array();
+
+$cc = new ReflectionMethod( 'InsightWeb_SI_Keywords_Table', 'column_cohort' );
+$cv = new ReflectionMethod( 'InsightWeb_SI_Keywords_Table', 'column_coverage' );
+if ( PHP_VERSION_ID < 80100 ) {
+	$cc->setAccessible( true );
+	$cv->setAccessible( true );
+}
+$cell_text = $cc->invoke( $tt, (object) array( 'id' => 1, 'iw_kr_cohort' => 'KR-C3', 'iw_kr_status' => 'scored' ) );
+$visible   = preg_replace( '/\sdata-cohort="[^"]*"/', '', $cell_text );
+$ok( false !== strpos( $cell_text, 'data-cohort="KR-C3"' ) && 'Striking distance' === wp_strip_all_tags( $visible ) && false === strpos( wp_strip_all_tags( $visible ), 'KR-C' ), 'G9 cohort cell: reads "Striking distance"; the code KR-C3 is only in the data attribute' );
+$ok( 'Not yet' === wp_strip_all_tags( $cc->invoke( $tt, (object) array( 'id' => 2, 'iw_kr_cohort' => null, 'iw_kr_status' => null ) ) ), 'G9 cohort cell: a row the model has not run for says "Not yet"' );
+$ok( 'Not yet' === wp_strip_all_tags( $cv->invoke( $tt, (object) array( 'id' => 3, 'iw_kr_coverage' => null, 'iw_kr_status' => 'not_enough_data' ) ) ), 'G9 coverage cell: a figure not known yet reads "Not yet" (DECISIONS 3b), not 0 and not a second phrase' );
+$cov_html = $cv->invoke( $tt, (object) array( 'id' => 4, 'iw_kr_coverage' => 100.0, 'iw_kr_status' => 'scored', 'iw_kr_cohort' => 'KR-C5' ) );
+$ok( false !== strpos( $cov_html, 'title="Share of the weight') && false !== strpos( wp_strip_all_tags( $cov_html ), '100%' ), 'G9 coverage cell: the number is unchanged (100%) and carries a hint on the applicable signals' );
+
 $wipe();
 echo $fail ? "$fail failed\n" : "all ok\n";
 exit( $fail ? 1 : 0 );

@@ -72,7 +72,7 @@ delete_option( 'insightweb_installing' );
 
 // Upgrade.
 insightweb_si_install();
-$ok( '9' === (string) get_option( INSIGHTWEB_SI_DB_OPTION ), 'the upgrade records version 9' );
+$ok( '10' === (string) get_option( INSIGHTWEB_SI_DB_OPTION ), 'the upgrade records version 10' );
 $c = $cols();
 $ok( array() === array_diff( $new, array_keys( $c ) ), 'every kr_ column was added' );
 $after = $wpdb->get_results( "SELECT " . implode( ', ', array_keys( $snap[0] ) ) . " FROM {$t} ORDER BY kw_id", ARRAY_A );
@@ -90,7 +90,7 @@ update_option( INSIGHTWEB_SI_DB_OPTION, '8', true );
 delete_option( 'insightweb_installing' );
 $n1 = count( $cols() );
 insightweb_si_install();
-$ok( '9' === (string) get_option( INSIGHTWEB_SI_DB_OPTION ) && $n1 === count( $cols() ), 'a second upgrade run changes nothing and records 9 again' );
+$ok( '10' === (string) get_option( INSIGHTWEB_SI_DB_OPTION ) && $n1 === count( $cols() ), 'a second upgrade run changes nothing and records 10 again' );
 $ok( $wpdb->get_results( "SELECT " . implode( ', ', array_keys( $snap[0] ) ) . " FROM {$t} ORDER BY kw_id", ARRAY_A ) === $snap, 'the rows are still identical after the second run' );
 $ok( '' === (string) $wpdb->last_error, 'no database error: ' . $wpdb->last_error );
 

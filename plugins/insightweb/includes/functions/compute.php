@@ -590,6 +590,11 @@ function insightweb_si_compute(): array {
 	}
 	// The model's run-wide inputs (Keyword Rank): which sources worked this run, and the site's click-rate curve.
 	$kr_avail = insightweb_si_kr_availability_now();
+	// The drop-out record of each keyword (F1), read before the rows are replaced.
+	$kr_prev  = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT kw_id, kr_prev_cohort, kr_prev_pos, kr_prev_at FROM %i', insightweb_si_table( 'scores' ) ), ARRAY_A ) as $pr ) {
+		$kr_prev[ (int) $pr['kw_id'] ] = array( 'cohort' => $pr['kr_prev_cohort'], 'pos' => $pr['kr_prev_pos'], 'at' => $pr['kr_prev_at'] );
+	}
 	$kr_curve = insightweb_si_ctr_curve();
 	$growth = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT kw_id, MAX(growth) g FROM %i WHERE kw_id > 0 GROUP BY kw_id', insightweb_si_table( 'rising' ) ) ) as $g ) {
@@ -698,6 +703,7 @@ function insightweb_si_compute(): array {
 		// the stored position, which the model reads as Opportunity Missing (the owner's rule for a failed position source).
 		$kr_sc_pos = null !== ( $now28[ $id ]->p ?? null ) && 'not_connected' !== ( $kr_avail['gsc'] ?? 'not_connected' ) ? (float) $now28[ $id ]->p : null;
 		if ( $store ) {
+			$kr_pos = null !== $kr_sc_pos ? $kr_sc_pos : ( $lv && null !== $lv->value ? (float) $lv->value : null ); // the position the model uses (Search Console only while connected), before the one-decimal rounding
 			$srow = insightweb_si_score_row(
 				array(
 					'impr'     => $impr,
@@ -715,6 +721,8 @@ function insightweb_si_compute(): array {
 						'avail'    => $kr_avail,
 						'ctx'      => array(
 							'input_from'    => $s28,
+							'pos'           => $kr_pos,
+							'prev'          => $kr_prev[ $id ] ?? null,
 							'input_to'      => $e28,
 							'volume_source'   => isset( $vol[ $id ] ) ? $vol[ $id ]['source'] : null,
 							'volume_excluded' => $vol_excluded[ $id ] ?? array(),

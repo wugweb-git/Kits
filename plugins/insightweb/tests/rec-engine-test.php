@@ -714,7 +714,7 @@ $with     = insightweb_rec_build( array(), array(), array( 'query_pages' => $qp_
 $rc       = array_values( array_filter( $with, fn( $it ) => 'real-conflict' === ( $it['type'] ?? '' ) ) );
 re_chk( 1 === count( $rc ), 'real conflicts: a split query gives one real-conflict item' );
 re_chk( ! empty( $rc ) && 'ranked' === $rc[0]['place'] && 30.0 === (float) $rc[0]['impact'] && 'REC-C3' === $rc[0]['cohort'], 'real conflicts: ranked, impact is the clicks outside the leader (30), cohort REC-C3' );
-re_chk( ! empty( $rc ) && 3 === (int) $rc[0]['rule_set'] && 'real-conflict' === $rc[0]['rule_id'], 'real conflicts: the item carries rule set 3 (G2 raised it) and its rule id' );
+re_chk( ! empty( $rc ) && 4 === (int) $rc[0]['rule_set'] && 'real-conflict' === $rc[0]['rule_id'], 'real conflicts: the item carries rule set 4 (G7 raised it) and its rule id' );
 $without  = insightweb_rec_build( array(), array(), array( 'source_states' => $gsc_ok ) );
 re_chk( 0 === count( array_filter( $without, fn( $it ) => 'real-conflict' === ( $it['type'] ?? '' ) ) ), 'real conflicts: no query rows, no item' );
 $no_gsc   = insightweb_rec_build( array(), array(), array( 'query_pages' => $qp_feed, 'source_states' => array( 'gsc' => 'switched_off' ) ) );

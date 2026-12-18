@@ -131,11 +131,11 @@ iq_chk( array( 'c' ) === array_column( $q['intended'], 'id' ), 'queue: intended 
 iq_chk( ! in_array( 'c', $ids, true ), 'queue: intended never in the queue' );
 iq_chk( isset( $q['queue'][0]['value'] ) && 315.0 === $q['queue'][0]['value'], 'queue: each entry carries its value' );
 
-// 6. The live rule output matches the recorded bytes (the expected values follow rule set 3; G2 raised it from 2, and the only byte change is the rule_set number).
+// 6. The live rule output matches the recorded bytes (the expected values follow rule set 4; G2 raised it from 2 and G7 from 3, and each time the only byte change is the rule_set number).
 $g1 = array( 'section' => 'news', 'class' => 'google_choice', 'members' => array( '/news/a/', '/news/b/', '/news/a/', '/news/c/' ), 'reasons' => array( 'Crawled - currently not indexed' => 3, 'Discovered - currently not indexed' => 1 ), 'impr' => 120, 'impr_known' => 3 );
 $g2 = array( 'section' => 'home', 'class' => 'intended', 'members' => array( '/' ), 'reasons' => array(), 'impr' => null, 'impr_known' => 0 );
-iq_chk( '15fc4792dd51f9b14ebcc7264cbdb34d' === md5( serialize( insightweb_rec_not_indexed_group( 'news|google_choice', $g1 ) ) ), 'rule output: a google_choice group is byte-identical to before' );
-iq_chk( '6ac4d837225eca6ea96d57dbeed2e43b' === md5( serialize( insightweb_rec_not_indexed_group( 'home|intended', $g2 ) ) ), 'rule output: an intended group is byte-identical to before' );
+iq_chk( '737aac568d46083e1e5bd55ef04e57fd' === md5( serialize( insightweb_rec_not_indexed_group( 'news|google_choice', $g1 ) ) ), 'rule output: a google_choice group is byte-identical to before' );
+iq_chk( '99f69b954be918788a1f8bde98920e81' === md5( serialize( insightweb_rec_not_indexed_group( 'home|intended', $g2 ) ) ), 'rule output: an intended group is byte-identical to before' );
 
 echo $GLOBALS['iq_fail'] ? "\n{$GLOBALS['iq_fail']} FAILED\n" : "\nAll passed\n";
 exit( $GLOBALS['iq_fail'] ? 1 : 0 );

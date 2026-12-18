@@ -146,8 +146,9 @@ function insightweb_si_score( array $s ): array {
 }
 
 /**
- * The score at or above which a keyword is worth acting on (write a page, push to sourcing). The Settings threshold can
- * override it.
+ * The floor: the score at or above which a keyword is worth acting on (write a page, push to sourcing). It is the code
+ * constant INSIGHTWEB_SI_SCORE_FLOOR (55, provisional until the owner approves it: Keyword Rank F9). There is no Settings
+ * control. The rule compares the unrounded score with it (Keyword Rank F3).
  *
  * @return int
  */
@@ -165,6 +166,8 @@ function insightweb_si_score_floor(): int {
  * - secondary    — has demand and a page, but already ranks top-3 or the term is a minor variant: add as a secondary keyphrase.
  * - sourcing:TYPE — the keyword's topic maps to a sourcing content type (news / library / campaign) in SourceWeb's list.
  * - exclude      — carries the Exclude role, or is off-topic with no demand (never an eligible keyword, nor one with no valid score).
+ * A brand term (the Brand role, Keyword Rank F8) gets none of the above: an empty list, the neutral "nothing to recommend" value.
+ * The owner's Exclude role still wins.
  *
  * @param array{score?: int, eligible?: bool|null, ned?: bool, pos?: float|null, has_page?: bool, impr?: int, roles?: int, topic?: string, is_minor?: bool} $kw Keyword facts.
  * @param array<string, string>                                                                                           $sourcing_types topic (lower-case) => 'news'|'library'|'campaign', read from SourceWeb (empty when SourceWeb is absent).
@@ -187,6 +190,10 @@ function insightweb_si_recommended_use( array $kw, array $sourcing_types = array
 
 	if ( $roles & $exclude ) {
 		return array( 'exclude' ); // The owner marked it off-topic; nothing else applies.
+	}
+	$brand = defined( 'INSIGHTWEB_SI_ROLE_BRAND' ) ? (int) INSIGHTWEB_SI_ROLE_BRAND : 8;
+	if ( $roles & $brand ) {
+		return array(); // Keyword Rank F8: a brand term is not a generic opportunity (no write, focus, secondary, sourcing or exclude). Nothing to recommend.
 	}
 
 	$winnable = null !== $pos && $pos > 3 && $pos <= 20;

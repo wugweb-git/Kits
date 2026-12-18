@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** The kr_* columns of the scores table, in table order. */
 function insightweb_si_kr_store_keys(): array {
-	return array( 'kr_cohort', 'kr_status', 'kr_coverage', 'kr_state_d', 'kr_state_o', 'kr_state_m', 'kr_state_e', 'kr_num', 'kr_den', 'kr_input_from', 'kr_input_to', 'kr_volume_src', 'kr_reject', 'kr_at' );
+	return array( 'kr_cohort', 'kr_status', 'kr_coverage', 'kr_state_d', 'kr_state_o', 'kr_state_m', 'kr_state_e', 'kr_num', 'kr_den', 'kr_input_from', 'kr_input_to', 'kr_volume_src', 'kr_reject', 'kr_at', 'kr_prev_cohort', 'kr_prev_pos', 'kr_prev_at' );
 }
 
 /**
@@ -58,6 +58,16 @@ function insightweb_si_kr_store_columns( array $model, array $signals, array $ct
 	$volume = isset( $ctx['volume_source'] ) && is_string( $ctx['volume_source'] ) && '' !== $ctx['volume_source'] ? substr( $ctx['volume_source'], 0, 24 ) : null;
 	$at     = isset( $ctx['at'] ) && is_string( $ctx['at'] ) && '' !== $ctx['at'] ? $ctx['at'] : ( function_exists( 'insightweb_si_now' ) ? insightweb_si_now() : gmdate( 'Y-m-d H:i:s' ) );
 	$scored = 'scored' === ( $model['status'] ?? '' );
+	// Drop-out record (F1): a keyword with a position records its band, position and date. One that has moved to KR-C5 keeps
+	// the last record it had, so KR-C4 to KR-C5 can be seen. C4 and C5 are never compared as one cohort.
+	$cohort = isset( $model['cohort'] ) ? (string) $model['cohort'] : null;
+	$pos    = isset( $ctx['pos'] ) && is_numeric( $ctx['pos'] ) ? round( (float) $ctx['pos'], 1 ) : null;
+	if ( null !== $cohort && 'KR-C5' !== $cohort && null !== $pos ) {
+		$drop = array( 'kr_prev_cohort' => $cohort, 'kr_prev_pos' => $pos, 'kr_prev_at' => $at );
+	} else {
+		$last = is_array( $ctx['prev'] ?? null ) ? $ctx['prev'] : array();
+		$drop = array( 'kr_prev_cohort' => $last['cohort'] ?? null, 'kr_prev_pos' => $last['pos'] ?? null, 'kr_prev_at' => $last['at'] ?? null );
+	}
 	return array(
 		'kr_cohort'     => isset( $model['cohort'] ) ? (string) $model['cohort'] : null,
 		'kr_status'     => in_array( $model['status'] ?? null, array( 'scored', 'not_enough_data' ), true ) ? (string) $model['status'] : null,
@@ -73,7 +83,17 @@ function insightweb_si_kr_store_columns( array $model, array $signals, array $ct
 		'kr_volume_src' => $volume,
 		'kr_reject'     => $rej ? substr( implode( '; ', $rej ), 0, 191 ) : null,
 		'kr_at'         => $at,
-	);
+	) + $drop;
+}
+
+/**
+ * Whether a keyword has dropped out of KR-C4 into KR-C5 (F1): now KR-C5, and its last position band was KR-C4.
+ *
+ * @param array $row Store columns (kr_cohort, kr_prev_cohort).
+ * @return bool
+ */
+function insightweb_si_kr_dropped_out( array $row ): bool {
+	return 'KR-C5' === ( $row['kr_cohort'] ?? null ) && 'KR-C4' === ( $row['kr_prev_cohort'] ?? null );
 }
 
 /**
