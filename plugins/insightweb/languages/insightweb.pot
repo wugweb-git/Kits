@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T18:34:42+00:00\n"
+"POT-Creation-Date: 2026-12-18T18:35:45+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
@@ -5556,13 +5556,6 @@ msgstr ""
 msgid "Scored by the earlier method; the next daily update re-scores it."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:725
-#: admin/tables/class-insightweb-keywords-table.php:741
-#: includes/core/missing.php:32
-#: includes/functions/score-model.php:72
-msgid "Not yet"
-msgstr ""
-
 #: admin/tables/class-insightweb-keywords-table.php:743
 msgid "Share of the weight of the signals that apply to this cohort that has data. A Gap keyword is scored on demand and momentum only, so 100% means both have data."
 msgstr ""
@@ -6130,6 +6123,11 @@ msgstr ""
 
 #: includes/core/missing.php:30
 msgid "no rise"
+msgstr ""
+
+#: includes/core/missing.php:32
+#: includes/functions/score-model.php:72
+msgid "Not yet"
 msgstr ""
 
 #: includes/core/selfcheck.php:253

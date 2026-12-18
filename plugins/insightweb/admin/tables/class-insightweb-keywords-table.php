@@ -718,11 +718,11 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	 */
 	protected function column_cohort( $item ) {
 		if ( ! empty( $item->aggregate ) ) {
-			return '–';
+			return insightweb_missing( 'not_applicable' );
 		}
 		$cohort = (string) ( $item->iw_kr_cohort ?? '' );
 		if ( '' === $cohort ) {
-			return esc_html__( 'Not yet', 'insightweb' );
+			return insightweb_missing( 'not_yet' );
 		}
 		return '<span data-cohort="' . esc_attr( $cohort ) . '">' . esc_html( insightweb_si_kr_cohort_name( $cohort ) ) . '</span>';
 	}
@@ -735,10 +735,10 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	 */
 	protected function column_coverage( $item ) {
 		if ( ! empty( $item->aggregate ) ) {
-			return '–';
+			return insightweb_missing( 'not_applicable' );
 		}
 		if ( ! isset( $item->iw_kr_coverage ) || null === $item->iw_kr_coverage ) {
-			return esc_html__( 'Not yet', 'insightweb' );
+			return insightweb_missing( 'not_yet' );
 		}
 		$hint = __( 'Share of the weight of the signals that apply to this cohort that has data. A Gap keyword is scored on demand and momentum only, so 100% means both have data.', 'insightweb' );
 		return '<span title="' . esc_attr( $hint ) . '">' . esc_html( insightweb_si_kr_coverage_text( (float) $item->iw_kr_coverage ) ) . '</span>';
