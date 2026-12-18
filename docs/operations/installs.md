@@ -505,3 +505,14 @@ At the owner's word ("merge pr comit push deploy", then "yes" to also updating w
 | wugweb.com | `~/aw-backups/20261218-074101-wugwebcom-rankweb.tgz` (163 files) | `16ad05d6` | `ab74da7f`, 2.7.0, active, 163 files | home, login, `/blog/`, `/sitemap_index.xml` 200; home still carries title, canonical and JSON-LD; `admin_init` clean; `error_log` unchanged (795 bytes); InsightWeb and MailWeb untouched |
 
 Not checked: the screens in a browser after this copy; `RANKWEB_YIELD_TRACKERS` stays off on both sites (the Meta pixel check with the setting on is the owner's step); caches not purged.
+
+### 18 Dec 2026 (later): RankWeb from `776abf6d` on test.wugweb.com and wugweb.com (production), over SSH
+
+At the owner's word ("seo score and rankweb deploy", then "fix it" for the open SEO Score decisions and data, then for the 17 Dec bugs). CI green on `776abf6d` (main) before either copy. It adds PRs #62 (SEO Score: owner decisions S1 to S6, weights version `2026-12-18`; readers for SEO-C3, SEO-C5 and SEO-C6) and #64 (the four code bugs found 17 Dec: uninstall leftovers, Search engines and crawlers settings on Indexing, delete-data checkbox on Modules, "Image SEO" menu name). Built with `tools/build/build-dist.py --target rankweb --track commercial` (163 files, sha256 `af065d5e62ba`; every PHP file lints clean); copied with `rsync -a --delete`; checksum dry run afterwards: 0 differences on each site.
+
+| Site | Backup first | Before | After | Checks |
+| --- | --- | --- | --- | --- |
+| test.wugweb.com | `~/aw-backups/20261218-140735-testwugweb-rankweb.tgz` (163 files) | `ab74da7f` | `776abf6d`, 2.7.0, active, 163 files | home 200, login 200; home still carries title, canonical and JSON-LD; `admin_init` clean; one post's score computed read only (89, coverage 97, weights `2026-12-18`, Governance no data); `error_log` unchanged (22,989 bytes) |
+| wugweb.com | `~/aw-backups/20261218-140818-wugwebcom-rankweb.tgz` (163 files) | `ab74da7f` | `776abf6d`, 2.7.0, active, 163 files | home, login, `/blog/`, `/sitemap_index.xml` 200; home still carries title, canonical and JSON-LD; `admin_init` clean; `error_log` unchanged (795 bytes) |
+
+Not changed: no setting on either site (`RANKWEB_SEO_SCORE_SUMMARY_META` and `RANKWEB_SEO_SCORE_TAKEAWAYS_META` stay empty, so the AI summary and takeaways checks stay Missing). Not checked: the screens in a browser after this copy; stored scores are recomputed only when a post is saved; caches not purged. No GitHub release made (the update check still offers nothing past 2.5.4).
