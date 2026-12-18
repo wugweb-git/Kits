@@ -521,7 +521,8 @@
 #insightweb_dashboard table.insightweb-table tbody tr:first-child td { border-top: 0; }
 #insightweb_dashboard table.insightweb-table tbody tr:hover { background: var(--insightweb-surface-hover); }
 #insightweb_dashboard table.insightweb-table td > .insightweb-state { border: 0; padding: var(--insightweb-gap) 0; }
-#insightweb_dashboard .insightweb-table-wrap table.insightweb-table { min-width: 28rem; }
+/* A table that holds only its empty message keeps the full width of its box: the message wraps; only real rows scroll sideways. */
+#insightweb_dashboard .insightweb-table-wrap table.insightweb-table:not(:has(.insightweb-state)) { min-width: 28rem; }
 /* Narrow screens only: WordPress's fixed table layout squeezes a note column into a few px and breaks its words. Keywords and Pages keep their own fit rules. */
 @media (max-width: 782px) {
   /* "anywhere" lets a cell shrink to one character, so auto layout would split words; "break-word" keeps each word whole and lets the scroll wrapper take a word wider than the table. */
@@ -567,7 +568,7 @@
 /* List tables: check column width on phones; cells keep the middle alignment. */
 @media (max-width: 782px) { #insightweb_dashboard .wp-list-table .check-column { width: var(--insightweb-space-5); } }
 #insightweb_dashboard .wp-list-table tr.no-items td, #insightweb_dashboard .wp-list-table .column-primary { text-align: left; }
-#insightweb_dashboard .insightweb-table-wrap .wp-list-table { min-width: 44rem; }
+#insightweb_dashboard .insightweb-table-wrap .wp-list-table:not(:has(tr.no-items)) { min-width: 44rem; }
 #insightweb_dashboard .wp-list-table tbody tr, #insightweb_dashboard .wp-list-table tbody tr td { vertical-align: middle; }
 
 /* Wide tables sit in the settings form-table without WordPress stacking their cells. */
