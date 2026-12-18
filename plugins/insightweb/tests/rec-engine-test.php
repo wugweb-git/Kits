@@ -481,6 +481,24 @@ re_chk( null !== $f10_s && 'ranked' === $f10_s['place'] && array() === $f10_s['n
 re_chk( null !== $f10_n && 'investigate' === $f10_n['place'] && in_array( 'search_console', $f10_n['na'], true ), 'F10: rows only before the window: the striking term is Not available for the run (investigate, search_console missing)' );
 re_chk( $f10_nd === $f10_nev, 'F10: rows only before the window give the same items as a source that never had rows' );
 
+// F10, second reading: a flag-only source (Clarity flag, PageSpeed flag, Bing crawl) has data for the run when its last good run is on or
+// after the window's first day, even with no flag rows: nothing flagged is a measured zero. The run log keeps the last good run's time only.
+$f10_win = array( 'from' => '2026-11-22', 'to' => '2026-12-19' );
+$f10_st  = strtotime( '2026-11-22 00:00:00 UTC' );
+re_chk( insightweb_rec_good_run_in_window( $f10_st + 3600, $f10_win ), 'F10 run: a good run on the first day of the window is inside it' );
+re_chk( ! insightweb_rec_good_run_in_window( $f10_st - 1, $f10_win ), 'F10 run: a good run the second before the window is not inside it' );
+re_chk( ! insightweb_rec_good_run_in_window( 0, $f10_win ), 'F10 run: a source that never had a good run is not inside any window' );
+re_chk( insightweb_rec_good_run_in_window( strtotime( '2026-12-18 09:00:00 UTC' ), $f10_win ), 'F10 run: a good run after the window end (today) still shows the source is working' );
+
+// A run's state: a good run with no flag rows is ok (nothing to report); no good run is no_data; a failed run is failed, as today.
+$f10_good = array( 'problem' => '', 'dry_days' => 0, 'late' => false, 'installed' => true, 'connected' => true );
+re_chk( 'ok' === insightweb_rec_source_state( $f10_good + array( 'has_rows' => true ) )['state'], 'F10 state: a good run with nothing flagged is ok' );
+re_chk( 'no_data' === insightweb_rec_source_state( $f10_good + array( 'has_rows' => false ) )['state'], 'F10 state: no good run and no rows in the window is no_data' );
+re_chk( 'failed' === insightweb_rec_source_state( array( 'problem' => 'The run failed.', 'dry_days' => 0, 'late' => false, 'installed' => true, 'connected' => true, 'has_rows' => true ) )['state'], 'F10 state: a failed run is failed even when the window has data' );
+
+// The rule runs with nothing to report: Clarity ok, no flags stored, the Clarity flag rule is available and lists nothing.
+re_chk( insightweb_rec_rule_runs( 'clarity-flag', array( 'clarity' => 'ok' ) ), 'F10 rule: clarity-flag runs when Clarity is ok, even with nothing flagged' );
+
 /* ---------- 12. Freshness and ease ---------- */
 $fr = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'source_states' => array( 'gsc' => array( 'state' => 'ok', 'fresh' => false ) ) ) );
 re_chk( isset( $fr[0]['freshness']['search_console'] ) && false === $fr[0]['freshness']['search_console'], 'freshness: a late Search Console source flags every item that uses it' );

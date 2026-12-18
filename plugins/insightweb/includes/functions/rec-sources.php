@@ -153,6 +153,46 @@ function insightweb_rec_run_facts( string $key ): array {
 }
 
 /**
+ * Whether a source's last good run came on or after the first day of the run's window (F10, second reading). A flag-only
+ * source stores a row only when something is flagged, so a good run that stored none has measured a zero: it counts as data.
+ * The run log keeps only the last good run's time, so that time is what is read; a run after the window's end still counts,
+ * since it shows the source is working.
+ *
+ * @param int                             $ok     The last good run (unix time), 0 when none.
+ * @param array{from: string, to: string} $window The run window.
+ * @param DateTimeZone|null               $tz     The site's time zone; UTC when null.
+ */
+function insightweb_rec_good_run_in_window( int $ok, array $window, ?DateTimeZone $tz = null ): bool {
+	if ( $ok <= 0 ) {
+		return false;
+	}
+	$start = ( new DateTimeImmutable( $window['from'] . ' 00:00:00', $tz ?? new DateTimeZone( 'UTC' ) ) )->getTimestamp();
+	return $ok >= $start;
+}
+
+/**
+ * Whether a source has data for the run (F10): rows inside the window or, for a flag-only source, a good run inside it. With
+ * no window (score inputs) only the rows count, as before.
+ *
+ * @param string     $src       Source for insightweb_rec_has_obs().
+ * @param string     $metric    Metric for insightweb_rec_has_obs().
+ * @param string     $run_key   The run-log key of the source (clarity, psi, bing_crawl ...).
+ * @param array|null $window    Run window, or null.
+ * @param string     $date      Date column, as insightweb_rec_has_obs().
+ * @param bool       $flag_only True for a source that stores rows only when something is flagged.
+ */
+function insightweb_rec_has_data( string $src, string $metric, string $run_key, ?array $window, string $date = 'd', bool $flag_only = false ): bool {
+	if ( insightweb_rec_has_obs( $src, $metric, $window, $date ) ) {
+		return true;
+	}
+	if ( ! $flag_only || null === $window || ! function_exists( 'insightweb_si_runs' ) ) {
+		return false;
+	}
+	$ok = (int) ( insightweb_si_runs()[ $run_key ]['ok'] ?? 0 );
+	return insightweb_rec_good_run_in_window( $ok, $window, function_exists( 'wp_timezone' ) ? wp_timezone() : null );
+}
+
+/**
  * Whether the table holds at least one row of a source and metric (F10: per site and window).
  *
  * With a window (the run's, from insightweb_rec_window()), only rows dated inside it count: a source whose rows are all
@@ -260,8 +300,8 @@ function insightweb_rec_source_states( ?array $window = null ): array {
 	$bing_key = $key_set( 'INSIGHTWEB_BING_WEBMASTER_KEY' );
 	$bing_on  = function_exists( 'insightweb_si_bing_on' ) && insightweb_si_bing_on();
 	foreach ( array(
-		'bing_crawl' => array( 'bing_crawl', 'crawl-pages' ),
-		'bing_kw'    => array( 'bing_kw', 'kw-volume' ),
+		'bing_crawl' => array( 'bing_crawl', 'crawl-pages', true ),  // a clean crawl report is a measured zero
+		'bing_kw'    => array( 'bing_kw', 'kw-volume', false ),
 	) as $name => $cfg ) {
 		$out[ $name ] = insightweb_rec_source_state(
 			array_merge(
@@ -270,7 +310,7 @@ function insightweb_rec_source_states( ?array $window = null ): array {
 					'installed' => true,
 					'connected' => $bing_key,
 					'off'       => $bing_key && ! $bing_on,
-					'has_rows'  => insightweb_rec_has_obs( 'bing', $cfg[1], $window ),
+					'has_rows'  => insightweb_rec_has_data( 'bing', $cfg[1], $cfg[0], $window, 'd', $cfg[2] ),
 				)
 			)
 		);
@@ -285,7 +325,7 @@ function insightweb_rec_source_states( ?array $window = null ): array {
 				'installed' => true,
 				'connected' => $clarity_key,
 				'off'       => $clarity_key && function_exists( 'insightweb_si_clarity_on' ) && ! insightweb_si_clarity_on(),
-				'has_rows'  => insightweb_rec_has_obs( 'clarity', 'flag', $window ),
+				'has_rows'  => insightweb_rec_has_data( 'clarity', 'flag', 'clarity', $window, 'd', true ),
 			)
 		)
 	);
@@ -297,7 +337,7 @@ function insightweb_rec_source_states( ?array $window = null ): array {
 			array(
 				'installed' => true,
 				'connected' => insightweb_rec_sitekit_installed() || $key_set( 'INSIGHTWEB_PSI_KEY' ),
-				'has_rows'  => insightweb_rec_has_obs( 'psi', 'flag', $window ),
+				'has_rows'  => insightweb_rec_has_data( 'psi', 'flag', 'psi', $window, 'd', true ),
 			)
 		)
 	);

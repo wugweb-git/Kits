@@ -10,7 +10,7 @@
  * It proves: a source whose rows are all before the run's window has no data for that run; a row inside the window is
  * data; a source with no rows at all is no data, as before; a call with no window is unchanged; the window's two ends are
  * inside. URL Inspection's rows carry one fixed date (2000-01-01), so its window is the day each page was checked
- * (fetched). The item states that follow are in tests/rec-window-test.php.
+ * (fetched). The item states that follow are in tests/rec-engine-test.php.
  *
  * @package insightweb
  */
@@ -91,6 +91,45 @@ $ok( false === insightweb_rec_has_obs( 'inspect', 'index', $w, 'fetched' ), 'ins
 $ok( true === insightweb_rec_has_obs( 'inspect', 'index' ), 'inspect: with no window the check is data, as before' );
 $wpdb->update( $o, array( 'fetched' => $mid . ' 09:00:00' ), array( 'src' => 'inspect' ) );
 $ok( true === insightweb_rec_has_obs( 'inspect', 'index', $w, 'fetched' ), 'inspect: a page checked inside the window is data' );
+
+// 9. Flag-only sources (F10, second reading): a good run inside the window with no flag rows is data. The run log's last good time
+// decides it; a failed run stays failed. Option insightweb_runs is put back afterwards.
+$saved_runs = get_option( 'insightweb_runs', null );
+$run_entry  = static function ( int $ok, string $error = '' ): array {
+	return array( 'ok' => $ok, 'error' => '' === $error ? null : array( 'time' => time(), 'message' => $error ), 'info' => array( 'rows' => 5 ), 'started' => 0, 'rows_at' => $ok, );
+};
+$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE src IN (%s, %s, %s)', $o, 'clarity', 'psi', 'bing' ) );
+$runs_with = static function ( array $entries ) { update_option( 'insightweb_runs', $entries, false ); };
+
+$runs_with( array( 'clarity' => $run_entry( time() ) ) );
+$ok( true === insightweb_rec_has_data( 'clarity', 'flag', 'clarity', $w, 'd', true ), 'clarity: a good run in the window with no flag rows is data (nothing flagged is a measured zero)' );
+$runs_with( array( 'clarity' => $run_entry( strtotime( '-40 days' ) ) ) );
+$ok( false === insightweb_rec_has_data( 'clarity', 'flag', 'clarity', $w, 'd', true ), 'clarity: last good run 40 days ago, no flag rows: no data for the run' );
+$runs_with( array() );
+$ok( false === insightweb_rec_has_data( 'clarity', 'flag', 'clarity', $w, 'd', true ), 'clarity: no run ever, no flag rows: no data (as before)' );
+$runs_with( array( 'clarity' => $run_entry( time() ) ) );
+$ok( false === insightweb_rec_has_data( 'clarity', 'flag', 'clarity', null, 'd', true ), 'clarity: with no window the run does not count (score inputs unchanged)' );
+
+$runs_with( array( 'clarity' => $run_entry( time(), 'Clarity refused the token.' ) ) );
+$f_facts = insightweb_rec_run_facts( 'clarity' );
+$f_state = insightweb_rec_source_state( array_merge( $f_facts, array( 'installed' => true, 'connected' => true, 'has_rows' => insightweb_rec_has_data( 'clarity', 'flag', 'clarity', $w, 'd', true ) ) ) );
+$ok( 'failed' === $f_state['state'], 'clarity: a run that failed after a good one is failed, as today' );
+
+$runs_with( array( 'psi' => $run_entry( time() ) ) );
+$ok( true === insightweb_rec_has_data( 'psi', 'flag', 'psi', $w, 'd', true ), 'psi: a good run in the window with no flag rows is data' );
+
+$runs_with( array( 'bing_crawl' => $run_entry( time() ) ) );
+$ok( true === insightweb_rec_has_data( 'bing', 'crawl-pages', 'bing_crawl', $w, 'd', true ), 'bing crawl: a clean crawl run in the window with no crawl rows is data (a measured zero)' );
+
+// Keyword volume is a figure, not a flag: a good run alone is not data for it.
+$runs_with( array( 'bing_kw' => $run_entry( time() ) ) );
+$ok( false === insightweb_rec_has_data( 'bing', 'kw-volume', 'bing_kw', $w, 'd', false ), 'bing keyword volume: a good run with no volume rows is still no data (not a flag-only source)' );
+
+if ( null === $saved_runs ) {
+	delete_option( 'insightweb_runs' );
+} else {
+	update_option( 'insightweb_runs', $saved_runs, false );
+}
 
 // Clean up what this test wrote.
 $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE src IN (' . implode( ',', array_fill( 0, count( $srcs ), '%s' ) ) . ')', array_merge( array( $o ), $srcs ) ) );
