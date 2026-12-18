@@ -9,17 +9,17 @@ Screen: one admin page, `?page=insightweb`, with one in-page navigation bar (the
 The bar is one row under the WordPress admin bar: the wordmark (to Overview), then each tab with its icon and label. The open tab is marked `aria-current="page"`.
 
 - With the WordPress menu open, the bar fits on one row with its icons from 1377 px wide; with the menu folded, from 1253 px. From 1215 px (open) or 1091 px (folded) it stays a row without the icons before the top-level labels (a compact row); nothing else is hidden. Below that (1214 px and 1090 px) the bar shows the wordmark and a Menu button, and the tabs open under the bar, with the groups as an accordion.
-- With scripts off the eleven items stay on the bar and wrap onto rows inside it. Everything stays reachable.
+- With scripts off the ten items stay on the bar and wrap onto rows inside it. Everything stays reachable.
 
 ### The drop-down bar
 
 The drop-down bar is on origin/main (commits ec3601c9, 14c39b4e, c95eb311, 4e0c784f, the cherry-picks of 011e7e0b, 6c54df70, 64a0f571 and 509fa7c7 on iw/nav-dropdowns-2). Verified in the code on origin/main:
 
-- The bar shows eleven items: Overview, Keywords, Trending, Pages, Recommendations, Backlinks, Clarity, Site Health (Server, Check list), Settings (seven sections), Skills, and More from Kits. Two of them are groups: Site Health and Settings. Until 18 Dec 2026 Keywords, Rising and Pages sat under a Search drop-down. The owner's words that day: "rename rising to Trending / Trending will come on top nav bar / pages will also come on top nav bar / keywords will lso come on top nav bar / Serch wil disappear". So the Search group is gone, the three are top-level items where it was, and Rising is called Trending wherever a person reads it. Its tab key and address are unchanged (`?tab=rising`), as are its table, options and functions.
-- Skills starts a separate group at the right of the row. More from Kits is a lighter promotional item.
+- The bar shows ten items: Overview, Keywords, Trending, Pages, Recommendations, Backlinks, Clarity, Site Health (Server, Check list), Settings (seven sections, then Skills), and More from Kits. Two of them are groups: Site Health and Settings. Until 18 Dec 2026 Keywords, Rising and Pages sat under a Search drop-down. The owner's words that day: "rename rising to Trending / Trending will come on top nav bar / pages will also come on top nav bar / keywords will lso come on top nav bar / Serch wil disappear". So the Search group is gone, the three are top-level items where it was, and Rising is called Trending wherever a person reads it. Its tab key and address are unchanged (`?tab=rising`), as are its table, options and functions.
+- Skills is the last entry of the Settings drop-down (the owner, 18 Dec 2026: "put skills inside settings"; until then it was an item of its own at the right of the row). A rule sets it apart from the seven sections above it: they are sections of one screen, Skills is a screen of its own (Law of Common Region; the same kind of entry reads alike, different kinds are separated). Its address is unchanged (`?tab=skills`), so every link and bookmark keeps working. On the Skills screen the Settings group is the current one, in the bar and in the narrow Menu (which names Skills beside Settings), and the page title still says Skills. The WordPress side menu registers one entry for the screen (`add_submenu_page` is called once, in `admin/menu.php`) and mirrors no group, so it has no Skills line and is unchanged. More from Kits is a lighter promotional item.
 - Each group is a button that opens its children in a panel. A group is also a link to its first child, so a click without script still lands somewhere. A click opens and closes a group; a mouse hover opens it on the desktop row, and hover never closes a panel the keyboard or a click opened.
 - The full row fits from 1377 px (WordPress menu open) and from 1253 px (folded); it needs 1216 px, measured with the drop-downs closed. The compact row (the nine icons before the labels off) needs 1054 px and fits from 1215 px and 1091 px, so 1366 and 1280 px laptops keep a row. At 1214 px and below (menu open) and 1090 px and below (folded), the groups become an accordion inside the Menu button.
-- With scripts off, the eleven items stay on the bar. A group's children show in a panel under the group while it has focus or the pointer is over it. Below 600 px that panel spans the bar, and the bar sticks to the top of the screen on phones (600 px and below).
+- With scripts off, the ten items stay on the bar. A group's children show in a panel under the group while it has focus or the pointer is over it. Below 600 px that panel spans the bar, and the bar sticks to the top of the screen on phones (600 px and below).
 
 ## Tabs
 
@@ -34,8 +34,8 @@ The drop-down bar is on origin/main (commits ec3601c9, 14c39b4e, c95eb311, 4e0c7
 | Clarity | Behaviour totals per page (sessions, scroll depth, dead and rage clicks, quick backs, errors, devices, flag). | Clarity export API |
 | Server | Crawler requests by crawler and week, visitors, countries, 4xx/5xx, PHP errors, speed, AI visibility, crawler access, Bing crawl. | Own counting, crawl check |
 | Check list | Monthly live check: keywords to check, last result, top three domains, people also ask. | Rules plus bookmarklet results |
-| Skills | A plain list of what the plugin does by itself and when (collecting, calculating, AI, reports, imports by hand, off until switched on). Read only. | Code |
-| Settings | Seven groups, below. | Options |
+| Skills | A plain list of what the plugin does by itself and when (collecting, calculating, AI, reports, imports by hand, off until switched on). Read only. Reached from Settings, Skills (the last entry of the Settings drop-down). | Code |
+| Settings | Seven groups, below. Its drop-down ends with Skills, a screen of its own. | Options |
 | More from Kits | Other plugins. Last in the bar. | Registry |
 
 The tab order in code is Overview, Keywords, Recommendations, Trending, Pages, Backlinks, Clarity, Server, Check list, Skills, Settings, More from Kits.

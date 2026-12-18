@@ -58,7 +58,7 @@ $GLOBALS['TABS'] = array( 'recommendations' => 'Recommendations', 'rising' => 'T
 $tree = insightweb_si_nav_tree( insightweb_si_tab_all() );
 $top  = array();
 foreach ( $tree as $item ) { $top[] = $item['group'] ?? $item['key']; }
-t( array( 'overview', 'keywords', 'rising', 'pages', 'recommendations', 'links', 'clarity', 'extra_tab', 'health', 'settings', 'skills', 'more' ) === $top, 'the bar order: Overview, Keywords, Trending, Pages, Recommendations, Backlinks, Clarity, the filter\'s own tab, Site Health, Settings, Skills, More from Kits (no Search group)' );
+t( array( 'overview', 'keywords', 'rising', 'pages', 'recommendations', 'links', 'clarity', 'extra_tab', 'health', 'settings', 'more' ) === $top, 'the bar order: Overview, Keywords, Trending, Pages, Recommendations, Backlinks, Clarity, the filter\'s own tab, Site Health, Settings, More from Kits (Skills is inside Settings, not on the bar) (no Search group)' );
 $kids = function ( $slug ) use ( $tree ) {
 	foreach ( $tree as $item ) {
 		if ( ( $item['group'] ?? '' ) === $slug ) {
@@ -70,19 +70,19 @@ $kids = function ( $slug ) use ( $tree ) {
 t( null === $kids( 'search' ), 'there is no Search group: Keywords, Trending and Pages are top-level items' );
 $native = $GLOBALS['TABS'];
 unset( $GLOBALS['TABS']['extra_tab'] );
-$eleven = insightweb_si_nav_tree( insightweb_si_tab_all() );
+$ten = insightweb_si_nav_tree( insightweb_si_tab_all() );
 $GLOBALS['TABS'] = $native;
-t( 11 === count( $eleven ), 'the bar holds eleven items (Overview, Keywords, Trending, Pages, Recommendations, Backlinks, Clarity, Site Health, Settings, Skills, More from Kits)' );
-t( 2 === count( array_filter( $eleven, function ( $i ) { return isset( $i['children'] ); } ) ), 'two of them are groups: Site Health and Settings' );
+t( 10 === count( $ten ), 'the bar holds ten items (Overview, Keywords, Trending, Pages, Recommendations, Backlinks, Clarity, Site Health, Settings, More from Kits)' );
+t( 2 === count( array_filter( $ten, function ( $i ) { return isset( $i['children'] ); } ) ), 'two of them are groups: Site Health and Settings' );
 t( array( 'server', 'checklist' ) === $kids( 'health' ), 'Site Health holds Server and Check list, in that order' );
-t( array( 'connections', 'schedule', 'numbers', 'import', 'reports', 'types', 'data' ) === $kids( 'settings' ), 'Settings holds the seven sections in the owner\'s order' );
+t( array( 'connections', 'schedule', 'numbers', 'import', 'reports', 'types', 'data', 'skills' ) === $kids( 'settings' ), 'Settings holds the seven sections in the owner\'s order, then Skills (its own screen) last' );
 $sec_labels = array();
 foreach ( $tree as $item ) { if ( ( $item['group'] ?? '' ) === 'settings' ) { foreach ( $item['children'] as $c ) { $sec_labels[] = $c['label']; } } }
-t( array( 'Connections', 'Schedule', 'Numbers', 'Import', 'Reports and counting', 'Content types', 'Data' ) === $sec_labels, 'the Settings drop-down shows the section names as they are on the Settings page' );
+t( array( 'Connections', 'Schedule', 'Numbers', 'Import', 'Reports and counting', 'Content types', 'Data', 'Skills' ) === $sec_labels, 'the Settings drop-down shows the section names as they are on the Settings page' );
 
 // The flat list the screen title reads: every tab once, in bar order.
 $labels = insightweb_si_tab_labels();
-t( array( 'overview', 'keywords', 'rising', 'pages', 'recommendations', 'links', 'clarity', 'extra_tab', 'server', 'checklist', 'settings', 'skills', 'more' ) === array_keys( $labels ), 'every tab is listed once, in bar order' );
+t( array( 'overview', 'keywords', 'rising', 'pages', 'recommendations', 'links', 'clarity', 'extra_tab', 'server', 'checklist', 'settings', 'skills', 'more' ) === array_keys( $labels ), 'every tab is listed once, in bar order (Skills still has its own title)' );
 
 // The bar: one nav, one list, and each address exactly as today.
 $bar = insightweb_si_tab_nav_html( $tree, 'keywords' );
@@ -121,9 +121,16 @@ t( 1 === preg_match( '#href="[^"]*section=connections"[^>]*aria-current="page"#'
 $bar_c = insightweb_si_tab_nav_html( $tree, 'clarity' );
 t( 1 === preg_match( '#<a class="insightweb-topnav__link is-current" href="[^"]*tab=clarity"[^>]*aria-current="page"#', $bar_c ) && 0 === substr_count( $bar_c, 'insightweb-topnav__group is-current' ), 'a top-level tab is current on its own, and no group is' );
 
-// Skills sits set apart on the right, More from Kits is the lighter promotional item after it.
-t( 1 === preg_match( '#<li class="insightweb-topnav__end"><a class="insightweb-topnav__link[^"]*" href="[^"]*tab=skills"#', $bar ), 'Skills starts the set-apart group on the right' );
+// Skills is the last entry of the Settings drop-down, set apart from the seven sections (its own screen, not a section); More from Kits is the lighter promotional item, last on the bar.
+t( 0 === preg_match( '#<li class="insightweb-topnav__end"#', $bar ) && 0 === preg_match( '#</li><li><a class="insightweb-topnav__link[^"]*" href="[^"]*tab=skills"#', $bar ), 'Skills is no longer an item of the bar' );
+t( 1 === preg_match( '#section=data"[^>]*>Data</a></li><li class="insightweb-topnav__sub-end"><a class="insightweb-topnav__link[^"]*" href="[^"]*tab=skills"[^>]*>.*?Skills</a></li></ul></li><li class="insightweb-topnav__promo">#', $bar ), 'Skills is the last entry of the Settings drop-down, after Data, set apart by its own class, and More from Kits follows the group' );
 t( 1 === preg_match( '#<li class="insightweb-topnav__promo"><a class="insightweb-topnav__link[^"]*" href="[^"]*tab=more"#', $bar ), 'More from Kits is the promotional item, last' );
+$bar_k = insightweb_si_tab_nav_html( $tree, 'skills' );
+t( 1 === preg_match( '#<li class="insightweb-topnav__group is-current" data-group="settings">#', $bar_k ), 'on the Skills screen the Settings group is the current one' );
+t( 1 === preg_match( '#<button type="button" class="insightweb-topnav__link insightweb-topnav__parent is-current"[^>]*aria-current="true">Settings#', $bar_k ), 'the Settings button carries aria-current="true" on the Skills screen' );
+t( 1 === substr_count( $bar_k, 'aria-current="page"' ) && 1 === preg_match( '#<li class="insightweb-topnav__sub-end"><a class="insightweb-topnav__link is-current" href="[^"]*tab=skills" aria-current="page">#', $bar_k ), 'exactly one aria-current="page" on the Skills screen: the Skills entry' );
+t( 1 === preg_match( '#insightweb-topnav__parent is-current".*?Settings<span[^>]*>[^<]*Skills#s', $bar_k ), 'the narrow Menu names the open entry beside the group (Settings, Skills)' );
+t( 0 === substr_count( insightweb_si_tab_nav_html( $tree, 'settings', 'data' ), 'tab=skills" aria-current' ), 'Skills is not marked current on the Settings screen' );
 
 // The title is the tab name, on every tab.
 foreach ( $labels as $key => $label ) {
