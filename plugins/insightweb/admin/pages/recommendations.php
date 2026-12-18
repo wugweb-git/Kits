@@ -513,7 +513,7 @@ function insightweb_page_recommendations(): void {
 		$links[] = '<li><a href="' . esc_url( add_query_arg( 'view', $k, insightweb_si_url( 'recommendations' ) ) ) . '"' . ( $k === $view ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( insightweb_rec_view_state_label( $k ) ) . ' <span class="count">(' . (int) $counts[ $k ] . ')</span></a></li>';
 	}
 	$links[] = '<li><a href="' . esc_url( add_query_arg( 'view', 'indexing', insightweb_si_url( 'recommendations' ) ) ) . '"' . ( 'indexing' === $view ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html__( 'Indexing', 'insightweb' ) . '</a></li>';
-	echo '<ul class="subsubsub">' . implode( ' | ', $links ) . '</ul><br class="clear">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<ul class="subsubsub">' . implode( '', $links ) . '</ul><br class="clear">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
 	// The ids offered when a dependency or a bundle is added: the open and deferred issues, once for the whole page.
 	echo '<datalist id="insightweb-rec-ids">';
