@@ -680,7 +680,46 @@ function rankweb_seo_score_store( int $post_id ): ?array {
 		delete_post_meta( $post_id, '_rankweb_seo_score_n' );
 	}
 	delete_transient( 'rankweb_seo_score_site' );
+	delete_transient( 'rankweb_seo_score_rows' );
 	return $res;
+}
+
+/**
+ * Every stored score, for the SEO Score screen: published items of the scored types, each with its stored result. One query;
+ * kept an hour and dropped whenever a score is stored. Nothing is worked out here: an item never scored has 'res' null.
+ *
+ * @return array[] [ { id, title, type, res } ], in title order.
+ */
+function rankweb_seo_score_rows(): array {
+	$kept = get_transient( 'rankweb_seo_score_rows' );
+	if ( is_array( $kept ) ) {
+		return $kept;
+	}
+	global $wpdb;
+	$types = array_values( array_filter( array_map( 'strval', (array) rankweb_sidebar_post_types() ) ) );
+	if ( ! $types ) {
+		return array();
+	}
+	$in   = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+	$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one read for the screen, kept an hour.
+		$wpdb->prepare(
+			"SELECT p.ID, p.post_title, p.post_type, m.meta_value FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.post_status = 'publish' AND p.post_type IN ($in) ORDER BY p.post_title", // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is placeholders only.
+			array_merge( array( RANKWEB_SEO_SCORE_META ), $types )
+		),
+		ARRAY_A
+	);
+	$out = array();
+	foreach ( $rows as $r ) {
+		$res   = null === $r['meta_value'] ? null : json_decode( (string) $r['meta_value'], true );
+		$out[] = array(
+			'id'    => (int) $r['ID'],
+			'title' => (string) $r['post_title'],
+			'type'  => (string) $r['post_type'],
+			'res'   => is_array( $res ) ? $res : null,
+		);
+	}
+	set_transient( 'rankweb_seo_score_rows', $out, HOUR_IN_SECONDS );
+	return $out;
 }
 
 /**
