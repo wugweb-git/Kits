@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- SEO Score reads pages as visitors see them (19 Dec 2026, from comparing it with Rank Math's on both sites): (1) the body is the published page's <main> for a Page built at run time (front page, hubs, patterns, shortcodes) and the rendered types, as Rank Math's analysis in RankWeb already reads it, else the item's blocks rendered; the stored text was read raw, so the wugweb.com home page (a pattern) counted 0 words and lost length, readability, images and keyword-in-body; (2) the schema type falls back to Rank Math's (the item's `rank_math_schema_<Type>` meta, else Rank Math's default for the post type), so pages whose schema Rank Math prints no longer score 0 on structured data and on SEO-C5's schema check.
 - Review fixes (19 Dec 2026): the SEO Score looks for the Accessibility Checker table once a request instead of once per item (a rescore of 129 items asked 129 times); the AI-log check stops at the first row instead of counting them all; the sidebar's "Governance %d / 100" carries a translator note.
 - The admin stylesheet's cache-busting version is raised (`-ui11`): the nav-bar breakpoints and ring spacing changed the CSS without it, so a browser kept the old file after an update.
 - Review fix (18 Dec 2026): the SEO Score ring in the navigation bar no longer carries its own left margin; the bar's flex gap already spaces it, so it takes 52 px (as the breakpoints assume), not 64 px.
