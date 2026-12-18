@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Added: the uninstall backups in uploads/wugweb-backups can be kept for 30, 90 or 365 days instead of until deleted (Settings → Data, Keep backup files). While InsightWeb is installed, its own backups older than the period are deleted once a day; Delete backups now removes them all. Deleting the plugin still writes its backup as before, and the last one stays until the site owner removes it.
 - Changed: the Last Search Console import tile and the Overview alert say Not yet, not Never, when no import is recorded; the line under it reads No successful import recorded. It runs daily at 07:10. The Check list and per-source last read use the same word.
 - Changed: the REST payloads, the report email, the Check list, the links import table, the rising-drops report and the Connections screen print words for a missing value; Connections says Not checked yet, and the Schedule screen no longer prints Last run beside Not run yet.
 - Changed: the Overview, Pages and Overview sections (campaigns, Clarity, referrers, indexing, trending week) print words for a missing value too; the Overview tiles read Not yet until the first count.
