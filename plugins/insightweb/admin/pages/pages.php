@@ -247,6 +247,21 @@ function insightweb_si_ai_search_section(): void {
 			),
 		);
 	}
+	insightweb_si_ai_table( $ai_rows, 'insightweb-ai-heading' );
+	if ( count( $rows ) > 200 ) {
+		/* translators: %s: number of pages. */
+		echo '<p class="description">' . esc_html( sprintf( __( 'The first 200 of %s pages are shown.', 'insightweb' ), number_format_i18n( count( $rows ) ) ) ) . '</p>';
+	}
+}
+
+/**
+ * The AI search table: the standard list table, named by the heading above it (aria-labelledby; the caption is the fallback), the page cell of each row
+ * its row header.
+ *
+ * @param array[] $ai_rows    Rows: column => escaped HTML, plus _sort.
+ * @param string  $heading_id The id of the heading that names the table.
+ */
+function insightweb_si_ai_table( array $ai_rows, string $heading_id ): void {
 	insightweb_si_simple_table(
 		'ai-search-pages',
 		array(
@@ -271,13 +286,10 @@ function insightweb_si_ai_search_section(): void {
 				'user'     => true,
 				'last'     => true,
 			),
-			'caption'  => __( 'Pages seen by AI assistants', 'insightweb' ),
+			'caption'    => __( 'Pages seen by AI assistants', 'insightweb' ),
+			'labelledby' => $heading_id,
 		)
 	);
-	if ( count( $rows ) > 200 ) {
-		/* translators: %s: number of pages. */
-		echo '<p class="description">' . esc_html( sprintf( __( 'The first 200 of %s pages are shown.', 'insightweb' ), number_format_i18n( count( $rows ) ) ) ) . '</p>';
-	}
 }
 
 add_action(

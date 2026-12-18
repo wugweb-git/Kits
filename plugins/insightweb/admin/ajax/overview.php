@@ -33,7 +33,7 @@ function insightweb_overview_section_html( string $key ): string {
 	$GLOBALS['insightweb_si_box'] = $key; // The tables in this box post their export to the Overview and name the box.
 	ob_start();
 	call_user_func( $boxes[ $key ][1] );
-	$html = insightweb_si_standard_tables( (string) ob_get_clean(), $key ); // Every plain data table in the box becomes the standard list table.
+	$html = insightweb_si_standard_tables( (string) ob_get_clean(), $key, null, (string) $boxes[ $key ][0] ); // Every plain data table in the box becomes the standard list table.
 	unset( $GLOBALS['insightweb_si_box'] );
 	if ( insightweb_overview_box_is_empty( $html ) ) {
 		$html = '<p class="description">' . esc_html__( 'Nothing here yet. It fills in when its figures arrive.', 'insightweb' ) . '</p>';

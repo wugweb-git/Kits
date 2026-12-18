@@ -40,8 +40,9 @@ function insightweb_si_simple_table( $plural, array $cols, array $rows, array $o
  * @param string $html  The screen's, or one box's, HTML.
  * @param string $scope A name for this HTML (the tab, or the box): it starts every table's name.
  * @param ?callable $render Prints one table (name, cols, rows, opts); insightweb_si_simple_table() unless a test passes its own.
+ * @param string    $title  The name for a table with no heading above it in this HTML (an Overview box's title, which the page prints around the box).
  */
-function insightweb_si_standard_tables( string $html, string $scope = '', ?callable $render = null ): string {
+function insightweb_si_standard_tables( string $html, string $scope = '', ?callable $render = null, string $title = '' ): string {
 	$render = $render ?? 'insightweb_si_simple_table';
 	if ( false === strpos( $html, '<table' ) ) {
 		return $html;
@@ -49,7 +50,7 @@ function insightweb_si_standard_tables( string $html, string $scope = '', ?calla
 	$seen = array();
 	return (string) preg_replace_callback(
 		'#<table\b[^>]*>.*?</table>#s',
-		function ( $m ) use ( $html, $scope, $render, &$seen ) {
+		function ( $m ) use ( $html, $scope, $render, $title, &$seen ) {
 			$table = $m[0][0];
 			$at    = (int) $m[0][1];
 			$open  = substr( $html, 0, $at );
@@ -97,7 +98,7 @@ function insightweb_si_standard_tables( string $html, string $scope = '', ?calla
 				$first            = isset( $rows[0][ $key ] ) ? trim( wp_strip_all_tags( (string) $rows[0][ $key ] ) ) : '';
 				$sortable[ $key ] = 1 === preg_match( '/^-?[\d,]*\.?\d+\s*%?$/', $first );
 			}
-			$render( $name, $cols, $rows, array( 'caption' => $heading, 'sortable' => $sortable ) );
+			$render( $name, $cols, $rows, array( 'caption' => '' !== $heading ? $heading : $title, 'sortable' => $sortable ) );
 			return (string) ob_get_clean();
 		},
 		$html,
