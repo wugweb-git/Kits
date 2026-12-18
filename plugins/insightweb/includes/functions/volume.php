@@ -13,6 +13,10 @@
  * @package insightweb
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * The date of one monthly figure (pure): 'Y-m-d' when it is a real calendar date, else null (undated, or not a date).
  *

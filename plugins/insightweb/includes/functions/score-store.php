@@ -9,6 +9,10 @@
  * @package insightweb
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /** The kr_* columns of the scores table, in table order. */
 function insightweb_si_kr_store_keys(): array {
 	return array( 'kr_cohort', 'kr_status', 'kr_coverage', 'kr_state_d', 'kr_state_o', 'kr_state_m', 'kr_state_e', 'kr_num', 'kr_den', 'kr_input_from', 'kr_input_to', 'kr_volume_src', 'kr_reject', 'kr_at' );

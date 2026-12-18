@@ -17,6 +17,10 @@
  * @package insightweb
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * The sites a network pass sets up: up to 100 of them, not counting the current site (its own hooks set it up).
  *
