@@ -85,7 +85,7 @@ $h = function ( $url ) { return 'href="' . esc_url( $url ) . '"'; };
 // The bar equals the tab list: the same top-level items, in the same order, with the same labels and addresses.
 $tabs = rankweb_ui_tabs( 'dashboard' );
 $tree = bar_tree( 'dashboard' );
-t( array( 'dashboard', 'insights', 'modules', 'faq', 'tools', 'settings', 'skills', 'more' ) === array_column( $tabs, 'slug' ), 'the tabs: Dashboard, Insights, Modules, FAQ, Tools, Settings, Skills, More from Kits' );
+t( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'tools', 'settings', 'skills', 'more' ) === array_column( $tabs, 'slug' ), 'the tabs: Dashboard, Insights, SEO Score, Modules, FAQ, Tools, Settings, Skills, More from Kits' );
 t( array_column( $tabs, 'slug' ) === array_column( $tree, 'slug' ) && array_column( $tabs, 'label' ) === array_column( $tree, 'label' ) && array_column( $tabs, 'url' ) === array_column( $tree, 'url' ), 'the bar\'s top level is the tab list: same slugs, order, labels and addresses' );
 $groups = array();
 foreach ( $tree as $item ) {

@@ -371,6 +371,18 @@ function rankweb_skills_builtin(): array {
 
 		// ---------- tools ----------
 		array(
+			'id'     => 'seo_score',
+			'group'  => 'tools',
+			'name'   => __( 'SEO Score', 'rankweb' ),
+			'what'   => __( 'One score from 0 to 100 for each page, from six parts: Content and on-page, Technical and indexing, Accessibility, Links, AI and answer readiness, and AI-made content (shown apart as Governance). Each part is the weighted mean of its checks that have data, read from the page as visitors see it. Below 60% coverage, or with no Technical and indexing data, the page shows "Not enough data" instead of a number; a page kept out of search, redirecting or removed shows that reason. The SEO Score screen shows the site\'s score, each part with its checks, the ten lowest pages and every page; the editor and the post list show each page\'s score, and the navigation bar shows the site\'s.', 'rankweb' ),
+			'why'    => __( 'One number per page, with the checks behind it, so the weakest pages and parts are easy to find. It is RankWeb\'s own score; Rank Math\'s score is a separate one.', 'rankweb' ),
+			'when'   => __( 'When a page is saved, and when the scores are recomputed.', 'rankweb' ),
+			'reads'  => __( 'The page\'s SEO fields, its published text, Rank Math\'s schema, RankWeb\'s link audit, Search Insights (indexed, Core Web Vitals) and, when installed, the Accessibility Checker plugin.', 'rankweb' ),
+			'writes' => __( 'Each page\'s score and its parts, in its own post meta.', 'rankweb' ),
+			'sends'  => __( 'Nothing outside the site.', 'rankweb' ),
+			'code'   => 'includes/modules/content-analysis/seo-score.php',
+		),
+		array(
 			'id'     => 'content_analysis',
 			'group'  => 'tools',
 			'name'   => __( 'Content analysis on the published page', 'rankweb' ),

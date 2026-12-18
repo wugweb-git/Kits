@@ -723,3 +723,18 @@ body.pw-ui .rankweb-topnav { margin-left: calc(-1 * var(--rankweb-wp-pad)); marg
 }
 /* Tab icons 14 px, as on InsightWeb's bar. */
 body.pw-ui .rankweb-topnav__link .rankweb-ico { width: .875rem; height: .875rem; }
+
+/* SEO Score screen (19 Dec 2026): InsightWeb's ring and "why" tooltip, recycled with RankWeb's prefix and tokens (owner: reuse InsightWeb's UI). */
+body.pw-ui .rankweb-ring { display: inline-block; flex: none; width: 1.75rem; height: 1.75rem; vertical-align: middle; }
+body.pw-ui .rankweb-ring__track { fill: none; stroke: var(--rankweb-bar-track); stroke-width: 3.5; }
+body.pw-ui .rankweb-ring__arc { fill: none; stroke: var(--s, var(--rankweb-series-1)); stroke-width: 3.5; }
+body.pw-ui .rankweb-ring--hi { --s: var(--rankweb-success-icon); }
+body.pw-ui .rankweb-ring--mid { --s: var(--rankweb-warning-icon); }
+body.pw-ui .rankweb-ring--lo { --s: var(--rankweb-error-icon); }
+body.pw-ui .rankweb-score { display: inline-flex; align-items: center; gap: var(--rankweb-gap); min-width: 3.5rem; font-variant-numeric: tabular-nums; }
+body.pw-ui .rankweb-why { position: relative; cursor: help; }
+body.pw-ui .rankweb-why__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+body.pw-ui .rankweb-why:hover .rankweb-why__text, body.pw-ui .rankweb-why:focus .rankweb-why__text { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: normal; display: block; color: var(--rankweb-text-muted); font: var(--rankweb-text-meta); }
+/* The bar's score ring opens the SEO Score screen (19 Dec 2026): a link with the bar's focus ring. */
+body.pw-ui a.rankweb-topnav__score { text-decoration: none; border-radius: 50%; }
+body.pw-ui a.rankweb-topnav__score:focus-visible { outline: 2px solid var(--rankweb-gray-0); outline-offset: 2px; }
