@@ -84,12 +84,26 @@ function insightweb_rec_view_confidence( $confidence ): string {
 	return __( 'One input missing', 'insightweb' );
 }
 
-/** Which click curve the impact was measured against, in words. Empty when the item has no click baseline. */
-function insightweb_rec_view_baseline( $baseline ): string {
+/**
+ * The label for a content-gap figure that comes from the fallback table (F33). The spec labels the table "Fallback"
+ * (Keyword Rank F11): it is a benchmark, not this site's data.
+ */
+function insightweb_rec_view_gap_estimate(): string {
+	return __( 'Fallback estimate from a benchmark, not this site\'s data', 'insightweb' );
+}
+
+/**
+ * Which click curve the impact was measured against, in words. Empty when the item has no click baseline. A content
+ * gap measured against the fallback table is labelled as an estimate from a benchmark (F33).
+ */
+function insightweb_rec_view_baseline( $baseline, string $type = '' ): string {
 	if ( 'site_curve' === $baseline ) {
 		return __( 'Measured against this site\'s own click curve', 'insightweb' );
 	}
 	if ( 'fallback' === $baseline ) {
+		if ( 'gap' === $type ) {
+			return insightweb_rec_view_gap_estimate() . ': this site\'s own curve has no value at this position';
+		}
 		return __( 'Measured against the fallback table, because this site has too few rows for its own curve', 'insightweb' );
 	}
 	return '';
@@ -375,6 +389,7 @@ function insightweb_rec_view_item( array $row ): array {
 	if ( $stored && '' === $rule && isset( $p['decision'] ) ) {
 		$rule = (string) $p['decision'];
 	}
+	$impact_words = insightweb_rec_view_impact( $imp, $kind );
 	return array(
 		'id'              => (string) ( $row['id'] ?? $item['id'] ?? '' ),
 		'type'            => $type,
@@ -385,9 +400,9 @@ function insightweb_rec_view_item( array $row ): array {
 		'place'           => (string) ( $row['place'] ?? $item['place'] ?? 'ranked' ),
 		'state'           => (string) ( $row['state'] ?? 'open' ),
 		'impact'          => null === $imp || ! is_numeric( $imp ) ? null : (float) $imp,
-		'impact_text'     => insightweb_rec_view_impact( $imp, $kind ),
+		'impact_text'     => $impact_words . ( 'gap' === $type && 'fallback' === ( $item['baseline'] ?? null ) && '' !== $impact_words ? '. ' . insightweb_rec_view_gap_estimate() : '' ),
 		'confidence_text' => insightweb_rec_view_confidence( $conf ),
-		'baseline_text'   => insightweb_rec_view_baseline( $item['baseline'] ?? null ),
+		'baseline_text'   => insightweb_rec_view_baseline( $item['baseline'] ?? null, $type ),
 		'score'           => isset( $item['score'] ) && is_numeric( $item['score'] ) ? (int) $item['score'] : 0,
 		'fix_tier'        => isset( $item['fix_tier'] ) && is_numeric( $item['fix_tier'] ) ? (int) $item['fix_tier'] : null,
 		'severity'        => (string) ( $item['severity'] ?? '' ),
