@@ -40,6 +40,10 @@ $cohort_rule = '@media (min-width: 1440px) { body.pw-ui .wp-list-table td.column
 $chk( false !== strpos( $source, $cohort_rule ), 'source: cohort name nowrap only at 1440 px and wider' );
 $chk( false !== strpos( $built, $cohort_rule ), 'generated admin.css: cohort name nowrap only at 1440 px and wider' );
 $chk( false === strpos( $source, 'body.pw-ui .wp-list-table td.column-cohort { white-space: nowrap; } /*' ) && 1 === substr_count( $source, 'td.column-cohort { white-space: nowrap; }' ), 'source: the cohort name has one nowrap rule (inside the 1440 px query)' );
+// Suggested action wraps at its spaces below 1440 px (the complement of the cohort query); no minimum beyond the longest word.
+$action_rule = '@media (max-width: 1439px) { body.pw-ui .wp-list-table.keywords th.column-action, body.pw-ui .wp-list-table.keywords td.column-action { white-space: normal; overflow-wrap: normal; } }';
+$chk( false !== strpos( $source, $action_rule ), 'source: Suggested action wraps at its spaces below 1440 px' );
+$chk( false !== strpos( $built, $action_rule ), 'generated admin.css: Suggested action wraps at its spaces below 1440 px' );
 $comp = (string) file_get_contents( $root . '/plugins/insightweb/admin/components.php' );
 $kw   = preg_match( "/'keywords'\s*=>\s*array\(.*?'hidden'\s*=>\s*array\(([^)]*)\)/s", $comp, $m ) ? $m[1] : '';
 $chk( false !== strpos( $kw, "'coverage'" ), 'Keywords default hidden columns include coverage (Screen Options shows it)' );

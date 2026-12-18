@@ -1203,6 +1203,9 @@
    the Bing cell wraps as well. Without this the Bing header alone takes about 187 px at 1280 px. */
 #insightweb_dashboard .wp-list-table.keywords thead th { white-space: normal; }
 #insightweb_dashboard .wp-list-table.keywords td.column-bing { white-space: normal; }
+/* Keyword Rank, below 1440 px: the Suggested action header and cell wrap at their spaces (the same query as the cohort name's nowrap,
+   which is 1440 px and wider). No minimum width beyond the longest single word. */
+@media (max-width: 1439px) { #insightweb_dashboard .wp-list-table.keywords th.column-action, #insightweb_dashboard .wp-list-table.keywords td.column-action { white-space: normal; overflow-wrap: normal; } }
 
 /* The confirm dialog for destructive actions (assets/admin/insightweb-screen.js): a modal alert dialog, tokens only. The native <dialog> holds focus,
    inerts the page and closes on Escape; the scrim is the text token at 45 %, and the action button is the danger button. */
