@@ -100,5 +100,17 @@ $GLOBALS['RUNS'] = array();
 $foot = insightweb_si_footer_html();
 t( false !== strpos( $foot, 'v1.7.0' ) && false === strpos( $foot, 'Updated' ), 'with no run yet the footer shows the version only' );
 
+// Placement: the bar prints in the admin header (first under the WordPress admin bar, above the notices); the title follows,
+// with WordPress's notice marker after it, so WordPress moves its notices under the title. Checked in the source files.
+$root = dirname( __DIR__ );
+$screen = (string) file_get_contents( $root . '/admin/screen.php' );
+$css    = (string) file_get_contents( $root . '/../../tools/build/vanilla-css/extras/insightweb.admin.css' );
+t( 1 === preg_match( "/add_action\\(\\s*'in_admin_header',\\s*'insightweb_screen_bar'/", $screen ), 'the bar is registered on the admin header hook' );
+t( false === strpos( $bar, 'wp-header-end' ), 'the bar does not carry the notice marker' );
+$frame = substr( $screen, (int) strpos( $screen, 'function insightweb_screen_frame' ) );
+t( strpos( $frame, 'insightweb_si_header_html' ) < strpos( $frame, 'wp-header-end' ), 'the title comes before the notice marker inside .wrap' );
+t( false !== strpos( $css, 'margin-left: -20px; margin-right: 0;' ) && false !== strpos( $css, 'margin-left: -10px; margin-right: 0;' ), 'the bar bleeds out of #wpcontent padding (20 px and 10 px left, 0 right)' );
+t( 1 === preg_match( '/body\\.pw-ui \\.insightweb-topnav \\{[^}]*\\}/', $css, $m ) && false === strpos( $m[0], 'border-radius' ), 'the bar has no radius (a full-width band)' );
+
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );

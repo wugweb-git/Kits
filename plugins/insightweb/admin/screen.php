@@ -32,6 +32,16 @@ function insightweb_screen_load(): void {
 		insightweb_keywords_save_overrides();
 		insightweb_keywords_save_tracking();
 	}
+	// The bar prints in the admin header, under the WordPress admin bar and above the notices, so WordPress's notices land below it.
+	add_action( 'in_admin_header', 'insightweb_screen_bar' );
+}
+
+/** The navigation bar, printed in the admin header (not inside the content, so it is the first thing under the admin bar). */
+function insightweb_screen_bar(): void {
+	if ( ! current_user_can( insightweb_si_cap() ) ) {
+		return;
+	}
+	echo insightweb_si_tab_nav_html( insightweb_si_tab_labels(), insightweb_si_tab() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 /** The Search Insights screen. */
@@ -51,8 +61,8 @@ function insightweb_screen_frame(): void {
 	$labels = insightweb_si_tab_labels(); // the same list the navigation bar holds.
 	ob_start();
 	echo '<div class="wrap">';
-	echo insightweb_si_tab_nav_html( $labels, $tab ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo insightweb_si_header_html( (string) ( $labels[ $tab ] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<hr class="wp-header-end">'; // WordPress moves its notices to just after this marker, under the page title.
 
 	if ( 'overview' === $tab ) {
 		insightweb_screen_action_notices(); // the per-source "last updated" notices are the Schedule on Settings now; the Overview shows only what needs a decision

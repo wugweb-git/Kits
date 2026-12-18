@@ -106,6 +106,6 @@ function insightweb_si_tab_nav_html( array $labels, string $tab ): string {
 		$on    = (string) $key === $tab;
 		$html .= '<li><a class="insightweb-topnav__link' . ( $on ? ' is-current' : '' ) . '" href="' . esc_url( insightweb_si_url( (string) $key ) ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . insightweb_label( insightweb_tab_icon( (string) $key ), (string) $label ) . '</a></li>';
 	}
-	$html .= '</ul></nav><hr class="wp-header-end">';
+	$html .= '</ul></nav>';
 	return $html;
 }
