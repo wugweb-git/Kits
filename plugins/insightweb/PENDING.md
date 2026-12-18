@@ -1,5 +1,28 @@
 # InsightWeb: Pending & Roadmap
 
+## Status, 18 Dec 2026
+
+- On test.wugweb.com: main `a8a35ed2`, one commercial build (214 files). CI was green before the copy; a backup was taken first. wugweb.com and the other sites were not touched. Details: `docs/operations/installs.md` (18 Dec entry).
+- Reached main since 11 Dec 2026 (from `git log origin/main -- plugins/insightweb`, grouped):
+  - Settings: Connections shows Test and Manage per row, with a Manage menu. Add integration is three steps. Schedule gives a reason for each job, and says Needs a key or Not connected where that applies. Settings says which sources failed or are late (`e6186c69`, `25939760`, `f5a89aa8`, `c4ec46a9`, `b6a57d69`).
+  - Add integration: a tile without its own icon takes a connected favicon; the guidance column fills for every service (`25357c82`, `ea0fb581`).
+  - Recommendations, rule set 2: a real-conflict rule for two pages that share one query's clicks (`7adefe28`); a duplicate is Fix first only when confirmed, otherwise Investigate (`251132c1`); a material change reopens a rejected item, and the daily summary counts it (`95c3582a`, `7642ac1d`); the daily run reads the decision columns of a decided keyword (`0d45f3f3`); the view links are one pill group (`3ecf1ec1`). The Indexing view is on the tab's code (`admin/pages/recommendations.php`).
+  - Not-indexed pages: a queue in value order, and a Requested button on the Request indexing list (`4a9729f6`, `dbe2fc9a`).
+  - Pages: an AI search section, with AI referrals, citations and crawler visits per page (`68d3b4fe`, `cc6c296a`, `00874dd0`).
+  - Layout: one navigation bar under the admin bar, with the tabs on one row from 1431 px and a Menu button below that (`1213cf68`, `ef77aa28`, `0dac685c`, `83ba16bb`, `5bc60982`, `b45f2e1c`). Tables keep every column and scroll inside their own box at 768 and 375 px (`a4fd8b05`, `6ec0fcbc`, `5afbdca1`, `10aabc2f`, `e3e18de4`).
+  - Plugin Check follow-up: escaping, translator comments, direct-access guards and the readme (`3c84fd79`, `fc4ae3d5`, `286514a1`, `6b4ba976`, `49bd4355`).
+  - Smaller items: row checkboxes and the AI table have accessible names (`15b2d156`, `224011dd`); crawler access reads the inside and outside checks together (`f6c39897`); the SVG logo cleaner rebuilds from an allow-list (`8e22ce14`); the term click curve leaves out brand terms (`64e2df0d`); deactivation clears only the scheduled events (`e83ac05d`); multisite set-up and clean-up per site (`efeb45aa`); SQLite fixes on the Keywords, Rising, Server and link screens.
+- Checked: `combined-ui-validation/REPORT.md` in the side-session notes folder covers origin/main `b448a3b7` (not `efeb45aa`): 19 pages at 1440, 1280, 1024, 768 and 375 px (95 cells), keyboard runs, scripts off, 200% and 400% zoom in CSS pixels, console and network. No defects found. The test pass for test.wugweb.com is `test-pass-checklist.md` in the same folder, written 18 Dec; it has not been run against the site.
+- Not checked: phone and tablet widths on the real site; signed-in browser checks of the new screens; screen readers; real browser zoom; data beyond the seed.
+- Open:
+  - Keyword Rank: the five-cohort model is not built. Step 1 is with the test session. The gaps are in `keyword-rank-gap-report.md` in the side-session notes folder.
+  - Recommendations: the gaps against the REC Engine spec are in `rec-spec-gap-report.md` (same folder). No code until the owner decides each item.
+  - B9 (content decay, REC-C5) is on `iw-dev/b9`. B12 (confidence from track record) is on `iw-research/b12`; the owner confirms 30, 0.8 and 1.2 before merge.
+  - The drop-down nav bar is on `iw/nav-dropdowns`, not on main.
+  - Phone and tablet widths are unchecked on the real site (see above).
+  - The Bing account does not include test.wugweb.com.
+  - The Clarity export has no retry.
+
 ## Status, 1 Dec 2026: Content types, Recommendations tab, own numbers option, on four sites
 
 - On staging.animalwrites.in, test.wugweb.com, musiclinkd.com and ikanhealth.in: build `0821760`, backups first, carry-over run on musiclinkd and ikan, debug.log growth 0 on every site. Details: `docs/operations/installs.md`.
