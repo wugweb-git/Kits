@@ -173,7 +173,7 @@ add_action(
 		wp_enqueue_script(
 			'rankweb-editor-sidebar',
 			$uri . 'assets/admin/editor-sidebar.js',
-			array( 'wp-plugins', 'wp-editor', 'wp-edit-post', 'wp-core-data', 'wp-element', 'wp-components', 'wp-data', 'wp-compose', 'wp-i18n' ),
+			array( 'wp-plugins', 'wp-editor', 'wp-edit-post', 'wp-core-data', 'wp-element', 'wp-components', 'wp-data', 'wp-compose', 'wp-i18n', 'wp-api-fetch' ),
 			(string) filemtime( $dir . 'assets/admin/editor-sidebar.js' ),
 			true
 		);

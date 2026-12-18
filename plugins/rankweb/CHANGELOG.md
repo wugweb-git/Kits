@@ -2,6 +2,17 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## Unreleased
+
+- SEO Score (18 Dec 2026, branch `rankweb/seo-score-model`; version not bumped): the six-cohort SEO Score from the Notion page "SEO Score" (approved by the owner 2 Dec 2026, rules of 3 Dec 2026). Pure model `RankWeb_Seo_Score` (`includes/modules/content-analysis/class-rankweb-seo-score.php`; tests `tests/SeoScoreTest.php`, which reproduces every worked example on the page): four check states (a number, Not applicable, Missing), cohort and page coverage, the 60% minimum ("not enough data"), gates (noindex, robots.txt, 4xx/5xx; 301/302 shown as redirects; 410 as removed; a gate input not read gives "not enough data"), SEO-C3 rule weights (10/7/3, maximum 246), Cohort A (approved) and B (for the weight check). Weights are the approved ones; none is tuned.
+- Glue `includes/modules/content-analysis/seo-score.php` (tests `tests/seo-score-glue-test.php`, `tests/SeoScoreFactsTest.php`): reads SEO-C1 from the page's own fields and text, the SEO-C2 parts RankWeb knows (structured data type, HTTPS, in the sitemap, the address check), SEO-C4 from the link audit and anchor mix, the SEO-C5 parts it knows (snippet allowed, schema type set). Everything else is Missing, never a fail, until a source supplies it through `rankweb_seo_score_checks` (Core Web Vitals, indexed, images, viewport, citability, the AI log for SEO-C6), `rankweb_seo_score_c3` (Accessibility Checker), `rankweb_seo_score_status` and `rankweb_seo_score_option`. Stored per page as post meta `_rankweb_seo_score` (JSON: status, score, coverage, cohorts, checks, option, weights version, time) and, when there is a number, `_rankweb_score`. Worked out on save; `GET rankweb/v1/seo-score/<id>` returns it (fresh by default).
+- The editor sidebar shows the server's SEO Score with its coverage ("72 / 100, coverage 85%", or "Not enough data", "Not indexable", "Redirects", "Removed"). The old live checklist stays as "Writing hints (live)" and no longer writes `_rankweb_score`.
+- SEO-C2 Core Web Vitals and indexed now come from what Search Insights (InsightWeb) already stored, read only (InsightWeb unchanged): Chrome's real-user mobile figures from the weekly PageSpeed run (obs rows `psi`, `field-lcp/inp/cls-mobile`, newest per metric) and the URL Inspection index state (`insightweb_si_index_states()`). A figure not stored is Missing, never a fail; all three vitals are needed for the Core Web Vitals check. Filter `rankweb_seo_score_reads` can supply or replace them. Not exercised against a real InsightWeb database.
+- Post lists: the stored SEO Score shows above the SEO Bar (number and coverage, or the reason: Not enough data, Not indexable, Redirects, Removed). Nothing shows for an item not yet saved with the score on.
+- Setting `RANKWEB_SEO_SCORE_COHORT_B` (General, 0): 1 uses Cohort B weights, for the weight check only; Cohort A, the approved one, is the default. The filter `rankweb_seo_score_option` still overrides.
+- SEO Bar: the address length is counted in characters, not bytes (the 3 Dec 2026 rule).
+- Not exercised: nothing here has run inside WordPress (no local WordPress; stubs only), and the sidebar was not opened in a browser.
+
 ## 2.7.0 (30 Nov 2026)
 
 - Module `site-checks` (`includes/modules/site-checks/`, switchable, Settings → Indexing). Pure class `RankWeb_Site_Checks` (tests: `tests/SiteChecksTest.php`): address variants and verdicts, `off_form()`, `robots_allows()`, the IndexNow body.

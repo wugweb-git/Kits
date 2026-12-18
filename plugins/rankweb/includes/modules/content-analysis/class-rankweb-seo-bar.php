@@ -63,7 +63,7 @@ final class RankWeb_Seo_Bar {
 		} else {
 			$out[] = self::row( 'focus', self::GOOD, 'The focus keyword is in the title.' );
 		}
-		if ( strlen( $slug ) > 75 ) {
+		if ( self::length( $slug ) > 75 ) { // characters, not bytes (SEO Score rule, 3 Dec 2026).
 			$out[] = self::row( 'slug', self::WARN, 'The address is long.' );
 		}
 		return $out;
