@@ -16,6 +16,11 @@ $dir   = dirname( __DIR__ );
 $files = array(
 	// B2a
 	'admin/tables/class-insightweb-keywords-table.php',
+	// B2b
+	'admin/tables/class-insightweb-pages-table.php',
+	'admin/tables/class-insightweb-links-table.php',
+	'admin/tables/class-insightweb-clarity-table.php',
+	'admin/tables/class-insightweb-checklist-table.php',
 );
 foreach ( $files as $f ) {
 	$src  = (string) file_get_contents( $dir . '/' . $f );

@@ -217,7 +217,7 @@ class InsightWeb_SI_Clarity_Table extends WP_List_Table {
 	protected function column_flag( $item ) {
 		$days = (int) $item['flag_days'];
 		if ( ! $days ) {
-			return '—';
+			return insightweb_missing( 'none' );
 		}
 		if ( ! empty( $item['flagged'] ) ) {
 			/* translators: %s: number of days. */
@@ -236,7 +236,7 @@ class InsightWeb_SI_Clarity_Table extends WP_List_Table {
 	protected function column_default( $item, $col ) {
 		$v = $item[ $col ] ?? null;
 		if ( 'sessions' === $col ) {
-			return esc_html( is_numeric( $v ) ? number_format_i18n( (int) $v ) : '–' );
+			return esc_html( is_numeric( $v ) ? number_format_i18n( (int) $v ) : insightweb_missing( 'not_yet' ) );
 		}
 		if ( 'pps' === $col ) {
 			return esc_html( insightweb_overview_clarity_num( $v ) );

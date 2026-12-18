@@ -230,7 +230,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 	 */
 	protected function column_keywords( $item ) {
 		if ( empty( $item['keywords'] ) ) {
-			return '–';
+			return insightweb_missing( 'not_yet' );
 		}
 		$out = esc_html( number_format_i18n( (int) $item['keywords'] ) );
 		if ( ! empty( $item['conflicts'] ) ) {
@@ -261,7 +261,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 	 */
 	protected function column_ai( $item ) {
 		if ( empty( $item['ai'] ) ) {
-			return '–';
+			return insightweb_missing( 'not_yet' );
 		}
 		return esc_html( number_format_i18n( (int) $item['ai'] ) ) . '<br><span class="description">' . insightweb_si_ref_top( (array) ( $item['ai_by'] ?? array() ) ) . '</span>';
 	}
@@ -273,7 +273,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 	 */
 	protected function column_ref( $item ) {
 		if ( empty( $item['ref'] ) ) {
-			return '–';
+			return insightweb_missing( 'not_yet' );
 		}
 		return esc_html( number_format_i18n( (int) $item['ref'] ) ) . '<br><span class="description">' . insightweb_si_ref_top( (array) ( $item['ref_by'] ?? array() ) ) . '</span>';
 	}
@@ -285,7 +285,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 	 */
 	protected function column_clarity( $item ) {
 		if ( ! isset( $item['c_sessions'] ) ) {
-			return '–';
+			return insightweb_missing( 'not_yet' );
 		}
 		/* translators: %s: sessions. */
 		$parts = array( sprintf( __( '%s sessions', 'insightweb' ), number_format_i18n( (int) $item['c_sessions'] ) ) );
@@ -310,10 +310,10 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 	 */
 	protected function column_psi( $item ) {
 		if ( ! isset( $item['psi_score-mobile'] ) && ! isset( $item['psi_score-desktop'] ) ) {
-			return '–';
+			return insightweb_missing( 'not_yet' );
 		}
-		$m = isset( $item['psi_score-mobile'] ) ? number_format_i18n( (float) $item['psi_score-mobile'] ) : '–';
-		$d = isset( $item['psi_score-desktop'] ) ? number_format_i18n( (float) $item['psi_score-desktop'] ) : '–';
+		$m = isset( $item['psi_score-mobile'] ) ? number_format_i18n( (float) $item['psi_score-mobile'] ) : insightweb_missing( 'not_yet' );
+		$d = isset( $item['psi_score-desktop'] ) ? number_format_i18n( (float) $item['psi_score-desktop'] ) : insightweb_missing( 'not_yet' );
 		$lab = array();
 		if ( isset( $item['psi_lcp-mobile'] ) ) {
 			/* translators: %s: seconds. */
@@ -355,7 +355,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 	 */
 	protected function column_bing( $item ) {
 		if ( ! isset( $item['bing_impr'] ) ) {
-			return '–';
+			return insightweb_missing( 'not_yet' );
 		}
 		/* translators: 1: impressions, 2: clicks. */
 		return esc_html( sprintf( __( '%1$s impressions, %2$s clicks', 'insightweb' ), number_format_i18n( (int) $item['bing_impr'] ), number_format_i18n( (int) ( $item['bing_clicks'] ?? 0 ) ) ) );
@@ -388,7 +388,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 	 */
 	protected function column_note( $item ) {
 		if ( empty( $item['note'] ) ) {
-			return '–';
+			return insightweb_missing( 'none' );
 		}
 		return esc_html( $item['note'] ) . '<br><span class="description">' . esc_html( mysql2date( 'j M Y', $item['note_d'] ) ) . '</span>';
 	}
@@ -401,7 +401,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 	 */
 	protected function column_default( $item, $col ) {
 		if ( ! isset( $item[ $col ] ) || null === $item[ $col ] ) {
-			return '–';
+			return insightweb_missing( 'not_yet' );
 		}
 		return esc_html( 'pos' === $col ? number_format_i18n( (float) $item[ $col ], 1 ) : number_format_i18n( (int) $item[ $col ] ) );
 	}
