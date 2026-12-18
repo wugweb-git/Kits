@@ -33,6 +33,14 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Fixed: at 375 px, the Overview's Movers and AI referrals tables scroll inside their own box (the page was 576 px wide). Wrapped data tables size to their content and break words only at spaces; a KPI value made of words wraps in its card.
 - Fixed: the Overview boxes keep their height on desktop, and at 375 and 768 px a table's words wrap only at spaces.
 - Fixed: at 375 px, the Ahrefs and Semrush status cards on a connection row start under the name, not in the narrow mark column, so their words no longer break one per line.
+- Changed: the bar groups Search (Keywords, Rising, Pages), Site Health (Server, Check list) and Settings (its seven groups) into drop-downs. Each opens on click, from the keyboard, or on mouse hover, and a panel the keyboard or a click opened stays open. At 1212 px and below (1088 px with the menu folded) the groups become an accordion inside the Menu. With scripts off, a group's children show in a panel while it has focus or the pointer is over it.
+- Changed: on phones (600 px and below) the navigation bar stays at the top while the page scrolls.
+- Changed: Add integration polish. A service tile with no icon of its own takes the favicon of a connected integration of the same kind, as its row shows. Seven grid services had no guidance rule in the stylesheet, so a chosen tile showed an empty box; each now shows its text.
+- Fixed: the view links on the Recommendations tab (Open, Deferred, Rejected, Done, Checked, No longer applies, Indexing) are one row of pills, with no stray bars between them. The counts, the open view and the addresses are unchanged.
+- Changed: a success message is a toast at the bottom right at every width, so it never covers the navigation bar. A notice takes one line of padding and no paragraph margins; toasts have no motion under reduced motion.
+- Changed: the scores table gains nullable columns for the keyword rank score (schema 9). Nothing passes values to them yet, so nothing changes on screen.
+- Fixed: the Overview's health tiles no longer write an 'Undefined variable $out' warning to debug.log on every load that has health tiles.
+- Fixed: a key test passes only when it returns true or an explicit ok array. A bare string, null or false no longer counts as passed.
 
 ## 1.7.0 (7 Dec 2026)
 
