@@ -61,8 +61,12 @@ function rankweb_section_settings_form( bool $modules_only ): void {
 				$value = array_key_exists( $const, (array) ( $saved[ $key ] ?? array() ) ) ? $saved[ $key ][ $const ] : $f['default']; // what is stored now, not the constant fixed at the start of this request
 				$text  = rankweb_seo_field_text( (string) $f['type'], $value );
 				$name  = 'f[' . esc_attr( $const ) . ']';
-				if ( in_array( $f['type'], array( 'int', 'text' ), true ) ) {
-					$control = '<input id="' . esc_attr( $const ) . '" type="' . ( 'int' === $f['type'] ? 'number' : 'text' ) . '" name="' . $name . '" value="' . esc_attr( $text ) . '">';
+				if ( 'int' === $f['type'] && ! empty( $f['onoff'] ) ) {
+					// An on/off setting (stored 1 or 0): a checkbox. The hidden 0 goes first, so an unchecked box still posts the field
+					// and saves 0 (a field not posted goes back to its default); a checked box's 1 comes after it and wins.
+					$control = '<input type="hidden" name="' . $name . '" value="0"><label class="rankweb-check"><input type="checkbox" id="' . esc_attr( $const ) . '" name="' . $name . '" value="1"' . checked( 0 !== (int) $value, true, false ) . '> ' . esc_html__( 'On', 'rankweb' ) . '</label>';
+				} elseif ( in_array( $f['type'], array( 'int', 'text' ), true ) ) {
+					$control = '<input id="' . esc_attr( $const ) . '" type="' . ( 'int' === $f['type'] ? 'number" min="0" step="1' : 'text' ) . '" name="' . $name . '" value="' . esc_attr( $text ) . '">';
 				} else {
 					$control = '<textarea id="' . esc_attr( $const ) . '" rows="' . (int) min( 12, max( 3, substr_count( $text, "\n" ) + 2 ) ) . '" name="' . $name . '">' . esc_textarea( $text ) . '</textarea>';
 				}

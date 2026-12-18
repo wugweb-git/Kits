@@ -22,7 +22,10 @@ require_once dirname( __DIR__ ) . '/modules/titles-meta/class-rankweb-text-files
 
 const RANKWEB_SEO_SETTINGS = 'rankweb_seo_settings';
 
-/** Every module and its settings. */
+/**
+ * Every module and its settings. A field with 'onoff' => true is an on/off setting: it stays 'int' (stored 1 or 0) and
+ * the Settings form shows it as a checkbox (sections/settings/form.php).
+ */
 function rankweb_seo_modules(): array {
 	static $m = null;
 	if ( null !== $m ) {
@@ -36,7 +39,7 @@ function rankweb_seo_modules(): array {
 			'desc'   => 'Shared rules: description length, the section hubs\' titles and descriptions, share images.',
 			'fields' => array(
 				'RANKWEB_SEO_DESC_MAX' => array( 'type' => 'int', 'label' => 'Longest description (characters)', 'help' => 'Search descriptions are cut at a word before this.', 'default' => 155 ),
-				'RANKWEB_SEO_SCORE_COHORT_B' => array( 'type' => 'int', 'label' => 'SEO Score weights: use Cohort B (1 on, 0 off)', 'help' => 'Off (default): the approved Cohort A weights. On: Cohort B, kept for the weight check only. Scores are worked out again when an item is next saved.', 'default' => 0 ),
+				'RANKWEB_SEO_SCORE_COHORT_B' => array( 'type' => 'int', 'onoff' => true, 'label' => 'SEO Score weights: use Cohort B', 'help' => 'Off (default): the approved Cohort A weights. On: Cohort B, kept for the weight check only. Scores are worked out again when an item is next saved.', 'default' => 0 ),
 				'RANKWEB_HUB_TITLES' => array( 'type' => 'map', 'label' => 'Section hub titles', 'help' => 'One per line: post type | title.', 'default' => array() ),
 				'RANKWEB_HUB_DESCRIPTIONS' => array( 'type' => 'map', 'label' => 'Section hub descriptions', 'help' => 'One per line: post type | description. %s is the number of listings (Directory).', 'default' => array() ),
 				'RANKWEB_ARCHIVE_DESCRIPTIONS' => array( 'type' => 'map', 'label' => 'Archive descriptions', 'help' => 'One per line: post type | description.', 'default' => array() ),
@@ -72,15 +75,15 @@ function rankweb_seo_modules(): array {
 			'files'  => array( 'robots' ),
 			'desc'   => 'Noindex rules that depend on an item\'s state or a list\'s size.',
 			'fields' => array(
-				'RANKWEB_NOINDEX_AUTHOR'     => array( 'type' => 'int', 'label' => 'Keep author archives out of search (1 on, 0 off)', 'help' => 'Without Rank Math, RankWeb adds noindex to author archive pages.', 'default' => 0 ),
-				'RANKWEB_NOINDEX_DATE'       => array( 'type' => 'int', 'label' => 'Keep date archives out of search (1 on, 0 off)', 'help' => 'Year, month and day archives.', 'default' => 0 ),
-				'RANKWEB_NOINDEX_PAGED'      => array( 'type' => 'int', 'label' => 'Keep page 2 and later of lists out of search (1 on, 0 off)', 'help' => 'The first page stays indexed.', 'default' => 0 ),
-				'RANKWEB_NOINDEX_ATTACHMENT' => array( 'type' => 'int', 'label' => 'Keep attachment pages out of search (1 on, 0 off)', 'help' => 'The page WordPress makes for each uploaded file.', 'default' => 0 ),
-				'RANKWEB_NOINDEX_WOO'        => array( 'type' => 'int', 'label' => 'Keep WooCommerce cart, checkout and account pages out of search (1 on, 0 off)', 'help' => 'Only does anything when WooCommerce is active. These pages are private to the shopper and have nothing to rank.', 'default' => 1 ),
-				'RANKWEB_NOINDEX_EMPTY'      => array( 'type' => 'int', 'label' => 'Keep empty category and tag archives out of search (1 on, 0 off)', 'help' => 'Archives with no items.', 'default' => 0 ),
-				'RANKWEB_SEO_NOINDEX_PROTECTED' => array( 'type' => 'int', 'label' => 'Keep password-protected items out of search (1 on, 0 off)', 'help' => 'A password-protected item hides its content, so it is set to noindex.', 'default' => 1 ),
+				'RANKWEB_NOINDEX_AUTHOR'     => array( 'type' => 'int', 'onoff' => true, 'label' => 'Keep author archives out of search', 'help' => 'Without Rank Math, RankWeb adds noindex to author archive pages.', 'default' => 0 ),
+				'RANKWEB_NOINDEX_DATE'       => array( 'type' => 'int', 'onoff' => true, 'label' => 'Keep date archives out of search', 'help' => 'Year, month and day archives.', 'default' => 0 ),
+				'RANKWEB_NOINDEX_PAGED'      => array( 'type' => 'int', 'onoff' => true, 'label' => 'Keep page 2 and later of lists out of search', 'help' => 'The first page stays indexed.', 'default' => 0 ),
+				'RANKWEB_NOINDEX_ATTACHMENT' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Keep attachment pages out of search', 'help' => 'The page WordPress makes for each uploaded file.', 'default' => 0 ),
+				'RANKWEB_NOINDEX_WOO'        => array( 'type' => 'int', 'onoff' => true, 'label' => 'Keep WooCommerce cart, checkout and account pages out of search', 'help' => 'Only does anything when WooCommerce is active. These pages are private to the shopper and have nothing to rank.', 'default' => 1 ),
+				'RANKWEB_NOINDEX_EMPTY'      => array( 'type' => 'int', 'onoff' => true, 'label' => 'Keep empty category and tag archives out of search', 'help' => 'Archives with no items.', 'default' => 0 ),
+				'RANKWEB_SEO_NOINDEX_PROTECTED' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Keep password-protected items out of search', 'help' => 'A password-protected item hides its content, so it is set to noindex.', 'default' => 1 ),
 				'RANKWEB_THIN_DISTRICT_TYPE' => array( 'type' => 'int', 'label' => 'Fewest listings for an indexed Directory page', 'help' => 'A district × type page with fewer listings than this is noindex and left out of the Directory sitemap, unless it is on the "Thin pages kept indexed" list. At 1, the default, only a page with no listings is noindex.', 'default' => 1 ),
-				'RANKWEB_ITEM_ROBOTS' => array( 'type' => 'int', 'label' => 'Per-item robots options in the editor (1 on, 0 off)', 'help' => 'Nofollow, noarchive, nosnippet and max-snippet next to "Keep out of search results". Off: items print only the page-kind rules.', 'default' => 1 ),
+				'RANKWEB_ITEM_ROBOTS' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Per-item robots options in the editor', 'help' => 'Nofollow, noarchive, nosnippet and max-snippet next to "Keep out of search results". Off: items print only the page-kind rules.', 'default' => 1 ),
 				'RANKWEB_DIRECTORY_KEEP_INDEXED' => array( 'type' => 'list', 'label' => 'Thin pages kept indexed', 'help' => 'Paths under /directory/ that stay indexed anyway. One per line.', 'default' => array() ),
 			),
 		),
@@ -111,8 +114,8 @@ function rankweb_seo_modules(): array {
 			'files'  => array( 'redirect-tools' ),
 			'desc'   => 'Export and import redirects as CSV, a 404 log, and an Apache .htaccess block. With Rank Math\'s Redirections on, the list stays in Rank Math; without Rank Math, RankWeb keeps and serves its own list.',
 			'fields' => array(
-				'RANKWEB_REDIRECT_HTACCESS' => array( 'type' => 'int', 'label' => 'Allow writing redirects to .htaccess (1 on, 0 off)', 'help' => 'Off by default. Apache or LiteSpeed only; a backup is written first. The download works whether this is on or off.', 'default' => 0 ),
-				'RANKWEB_404_LOG' => array( 'type' => 'int', 'label' => 'Keep a 404 log of missing addresses (1 on, 0 off)', 'help' => 'Off by default. Only used without Rank Math (Rank Math has its own monitor). Stores the path and a count, no visitor address, browser or referrer; 1000 paths at most, the oldest dropped.', 'default' => 0 ),
+				'RANKWEB_REDIRECT_HTACCESS' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Allow writing redirects to .htaccess', 'help' => 'Off by default. Apache or LiteSpeed only; a backup is written first. The download works whether this is on or off.', 'default' => 0 ),
+				'RANKWEB_404_LOG' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Keep a 404 log of missing addresses', 'help' => 'Off by default. Only used without Rank Math (Rank Math has its own monitor). Stores the path and a count, no visitor address, browser or referrer; 1000 paths at most, the oldest dropped.', 'default' => 0 ),
 				'RANKWEB_REDIRECT_HOSTS' => array( 'type' => 'list', 'label' => 'Other sites a redirect may lead to', 'help' => 'Hosts, one per line (for example shop.example.com). A redirect to any host not listed here and not this site is refused. The rankweb_redirect_allowed_hosts filter adds more.', 'default' => array() ),
 			),
 		),
@@ -123,17 +126,17 @@ function rankweb_seo_modules(): array {
 			'desc'   => 'Core Web Vitals helpers: defer chosen scripts, trackers that wait for the page to answer, Google Fonts shown at once, WebP for new uploads. Nothing calls an outside service.',
 			'fields' => array(
 				'RANKWEB_DEFER_SCRIPTS' => array( 'type' => 'list', 'label' => 'Scripts to defer', 'help' => 'Script handles, one per line (a handle is in the script tag\'s id, without -js). A script that other scripts wait for may break: test the page after adding one.', 'default' => array() ),
-				'RANKWEB_FONT_SWAP'     => array( 'type' => 'int', 'label' => 'Google Fonts: show text at once (1 on, 0 off)', 'help' => 'Adds display=swap to Google Fonts addresses that have none, so text shows in a fallback font while the font loads.', 'default' => 1 ),
-				'RANKWEB_YIELD_TRACKERS' => array( 'type' => 'int', 'label' => 'Let trackers wait until the page has responded (1 on, 0 off)', 'help' => 'When a visitor clicks, taps or types, tags sent to Google Tag Manager, Google Analytics, Microsoft Advertising, Meta and TikTok run just after the page has shown its answer, not before. Clicks feel faster (Interaction to Next Paint). The page view runs at once, and nothing is left waiting when the visitor leaves. Off by default. Signed-out visitors only.', 'default' => 0 ),
+				'RANKWEB_FONT_SWAP'     => array( 'type' => 'int', 'onoff' => true, 'label' => 'Google Fonts: show text at once', 'help' => 'Adds display=swap to Google Fonts addresses that have none, so text shows in a fallback font while the font loads.', 'default' => 1 ),
+				'RANKWEB_YIELD_TRACKERS' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Let trackers wait until the page has responded', 'help' => 'When a visitor clicks, taps or types, tags sent to Google Tag Manager, Google Analytics, Microsoft Advertising, Meta and TikTok run just after the page has shown its answer, not before. Clicks feel faster (Interaction to Next Paint). The page view runs at once, and nothing is left waiting when the visitor leaves. Off by default. Signed-out visitors only.', 'default' => 0 ),
 				'RANKWEB_DELAY_SCRIPTS' => array( 'type' => 'list', 'label' => 'Scripts to delay until the visitor interacts', 'help' => 'Script handles, one per line, for example analytics or chat scripts. They load on the first scroll, click, key press or touch, or after 8 seconds. Signed-out visitors only.', 'default' => array() ),
-				'RANKWEB_MINIFY_CSS'    => array( 'type' => 'int', 'label' => 'Shrink the site\'s own CSS and inline it (1 on, 0 off)', 'help' => 'Takes comments and spaces out of the stylesheet files of this site and prints them in the page. Files over 400 KB and files with relative addresses inside are left alone. Signed-out visitors only.', 'default' => 0 ),
-				'RANKWEB_PRUNE_CSS'     => array( 'type' => 'int', 'label' => 'Drop CSS rules the page does not use (1 on, 0 off)', 'help' => 'Needs the option above. Rules that name a class or id found nowhere in the page are dropped, except names scripts commonly add (is-, has-, open, active and so on) and the list below. Test your pages after turning it on.', 'default' => 0 ),
+				'RANKWEB_MINIFY_CSS'    => array( 'type' => 'int', 'onoff' => true, 'label' => 'Shrink the site\'s own CSS and inline it', 'help' => 'Takes comments and spaces out of the stylesheet files of this site and prints them in the page. Files over 400 KB and files with relative addresses inside are left alone. Signed-out visitors only.', 'default' => 0 ),
+				'RANKWEB_PRUNE_CSS'     => array( 'type' => 'int', 'onoff' => true, 'label' => 'Drop CSS rules the page does not use', 'help' => 'Needs the option above. Rules that name a class or id found nowhere in the page are dropped, except names scripts commonly add (is-, has-, open, active and so on) and the list below. Test your pages after turning it on.', 'default' => 0 ),
 				'RANKWEB_PRUNE_SAFELIST' => array( 'type' => 'list', 'label' => 'Class and id name starts never to drop', 'help' => 'One per line, for example promo-. For a class a script adds after the page loads.', 'default' => array() ),
-				'RANKWEB_LOCAL_FONTS'   => array( 'type' => 'int', 'label' => 'Serve Google Fonts from this site (1 on, 0 off)', 'help' => 'Downloads each font file once from fonts.googleapis.com and fonts.gstatic.com (an outside call, made by this server and only for fonts your pages already ask for), then serves them from your uploads folder. If a download fails the page keeps Google\'s own link.', 'default' => 0 ),
-				'RANKWEB_WEBP_SERVE'    => array( 'type' => 'int', 'label' => 'Serve WebP copies of images (1 on, 0 off)', 'help' => 'Where a .webp copy exists next to an image (make them with RankWeb → Convert to WebP), the page points at it. Signed-out visitors only.', 'default' => 0 ),
-				'RANKWEB_PAGE_CACHE'    => array( 'type' => 'int', 'label' => 'Page cache for signed-out visitors (1 on, 0 off)', 'help' => 'Stores finished pages in wp-content/cache/rankweb and serves them before WordPress builds the page. Cleared when you save a post, a term, a menu, a widget, the theme or these settings. Pages with a query, logged-in, comment or shop cookies are never cached. Do not use with another page cache.', 'default' => 0 ),
+				'RANKWEB_LOCAL_FONTS'   => array( 'type' => 'int', 'onoff' => true, 'label' => 'Serve Google Fonts from this site', 'help' => 'Downloads each font file once from fonts.googleapis.com and fonts.gstatic.com (an outside call, made by this server and only for fonts your pages already ask for), then serves them from your uploads folder. If a download fails the page keeps Google\'s own link.', 'default' => 0 ),
+				'RANKWEB_WEBP_SERVE'    => array( 'type' => 'int', 'onoff' => true, 'label' => 'Serve WebP copies of images', 'help' => 'Where a .webp copy exists next to an image (make them with RankWeb → Convert to WebP), the page points at it. Signed-out visitors only.', 'default' => 0 ),
+				'RANKWEB_PAGE_CACHE'    => array( 'type' => 'int', 'onoff' => true, 'label' => 'Page cache for signed-out visitors', 'help' => 'Stores finished pages in wp-content/cache/rankweb and serves them before WordPress builds the page. Cleared when you save a post, a term, a menu, a widget, the theme or these settings. Pages with a query, logged-in, comment or shop cookies are never cached. Do not use with another page cache.', 'default' => 0 ),
 				'RANKWEB_CACHE_HOURS'   => array( 'type' => 'int', 'label' => 'Hours a cached page is kept', 'help' => 'After this a page is built again.', 'default' => 12 ),
-				'RANKWEB_WEBP_UPLOADS'  => array( 'type' => 'int', 'label' => 'Save new JPEG and PNG uploads as WebP (1 on, 0 off)', 'help' => 'Only when the server can write WebP. Images already uploaded are not changed.', 'default' => 0 ),
+				'RANKWEB_WEBP_UPLOADS'  => array( 'type' => 'int', 'onoff' => true, 'label' => 'Save new JPEG and PNG uploads as WebP', 'help' => 'Only when the server can write WebP. Images already uploaded are not changed.', 'default' => 0 ),
 			),
 		),
 		'social' => array(
@@ -143,7 +146,7 @@ function rankweb_seo_modules(): array {
 			'desc'   => 'The twitter:site tag, and a link back to your site in each feed item.',
 			'fields' => array(
 				'RANKWEB_TWITTER_SITE' => array( 'type' => 'text', 'label' => 'X (Twitter) handle of the site', 'help' => 'For example @yoursite, or the profile address. Printed as twitter:site when RankWeb prints the page head.', 'default' => '' ),
-				'RANKWEB_FEED_SOURCE'  => array( 'type' => 'int', 'label' => 'Add "appeared first on" to feed items (1 on, 0 off)', 'help' => 'A line with links to the post and the site, so a site that copies your feed links back.', 'default' => 0 ),
+				'RANKWEB_FEED_SOURCE'  => array( 'type' => 'int', 'onoff' => true, 'label' => 'Add "appeared first on" to feed items', 'help' => 'A line with links to the post and the site, so a site that copies your feed links back.', 'default' => 0 ),
 			),
 		),
 		'transport' => array(
@@ -275,7 +278,7 @@ function rankweb_seo_modules(): array {
 			'files'  => array( 'site-checks' ),
 			'desc'   => 'Weekly: whether the http, www and trailing-slash forms of the site\'s addresses reach the right one in one 301, and whether robots.txt lets the search and AI crawlers in. Shown on the Dashboard. IndexNow pings are off until switched on.',
 			'fields' => array(
-				'RANKWEB_INDEXNOW' => array( 'type' => 'int', 'label' => 'Tell IndexNow about new and updated items (1 on, 0 off)', 'help' => 'Sends the address of each public item published or updated to api.indexnow.org (Bing, Yandex and others share it). A key file is served at the site root. Off by default.', 'default' => 0 ),
+				'RANKWEB_INDEXNOW' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Tell IndexNow about new and updated items', 'help' => 'Sends the address of each public item published or updated to api.indexnow.org (Bing, Yandex and others share it). A key file is served at the site root. Off by default.', 'default' => 0 ),
 			),
 		),
 		'markdown' => array(
@@ -284,7 +287,7 @@ function rankweb_seo_modules(): array {
 			'files'  => array( 'markdown' ),
 			'desc'   => 'Home and single pages as Markdown when a request asks for text/markdown; browsers get the HTML.',
 			'fields' => array(
-				'RANKWEB_MD_VARY_HTML' => array( 'type' => 'int', 'label' => 'Vary: Accept on the HTML (1 on, 0 off)', 'help' => 'Set 0 if the CDN stops storing Home and single pages (x-hcdn-cache-status never HIT).', 'default' => 1 ),
+				'RANKWEB_MD_VARY_HTML' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Vary: Accept on the HTML', 'help' => 'Switch it off if the CDN stops storing Home and single pages (x-hcdn-cache-status never HIT).', 'default' => 1 ),
 			),
 		),
 		'bulk' => array(
@@ -311,7 +314,7 @@ function rankweb_seo_modules(): array {
 			'files'  => array( 'agent-tools' ),
 			'desc'   => 'RankWeb\'s work as WordPress abilities (the Abilities API, 6.9+), exposed to AI agents by the MCP adapter. Reads only, unless writes are allowed below.',
 			'fields' => array(
-				'RANKWEB_AGENT_WRITES' => array( 'type' => 'int', 'label' => 'Allow write abilities (1 on, 0 off)', 'help' => 'Off by default. The reads are always registered; the writes (set SEO, add redirect, set schema) are registered only when this is on, and each still checks the capability.', 'default' => 0 ),
+				'RANKWEB_AGENT_WRITES' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Allow write abilities', 'help' => 'Off by default. The reads are always registered; the writes (set SEO, add redirect, set schema) are registered only when this is on, and each still checks the capability.', 'default' => 0 ),
 			),
 		),
 		'analysis' => array(
@@ -334,9 +337,9 @@ function rankweb_seo_modules(): array {
 				'RANKWEB_LINK_TYPES' => array( 'type' => 'list', 'label' => 'Post types linked', 'help' => 'Items of these types get links and can be linked to. One post type per line. Empty: no links are added.', 'default' => array() ),
 				'RANKWEB_LINK_MAX' => array( 'type' => 'int', 'label' => 'Most links added to one item', 'help' => '', 'default' => 5 ),
 				'RANKWEB_LINK_MAX_PER_TARGET' => array( 'type' => 'int', 'label' => 'Most links to the same page in one item', 'help' => '', 'default' => 1 ),
-				'RANKWEB_LINK_FIRST_ONLY' => array( 'type' => 'int', 'label' => 'Link only the first time a keyword appears (1 on, 0 off)', 'help' => '', 'default' => 1 ),
-				'RANKWEB_LINK_NO_SELF' => array( 'type' => 'int', 'label' => 'Never link an item to itself (1 on, 0 off)', 'help' => '', 'default' => 1 ),
-				'RANKWEB_LINK_SKIP_LINKED' => array( 'type' => 'int', 'label' => 'Skip a page the item already links to by hand (1 on, 0 off)', 'help' => '', 'default' => 1 ),
+				'RANKWEB_LINK_FIRST_ONLY' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Link only the first time a keyword appears', 'help' => '', 'default' => 1 ),
+				'RANKWEB_LINK_NO_SELF' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Never link an item to itself', 'help' => '', 'default' => 1 ),
+				'RANKWEB_LINK_SKIP_LINKED' => array( 'type' => 'int', 'onoff' => true, 'label' => 'Skip a page the item already links to by hand', 'help' => '', 'default' => 1 ),
 				'RANKWEB_LINK_EXCLUDE' => array( 'type' => 'list', 'label' => 'Items left out', 'help' => 'Never linked from or to. One item ID per line.', 'default' => array() ),
 				'RANKWEB_LINK_AUDIT_DEPTH' => array( 'type' => 'int', 'label' => 'Audit: most clicks from the home page', 'help' => 'An item further away than this is listed as too deep.', 'default' => 3 ),
 				'RANKWEB_LINK_AUDIT_MAX' => array( 'type' => 'int', 'label' => 'Audit: most links in one item', 'help' => 'An item with more links than this is listed as having too many.', 'default' => 100 ),
