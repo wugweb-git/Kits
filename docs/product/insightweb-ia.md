@@ -8,12 +8,12 @@ Screen: one admin page, `?page=insightweb`, with one in-page navigation bar (the
 
 The bar is one row under the WordPress admin bar: the wordmark (to Overview), then each tab with its icon and label. The open tab is marked `aria-current="page"`.
 
-- With the WordPress menu open, the tabs fit on one row from 1431 px wide; with the menu folded, from 1307 px. Below those widths the bar shows the wordmark and a Menu button, and the tabs open as a list under the bar.
-- With scripts off the tabs stay on the bar and wrap onto rows inside it. Everything stays reachable.
+- With the WordPress menu open, the bar fits on one row from 1213 px wide; with the menu folded, from 1089 px. Below those widths (1212 px and 1088 px) the bar shows the wordmark and a Menu button, and the tabs open under the bar, with the groups as an accordion.
+- With scripts off the nine items stay on the bar and wrap onto rows inside it. Everything stays reachable.
 
-### The drop-down bar (not yet on main)
+### The drop-down bar
 
-The drop-down bar is on branch `iw/nav-dropdowns-2` (commits 011e7e0b, 6c54df70, 64a0f571, 509fa7c7) and is queued for merge. Until it lands, the paragraphs above describe main. Once it lands:
+The drop-down bar is on origin/main (commits ec3601c9, 14c39b4e, c95eb311, 4e0c784f, the cherry-picks of 011e7e0b, 6c54df70, 64a0f571 and 509fa7c7 on iw/nav-dropdowns-2). Verified in the code on origin/main:
 
 - The bar shows nine items: Overview, Search (Keywords, Rising, Pages), Recommendations, Backlinks, Clarity, Site Health (Server, Check list), Settings (seven sections), Skills, and More from Kits.
 - Skills starts a separate group at the right of the row. More from Kits is a lighter promotional item.
@@ -29,7 +29,7 @@ The drop-down bar is on branch `iw/nav-dropdowns-2` (commits 011e7e0b, 6c54df70,
 | Keywords | The keyword table: score (a small ring with the figure), recommended use, priority P1 to P3, status, topic, page, clicks, impressions, position, change, Bing, tool columns, suggested action. Views: All, P1, P2, P3, Gaps, Conflicts, Quick wins, Decided, Tracked not ranking, Entities. One filter bar, bulk priority overrides. | Search Console, GA4, Bing, imports |
 | Recommendations | Stored issues in two places: Fix first (ranked by priority) and Investigate (not ranked; each names what is missing). Views by state: Open, Deferred, Rejected, Done, Checked, No longer applies, and Indexing (the open not-indexed groups by value). Opening the tab only reads; the daily job writes. | Rules and stored data |
 | Rising | Rising terms with sources, growth, matching page and status. Add a term; paste Trends figures or topics. | Trends, GDELT, Google Alerts, pastes |
-| Pages | One row per page: search figures, keywords owned, GA4 sessions, Clarity, PageSpeed, Bing, index status, Rank Math score, Clarity note. Below the table, the AI search section: per page over 28 days, AI referral sessions, citations, engines, and crawler visits by kind, with a flag for pages cited but not crawled lately. | Site Kit, Clarity, Rank Math, GA4, imported citations, own counting |
+| Pages | One row per page: search figures, keywords owned, GA4 sessions, Clarity, PageSpeed, Bing, index status, Rank Math score, Clarity note. Below the table, the AI search section: per page over 28 days, AI referral sessions, citations, engines, and crawler visits by kind, with a "Cited, not crawled lately" flag, which starts once 28 days of crawler visits are stored. | Site Kit, Clarity, Rank Math, GA4, imported citations, own counting |
 | Backlinks | Last read per source; the links table (linking site, page, anchor, DR); Import links. | GSC Links export, Ahrefs, pastes |
 | Clarity | Behaviour totals per page (sessions, scroll depth, dead and rage clicks, quick backs, errors, devices, flag). | Clarity export API |
 | Server | Crawler requests by crawler and week, visitors, countries, 4xx/5xx, PHP errors, speed, AI visibility, crawler access, Bing crawl. | Own counting, crawl check |
