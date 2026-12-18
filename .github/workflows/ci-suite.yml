@@ -8,7 +8,9 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer commit cancels the run of an older one only on pull requests. On main each merge keeps its run: cancelling there
+  # sent a "run cancelled" email for every merge that landed while the previous one was still running, and left main unchecked.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
