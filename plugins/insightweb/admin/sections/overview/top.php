@@ -79,8 +79,32 @@ function insightweb_overview_fresh_html( array $p, ?array $r, int $range ): stri
 }
 
 /**
+ * The Needs attention alert: a red-tinted box with View details, drawn above the range row (as in the mock-up). Empty when every source is fine.
+ *
+ * @param array $p The dashboard payload.
+ */
+function insightweb_overview_attention_html( array $p ): string {
+	$tiles = (array) ( ( (array) ( $p['health'] ?? array() ) )['tiles'] ?? array() );
+	$need  = array_filter( $tiles, fn( $t ) => ! empty( $t['tone'] ) );
+	if ( ! $need ) {
+		return '';
+	}
+		$items = '';
+		foreach ( $need as $t ) {
+			$items .= '<li>' . esc_html( trim( (string) $t['label'] . ': ' . (string) $t['value'] . '. ' . (string) $t['sub'] ) ) . '</li>';
+		}
+		$details = add_query_arg( array( 'section' => 'schedule' ), insightweb_si_url( 'settings' ) ); // Settings → Schedule, where each source is.
+		return '<div class="insightweb-alert insightweb-alert--attention"><div class="insightweb-alert__body"><p class="insightweb-alert__title">' . insightweb_icon( 'warning' ) . ' <strong>' . esc_html__( 'Needs attention', 'insightweb' ) . '</strong></p><ul class="insightweb-alert__list">' . $items . '</ul></div>' . insightweb_btn( __( 'View details', 'insightweb' ), 'arrow-right', array( 'href' => $details, 'class' => 'insightweb-alert__action' ) ) . '</div>';
+}
+
+/**
  * The two health tiles (last Search Console import, daily jobs) and, when one of them needs it, the Needs attention notice:
  * as on the earlier Overview. From the payload's health part (stored run log; nothing is counted here).
+ *
+ * @param array $p The dashboard payload.
+ */
+/**
+ * The status cards after the KPI cards: Last Search Console import and Daily jobs.
  *
  * @param array $p The dashboard payload.
  */
@@ -97,16 +121,6 @@ function insightweb_overview_health_html( array $p ): string {
 		'import' => 'refresh',
 		'jobs'   => 'checklist',
 	);
-	$out  = '';
-	$need = array_filter( $tiles, fn( $t ) => ! empty( $t['tone'] ) );
-	if ( $need ) {
-		$items = '';
-		foreach ( $need as $t ) {
-			$items .= '<li>' . esc_html( trim( (string) $t['label'] . ': ' . (string) $t['value'] . '. ' . (string) $t['sub'] ) ) . '</li>';
-		}
-		$details = add_query_arg( array( 'section' => 'schedule' ), insightweb_si_url( 'settings' ) ); // Settings → Schedule, where each source is.
-		$out    .= '<div class="insightweb-alert insightweb-alert--attention"><div class="insightweb-alert__body"><p class="insightweb-alert__title">' . insightweb_icon( 'warning' ) . ' <strong>' . esc_html__( 'Needs attention', 'insightweb' ) . '</strong></p><ul class="insightweb-alert__list">' . $items . '</ul></div>' . insightweb_btn( __( 'View details', 'insightweb' ), 'arrow-right', array( 'href' => $details, 'class' => 'insightweb-alert__action' ) ) . '</div>';
-	}
 	$out .= '<div class="insightweb-cards">';
 	foreach ( $tiles as $t ) {
 		$sub   = (string) ( $t['sub'] ?? '' );
@@ -133,6 +147,7 @@ function insightweb_section_overview_top( array $p ): void {
 		insightweb_section_overview_empty( $p ); // not counted yet, or no Search Console rows stored: the same layout, empty, with the next step
 		return;
 	}
+	echo insightweb_overview_attention_html( $p ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="insightweb-toolbar">' . insightweb_overview_range_pills( $range, true ) . insightweb_overview_count_now_html() . '</div>' . insightweb_overview_fresh_html( $p, (array) $r, $range ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="insightweb-cards insightweb-cards--6">';
 	foreach ( $r['tiles'] as $t ) {
@@ -205,6 +220,7 @@ function insightweb_section_overview_top( array $p ): void {
  * @param array $p The dashboard payload ([] when there is none).
  */
 function insightweb_section_overview_empty( array $p = array() ): void {
+	echo insightweb_overview_attention_html( $p ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="insightweb-toolbar">' . insightweb_overview_range_pills( 28, false ) . insightweb_overview_count_now_html() . '</div>' . insightweb_overview_fresh_html( $p, null, 28 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="insightweb-cards insightweb-cards--6">';
 	foreach ( array( 'clicks' => __( 'Clicks', 'insightweb' ), 'impr' => __( 'Impressions', 'insightweb' ), 'ctr' => __( 'Click rate', 'insightweb' ), 'pos' => __( 'Average position', 'insightweb' ), 'pages' => __( 'Pages in search', 'insightweb' ), 'queries' => __( 'Searches', 'insightweb' ) ) as $key => $label ) {
