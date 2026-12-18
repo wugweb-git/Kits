@@ -593,6 +593,7 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 	$query  = (string) wp_parse_url( (string) get_permalink( $id ), PHP_URL_QUERY );
 	if ( 200 === $status ) {
 		$to = class_exists( 'RankWeb_Post_Overrides' ) ? RankWeb_Post_Overrides::redirect_to( (string) get_post_meta( $id, RankWeb_Post_Overrides::KEYS['redirect'], true ), (string) get_permalink( $id ) ) : '';
+		$to = ( '' !== $to && function_exists( 'rankweb_item_redirect_allowed' ) && ! rankweb_item_redirect_allowed( $to ) ) ? '' : $to; // a refused address does not redirect
 		if ( '' !== $to ) {
 			$status = 301;
 		} elseif ( function_exists( 'rankweb_redirect_resolve_uri' ) && function_exists( 'rankweb_redirect_store' ) && 'native' === rankweb_redirect_store() ) {

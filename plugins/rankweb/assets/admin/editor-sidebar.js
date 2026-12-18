@@ -309,7 +309,7 @@
 					} ) ),
 					text( 'rank_math_focus_keyword', __( 'Focus keyword', 'rankweb' ), __( 'The main search this page aims to rank for.', 'rankweb' ) ),
 					headFields,
-					text( '_rankweb_redirect', __( 'Send visitors to (301 redirect)', 'rankweb' ), __( 'Visitors and search engines go to this address; leave empty for none.', 'rankweb' ), 'url' ),
+					text( '_rankweb_redirect', __( 'Send visitors to (301 redirect)', 'rankweb' ), __( 'Visitors and search engines go to this address: this site, or a site listed in Redirect tools settings. Leave empty for none.', 'rankweb' ), 'url' ),
 					data.postType === 'post' && categories && categories.length > 1 && el(
 						SelectControl,
 						Object.assign( helped( '_rankweb_primary_category', __( 'Primary category', 'rankweb' ), __( 'Used in the address and the breadcrumbs.', 'rankweb' ) ), {
