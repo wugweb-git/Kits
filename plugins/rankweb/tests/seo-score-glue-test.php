@@ -46,8 +46,10 @@ class Rw_Fake_Db {
 	public $col      = array();
 	public function prepare( $q, ...$a ) { return vsprintf( str_replace( array( '%i', '%d', '%s' ), array( '%s', '%s', "'%s'" ), $q ), $a ); }
 	public function esc_like( $s ) { return $s; }
+	public $shows    = 0;
 	public function get_var( $q ) {
 		if ( 0 === strpos( $q, 'SHOW TABLES' ) ) {
+			++$this->shows;
 			foreach ( $this->tables as $t ) {
 				if ( false !== strpos( $q, $t ) ) {
 					return $t;
@@ -78,6 +80,8 @@ function wp_slash( $v ) { return $v; }
 function delete_transient( $k ) { unset( $GLOBALS['transients'][ $k ] ); return true; }
 function get_transient( $k ) { return $GLOBALS['transients'][ $k ] ?? false; }
 function set_transient( $k, $v, $t ) { $GLOBALS['transients'][ $k ] = $v; return true; }
+function wp_cache_get( $k, $g = '' ) { return $GLOBALS['wpcache'][ $g ][ $k ] ?? false; }
+function wp_cache_set( $k, $v, $g = '', $t = 0 ) { $GLOBALS['wpcache'][ $g ][ $k ] = $v; return true; }
 define( 'HOUR_IN_SECONDS', 3600 );
 define( 'DAY_IN_SECONDS', 86400 );
 function get_post_modified_time( $f, $gmt, $post ) { return $post->mod; }
@@ -196,6 +200,8 @@ unset( $GLOBALS['meta'][1]['site_cs_summary'], $GLOBALS['meta'][1]['site_takeawa
 
 // SEO-C3 from the Accessibility Checker table, scanned after the last change (the plugin's _edac_post_checked_js).
 $GLOBALS['wpdb']->tables = array( 'wp_accessibility_checker' );
+$GLOBALS['wpcache']      = array(); // a new request, on a site with the plugin.
+$GLOBALS['wpdb']->shows  = 0;
 $GLOBALS['wpdb']->col    = array( 'img_alt_missing', 'color_contrast_failure' );
 $never = rankweb_seo_score_compute( 1 )['cohorts']['C3'];
 t( null === $never['score'] && 0 === $never['coverage'], 'plugin present, never scanned: Missing (coverage 0), not "does not apply"' );
@@ -205,8 +211,10 @@ t( 93 === $c3['score'] && 100 === $c3['coverage'], 'Accessibility Checker issues
 $GLOBALS['meta'][1]['_edac_post_checked_js'] = $GLOBALS['posts'][1]->mod - 60;
 $stale = rankweb_seo_score_compute( 1 )['cohorts']['C3'];
 t( null === $stale['score'] && 0 === $stale['coverage'], 'a scan older than the last change is stale: Missing (coverage 0)' );
+t( 1 === $GLOBALS['wpdb']->shows, 'the table is looked for once a request, not once per item (' . $GLOBALS['wpdb']->shows . ' looks for 3 scores)' );
 $GLOBALS['meta'][1]['_edac_post_checked_js'] = $GLOBALS['posts'][1]->mod + 60;
 $GLOBALS['wpdb']->tables = array();
+$GLOBALS['wpcache']      = array(); // a new request on a site without the plugin.
 t( null === rankweb_seo_score_compute( 1 )['cohorts']['C3']['coverage'], 'no table: the plugin is not on the site, SEO-C3 does not apply' );
 unset( $GLOBALS['meta'][1]['_edac_post_checked_js'] );
 $GLOBALS['wpdb']->col = array();

@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Review fixes (19 Dec 2026): the SEO Score looks for the Accessibility Checker table once a request instead of once per item (a rescore of 129 items asked 129 times); the AI-log check stops at the first row instead of counting them all; the sidebar's "Governance %d / 100" carries a translator note.
 - The admin stylesheet's cache-busting version is raised (`-ui11`): the nav-bar breakpoints and ring spacing changed the CSS without it, so a browser kept the old file after an update.
 - Review fix (18 Dec 2026): the SEO Score ring in the navigation bar no longer carries its own left margin; the bar's flex gap already spaces it, so it takes 52 px (as the breakpoints assume), not 64 px.
 - Review fixes (18 Dec 2026): the navigation bar switches to the Menu button at 1038 px (menu open) and 914 px (menu folded), 52 px higher than before, so the SEO Score ring does not push the tabs off the bar; a native redirect rule with status 451 keeps 451 for the SEO Score gate (an error, not "removed").
