@@ -18,7 +18,7 @@ t( 1 === preg_match( '/array_filter\( \$cards, fn\( \$c \) => \$missing !== \$c\
 t( 1 === preg_match( '/\$missing\s*=\s*insightweb_missing\( \'not_yet\' \);/', $src ), 'the words come from insightweb_missing()' );
 // The filter as it runs.
 if ( ! function_exists( '__' ) ) { function __( $s, $d = '' ) { return $s; } }
-$comp = (string) file_get_contents( dirname( __DIR__ ) . '/admin/components.php' );
+$comp = (string) file_get_contents( dirname( __DIR__ ) . '/includes/core/missing.php' );
 preg_match( '/^function insightweb_missing\(.*?^}/ms', $comp, $mm ); eval( $mm[0] );
 $missing = insightweb_missing( 'not_yet' );
 $cards   = array( array( 'value' => $missing ), array( 'value' => '0' ), array( 'value' => '12' ), array( 'value' => '1,204' ) );

@@ -12,8 +12,8 @@
 // phpcs:disable -- a command-line test.
 $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
-$src = (string) file_get_contents( dirname( __DIR__ ) . '/admin/components.php' );
-t( 1 === preg_match( '/^function insightweb_missing\(/m', $src ), 'the helper insightweb_missing() exists in components.php' );
+$src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/core/missing.php' );
+t( 1 === preg_match( '/^function insightweb_missing\(/m', $src ), 'the helper insightweb_missing() exists (includes/core/missing.php)' );
 if ( preg_match( '/^function insightweb_missing\(.*?^}/ms', $src, $m ) ) {
 	if ( ! function_exists( '__' ) ) { function __( $s, $d = '' ) { return $s; } }
 	if ( ! function_exists( 'esc_html__' ) ) { function esc_html__( $s, $d = '' ) { return htmlspecialchars( $s, ENT_QUOTES ); } }

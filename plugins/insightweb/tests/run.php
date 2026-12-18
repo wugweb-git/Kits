@@ -93,6 +93,14 @@ function wp_list_pluck( $items, $key ) {
 	return array_map( fn( $x ) => $x[ $key ], $items );
 }
 
+// The words for a missing value: the REST and email code print them (includes/core/missing.php, loaded by the bootstrap).
+if ( ! function_exists( 'esc_html__' ) ) {
+	function esc_html__( $s ) {
+		return htmlspecialchars( (string) $s, ENT_QUOTES );
+	}
+}
+require_once dirname( __DIR__ ) . '/includes/core/missing.php';
+
 require dirname( __DIR__ ) . '/includes/models/post-type-roles.php';
 $GLOBALS['iw_filters']['insightweb_post_type_roles'] = array( 'news' => 'site_news', 'library' => 'site_legal', 'campaign' => 'site_campaign', 'opportunity' => 'site_opportunity', 'listing' => 'site_listing' ); // what the site layer feeds
 require dirname( __DIR__ ) . '/includes/settings/settings.php';
@@ -194,7 +202,7 @@ iw_check( array( 'clicks', 'impr', 'ctr', 'pos', 'pages', 'queries' ) === array_
 iw_check( '+10% on the 7 days before' === $t['clicks']['delta'] && '0% on the 7 days before' === $t['impr']['delta'], 'changes against the 7 days before' );
 iw_check( '5.5%' === $t['ctr']['value'], 'click rate from the sums' );
 iw_check( '-0.6 on the 7 days before' === $t['pos']['delta'], 'position change as a difference' );
-iw_check( 'https://example.invalid/news/x/' === $s['topPages'][0]['url'] && '' === $s['topPages'][1]['url'] && '–' === $s['topPages'][1]['pos'], 'page addresses only for site paths' );
+iw_check( 'https://example.invalid/news/x/' === $s['topPages'][0]['url'] && '' === $s['topPages'][1]['url'] && 'Not yet' === $s['topPages'][1]['pos'], 'page addresses only for site paths' );
 iw_check( 2 === count( $s['chart'] ) && 20 === $s['chart'][1]['value'], 'clicks per day' );
 $range['prevStored'] = 3;
 $s2                  = insightweb_dash_shape( $range, array() );
@@ -845,7 +853,7 @@ $r = (array) $f['ranges'];
 $r = array_map( fn( $x ) => (array) $x, $r );
 iw_check( null !== $f && array( 'clicks', 'impr', 'ctr', 'pos' ) === array_column( $r['28']['tiles'], 'key' ), 'country payload: four tiles, no page or search counts' );
 iw_check( 1 === count( $r['28']['topPages'] ) && '/news/a/' === $r['28']['topPages'][0]['title'] && '30' === $r['28']['topPages'][0]['clicks'] && '4.0' === $r['28']['topPages'][0]['pos'] && 'https://example.invalid/news/a/' === $r['28']['topPages'][0]['url'], 'country payload: top pages of the country from the cp rows' );
-iw_check( 1 === count( $r['28']['topQueries'] ) && 'tool kit' === $r['28']['topQueries'][0]['title'] && '12' === $r['28']['topQueries'][0]['clicks'] && '–' === $r['28']['topQueries'][0]['pos'], 'country payload: top searches of the country from the cq rows' );
+iw_check( 1 === count( $r['28']['topQueries'] ) && 'tool kit' === $r['28']['topQueries'][0]['title'] && '12' === $r['28']['topQueries'][0]['clicks'] && 'Not yet' === $r['28']['topQueries'][0]['pos'], 'country payload: top searches of the country from the cq rows' );
 $g = insightweb_country_figures( 'usa' );
 $g7 = (array) $g['ranges']->{'7'};
 iw_check( array() === $g7['topPages'] && array() === $g7['topQueries'], 'country payload: a country with no detail rows has empty lists, its totals still show' );

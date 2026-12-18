@@ -34,6 +34,13 @@ $files = array(
 	'admin/sections/overview/top.php',
 	// B2e
 	'admin/widgets/dashboard.php',
+	// B2f
+	'includes/rest/routes.php',
+	'includes/cron/report-email.php',
+	'includes/core/selfcheck.php',
+	'includes/imports/links-import.php',
+	'includes/functions/rising-drops.php',
+	'admin/sections/settings/connections.php',
 );
 foreach ( $files as $f ) {
 	$src  = (string) file_get_contents( $dir . '/' . $f );
@@ -42,5 +49,9 @@ foreach ( $files as $f ) {
 	t( ! $m[0], "$f prints no bare dash" . ( $m[0] ? ' (' . count( $m[0] ) . ' left)' : '' ) );
 	t( false !== strpos( $src, 'insightweb_missing(' ), "$f uses insightweb_missing()" );
 }
+// A placeholder inside a translated sentence is the same defect.
+t( false === strpos( (string) file_get_contents( $dir . '/admin/sections/settings/connections.php' ), "Last checked: —" ), 'Connections: Last checked has no dash placeholder inside the sentence' );
+$sch = (string) file_get_contents( $dir . '/admin/sections/settings/schedule.php' );
+t( false === strpos( $sch, "'—' !== \$r['last']" ), 'Schedule: the last-run test does not compare with a dash that is never stored' );
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );

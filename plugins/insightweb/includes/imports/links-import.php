@@ -395,7 +395,7 @@ function insightweb_si_links_reads_section(): void {
 	foreach ( $by as $k => $v ) {
 		// The day of the read itself when one was logged: rows keep their own (older) last seen from the export.
 		$day  = max( $v[1], is_array( $reads[ $k ] ?? null ) ? (string) ( $reads[ $k ][2] ?? '' ) : '' );
-		$read = '' !== $day ? mysql2date( 'j M Y', $day ) : '–';
+		$read = '' !== $day ? mysql2date( 'j M Y', $day ) : insightweb_missing( 'not_yet' );
 		if ( defined( 'INSIGHTWEB_SI_BING_SOURCE' ) && INSIGHTWEB_SI_BING_SOURCE === $k && ! empty( $runs['bing']['ok'] ) ) {
 			$read = wp_date( 'j M Y', (int) $runs['bing']['ok'] ); // the monthly run itself, even when it found nothing new
 		}
@@ -403,7 +403,7 @@ function insightweb_si_links_reads_section(): void {
 	}
 	foreach ( $reads as $src => $r ) {
 		if ( ! isset( $by[ $src ] ) && is_array( $r ) ) {
-			$rows[] = array( (string) $src, '–', mysql2date( 'j M Y', (string) ( $r[2] ?? '' ) ), -1, (string) ( $r[2] ?? '' ) ); // a read with no link rows (Top linked pages only)
+			$rows[] = array( (string) $src, insightweb_missing( 'not_applicable' ), mysql2date( 'j M Y', (string) ( $r[2] ?? '' ) ), -1, (string) ( $r[2] ?? '' ) ); // a read with no link rows (Top linked pages only)
 		}
 	}
 	$pages = (array) get_option( INSIGHTWEB_SI_LINK_PAGES_OPTION, array() );

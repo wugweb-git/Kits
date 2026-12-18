@@ -86,7 +86,7 @@ function insightweb_dash_shape( array $r, array $links ): array {
 		array(
 			'key'     => 'ctr',
 			'label'   => __( 'Click rate', 'insightweb' ),
-			'value'   => null === $now_r ? '–' : number_format_i18n( $now_r, 1 ) . '%',
+			'value'   => null === $now_r ? insightweb_missing( 'not_yet' ) : number_format_i18n( $now_r, 1 ) . '%',
 			'delta'   => $full ? insightweb_delta( $now_r, $was_r, $n, 'points' ) : '',
 			'sub'     => __( 'Clicks for every 100 impressions', 'insightweb' ),
 			'href'    => '',
@@ -97,7 +97,7 @@ function insightweb_dash_shape( array $r, array $links ): array {
 		array(
 			'key'     => 'pos',
 			'label'   => __( 'Average position', 'insightweb' ),
-			'value'   => null === $pos ? '–' : number_format_i18n( $pos, 1 ),
+			'value'   => null === $pos ? insightweb_missing( 'not_yet' ) : number_format_i18n( $pos, 1 ),
 			'delta'   => $full ? insightweb_delta( $pos, $ppos, $n, 'diff' ) : '',
 			'sub'     => __( '1 is the top of Google; lower is better', 'insightweb' ),
 			'href'    => $links['keywords'] ?? '',
@@ -156,7 +156,7 @@ function insightweb_dash_shape( array $r, array $links ): array {
 		'title'  => (string) $x[0],
 		'clicks' => $num( $x[1] ),
 		'impr'   => $num( $x[2] ),
-		'pos'    => null === $x[3] ? '–' : number_format_i18n( (float) $x[3], 1 ),
+		'pos'    => null === $x[3] ? insightweb_missing( 'not_yet' ) : number_format_i18n( (float) $x[3], 1 ),
 	);
 	$pages = array();
 	foreach ( (array) $r['topPages'] as $i => $x ) {

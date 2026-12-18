@@ -62,8 +62,8 @@ function insightweb_report_build( array $r, string $site, string $host, string $
 	$lines[] = '';
 	$lines[] = __( 'Clicks', 'insightweb' ) . ': ' . $num( $r['clicks'] ) . $tail( $full ? insightweb_delta( (int) $r['clicks'], (int) $r['prevClicks'], $n ) : '' );
 	$lines[] = __( 'Impressions', 'insightweb' ) . ': ' . $num( $r['impr'] ) . $tail( $full ? insightweb_delta( (int) $r['impr'], (int) $r['prevImpr'], $n ) : '' );
-	$lines[] = __( 'Click rate', 'insightweb' ) . ': ' . ( null === $now ? '–' : number_format_i18n( $now, 1 ) . '%' ) . $tail( $full ? insightweb_delta( $now, $was, $n, 'points' ) : '' );
-	$lines[] = __( 'Average position', 'insightweb' ) . ': ' . ( null === $pos ? '–' : number_format_i18n( $pos, 1 ) ) . $tail( $full ? insightweb_delta( $pos, $ppos, $n, 'diff' ) : '' );
+	$lines[] = __( 'Click rate', 'insightweb' ) . ': ' . ( null === $now ? insightweb_missing( 'not_yet' ) : number_format_i18n( $now, 1 ) . '%' ) . $tail( $full ? insightweb_delta( $now, $was, $n, 'points' ) : '' );
+	$lines[] = __( 'Average position', 'insightweb' ) . ': ' . ( null === $pos ? insightweb_missing( 'not_yet' ) : number_format_i18n( $pos, 1 ) ) . $tail( $full ? insightweb_delta( $pos, $ppos, $n, 'diff' ) : '' );
 	$lines[] = __( 'Pages in search', 'insightweb' ) . ': ' . $num( $r['pages'] ?? 0 );
 	$lines[] = __( 'Searches', 'insightweb' ) . ': ' . $num( $r['queries'] ?? 0 );
 	foreach ( array(
