@@ -1,0 +1,28 @@
+<?php
+/**
+ * Every place that printed a bare dash for a missing value now goes through insightweb_missing() (Batch B2, design audit 18 Dec 2026, DECISIONS.md 3c).
+ * A single-character literal '–' or '—' in one of these files is a missing value printed as a glyph. (The one dash kept lives in insightweb_missing('no_rise').)
+ * Each commit of Batch B2 adds its files to the list below.
+ *
+ * Usage: php plugins/insightweb/tests/missing-sites-test.php
+ *
+ * @package insightweb
+ */
+
+// phpcs:disable -- a command-line test.
+$fails = 0;
+function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
+$dir   = dirname( __DIR__ );
+$files = array(
+	// B2a
+	'admin/tables/class-insightweb-keywords-table.php',
+);
+foreach ( $files as $f ) {
+	$src  = (string) file_get_contents( $dir . '/' . $f );
+	$code = preg_replace( '#/\*.*?\*/|(?<![:\'"])//[^\n]*#s', '', $src );
+	preg_match_all( '/[\'"][–—][\'"]|&[nm]dash;/u', $code, $m );
+	t( ! $m[0], "$f prints no bare dash" . ( $m[0] ? ' (' . count( $m[0] ) . ' left)' : '' ) );
+	t( false !== strpos( $src, 'insightweb_missing(' ), "$f uses insightweb_missing()" );
+}
+echo $fails ? "\n$fails failed\n" : "\nall ok\n";
+exit( $fails ? 1 : 0 );
