@@ -8,8 +8,9 @@
 - Audit findings that stay open decisions for the owner (Notion, Audit 18 Dec 2026, S1 to S6): per-cohort coverage minimum, "not indexed" as a gate, keyword placement share, pass limits per 100 pages, SEO-C6 framing, Cohort A or B. The 60% minimum never stops a page under Cohort A (SEO-C1 alone is 67%).
 - Not done: the weight check run (needs scores stored per run, which `_rankweb_seo_score` now makes possible). Done since: a post-list score cell; setting `RANKWEB_SEO_SCORE_COHORT_B`.
 
-## Note, 3 Dec 2026: auto links land inside labels and chips (found on test.wugweb.com; moved here 11 Dec from the retired standalone `rankweb` repo)
+## Fixed 18 Dec 2026 (branch `rankweb/linker-skip`). Note, 3 Dec 2026: auto links land inside labels and chips (found on test.wugweb.com; moved here 11 Dec from the retired standalone `rankweb` repo)
 
+- Fixed 18 Dec 2026: the linker also skips `label`, `legend`, `data-rankweb-skip` and the classes of `RankWeb_Linker::SKIP_CLASSES` (filter `rankweb_linker_skip_classes`), matched as whole tokens, with everything inside. Tests in `tests/LinkerTest.php`. Not yet checked on test.wugweb.com (the About hero lede needs `data-rankweb-skip` or a skip class in the theme).
 - Flaw: `includes/modules/internal-links/class-rankweb-linker.php` line 28, `SKIP` lists tag names only (h1 to h6, a, code, pre, script, style, button, figcaption, textarea, svg, noscript, template, select, option).
 - Seen on test (3 Dec): `a.rankweb-auto-link` inside `p.stat-label`, `p.team-role`, `p.is-style-chip` and the About hero lede. A link inside a stat label, a team role or a chip is a small tap target with no clear purpose.
 - Fix idea: also skip by class (`stat-label`, `team-role`, `is-style-chip`, `tag`, `chip`) and by a `data-rankweb-skip` attribute, plus `label` and `legend`.

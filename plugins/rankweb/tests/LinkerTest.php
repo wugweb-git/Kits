@@ -135,6 +135,43 @@ final class LinkerTest extends PHPUnit\Framework\TestCase {
 		$this->assertSame( '<h3>Stray dogs</h3><p>About ' . $this->a( 2, 'stray dogs' ) . '.</p>', $r['html'] );
 	}
 
+	public function test_never_inside_label_and_legend(): void {
+		$html = '<form><fieldset><legend>Stray dogs</legend><label>Stray dogs <input type="text" name="q"></label></fieldset></form>';
+		$r    = $this->run_linker( $html, array( 'stray dogs' => 2 ) );
+		$this->assertSame( array(), $r['links'] );
+		$this->assertSame( $html, $r['html'] );
+	}
+
+	public function test_never_inside_a_skip_class_or_its_children(): void {
+		foreach ( array( 'stat-label', 'team-role', 'is-style-chip', 'tag', 'chip' ) as $class ) {
+			$html = '<p class="lead ' . $class . ' wide">Stray dogs</p><div class="' . $class . '"><span><em>stray dogs</em></span></div>';
+			$r    = $this->run_linker( $html, array( 'stray dogs' => 2 ) );
+			$this->assertSame( array(), $r['links'], $class );
+			$this->assertSame( $html, $r['html'], $class );
+		}
+	}
+
+	public function test_a_skip_class_still_links_the_text_after_it(): void {
+		$r = $this->run_linker( '<p class="team-role">Stray dogs</p><p>About stray dogs.</p>', array( 'stray dogs' => 2 ) );
+		$this->assertSame( '<p class="team-role">Stray dogs</p><p>About ' . $this->a( 2, 'stray dogs' ) . '.</p>', $r['html'] );
+	}
+
+	public function test_never_inside_a_data_rankweb_skip_element_or_its_children(): void {
+		foreach ( array( '<section data-rankweb-skip>', '<section data-rankweb-skip="1">', '<section data-rankweb-skip="">' ) as $open ) {
+			$html = $open . '<p class="lede">Help <strong>stray dogs</strong> today.</p></section>';
+			$r    = $this->run_linker( $html, array( 'stray dogs' => 2 ) );
+			$this->assertSame( array(), $r['links'], $open );
+			$this->assertSame( $html, $r['html'], $open );
+		}
+	}
+
+	public function test_a_class_that_only_contains_a_skip_word_is_still_linked(): void {
+		foreach ( array( 'chipboard', 'tagline', 'stat-labels', 'my-chip', 'Chip' ) as $class ) {
+			$r = $this->run_linker( '<p class="' . $class . '">Help stray dogs.</p>', array( 'stray dogs' => 2 ) );
+			$this->assertSame( '<p class="' . $class . '">Help ' . $this->a( 2, 'stray dogs' ) . '.</p>', $r['html'], $class );
+		}
+	}
+
 	public function test_only_the_first_appearance(): void {
 		$r = $this->run_linker( '<p>Dogs here.</p><p>Dogs there.</p>', array( 'dogs' => 3 ), array( 'max_per_target' => 3 ) );
 		$this->assertSame( '<p>' . $this->a( 3, 'Dogs' ) . ' here.</p><p>Dogs there.</p>', $r['html'] );
