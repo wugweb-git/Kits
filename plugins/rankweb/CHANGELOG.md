@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- The admin stylesheet's cache-busting version is raised (`-ui11`): the nav-bar breakpoints and ring spacing changed the CSS without it, so a browser kept the old file after an update.
 - Review fix (18 Dec 2026): the SEO Score ring in the navigation bar no longer carries its own left margin; the bar's flex gap already spaces it, so it takes 52 px (as the breakpoints assume), not 64 px.
 - Review fixes (18 Dec 2026): the navigation bar switches to the Menu button at 1038 px (menu open) and 914 px (menu folded), 52 px higher than before, so the SEO Score ring does not push the tabs off the bar; a native redirect rule with status 451 keeps 451 for the SEO Score gate (an error, not "removed").
 - RankWeb navigation bar: the site's SEO Score as a ring with the number in the middle, at the right end of the bar (green from 80, amber 50 to 79, red under 50; an empty ring and a dash when no item is scored yet). It is the average of the scores stored for published items (post meta `_rankweb_seo_score_n`, written when a score is stored), kept an hour and dropped when a score is stored; the hover text and the accessible name give the number and how many items it covers. Items only get a number when they are next saved. Tests: `tests/header-nav-test.php`, `tests/seo-score-glue-test.php`. Not seen in a browser yet.
