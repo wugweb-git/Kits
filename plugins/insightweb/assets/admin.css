@@ -898,12 +898,19 @@ body.pw-ui .insightweb-topnav.is-pending::after { content: ""; position: absolut
 body.pw-ui .insightweb-topnav__end { margin-left: var(--insightweb-gap); padding-left: var(--insightweb-gap); box-shadow: inset 1px 0 0 var(--insightweb-gray-600); }
 body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link { font-weight: var(--insightweb-fw-regular); color: var(--insightweb-gray-400); }
 body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var(--insightweb-gray-0); }
-/* Narrow: the bar needs 1216 px on one line (measured with the drop-downs closed, 18 Dec 2026: the wordmark 98 px, the eleven items 1054 px with their
-   icons and the chevrons, the 12 px gap, and 52 px of bar padding, 36 left and 16 right). The bar is the plugin area: W - 160 px with the WordPress
-   menu open, so the row fits from 1377 px (1 px to spare); with the menu folded it is W - 36 px, so the row fits from 1253 px (body.folded), also
-   with 1 px to spare. Below those widths the bar shows the wordmark and a Menu button, and the groups open in the Menu as an accordion. With no
-   script the tabs stay on the bar, wrapped onto a second line. */
-@media (max-width: 1376px) {
+/* Three tiers (measured with the drop-downs closed, 18 Dec 2026). The bar is the plugin area: W - 160 px with the WordPress menu open, W - 36 px folded.
+   Full row: the wordmark 98 px, the eleven items 1054 px with their icons and the chevrons, a 12 px gap and 52 px of bar padding (36 left, 16 right) need
+   1216 px, so it fits from 1377 px (menu open) and 1253 px (folded), 1 px to spare. Compact row: the nine icons before the top-level labels go (14 px and
+   a 4 px gap each; the labels, the chevrons and every route stay), and the row needs 1054 px, so it fits from 1215 px (menu open) and 1091 px (folded), also
+   1 px to spare: 1366 and 1280 px laptops keep a row with the WordPress menu open. Below that the bar shows the wordmark and a Menu button, and the groups
+   open in the Menu as an accordion (its rows keep their icons). With no script the tabs stay on the bar, wrapped onto a second line. */
+@media (min-width: 1215px) and (max-width: 1376px) {
+  body.pw-ui:not(.folded) .insightweb-topnav__list > li > a.insightweb-topnav__link > .insightweb-ico:first-child { display: none; }
+}
+@media (min-width: 1091px) and (max-width: 1252px) {
+  body.pw-ui.folded .insightweb-topnav__list > li > a.insightweb-topnav__link > .insightweb-ico:first-child { display: none; }
+}
+@media (max-width: 1214px) {
   body.pw-ui:not(.folded) .insightweb-topnav { flex-wrap: wrap; }
   body.pw-ui:not(.folded) .insightweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js { flex-wrap: nowrap; }
@@ -914,7 +921,7 @@ body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var
   body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--insightweb-gray-0); }
 }
-@media (max-width: 1252px) {
+@media (max-width: 1090px) {
   body.pw-ui.folded .insightweb-topnav { flex-wrap: wrap; }
   body.pw-ui.folded .insightweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
   body.pw-ui.folded .insightweb-topnav.is-js { flex-wrap: nowrap; }
@@ -928,7 +935,7 @@ body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var
 
 /* The Menu (narrow screens, where the tabs do not fit on the bar): the same groups as an accordion inside it; no fly-outs. Its targets
    are the control height (44 px) or more. */
-@media (max-width: 1376px) {
+@media (max-width: 1214px) {
   body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group { flex-direction: column; width: 100%; }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: space-between; padding: 0 var(--insightweb-gap-loose); }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
@@ -937,7 +944,7 @@ body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var
   body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group:not(.is-open) .insightweb-topnav__where { display: inline; margin-inline-start: auto; color: var(--insightweb-gray-400); font-weight: var(--insightweb-fw-regular); }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__where + .insightweb-ico { margin-inline-start: var(--insightweb-gap-icon); }
 }
-@media (max-width: 1252px) {
+@media (max-width: 1090px) {
   body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group { flex-direction: column; width: 100%; }
   body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: space-between; padding: 0 var(--insightweb-gap-loose); }
   body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
@@ -955,12 +962,12 @@ body.pw-ui.rtl .insightweb-topnav__toggle { margin-right: auto; margin-left: 0; 
 body.pw-ui.rtl .insightweb-topnav__end { margin-right: var(--insightweb-gap); margin-left: 0; padding-right: var(--insightweb-gap); padding-left: 0; box-shadow: inset -1px 0 0 var(--insightweb-gray-600); }
 body.pw-ui.rtl .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link.is-current, body.pw-ui.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset -3px 0 0 var(--insightweb-gray-0); }
 body.pw-ui.rtl .insightweb-topnav.is-pending::after { transform-origin: right center; }
-@media (max-width: 1376px) {
+@media (max-width: 1214px) {
   body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset -3px 0 0 var(--insightweb-gray-0); }
   body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-right: calc(var(--insightweb-gap-loose) * 2); padding-left: var(--insightweb-gap-loose); }
   body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__end { margin-right: 0; padding-right: 0; }
 }
-@media (max-width: 1252px) {
+@media (max-width: 1090px) {
   body.pw-ui.rtl.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.rtl.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset -3px 0 0 var(--insightweb-gray-0); }
   body.pw-ui.rtl.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-right: calc(var(--insightweb-gap-loose) * 2); padding-left: var(--insightweb-gap-loose); }
   body.pw-ui.rtl.folded .insightweb-topnav.is-js .insightweb-topnav__end { margin-right: 0; padding-right: 0; }
