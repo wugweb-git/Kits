@@ -37,6 +37,12 @@ function is_plugin_active_for_network( $plugin ) { return $GLOBALS['net_active']
 $GLOBALS['net_active'] = true; // the plugin is network-active (the default); the one-site case sets it false
 function add_filter( $hook, $cb, $p = 10, $a = 1 ) { $GLOBALS['hooks'][ $hook ][] = $cb; }
 function apply_filters( $t, $v ) { return $v; }
+function get_site_option( $name, $default = false ) { return $GLOBALS['site_opts'][ $name ] ?? $default; } // the network pass keeps its progress here (uninstall.php).
+function update_site_option( $name, $value ) { $GLOBALS['site_opts'][ $name ] = $value; return true; }
+function delete_site_option( $name ) { unset( $GLOBALS['site_opts'][ $name ] ); return true; }
+function esc_html( $s ) { return $s; }
+function esc_html__( $s, $domain = '' ) { return $s; }
+function wp_die( $message = '', $title = '', $args = array() ) { throw new RuntimeException( (string) $message ); } // a delete that cannot finish stops here (uninstall.php).
 function register_activation_hook( $f, $cb ) {}
 function insightweb_si_install() { $GLOBALS['log'][] = 'install ' . $GLOBALS['blog']; }
 function insightweb_caps_grant() { $GLOBALS['log'][] = 'caps ' . $GLOBALS['blog']; }
@@ -194,13 +200,20 @@ if ( '' === $mode ) {
 	define( 'WP_UNINSTALL_PLUGIN', true );
 	global $wpdb;
 	$wpdb = $GLOBALS['wpdb'];
-	require dirname( __DIR__ ) . '/uninstall.php';
+	// A site that is not cleaned keeps the plugin (uninstall.php): the delete goes on to the sites after it, then stops.
+	$stop = '';
+	try {
+		require dirname( __DIR__ ) . '/uninstall.php';
+	} catch ( RuntimeException $e ) {
+		$stop = $e->getMessage();
+	}
 	$unsched = array_values( array_unique( array_filter( $GLOBALS['log'], fn( $l ) => 0 === strpos( $l, 'unschedule insightweb_geo_refresh@' ) ) ) );
 	$t( array( 'unschedule insightweb_geo_refresh@1', 'unschedule insightweb_geo_refresh@3' ) === $unsched, 'failing site: the sites after it are still cleaned (' . implode( ', ', $unsched ) . ')' );
 	$t( 1 === $GLOBALS['blog'] && array() === $GLOBALS['stack'], 'failing site: the main site is restored, nothing left switched' );
 	$logged = (string) file_get_contents( $file );
 	$t( false !== strpos( $logged, 'site 2 was not cleaned: database gone' ), 'failing site: its error is logged with its id' );
-	$t( false !== strpos( $logged, '1 site(s) not cleaned, ids 2' ), 'failing site: the summary names the id' );
+	$t( false !== strpos( $stop, '1 site(s) could not be cleaned (ids 2)' ), 'failing site: the delete stops and names the id (' . $stop . ')' );
+	$t( isset( $GLOBALS['site_opts']['insightweb_uninstall_progress'] ), 'failing site: the progress is kept, so the next delete retries site 2' );
 	unlink( $file );
 } elseif ( 'pages' === $mode ) {
 	// 250 sites: three pages of 100, 100 and 50. Every site is cleaned, and each page extends the time limit.
