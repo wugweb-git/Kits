@@ -27,6 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     Raw inputs.
  *
  *     @type float|null          $pos    Band position, unrounded (Search Console 28-day position, else the live position); null = not ranking.
+ *     @type string|null         $pos_from Where that position came from: 'search_console' or 'live'; null/absent with no position. Absent with a position reads as 'search_console'.
  *     @type int|null            $impr   Search Console impressions, 28 days; null = no figure (R6).
  *     @type int|null            $clicks Search Console clicks, 28 days; null = no figure.
  *     @type float|null          $growth Rising growth multiple; null = none. 0 or less is data.
@@ -81,18 +82,27 @@ function insightweb_si_kr_signals( array $in ): array {
 		$why['D'] = null === $total ? 'no impressions and no volume' : 'zero total without a connected 0 (R5, R6)';
 	}
 
-	// Opportunity: a known position is scored whatever the live source did. With no position, a failed position source
-	// leaves "not ranking" and "unknown" apart, so O is Missing (the cohort is still KR-C5 by position, where O has no weight
-	// and the model keeps it out of both sums); with the source fine, no position is Not applicable.
-	if ( null !== $pos ) {
-		$o = insightweb_si_kr_scored( insightweb_si_score_opportunity( $pos ) );
-		$why['O'] = 'ranking';
-	} elseif ( 'failed' === ( $avail['pos_source'] ?? 'ok' ) ) {
-		$o = insightweb_si_kr_missing();
-		$why['O'] = 'no position and the position source failed';
+	// Opportunity: Missing when THIS keyword's position source failed (the source its band position came from, not the live
+	// check in general); Not applicable when it has no position and nothing failed; else the existing curve. A keyword whose
+	// position came from Search Console is not touched by a live-check failure. With no position, "not ranking" cannot be told
+	// from "unknown" when the live check (the fallback source) failed. (Oracle: position source failed = Missing.)
+	$from = isset( $in['pos_from'] ) ? (string) $in['pos_from'] : ( null !== $pos ? 'search_console' : '' );
+	if ( 'live' === $from ) {
+		$pos_failed = 'failed' === ( $avail['live'] ?? 'ok' );
+	} elseif ( 'search_console' === $from ) {
+		$pos_failed = 'failed' === ( $avail['gsc'] ?? 'not_connected' );
 	} else {
+		$pos_failed = 'failed' === ( $avail['live'] ?? 'ok' );
+	}
+	if ( $pos_failed ) {
+		$o = insightweb_si_kr_missing();
+		$why['O'] = 'position source failed';
+	} elseif ( null === $pos ) {
 		$o = insightweb_si_kr_na();
 		$why['O'] = 'not ranking';
+	} else {
+		$o = insightweb_si_kr_scored( insightweb_si_score_opportunity( $pos ) );
+		$why['O'] = 'ranking';
 	}
 
 	// Momentum: growth above 0, else Trends above 0, else growth of 0 or less (a scored 0), else Missing.
@@ -161,7 +171,7 @@ function insightweb_si_kr_signals( array $in ): array {
  *
  * @param array<string, array{state: string, fresh: bool}> $states Source states (insightweb_rec_source_states()).
  * @param array                                           $facts  Keys: trends_problem (string), trends_rows (bool), live_problem (string), volume_rows (bool).
- * @return array{gsc: string, pos_source: string, trends: string, volume: bool}
+ * @return array{gsc: string, live: string, trends: string, volume: bool}
  */
 function insightweb_si_kr_availability( array $states, array $facts = array() ): array {
 	$gsc = (string) ( $states['gsc']['state'] ?? '' );
@@ -181,7 +191,7 @@ function insightweb_si_kr_availability( array $states, array $facts = array() ):
 	}
 	return array(
 		'gsc'        => $g,
-		'pos_source' => '' !== (string) ( $facts['live_problem'] ?? '' ) ? 'failed' : 'ok',
+		'live'       => '' !== (string) ( $facts['live_problem'] ?? '' ) ? 'failed' : 'ok',
 		'trends'     => $t,
 		'volume'     => ! empty( $facts['volume_rows'] ),
 	);
@@ -190,7 +200,7 @@ function insightweb_si_kr_availability( array $states, array $facts = array() ):
 /**
  * The availability map for this run, read from the run log and the source states. Not called yet.
  *
- * @return array{gsc: string, pos_source: string, trends: string, volume: bool}
+ * @return array{gsc: string, live: string, trends: string, volume: bool}
  */
 function insightweb_si_kr_availability_now(): array {
 	$states = function_exists( 'insightweb_rec_source_states' ) ? insightweb_rec_source_states() : array();

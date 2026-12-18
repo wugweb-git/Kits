@@ -31,7 +31,7 @@ function kri_check( bool $cond, string $what ): void {
 }
 
 $curve = array( 1 => 0.3, 2 => 0.2, 3 => 0.1, 4 => 0.08, 5 => 0.05, 6 => 0.05, 7 => 0.04, 8 => 0.04, 9 => 0.03, 10 => 0.02, 11 => 0.02, 12 => 0.0, 14 => 0.01, 20 => 0.01 );
-$ok    = array( 'gsc' => 'connected', 'pos_source' => 'ok', 'trends' => 'ok' );
+$ok    = array( 'gsc' => 'connected', 'live' => 'ok', 'trends' => 'ok' );
 function kri( array $over, array $curve, array $ok ): array {
 	$in = array_merge(
 		array( 'pos' => 7.0, 'impr' => 400, 'clicks' => 8, 'growth' => null, 'trends' => null, 'volume' => null, 'curve' => $curve, 'avail' => $ok ),
@@ -79,15 +79,21 @@ $r = kri( array( 'pos' => 2.0 ), $curve, $ok );
 kri_check( 20 === kri_v( $r, 'O' ), 'O: position 2 scores 20' );
 $r = kri( array( 'pos' => null ), $curve, $ok );
 kri_check( 'na' === kri_st( $r, 'O' ) && 'KR-C5' === $r['cohort'], 'O: not ranking is Not applicable (KR-C5)' );
-$pf = array_merge( $ok, array( 'pos_source' => 'failed' ) );
-$r  = kri( array( 'pos' => 7.0 ), $curve, $pf );
-kri_check( 'scored' === kri_st( $r, 'O' ) && 100 === kri_v( $r, 'O' ), 'O: a known position is scored although the position source failed' );
-$r = kri( array( 'pos' => null ), $curve, $pf );
-kri_check( 'missing' === kri_st( $r, 'O' ) && 'KR-C5' === $r['cohort'], 'O: no position and the source failed = Missing (cohort KR-C5 by position)' );
+$lf = array_merge( $ok, array( 'live' => 'failed' ) );
+$r  = kri( array( 'pos' => 7.0, 'pos_from' => 'live' ), $curve, $lf );
+kri_check( 'missing' === kri_st( $r, 'O' ), 'O: the position came from the live check and the live check failed = Missing' );
+$r = kri( array( 'pos' => 7.0, 'pos_from' => 'search_console' ), $curve, $lf );
+kri_check( 'scored' === kri_st( $r, 'O' ) && 100 === kri_v( $r, 'O' ), 'O: a Search Console position is not touched by a live-check failure' );
+$r = kri( array( 'pos' => 7.0, 'pos_from' => 'search_console' ), $curve, array_merge( $ok, array( 'gsc' => 'failed' ) ) );
+kri_check( 'missing' === kri_st( $r, 'O' ), 'O: the position came from Search Console and Search Console failed this run = Missing' );
+$r = kri( array( 'pos' => 7.0, 'pos_from' => 'live' ), $curve, $ok );
+kri_check( 'scored' === kri_st( $r, 'O' ), 'O: a live position with the live check fine is scored' );
+$r = kri( array( 'pos' => null, 'pos_from' => null ), $curve, $lf );
+kri_check( 'missing' === kri_st( $r, 'O' ) && 'KR-C5' === $r['cohort'], 'O: no position and the live check failed = Missing (cohort KR-C5 by position)' );
 $m = insightweb_si_kr_model( null, $r['signals'] );
 kri_check( 'na' === $m['states']['O'] && 100 === $m['applies'], 'O Missing in KR-C5: the model keeps it out of both sums, coverage unchanged' );
-$r = kri( array( 'pos' => null ), $curve, $ok );
-kri_check( 'na' === kri_st( $r, 'O' ), 'O: no position and the source fine = Not applicable' );
+$r = kri( array( 'pos' => null, 'pos_from' => null ), $curve, $ok );
+kri_check( 'na' === kri_st( $r, 'O' ), 'O: no position and nothing failed = Not applicable' );
 
 // MOMENTUM.
 $r = kri( array( 'growth' => 2.5, 'trends' => 50 ), $curve, $ok );
@@ -163,7 +169,7 @@ $st = array(
 	'rising' => array( 'state' => 'ok', 'fresh' => true ),
 );
 $a = insightweb_si_kr_availability( $st, array( 'trends_problem' => '', 'trends_rows' => true, 'volume_rows' => true ) );
-kri_check( 'connected' === $a['gsc'] && 'ok' === $a['trends'] && true === $a['volume'] && 'ok' === $a['pos_source'], 'availability: everything fine' );
+kri_check( 'connected' === $a['gsc'] && 'ok' === $a['trends'] && true === $a['volume'] && 'ok' === $a['live'], 'availability: everything fine' );
 foreach ( array( 'not_installed', 'off', 'not_connected' ) as $s ) {
 	$a = insightweb_si_kr_availability( array( 'gsc' => array( 'state' => $s, 'fresh' => true ) ), array() );
 	kri_check( 'not_connected' === $a['gsc'], "availability: GSC {$s} is not connected" );
@@ -179,7 +185,7 @@ kri_check( 'failed' === $a['trends'], 'availability: a Trends run problem is fai
 $a = insightweb_si_kr_availability( $st, array( 'trends_rows' => false ) );
 kri_check( 'none' === $a['trends'], 'availability: no Trends rows is none' );
 $a = insightweb_si_kr_availability( $st, array( 'live_problem' => 'timeout' ) );
-kri_check( 'failed' === $a['pos_source'], 'availability: a live-position run problem is a failed position source' );
+kri_check( 'failed' === $a['live'], 'availability: a live-position run problem is a failed live check' );
 
 // END TO END against the oracle's hand fixtures: raw inputs, through the states, into the model.
 $file  = __DIR__ . '/fixtures/kr-oracle-hand-cells.json';
@@ -200,6 +206,8 @@ foreach ( $cells as $c ) {
 	}
 	$in   = array(
 		'pos'    => $pos,
+		// The oracle says only that "the position source" failed; here that is the live check, which a Search Console position never depends on.
+		'pos_from' => null === $pos ? null : ( 'failed' === ( $k['position_source'] ?? 'ok' ) ? 'live' : ( null !== $num( $k['pos28'] ?? null ) ? 'search_console' : 'live' ) ),
 		'impr'   => $num( $k['impr28'] ?? null ),
 		'clicks' => $num( $k['clicks28'] ?? null ),
 		'growth' => null !== $num( $k['growth'] ?? null ) ? (float) $k['growth'] : null,
@@ -208,7 +216,7 @@ foreach ( $cells as $c ) {
 		'curve'  => $crv,
 		'avail'  => array(
 			'gsc'        => $c['site_gsc'],
-			'pos_source' => 'failed' === ( $k['position_source'] ?? 'ok' ) ? 'failed' : 'ok',
+			'live'       => 'failed' === ( $k['position_source'] ?? 'ok' ) ? 'failed' : 'ok',
 			'trends'     => 'failed' === ( $k['trends'] ?? null ) ? 'failed' : 'ok',
 		),
 	);
@@ -250,15 +258,11 @@ foreach ( $cells as $c ) {
 	if ( $got !== $rej ) {
 		$bad[] = 'rejected clicks';
 	}
-	// The one known difference from the oracle: it makes O Missing whenever the position source failed, even with a known
-	// position. The orchestrator's rule (18 Dec 2026): a known position is scored whatever the live source did. A cell may differ
-	// only for that reason (position source failed and a position known); any other difference is a failure.
-	$known = $bad && 'failed' === ( $k['position_source'] ?? 'ok' ) && null !== $pos;
 	if ( $bad ) {
 		++$diff;
-		echo ( $known ? 'KNOWN DIFF ' : 'DIFF ' ) . $c['file'] . ' ' . $c['id'] . ': ' . implode( '; ', $bad ) . "\n";
+		echo 'DIFF ' . $c['file'] . ' ' . $c['id'] . ': ' . implode( '; ', $bad ) . "\n";
 	}
-	kri_check( ! $bad || $known, 'oracle cell ' . $c['file'] . ' ' . $c['id'] );
+	kri_check( ! $bad, 'oracle cell ' . $c['file'] . ' ' . $c['id'] );
 }
 echo 'oracle cells compared: ' . count( $cells ) . ", differing: {$diff}\n";
 
