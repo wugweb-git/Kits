@@ -36,20 +36,18 @@ function insightweb_sk_requested(): bool {
 }
 
 /**
- * The sub-tabs of Keywords as pills (links), the same component as the Settings groups.
+ * The sub-tabs of Keywords: the shared sub-tab component (insightweb_subtabs_html), the same as the Settings groups.
  *
  * @param bool $on_sourcing The Sourcing keywords view is open.
  */
 function insightweb_keywords_subtabs_html( bool $on_sourcing ): string {
-	$items = array(
-		array( insightweb_si_url( 'keywords' ), __( 'Keywords', 'insightweb' ), ! $on_sourcing ),
-		array( add_query_arg( 'sub', 'sourcing', insightweb_si_url( 'keywords' ) ), __( 'Sourcing keywords', 'insightweb' ), $on_sourcing ),
+	return insightweb_subtabs_html(
+		__( 'Keyword views', 'insightweb' ),
+		array(
+			array( __( 'Keywords', 'insightweb' ), insightweb_si_url( 'keywords' ), ! $on_sourcing ),
+			array( __( 'Sourcing keywords', 'insightweb' ), add_query_arg( 'sub', 'sourcing', insightweb_si_url( 'keywords' ) ), $on_sourcing ),
+		)
 	);
-	$out   = '<div class="insightweb-pills insightweb-subtabs" role="group" aria-label="' . esc_attr__( 'Keyword views', 'insightweb' ) . '">';
-	foreach ( $items as $i ) {
-		$out .= '<a class="insightweb-pill insightweb-pill--choice' . ( $i[2] ? ' is-on' : '' ) . '" href="' . esc_url( $i[0] ) . '"' . ( $i[2] ? ' aria-current="true"' : '' ) . '>' . esc_html( $i[1] ) . '</a>';
-	}
-	return $out . '</div>';
 }
 
 /** Before output: Export selected (CSV) when the request asks for it, or back to the list when nothing was selected. */
@@ -120,12 +118,11 @@ function insightweb_sk_period_html( string $period ): string {
 		}
 		return $extra ? add_query_arg( $extra, $url ) : $url;
 	};
-	$out  = '<div class="insightweb-pills insightweb-subtabs" role="group" aria-label="' . esc_attr__( 'Period', 'insightweb' ) . '">';
+	$items = array();
 	foreach ( insightweb_si_sk_periods() as $key => $label ) {
-		$on   = $key === $period;
-		$out .= '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" href="' . esc_url( $keep( insightweb_si_sk_url( $base, $key ) ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( $label ) . '</a>';
+		$items[] = array( $label, $keep( insightweb_si_sk_url( $base, $key ) ), $key === $period );
 	}
-	return $out . '</div>';
+	return insightweb_subtabs_html( __( 'Period', 'insightweb' ), $items );
 }
 
 /** The Sourcing keywords view. */

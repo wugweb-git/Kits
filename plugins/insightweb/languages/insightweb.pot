@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T08:04:09+00:00\n"
+"POT-Creation-Date: 2026-12-18T08:58:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
@@ -49,6 +49,7 @@ msgstr ""
 #: admin/ajax/settings.php:16
 #: admin/ajax/settings.php:43
 #: admin/ajax/settings.php:55
+#: admin/components.php:415
 #: admin/pages/checklist.php:299
 #: admin/pages/keywords.php:36
 #: admin/pages/keywords.php:78
@@ -160,22 +161,31 @@ msgstr ""
 msgid "%1$s, table %2$d"
 msgstr ""
 
-#: admin/components.php:490
+#: admin/components.php:419
+msgid "The link has expired. Reload the page and try again."
+msgstr ""
+
+#: admin/components.php:423
+#: admin/pages/sourcing-keywords.php:141
+msgid "Select at least one keyword to export."
+msgstr ""
+
+#: admin/components.php:559
 msgid "Filters"
 msgstr ""
 
-#: admin/components.php:495
-#: admin/components.php:527
+#: admin/components.php:564
+#: admin/components.php:596
 msgid "Apply"
 msgstr ""
 
-#: admin/components.php:523
+#: admin/components.php:592
 #: includes/imports/links-import.php:439
 msgid "Rows"
 msgstr ""
 
 #. translators: %d: number of filters in use.
-#: admin/components.php:532
+#: admin/components.php:601
 #, php-format
 msgid "%d filter active"
 msgid_plural "%d filters active"
@@ -183,12 +193,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of filters in use.
-#: admin/components.php:532
+#: admin/components.php:601
 #: admin/tables/class-insightweb-keywords-table.php:461
 msgid "Clear filters"
 msgstr ""
 
-#: admin/components.php:563
+#: admin/components.php:632
 #: admin/sections/overview/campaigns.php:106
 #: admin/sections/overview/site-notes.php:35
 #: admin/tables/class-insightweb-server-table.php:51
@@ -200,128 +210,128 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
-#: admin/components.php:579
+#: admin/components.php:648
 msgid "Not enough days yet to draw a chart."
 msgstr ""
 
 #. translators: 1: chart name, 2: first day, 3: last day, 4: highest value.
-#: admin/components.php:590
+#: admin/components.php:659
 #, php-format
 msgid "%1$s, %2$s to %3$s, highest %4$s."
 msgstr ""
 
-#: admin/components.php:622
+#: admin/components.php:691
 msgid "Dashed line: a site note"
 msgstr ""
 
-#: admin/components.php:740
+#: admin/components.php:809
 #: admin/sections/settings/connections.php:1156
 msgid "Connections"
 msgstr ""
 
-#: admin/components.php:740
+#: admin/components.php:809
 #: admin/sections/settings/keys.php:762
 msgid "Other keys"
 msgstr ""
 
-#: admin/components.php:741
+#: admin/components.php:810
 msgid "Schedule"
 msgstr ""
 
-#: admin/components.php:741
+#: admin/components.php:810
 #: admin/sections/settings/schedule-and-data.php:21
 msgid "Schedule and run now"
 msgstr ""
 
-#: admin/components.php:741
+#: admin/components.php:810
 #: admin/sections/settings/schedule-and-data.php:22
 msgid "Keyword map seed"
 msgstr ""
 
-#: admin/components.php:742
+#: admin/components.php:811
 #: admin/sections/settings/numbers.php:22
 msgid "Numbers"
 msgstr ""
 
-#: admin/components.php:742
+#: admin/components.php:811
 #: includes/functions/rising.php:54
 #: includes/functions/rising.php:947
 msgid "News (GDELT)"
 msgstr ""
 
-#: admin/components.php:742
+#: admin/components.php:811
 #: includes/integrations/bing.php:604
 msgid "Bing searches"
 msgstr ""
 
-#: admin/components.php:742
+#: admin/components.php:811
 #: includes/integrations/search-console-types.php:668
 msgid "Search Console Page indexing"
 msgstr ""
 
-#: admin/components.php:743
+#: admin/components.php:812
 #: admin/sections/settings/import.php:283
 msgid "Import"
 msgstr ""
 
-#: admin/components.php:743
+#: admin/components.php:812
 #: includes/imports/tool-imports.php:246
 msgid "Seeds for keyword tools"
 msgstr ""
 
-#: admin/components.php:744
+#: admin/components.php:813
 msgid "Reports and counting"
 msgstr ""
 
-#: admin/components.php:744
+#: admin/components.php:813
 #: includes/cron/snapshot.php:256
 msgid "Monthly snapshot"
 msgstr ""
 
-#: admin/components.php:744
+#: admin/components.php:813
 #: admin/pages/skills.php:358
 #: includes/cron/report-email.php:149
 msgid "Search report by email"
 msgstr ""
 
-#: admin/components.php:744
+#: admin/components.php:813
 #: admin/pages/skills.php:454
 #: public/visitors.php:391
 msgid "Visitor counting"
 msgstr ""
 
-#: admin/components.php:744
+#: admin/components.php:813
 #: admin/pages/skills.php:442
 #: public/telemetry-404.php:236
 msgid "404 and search log"
 msgstr ""
 
-#: admin/components.php:744
+#: admin/components.php:813
 #: admin/pages/skills.php:370
 #: includes/functions/change-log.php:441
 msgid "Record site changes"
 msgstr ""
 
-#: admin/components.php:745
+#: admin/components.php:814
 #: admin/sections/settings/content-types.php:69
 msgid "Content types"
 msgstr ""
 
-#: admin/components.php:746
+#: admin/components.php:815
 msgid "Data"
 msgstr ""
 
-#: admin/components.php:746
+#: admin/components.php:815
 #: admin/sections/settings/schedule-and-data.php:29
 msgid "Keeping data"
 msgstr ""
 
-#: admin/components.php:746
+#: admin/components.php:815
 #: admin/sections/settings/schedule-and-data.php:34
 msgid "Delete Search Insights data"
 msgstr ""
 
-#: admin/components.php:812
+#: admin/components.php:881
 msgid "Settings groups"
 msgstr ""
 
@@ -337,6 +347,7 @@ msgstr ""
 
 #: admin/help-tab.php:34
 #: admin/menu.php:28
+#: admin/pages/sourcing-keywords.php:47
 #: admin/tab-nav.php:81
 #: admin/tab-nav.php:86
 msgid "Keywords"
@@ -401,7 +412,7 @@ msgid "The result could not be saved."
 msgstr ""
 
 #: admin/pages/checklist.php:253
-#: admin/screen.php:27
+#: admin/screen.php:37
 msgid "Keywords per page"
 msgstr ""
 
@@ -569,29 +580,30 @@ msgstr ""
 msgid "Save decision"
 msgstr ""
 
-#: admin/pages/keywords.php:159
+#: admin/pages/keywords.php:164
 msgid "Decision saved: the suggestion no longer shows as open."
 msgstr ""
 
 #. translators: %d: number of decided keywords reopened because their figures changed.
-#: admin/pages/keywords.php:165
+#: admin/pages/keywords.php:170
 #, php-format
 msgid "%d decided keyword reopened: its figures changed materially."
 msgid_plural "%d decided keywords reopened: their figures changed materially."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/pages/keywords.php:169
+#: admin/pages/keywords.php:174
 msgid "The decision was not saved: give a reason of 3 to 160 characters."
 msgstr ""
 
 #. translators: %s: date and time of the refused request.
-#: admin/pages/keywords.php:173
+#: admin/pages/keywords.php:178
 #, php-format
 msgid "Google Trends refused the last request (%s), so the Trends column has no figures from that run. This says nothing about demand."
 msgstr ""
 
-#: admin/pages/keywords.php:187
+#: admin/pages/keywords.php:192
+#: admin/pages/sourcing-keywords.php:157
 msgid "Search keywords"
 msgstr ""
 
@@ -730,6 +742,8 @@ msgstr ""
 #: admin/pages/overview.php:107
 #: admin/tables/class-insightweb-checklist-table.php:41
 #: admin/tables/class-insightweb-keywords-table.php:96
+#: includes/functions/sourcing-keywords.php:25
+#: includes/functions/sourcing-keywords.php:49
 #: includes/imports/imports.php:438
 #: includes/imports/imports.php:482
 #: includes/integrations/rest-reader.php:35
@@ -741,6 +755,7 @@ msgstr ""
 #: admin/pages/recommendations.php:439
 #: admin/sections/overview/index-status.php:75
 #: admin/sections/overview/index-status.php:82
+#: includes/functions/sourcing-keywords.php:50
 msgid "Pages"
 msgstr ""
 
@@ -2649,14 +2664,46 @@ msgstr ""
 msgid "Skills"
 msgstr ""
 
-#: admin/screen.php:94
+#: admin/pages/sourcing-keywords.php:45
+msgid "Keyword views"
+msgstr ""
+
+#: admin/pages/sourcing-keywords.php:48
+msgid "Sourcing keywords"
+msgstr ""
+
+#: admin/pages/sourcing-keywords.php:125
+msgid "Period"
+msgstr ""
+
+#: admin/pages/sourcing-keywords.php:134
+msgid "Keywords with a sourcing role, with the items SourceWeb fetched and published for each and how they do in Search Console. The page figures cover the items published for the keyword."
+msgstr ""
+
+#: admin/pages/sourcing-keywords.php:136
+msgid "SourceWeb changed the report this tab reads, so Fetched and Published have no figures until InsightWeb is updated."
+msgstr ""
+
+#: admin/pages/sourcing-keywords.php:138
+msgid "SourceWeb is not active here, so Fetched and Published are not available. The Search Console figures are InsightWeb's own."
+msgstr ""
+
+#: admin/pages/sourcing-keywords.php:144
+msgid "Search Console has not run in the last 28 days, so the page figures are empty."
+msgstr ""
+
+#: admin/screen.php:27
+msgid "Sourcing keywords per page"
+msgstr ""
+
+#: admin/screen.php:104
 msgid "This tab has nothing to show yet."
 msgstr ""
 
 #. translators: 1: a source name, 2: what went wrong.
 #. translators: 1: service name, 2: result of the test.
 #. translators: 1: Helped, No change or Worse, 2: the check's note: the click rate or position in both windows, and the rest of the site.
-#: admin/screen.php:121
+#: admin/screen.php:131
 #: admin/sections/settings/connections.php:1171
 #: includes/functions/rec-view.php:688
 #, php-format
@@ -2664,32 +2711,32 @@ msgid "%1$s: %2$s"
 msgstr ""
 
 #. translators: %s: a source name.
-#: admin/screen.php:124
+#: admin/screen.php:134
 #, php-format
 msgid "%s has not updated on schedule."
 msgstr ""
 
-#: admin/screen.php:158
+#: admin/screen.php:168
 msgid "Some sources have not updated as expected."
 msgstr ""
 
-#: admin/screen.php:162
+#: admin/screen.php:172
 msgid "Open Settings → Schedule"
 msgstr ""
 
-#: admin/screen.php:169
+#: admin/screen.php:179
 msgid "Priority saved."
 msgstr ""
 
-#: admin/screen.php:172
+#: admin/screen.php:182
 msgid "No keyword was selected, so nothing changed."
 msgstr ""
 
-#: admin/screen.php:175
+#: admin/screen.php:185
 msgid "Keeping data saved."
 msgstr ""
 
-#: admin/screen.php:178
+#: admin/screen.php:188
 msgid "Run finished. See Settings → Schedule for each source."
 msgstr ""
 
@@ -2768,6 +2815,8 @@ msgstr ""
 #: includes/cron/report-email.php:64
 #: includes/functions/rec-patterns.php:962
 #: includes/functions/rec-patterns.php:963
+#: includes/functions/sourcing-keywords.php:34
+#: includes/functions/sourcing-keywords.php:35
 #: includes/integrations/rest-reader.php:40
 #: includes/rest/routes.php:77
 msgid "Impressions"
@@ -2781,6 +2830,7 @@ msgstr ""
 #: admin/tables/class-insightweb-keywords-table.php:104
 #: admin/tables/class-insightweb-pages-table.php:67
 #: includes/cron/report-email.php:63
+#: includes/functions/sourcing-keywords.php:36
 #: includes/integrations/rest-reader.php:39
 #: includes/rest/routes.php:66
 msgid "Clicks"
@@ -3528,6 +3578,7 @@ msgstr ""
 #: admin/sections/overview/top.php:212
 #: admin/sections/overview/top.php:242
 #: includes/db/keyword-table.php:51
+#: includes/functions/sourcing-keywords.php:29
 #: public/telemetry-404.php:257
 msgid "Search"
 msgstr ""
@@ -5054,10 +5105,12 @@ msgid "Add keywords above, or rebuild it from the rules."
 msgstr ""
 
 #. translators: %s: the row's name.
+#. translators: %s: the keyword.
 #: admin/tables/class-insightweb-checklist-table.php:143
 #: admin/tables/class-insightweb-keywords-table.php:473
 #: admin/tables/class-insightweb-links-table.php:164
 #: admin/tables/class-insightweb-rising-table.php:243
+#: admin/tables/class-insightweb-sourcing-table.php:237
 #, php-format
 msgid "Select %s"
 msgstr ""
@@ -5257,6 +5310,7 @@ msgid "The first daily run (07:10, site time) seeds the keyword map and reads Se
 msgstr ""
 
 #: admin/tables/class-insightweb-keywords-table.php:461
+#: admin/tables/class-insightweb-sourcing-table.php:310
 msgid "No keywords match"
 msgstr ""
 
@@ -5745,6 +5799,42 @@ msgstr ""
 #: admin/tables/class-insightweb-server-table.php:118
 #, php-format
 msgid "Database error ×%1$s from %2$s"
+msgstr ""
+
+#: admin/tables/class-insightweb-sourcing-table.php:105
+msgid "Export selected (CSV)"
+msgstr ""
+
+#: admin/tables/class-insightweb-sourcing-table.php:274
+#: includes/functions/change-log.php:442
+#: public/telemetry-404.php:267
+#: public/visitors.php:392
+msgid "On"
+msgstr ""
+
+#: admin/tables/class-insightweb-sourcing-table.php:274
+#: includes/functions/change-log.php:442
+#: public/telemetry-404.php:267
+#: public/visitors.php:392
+msgid "Off"
+msgstr ""
+
+#. translators: 1: News count, 2: Library count.
+#: admin/tables/class-insightweb-sourcing-table.php:290
+#, php-format
+msgid "News %1$s, Library %2$s"
+msgstr ""
+
+#: admin/tables/class-insightweb-sourcing-table.php:310
+msgid "No sourcing keyword fits this search."
+msgstr ""
+
+#: admin/tables/class-insightweb-sourcing-table.php:313
+msgid "No sourcing keywords yet"
+msgstr ""
+
+#: admin/tables/class-insightweb-sourcing-table.php:313
+msgid "Keywords with a sourcing role (Include, Context, Exclude, Search, Category word) show here."
 msgstr ""
 
 #: admin/widgets/dashboard-cards.php:40
@@ -6315,18 +6405,6 @@ msgstr ""
 msgid "Theme switched"
 msgstr ""
 
-#: includes/functions/change-log.php:442
-#: public/telemetry-404.php:267
-#: public/visitors.php:392
-msgid "On"
-msgstr ""
-
-#: includes/functions/change-log.php:442
-#: public/telemetry-404.php:267
-#: public/visitors.php:392
-msgid "Off"
-msgstr ""
-
 #: includes/functions/change-log.php:446
 #: public/telemetry-404.php:269
 msgid "Turn off"
@@ -6411,7 +6489,7 @@ msgstr ""
 msgid "Check page quality"
 msgstr ""
 
-#: includes/functions/compute.php:755
+#: includes/functions/compute.php:759
 msgid "Some keyword records could not be updated: "
 msgstr ""
 
@@ -8142,6 +8220,42 @@ msgstr ""
 
 #: includes/functions/site-notes.php:83
 msgid "The day is not a date."
+msgstr ""
+
+#: includes/functions/sourcing-keywords.php:26
+msgid "Roles"
+msgstr ""
+
+#: includes/functions/sourcing-keywords.php:32
+msgid "Fetched"
+msgstr ""
+
+#: includes/functions/sourcing-keywords.php:33
+msgid "Published"
+msgstr ""
+
+#: includes/functions/sourcing-keywords.php:67
+msgid "28 days"
+msgstr ""
+
+#: includes/functions/sourcing-keywords.php:68
+msgid "3 months"
+msgstr ""
+
+#: includes/functions/sourcing-keywords.php:306
+msgid "Suggestion dismissed"
+msgstr ""
+
+#: includes/functions/sourcing-keywords.php:309
+msgid "Estimated"
+msgstr ""
+
+#: includes/functions/sourcing-keywords.php:326
+msgid "Not available: SourceWeb changed its report"
+msgstr ""
+
+#: includes/functions/sourcing-keywords.php:326
+msgid "Not available: needs SourceWeb"
 msgstr ""
 
 #: includes/imports/ai-imports.php:129

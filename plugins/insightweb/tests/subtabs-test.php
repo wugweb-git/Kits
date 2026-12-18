@@ -68,5 +68,9 @@ t( '' !== $fn, 'the subtabs() step is in the screen script' );
 t( false === strpos( $fn, 'Math.max(0' ) && false === strpos( $fn, 'offsetLeft' ), 'no left-to-right arithmetic that clamps to zero' );
 t( false !== strpos( $fn, 'getBoundingClientRect' ) && false !== strpos( $fn, "'rtl'" ), 'it reads the pill and row on screen and knows the text direction' );
 t( 1 === preg_match( '/scrollLeft\s*\+=/', $fn ), 'it moves the row by the distance, so a negative RTL scrollLeft works' );
+// The Sourcing keywords page writes no pills of its own: its sub-tab strip and its period switch use the component.
+$sk = (string) file_get_contents( $root . '/admin/pages/sourcing-keywords.php' );
+t( false === strpos( $sk, 'insightweb-pill' ) && false === strpos( $sk, 'insightweb-subtabs' ), 'sourcing-keywords.php has no pills markup of its own' );
+t( 2 === substr_count( $sk, 'insightweb_subtabs_html(' ), 'its sub-tab strip and its period switch both call insightweb_subtabs_html()' );
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );
