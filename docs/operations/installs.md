@@ -381,6 +381,20 @@ Added by this build: Recommendations F11 (an expected click rate of exactly zero
 
 Not checked: the admin screens in a browser on the site.
 
+### 18 Dec 2026 (fourth copy): InsightWeb from main `2a1fb4d5` on test.wugweb.com, over SSH
+
+At the owner's word ("comitt push deploy merge"). test.wugweb.com only; wugweb.com and every other site untouched. CI on `2a1fb4d5` was red in one job, "Package Distribution Artifacts", because `plugins/rankweb/assets/admin.css` no longer matched its template after another change to RankWeb; nothing in InsightWeb failed. InsightWeb was checked on the build machine instead: 145 plain test files with no failure, and the last green CI run that covered the same InsightWeb files but for three guard lines was `fedb3e07`. One commercial build of InsightWeb only (222 files, sha256 `fb2685f4216f0002`, `php -l` clean on every file) copied with `rsync --delete`; a second pass with `--checksum --dry-run --itemize-changes` listed no difference.
+
+Backup taken first, as its own step, and read before the copy: `~/aw-backups/test.wugweb.com-insightweb-20261218-pre-2a1fb4d5` on the server holds the plugin folder as it was (222 files) and `insightweb-tables.sql.gz` (the 28 InsightWeb tables, 1,258,834 bytes, gzip verified, 28 `CREATE TABLE` statements).
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `b451f945`), 222 files | 1.7.0 (main `2a1fb4d5`), active, 222 files | rule set 3; `insightweb_db` 9; 837 score rows and 282 recommendation items (the daily run has added rows since the last copy); 20 InsightWeb cron events; the tab label reads "Trending"; home 200, login 200; no `debug.log`; newest `error_log` line is from 17 Dec |
+
+Added by this build: the navigation bar's clearer current location and right-to-left fix; Keywords, Trending and Pages directly on the bar with the Search group removed; "Rising" shown as "Trending" (addresses unchanged); the direct-access guard on three files; a test fix. No schema change and no rule set change.
+
+Not checked: the admin screens in a browser on the site.
+
 ### 18 Dec 2026: MailWeb 3.9.0 on test.wugweb.com, over SSH
 
 At the owner's word ("use ssh to install mailweb (atest to test.wugeb.com)"). test.wugweb.com only; wugweb.com and every other site untouched. CI green on `e8568c33` (main) before the copy. Built with `tools/build/build-dist.py --target mailweb --track commercial` (853 files, sha256 `d45490b922b89d62`, every PHP file lints clean), copied with `rsync -a`; checksum dry run with `--delete` afterwards: 0 differences. Activated with `wp plugin activate mailweb`.
