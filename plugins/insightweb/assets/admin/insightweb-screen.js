@@ -39,6 +39,17 @@
 		function pump() { while (running < LIMIT && queue.length) { load(queue.shift()); } }
 		pump();
 	}
-	function init() { saved(); boxes(); }
+	// Navigation bar: on a narrow screen the tabs open from a Menu button. Closed by default; the button opens and closes it
+	// (click, Enter or Space); Escape closes it and returns focus to the button. With no script the tabs stay on the bar.
+	function nav() {
+		var bar = d.querySelector('.insightweb-topnav');
+		var btn = bar && bar.querySelector('.insightweb-topnav__toggle');
+		if (!btn) { return; }
+		bar.classList.add('is-js');
+		function set(open) { bar.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+		btn.addEventListener('click', function () { set(!bar.classList.contains('is-open')); });
+		d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bar.classList.contains('is-open')) { set(false); btn.focus(); } });
+	}
+	function init() { saved(); boxes(); nav(); }
 	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

@@ -100,11 +100,12 @@ function insightweb_overview_health_html( array $p ): string {
 	$out  = '';
 	$need = array_filter( $tiles, fn( $t ) => ! empty( $t['tone'] ) );
 	if ( $need ) {
-		$out .= '<div class="notice notice-warning inline"><p><strong>' . esc_html__( 'Needs attention', 'insightweb' ) . '</strong></p><ul>';
+		$items = '';
 		foreach ( $need as $t ) {
-			$out .= '<li>' . esc_html( trim( (string) $t['label'] . ': ' . (string) $t['value'] . '. ' . (string) $t['sub'] ) ) . '</li>';
+			$items .= '<li>' . esc_html( trim( (string) $t['label'] . ': ' . (string) $t['value'] . '. ' . (string) $t['sub'] ) ) . '</li>';
 		}
-		$out .= '</ul></div>';
+		$details = add_query_arg( array( 'section' => 'schedule' ), insightweb_si_url( 'settings' ) ); // Settings → Schedule, where each source is.
+		$out    .= '<div class="insightweb-alert insightweb-alert--attention"><div class="insightweb-alert__body"><p class="insightweb-alert__title">' . insightweb_icon( 'warning' ) . ' <strong>' . esc_html__( 'Needs attention', 'insightweb' ) . '</strong></p><ul class="insightweb-alert__list">' . $items . '</ul></div>' . insightweb_btn( __( 'View details', 'insightweb' ), 'arrow-right', array( 'href' => $details, 'class' => 'insightweb-alert__action' ) ) . '</div>';
 	}
 	$out .= '<div class="insightweb-cards">';
 	foreach ( $tiles as $t ) {
@@ -132,7 +133,7 @@ function insightweb_section_overview_top( array $p ): void {
 		insightweb_section_overview_empty( $p ); // not counted yet, or no Search Console rows stored: the same layout, empty, with the next step
 		return;
 	}
-	echo insightweb_overview_range_pills( $range, true ) . insightweb_overview_fresh_html( $p, (array) $r, $range ) . insightweb_overview_count_now_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<div class="insightweb-toolbar">' . insightweb_overview_range_pills( $range, true ) . insightweb_overview_count_now_html() . '</div>' . insightweb_overview_fresh_html( $p, (array) $r, $range ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="insightweb-cards insightweb-cards--6">';
 	foreach ( $r['tiles'] as $t ) {
 		$delta = '';
@@ -204,7 +205,7 @@ function insightweb_section_overview_top( array $p ): void {
  * @param array $p The dashboard payload ([] when there is none).
  */
 function insightweb_section_overview_empty( array $p = array() ): void {
-	echo insightweb_overview_range_pills( 28, false ) . insightweb_overview_fresh_html( $p, null, 28 ) . insightweb_overview_count_now_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<div class="insightweb-toolbar">' . insightweb_overview_range_pills( 28, false ) . insightweb_overview_count_now_html() . '</div>' . insightweb_overview_fresh_html( $p, null, 28 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="insightweb-cards insightweb-cards--6">';
 	foreach ( array( 'clicks' => __( 'Clicks', 'insightweb' ), 'impr' => __( 'Impressions', 'insightweb' ), 'ctr' => __( 'Click rate', 'insightweb' ), 'pos' => __( 'Average position', 'insightweb' ), 'pages' => __( 'Pages in search', 'insightweb' ), 'queries' => __( 'Searches', 'insightweb' ) ) as $key => $label ) {
 		echo insightweb_kpi( $label, insightweb_overview_kpi_icon( $key ), '–' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.

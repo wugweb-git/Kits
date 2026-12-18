@@ -829,6 +829,60 @@ body.pw-ui .insightweb-kpi__value--word { font: var(--insightweb-text-heading); 
   /* A card a read module adds to a connection row (the Ahrefs and Semrush status) starts under the name, not in the 2 rem mark column. */
   body.pw-ui .insightweb-row > :not(.insightweb-row__mark):not(.insightweb-row__main):not(.insightweb-row__status):not(.insightweb-row__actions):not(.insightweb-row__keys) { grid-column: 2 / -1; }
 }
+
+/* ---------- Header and navigation bar ---------- */
+/* One dark bar under the WordPress admin bar: the wordmark, then every tab with its icon. The tabs never wrap or scroll sideways.
+   --insightweb-fs-brand is the wordmark size: the mock-up's wordmark, 15 % larger. */
+body.pw-ui .insightweb-topnav { --insightweb-fs-brand: 1.3rem; position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0 var(--insightweb-gap); box-sizing: border-box; min-height: var(--insightweb-h-control-lg); margin: 0 0 var(--insightweb-gap-loose); padding: 0 var(--insightweb-gap-loose); background: var(--insightweb-gray-900); color: var(--insightweb-gray-0); border-radius: var(--insightweb-radius-1); }
+body.pw-ui .insightweb-topnav__brand { display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: var(--insightweb-gap-tight) var(--insightweb-gap-icon); border-radius: var(--insightweb-radius-btn); color: var(--insightweb-gray-0); font: var(--insightweb-fw-bold) var(--insightweb-fs-brand)/1 var(--insightweb-font-sans); text-decoration: none; }
+body.pw-ui .insightweb-topnav__brand:hover { color: var(--insightweb-gray-0); text-decoration: none; }
+body.pw-ui .insightweb-topnav__insight { color: var(--insightweb-gray-0); }
+body.pw-ui .insightweb-topnav__web { color: var(--insightweb-gray-400); }
+body.pw-ui .insightweb-topnav__list { display: flex; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; align-items: stretch; min-width: 0; margin: 0; padding: 0; list-style: none; }
+body.pw-ui .insightweb-topnav__list > li { display: flex; margin: 0; }
+body.pw-ui .insightweb-topnav__link { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); min-height: var(--insightweb-h-control-lg); padding: 0 var(--insightweb-gap-tight); white-space: nowrap; color: var(--insightweb-gray-200); font: var(--insightweb-text-button); text-decoration: none; box-shadow: inset 0 -2px 0 transparent; }
+body.pw-ui .insightweb-topnav__link:hover { color: var(--insightweb-gray-0); background: var(--insightweb-gray-800); text-decoration: none; }
+body.pw-ui .insightweb-topnav__link.is-current, body.pw-ui .insightweb-topnav__link[aria-current="page"] { color: var(--insightweb-gray-0); font-weight: var(--insightweb-fw-semibold); box-shadow: inset 0 -2px 0 var(--insightweb-gray-0); }
+body.pw-ui .insightweb-topnav a:focus-visible, body.pw-ui .insightweb-topnav button:focus-visible { outline: 2px solid var(--insightweb-gray-0); outline-offset: -2px; box-shadow: none; }
+body.pw-ui .insightweb-topnav__toggle { display: none; align-items: center; gap: var(--insightweb-gap-icon); min-height: var(--insightweb-h-control-lg); margin-left: auto; padding: 0 var(--insightweb-gap); border: 0; border-radius: var(--insightweb-radius-btn); background: transparent; color: var(--insightweb-gray-0); font: var(--insightweb-text-button); cursor: pointer; }
+body.pw-ui .insightweb-topnav__toggle:hover, body.pw-ui .insightweb-topnav__toggle[aria-expanded="true"] { background: var(--insightweb-gray-800); }
+/* Narrow (at most 1464 px, where the full tab row stops fitting; measured): when the tabs do not fit on one line, the bar shows the wordmark and a Menu button, and the tabs open below it. With no script the tabs stay on the bar, wrapped onto a second line. */
+@media (max-width: 1464px) {
+  body.pw-ui .insightweb-topnav { flex-wrap: wrap; }
+  body.pw-ui .insightweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
+  body.pw-ui .insightweb-topnav.is-js { flex-wrap: nowrap; }
+  body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__list { display: none; }
+  body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__toggle { display: inline-flex; }
+  body.pw-ui .insightweb-topnav.is-js.is-open .insightweb-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--insightweb-gap-icon); padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-gray-900); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); }
+  body.pw-ui .insightweb-topnav.is-js.is-open .insightweb-topnav__list > li { width: 100%; }
+  body.pw-ui .insightweb-topnav.is-js.is-open .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
+  body.pw-ui .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--insightweb-gray-0); }
+}
+
+/* Header: the tab name as the page title, and the connected count beside it. */
+body.pw-ui .insightweb-head__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--insightweb-gap-tight) var(--insightweb-gap-loose); }
+
+/* Footer: one quiet line at the very bottom of every tab: the version and the last update. */
+body.pw-ui .insightweb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-icon) var(--insightweb-gap); margin: var(--insightweb-section-space) 0 0; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+body.pw-ui .insightweb-foot > span + span::before { content: "\00b7"; margin-right: var(--insightweb-gap); color: var(--insightweb-border-strong); }
+
+/* Overview: Needs attention as a red-tinted alert, half the content width (full width when narrow). */
+body.pw-ui .insightweb-alert { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--insightweb-gap-loose); width: 50%; margin: 0 0 var(--insightweb-gap-loose); padding: var(--insightweb-gap-loose) var(--insightweb-gap-loose) var(--insightweb-gap-loose) calc(var(--insightweb-gap-loose) + var(--insightweb-gap-tight)); background: var(--insightweb-error-bg); border: var(--insightweb-bw) solid var(--insightweb-error-border); border-left: var(--insightweb-bw-bar) solid var(--insightweb-error-text); border-radius: var(--insightweb-radius-card); color: var(--insightweb-error-text); }
+body.pw-ui .insightweb-alert__body { flex: 1 1 16rem; min-width: 0; }
+body.pw-ui .insightweb-alert__title { display: flex; align-items: center; gap: var(--insightweb-gap-icon); margin: 0 0 var(--insightweb-gap-tight); font: var(--insightweb-text-subheading); color: var(--insightweb-error-text); }
+body.pw-ui .insightweb-alert__list { margin: 0; padding-left: 1.25rem; font: var(--insightweb-text-body); }
+body.pw-ui .insightweb-alert__action { flex: 0 0 auto; background: var(--insightweb-error-text); border-color: var(--insightweb-error-text); color: var(--insightweb-error-bg); }
+@media (max-width: 782px) { body.pw-ui .insightweb-alert { width: 100%; } }
+
+/* Overview: the selected range stays dark-filled even before any figures are counted (its pill is disabled then). */
+body.pw-ui .insightweb-pill--choice.is-on[aria-disabled="true"] { background: var(--insightweb-accent); border-color: var(--insightweb-accent); border-style: solid; color: var(--insightweb-accent-text); }
+
+/* Overview: the range pills on the left, Count now on the right, on one row. */
+body.pw-ui .insightweb-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--insightweb-gap-tight) var(--insightweb-gap); margin: 0 0 var(--insightweb-gap-tight); }
+body.pw-ui .insightweb-toolbar > .insightweb-pills, body.pw-ui .insightweb-toolbar > .insightweb-actions { margin: 0; }
+
+/* KPI cards: a softer icon container. */
+body.pw-ui .insightweb-kpi__label > .insightweb-ico { box-sizing: content-box; width: 1rem; height: 1rem; padding: .375rem; border-radius: var(--insightweb-radius-1); background: var(--insightweb-surface-soft); }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 body.pw-ui .insightweb-jobs { max-width: var(--insightweb-w-page); }
 

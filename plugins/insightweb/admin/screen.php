@@ -48,8 +48,7 @@ function insightweb_screen(): void {
  */
 function insightweb_screen_frame(): void {
 	$tab    = insightweb_si_tab();
-	$labels = array( 'overview' => __( 'Overview', 'insightweb' ) ) + insightweb_si_tab_labels_native() + array( 'settings' => __( 'Settings', 'insightweb' ) );
-	$labels = function_exists( 'insightweb_more_last' ) ? insightweb_more_last( $labels ) : $labels; // More from Kits is the last tab, after Settings.
+	$labels = insightweb_si_tab_labels(); // the same list the navigation bar holds.
 	ob_start();
 	echo '<div class="wrap">';
 	echo insightweb_si_header_html( (string) ( $labels[ $tab ] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
@@ -87,6 +86,7 @@ function insightweb_screen_frame(): void {
 		}
 	}
 
+	echo insightweb_si_footer_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</div>';
 	echo insightweb_wrap_tables( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escapes its own output.
 }

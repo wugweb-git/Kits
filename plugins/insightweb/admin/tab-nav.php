@@ -82,17 +82,30 @@ function insightweb_si_tab_labels_native(): array {
 }
 
 /**
- * The tab bar under the header: one link per tab, the open one marked.
+ * The tab list the screen shows and the bar holds: Overview first, then Keywords and the other tabs, Settings, and More from
+ * Kits last. The one list both read, so they cannot drift apart.
+ */
+function insightweb_si_tab_labels(): array {
+	$labels = array( 'overview' => __( 'Overview', 'insightweb' ) ) + insightweb_si_tab_labels_native() + array( 'settings' => __( 'Settings', 'insightweb' ) );
+	return function_exists( 'insightweb_more_last' ) ? insightweb_more_last( $labels ) : $labels; // More from Kits is the last tab, after Settings.
+}
+
+/**
+ * The navigation bar: the wordmark (to Overview), a Menu button for when the tabs do not fit, and the tabs, one link each with
+ * its icon and label, the open one marked with aria-current.
  *
- * @param array  $labels Tab key => label, in order.
+ * @param array  $labels Tab key => label, in order (insightweb_si_tab_labels()).
  * @param string $tab    The open tab.
  */
 function insightweb_si_tab_nav_html( array $labels, string $tab ): string {
-	$html = '';
-	$html .= '<nav class="nav-tab-wrapper insightweb-tabs" aria-label="' . esc_attr__( 'InsightWeb tabs', 'insightweb' ) . '">';
+	$html  = '<nav class="insightweb-topnav" aria-label="' . esc_attr__( 'InsightWeb', 'insightweb' ) . '">';
+	$html .= '<a class="insightweb-topnav__brand" href="' . esc_url( insightweb_si_url( 'overview' ) ) . '"><span class="insightweb-topnav__insight">insight</span><span class="insightweb-topnav__web">web</span></a>';
+	$html .= '<button type="button" class="insightweb-topnav__toggle" aria-expanded="false" aria-controls="insightweb-topnav-menu">' . insightweb_icon( 'list' ) . '<span>' . esc_html__( 'Menu', 'insightweb' ) . '</span></button>';
+	$html .= '<ul class="insightweb-topnav__list" id="insightweb-topnav-menu">';
 	foreach ( $labels as $key => $label ) {
-		$html .= '<a href="' . esc_url( insightweb_si_url( $key ) ) . '" class="nav-tab' . ( $key === $tab ? ' nav-tab-active' : '' ) . '"' . ( $key === $tab ? ' aria-current="page"' : '' ) . '>' . insightweb_label( insightweb_tab_icon( (string) $key ), (string) $label ) . '</a>';
+		$on    = (string) $key === $tab;
+		$html .= '<li><a class="insightweb-topnav__link' . ( $on ? ' is-current' : '' ) . '" href="' . esc_url( insightweb_si_url( (string) $key ) ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . insightweb_label( insightweb_tab_icon( (string) $key ), (string) $label ) . '</a></li>';
 	}
-	$html .= '</nav><hr class="wp-header-end">';
+	$html .= '</ul></nav><hr class="wp-header-end">';
 	return $html;
 }

@@ -222,34 +222,18 @@ function insightweb_tab_icon( string $key ): string {
 }
 
 /**
- * The meta line under the plugin name: the screen, the state of the connections and the last update, in small muted text.
- *
- * @param string $screen Name of the open screen.
- * @return string HTML.
+ * The connected count for the page header, beside the tab name: "1 of 15 connected", with the plug icon (the warning icon when
+ * a connection needs attention). Empty when the connection list is not there.
  */
-function insightweb_head_meta( string $screen ): string {
-	$parts = array( '<span>' . esc_html( $screen ) . '</span>' );
-	if ( function_exists( 'insightweb_conn_rows' ) ) {
-		$rows = insightweb_conn_rows();
-		$on   = count( array_filter( $rows, fn( $r ) => 'connected' === $r['state'] ) );
-		$bad  = count( array_filter( $rows, fn( $r ) => in_array( $r['state'], array( 'error', 'signin' ), true ) ) );
-		/* translators: 1: connected services, 2: all services. */
-		$parts[] = '<span>' . insightweb_icon( $bad ? 'warning' : 'plug' ) . ' ' . esc_html( sprintf( __( '%1$d of %2$d connected', 'insightweb' ), $on, count( $rows ) ) ) . '</span>';
+function insightweb_head_connected(): string {
+	if ( ! function_exists( 'insightweb_conn_rows' ) ) {
+		return '';
 	}
-	if ( function_exists( 'insightweb_si_runs' ) ) {
-		$last = 0;
-		foreach ( insightweb_si_runs() as $r ) {
-			$last = max( $last, (int) ( $r['ok'] ?? 0 ) );
-		}
-		if ( $last ) {
-			/* translators: %s: date and time. */
-			$parts[] = '<span>' . insightweb_icon( 'clock' ) . ' ' . esc_html( sprintf( __( 'Updated %s', 'insightweb' ), wp_date( 'j M, H:i', $last ) ) ) . '</span>';
-		}
-	}
-	if ( defined( 'INSIGHTWEB_VERSION' ) ) {
-		$parts[] = '<span>v' . esc_html( INSIGHTWEB_VERSION ) . '</span>';
-	}
-	return implode( '', $parts );
+	$rows = insightweb_conn_rows();
+	$on   = count( array_filter( $rows, fn( $r ) => 'connected' === $r['state'] ) );
+	$bad  = count( array_filter( $rows, fn( $r ) => in_array( $r['state'], array( 'error', 'signin' ), true ) ) );
+	/* translators: 1: connected services, 2: all services. */
+	return '<span>' . insightweb_icon( $bad ? 'warning' : 'plug' ) . ' ' . esc_html( sprintf( __( '%1$d of %2$d connected', 'insightweb' ), $on, count( $rows ) ) ) . '</span>';
 }
 
 /**
