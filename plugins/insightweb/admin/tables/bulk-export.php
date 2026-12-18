@@ -19,34 +19,43 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Called by the screen before it prints anything: an export asks for output buffering (the page is discarded when a table
  * answers), and the table's own state (page, sort, search, view) is read back from the address the form was on, so the rows
- * that were ticked are the rows that are listed. Nothing is sent and no row is read here; the shared gate checks the nonce
- * and the capability when the table answers.
+ * that were ticked are the rows that are listed. Nothing is sent and no row is read here, except an Overview box, which is drawn
+ * to be answered: that only happens for a user who may view the screen and with the nonce of the table that asked, checked first.
+ * The shared gate checks the nonce and the capability again when the table answers.
  */
 function insightweb_si_export_boot(): void {
-	// phpcs:disable WordPress.Security.NonceVerification -- only starts buffering and reads state back; the shared gate checks the nonce before the table sends anything.
+	// phpcs:disable WordPress.Security.NonceVerification -- the capability and the table's nonce are checked below before the state is read back or a box is drawn.
 	$asked = false;
 	foreach ( array( 'action', 'action2' ) as $key ) {
 		if ( isset( $_REQUEST[ $key ] ) && 'export_csv' === sanitize_key( wp_unslash( $_REQUEST[ $key ] ) ) ) {
 			$asked = true;
 		}
 	}
-	if ( ! $asked || empty( $_REQUEST['_wpnonce'] ) ) {
+	$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
+	if ( ! $asked || '' === $nonce ) {
 		return;
 	}
-	$ref = isset( $_REQUEST['_wp_http_referer'] ) ? wp_unslash( $_REQUEST['_wp_http_referer'] ) : '';
+	ob_start();
+	if ( ! current_user_can( insightweb_si_cap() ) ) {
+		return; // The table's gate answers with Not allowed.
+	}
+	// An export from an Overview box names its table, so the nonce can be checked before the box is drawn.
+	$plural = isset( $_REQUEST['insightweb_table'] ) ? sanitize_key( wp_unslash( $_REQUEST['insightweb_table'] ) ) : '';
+	$box    = isset( $_REQUEST['insightweb_box'] ) ? sanitize_key( wp_unslash( $_REQUEST['insightweb_box'] ) ) : '';
+	$ref    = isset( $_REQUEST['_wp_http_referer'] ) ? wp_unslash( $_REQUEST['_wp_http_referer'] ) : '';
+	// phpcs:enable
+	if ( '' === $plural || ! wp_verify_nonce( $nonce, 'bulk-' . $plural ) ) {
+		$plural = ''; // No named table, or its nonce does not match: the box is not drawn.
+	}
 	if ( is_string( $ref ) && '' !== $ref ) {
 		wp_parse_str( (string) wp_parse_url( $ref, PHP_URL_QUERY ), $args );
-		foreach ( $args as $key => $value ) {
-			if ( ! isset( $_REQUEST[ $key ] ) && ! in_array( $key, array( 'action', 'action2', '_wpnonce', '_wp_http_referer' ), true ) ) {
+		foreach ( insightweb_table_export_state_args( (array) $args ) as $key => $value ) {
+			if ( ! isset( $_REQUEST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- state read back, not acted on.
 				$_GET[ $key ] = $_REQUEST[ $key ] = $value;
 			}
 		}
 	}
-	ob_start();
-	// An export from an Overview box: the box is drawn here, in the buffer, so its table answers the request.
-	$box = isset( $_REQUEST['insightweb_box'] ) ? sanitize_key( wp_unslash( $_REQUEST['insightweb_box'] ) ) : '';
-	// phpcs:enable
-	if ( '' !== $box && function_exists( 'insightweb_overview_section_html' ) && current_user_can( insightweb_si_cap() ) ) {
+	if ( '' !== $box && '' !== $plural && function_exists( 'insightweb_overview_section_html' ) ) {
 		insightweb_overview_section_html( $box );
 	}
 }

@@ -58,3 +58,22 @@ function insightweb_table_csv( array $columns, array $rows, callable $cell ): st
 function insightweb_table_csv_name( string $table, string $date ): string {
 	return 'insightweb-' . $table . '-' . $date . '.csv';
 }
+
+/**
+ * The table state in an address (page, sort, search, view, window), for an export that is read back from the address its form was
+ * on: only the keys a list table reads, each value plain text. Never an action, a nonce, the screen or the box.
+ *
+ * @param array $args Query args parsed from the referer.
+ * @return array<string,string>
+ */
+function insightweb_table_export_state_args( array $args ): array {
+	$keep = array( 'orderby', 'order', 'paged', 's', 'view', 'group', 'period', 'sub', 'range' );
+	$out  = array();
+	foreach ( $args as $key => $value ) {
+		$key = (string) $key;
+		if ( is_scalar( $value ) && ( in_array( $key, $keep, true ) || 1 === preg_match( '/^[a-z0-9_-]+_s$/', $key ) ) ) {
+			$out[ $key ] = sanitize_text_field( (string) $value );
+		}
+	}
+	return $out;
+}

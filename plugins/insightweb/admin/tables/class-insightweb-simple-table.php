@@ -60,7 +60,7 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 		echo '<form method="get" class="insightweb-bulk-form"><div>';
 		$box = isset( $GLOBALS['insightweb_si_box'] ) ? (string) $GLOBALS['insightweb_si_box'] : '';
 		if ( '' !== $box ) { // An Overview box (drawn by admin-ajax): its export is posted to the Overview, which draws the box again to answer it.
-			echo '<input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="overview"><input type="hidden" name="insightweb_box" value="' . esc_attr( $box ) . '">';
+			echo '<input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="overview"><input type="hidden" name="insightweb_box" value="' . esc_attr( $box ) . '"><input type="hidden" name="insightweb_table" value="' . esc_attr( (string) $this->_args['plural'] ) . '">';
 		}
 		foreach ( '' !== $box ? array() : array( 'page', 'tab', 'view', 'group' ) as $key ) {
 			if ( isset( $_GET[ $key ] ) && is_scalar( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
