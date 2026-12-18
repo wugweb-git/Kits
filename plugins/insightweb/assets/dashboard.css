@@ -1296,6 +1296,11 @@
 #insightweb_dashboard .insightweb-notice__x:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 0; }
 /* With scripts off the close button would do nothing, so it is not shown (WordPress keeps no-js on the body until its own script runs); the notice simply stays. */
 #insightweb_dashboard.no-js .insightweb-notice__x { display: none; }
+
+
+
+/* Amplitude row (Settings, Other keys): the region choice shows its whole word beside the arrow; the extra controls sit under the help text. */
+#insightweb_dashboard .insightweb-row__main select[name="iw_extra[amplitude][region]"] { padding-inline-end: var(--insightweb-space-6); min-width: auto; width: auto; }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 #insightweb_dashboard .insightweb-jobs { max-width: var(--insightweb-w-page); }
 

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T09:58:19+00:00\n"
+"POT-Creation-Date: 2026-12-18T17:55:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
@@ -107,10 +107,12 @@ msgid "Confirm"
 msgstr ""
 
 #: admin/components.php:67
+#: includes/functions/score-model.php:55
 msgid "Top 3"
 msgstr ""
 
 #: admin/components.php:69
+#: includes/functions/score-model.php:56
 msgid "Page 1"
 msgstr ""
 
@@ -170,22 +172,22 @@ msgstr ""
 msgid "Select at least one keyword to export."
 msgstr ""
 
-#: admin/components.php:570
+#: admin/components.php:571
 msgid "Filters"
 msgstr ""
 
-#: admin/components.php:575
-#: admin/components.php:607
+#: admin/components.php:576
+#: admin/components.php:608
 msgid "Apply"
 msgstr ""
 
-#: admin/components.php:603
+#: admin/components.php:604
 #: includes/imports/links-import.php:439
 msgid "Rows"
 msgstr ""
 
 #. translators: %d: number of filters in use.
-#: admin/components.php:612
+#: admin/components.php:613
 #, php-format
 msgid "%d filter active"
 msgid_plural "%d filters active"
@@ -193,12 +195,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of filters in use.
-#: admin/components.php:612
-#: admin/tables/class-insightweb-keywords-table.php:463
+#: admin/components.php:613
+#: admin/tables/class-insightweb-keywords-table.php:473
 msgid "Clear filters"
 msgstr ""
 
-#: admin/components.php:643
+#: admin/components.php:644
 #: admin/sections/overview/campaigns.php:106
 #: admin/sections/overview/site-notes.php:35
 #: admin/tables/class-insightweb-server-table.php:69
@@ -210,129 +212,133 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
-#: admin/components.php:659
+#: admin/components.php:660
 msgid "Not enough days yet to draw a chart."
 msgstr ""
 
 #. translators: 1: chart name, 2: first day, 3: last day, 4: highest value.
-#: admin/components.php:670
+#: admin/components.php:671
 #, php-format
 msgid "%1$s, %2$s to %3$s, highest %4$s."
 msgstr ""
 
-#: admin/components.php:702
+#: admin/components.php:703
 msgid "Dashed line: a site note"
 msgstr ""
 
-#: admin/components.php:820
+#: admin/components.php:821
 #: admin/sections/settings/connections.php:1159
 msgid "Connections"
 msgstr ""
 
-#: admin/components.php:820
-#: admin/sections/settings/keys.php:763
+#: admin/components.php:821
+#: admin/sections/settings/keys.php:767
 msgid "Other keys"
 msgstr ""
 
-#: admin/components.php:821
+#: admin/components.php:822
 msgid "Schedule"
 msgstr ""
 
-#: admin/components.php:821
+#: admin/components.php:822
 #: admin/sections/settings/schedule-and-data.php:21
 msgid "Schedule and run now"
 msgstr ""
 
-#: admin/components.php:821
+#: admin/components.php:822
 #: admin/sections/settings/schedule-and-data.php:22
 msgid "Keyword map seed"
 msgstr ""
 
-#: admin/components.php:822
+#: admin/components.php:823
 #: admin/sections/settings/numbers.php:22
 msgid "Numbers"
 msgstr ""
 
-#: admin/components.php:822
+#: admin/components.php:823
 #: includes/functions/rising.php:54
 #: includes/functions/rising.php:947
 msgid "News (GDELT)"
 msgstr ""
 
-#: admin/components.php:822
+#: admin/components.php:823
 #: includes/integrations/bing.php:604
 msgid "Bing searches"
 msgstr ""
 
-#: admin/components.php:822
+#: admin/components.php:823
 #: includes/integrations/search-console-types.php:668
 msgid "Search Console Page indexing"
 msgstr ""
 
-#: admin/components.php:823
+#: admin/components.php:824
 #: admin/sections/settings/import.php:283
 msgid "Import"
 msgstr ""
 
-#: admin/components.php:823
+#: admin/components.php:824
 #: includes/imports/tool-imports.php:246
 msgid "Seeds for keyword tools"
 msgstr ""
 
-#: admin/components.php:824
+#: admin/components.php:825
 msgid "Reports and counting"
 msgstr ""
 
-#: admin/components.php:824
+#: admin/components.php:825
 #: includes/cron/snapshot.php:242
 msgid "Monthly snapshot"
 msgstr ""
 
-#: admin/components.php:824
+#: admin/components.php:825
 #: admin/pages/skills.php:358
 #: includes/cron/report-email.php:149
 msgid "Search report by email"
 msgstr ""
 
-#: admin/components.php:824
+#: admin/components.php:825
 #: admin/pages/skills.php:454
 #: public/visitors.php:391
 msgid "Visitor counting"
 msgstr ""
 
-#: admin/components.php:824
+#: admin/components.php:825
 #: admin/pages/skills.php:442
 #: public/telemetry-404.php:236
 msgid "404 and search log"
 msgstr ""
 
-#: admin/components.php:824
+#: admin/components.php:825
 #: admin/pages/skills.php:370
 #: includes/functions/change-log.php:441
 msgid "Record site changes"
 msgstr ""
 
-#: admin/components.php:825
+#: admin/components.php:826
 #: admin/sections/settings/content-types.php:69
 msgid "Content types"
 msgstr ""
 
-#: admin/components.php:826
+#: admin/components.php:827
 msgid "Data"
 msgstr ""
 
-#: admin/components.php:826
+#: admin/components.php:827
 #: admin/sections/settings/schedule-and-data.php:29
 msgid "Keeping data"
 msgstr ""
 
-#: admin/components.php:826
+#: admin/components.php:827
 #: admin/sections/settings/schedule-and-data.php:34
 msgid "Delete Search Insights data"
 msgstr ""
 
-#: admin/components.php:892
+#: admin/components.php:893
 msgid "Settings groups"
+msgstr ""
+
+#: admin/components.php:1055
+msgid "Dismiss this message"
 msgstr ""
 
 #. translators: %s: date and time.
@@ -500,7 +506,7 @@ msgstr ""
 
 #: admin/pages/checklist.php:409
 #: admin/sections/overview/brand.php:20
-#: admin/tables/class-insightweb-keywords-table.php:110
+#: admin/tables/class-insightweb-keywords-table.php:112
 msgid "Live check"
 msgstr ""
 
@@ -556,7 +562,7 @@ msgid "Decided, no action: %s"
 msgstr ""
 
 #: admin/pages/keywords.php:147
-#: admin/pages/recommendations.php:350
+#: admin/pages/recommendations.php:508
 #: admin/sections/overview/index-status.php:75
 msgid "Reason"
 msgstr ""
@@ -576,7 +582,6 @@ msgid "For \"Other\": a note of 3 to 200 characters. For \"Another page covers i
 msgstr ""
 
 #: admin/pages/keywords.php:151
-#: admin/pages/recommendations.php:341
 msgid "Save decision"
 msgstr ""
 
@@ -752,7 +757,7 @@ msgstr ""
 
 #: admin/pages/pages.php:17
 #: admin/pages/pages.php:322
-#: admin/pages/recommendations.php:439
+#: admin/pages/recommendations.php:691
 #: admin/sections/overview/index-status.php:75
 #: admin/sections/overview/index-status.php:82
 #: includes/functions/sourcing-keywords.php:50
@@ -836,7 +841,7 @@ msgstr ""
 #: admin/sections/overview/top.php:211
 #: admin/sections/overview/top.php:242
 #: admin/tables/class-insightweb-clarity-table.php:92
-#: admin/tables/class-insightweb-keywords-table.php:104
+#: admin/tables/class-insightweb-keywords-table.php:106
 #: admin/tables/class-insightweb-pages-table.php:83
 #: includes/imports/ai-imports.php:155
 #: includes/integrations/rest-reader.php:37
@@ -951,116 +956,138 @@ msgstr ""
 msgid "Recommendations"
 msgstr ""
 
-#. translators: %s: the input that is missing.
-#: admin/pages/recommendations.php:105
+#. translators: %s: date marked done.
+#: admin/pages/recommendations.php:119
 #, php-format
-msgid "Not ranked. Missing: %s"
+msgid "Done %s"
 msgstr ""
 
-#. translators: %s: the input that is missing.
-#: admin/pages/recommendations.php:105
-msgid "Not ranked: the impact cannot be worked out"
-msgstr ""
-
-#. translators: %s: the owner's decision.
-#: admin/pages/recommendations.php:113
-#, php-format
-msgid "Your decision: %s"
-msgstr ""
-
-#. translators: %s: title of the recommendation it waits on.
-#: admin/pages/recommendations.php:118
-#, php-format
-msgid "Waiting on: %s"
-msgstr ""
-
-#: admin/pages/recommendations.php:121
-#: admin/sections/overview/recommendations.php:49
-msgid "Not evaluated in the last run"
-msgstr ""
-
-#: admin/pages/recommendations.php:124
-#: admin/sections/overview/recommendations.php:52
-msgid "Stale: last run over 28 days ago"
-msgstr ""
-
-#. translators: 1: date marked done, 2: date of the check.
-#: admin/pages/recommendations.php:129
-#, php-format
-msgid "Done %1$s, checked on %2$s"
-msgstr ""
-
-#: admin/pages/recommendations.php:132
-#: includes/functions/rec-view.php:689
+#: admin/pages/recommendations.php:122
+#: admin/pages/recommendations.php:255
+#: includes/functions/rec-view.php:924
 msgid "Helped"
 msgstr ""
 
-#: admin/pages/recommendations.php:133
-#: includes/functions/rec-view.php:690
+#: admin/pages/recommendations.php:123
+#: admin/pages/recommendations.php:256
+#: includes/functions/rec-view.php:925
 msgid "No change"
 msgstr ""
 
-#: admin/pages/recommendations.php:134
-#: includes/functions/rec-view.php:691
+#: admin/pages/recommendations.php:124
+#: admin/pages/recommendations.php:257
+#: includes/functions/rec-view.php:926
 msgid "Worse"
 msgstr ""
 
-#: admin/pages/recommendations.php:135
-#: includes/functions/rec-view.php:692
+#: admin/pages/recommendations.php:125
+#: admin/pages/recommendations.php:258
+#: includes/functions/rec-view.php:927
 msgid "Too little data"
 msgstr ""
 
-#. translators: 1: date, 2: reason.
-#: admin/pages/recommendations.php:140
+#. translators: %s: date rejected.
+#: admin/pages/recommendations.php:130
 #, php-format
-msgid "Rejected %1$s: %2$s"
-msgstr ""
-
-#. translators: 1: date, 2: reason.
-#: admin/pages/recommendations.php:140
-msgid "no reason given"
+msgid "Rejected %s"
 msgstr ""
 
 #. translators: %s: review date.
-#: admin/pages/recommendations.php:143
+#: admin/pages/recommendations.php:133
+#: admin/pages/recommendations.php:266
 #, php-format
 msgid "Held until %s"
 msgstr ""
 
 #. translators: %s: review date.
-#: admin/pages/recommendations.php:143
+#: admin/pages/recommendations.php:133
+#: admin/pages/recommendations.php:266
 msgid "Held"
 msgstr ""
 
 #. translators: %s: date.
-#: admin/pages/recommendations.php:146
+#: admin/pages/recommendations.php:136
+#: admin/pages/recommendations.php:269
 #, php-format
 msgid "Not found since %s"
 msgstr ""
 
-#. translators: %d: the earlier 0 to 100 score.
-#: admin/pages/recommendations.php:150
+#. translators: %s: title of the recommendation it waits on.
+#: admin/pages/recommendations.php:154
+#: admin/pages/recommendations.php:242
 #, php-format
-msgid "Earlier score %d"
+msgid "Waiting on: %s"
 msgstr ""
 
-#: admin/pages/recommendations.php:158
+#: admin/pages/recommendations.php:157
+#: admin/pages/recommendations.php:245
+#: admin/sections/overview/recommendations.php:49
+msgid "Not evaluated in the last run"
+msgstr ""
+
+#. translators: %s: the input that is missing.
+#: admin/pages/recommendations.php:161
+#, php-format
+msgid "Missing: %s"
+msgstr ""
+
+#: admin/pages/recommendations.php:164
+#: admin/pages/recommendations.php:248
+#: admin/sections/overview/recommendations.php:52
+msgid "Stale: last run over 28 days ago"
+msgstr ""
+
+#. translators: %s: the owner's decision.
+#: admin/pages/recommendations.php:237
+#, php-format
+msgid "Your decision: %s"
+msgstr ""
+
+#. translators: 1: date marked done, 2: date of the check.
+#: admin/pages/recommendations.php:252
+#, php-format
+msgid "Done %1$s, checked on %2$s"
+msgstr ""
+
+#. translators: 1: date, 2: reason.
+#: admin/pages/recommendations.php:263
+#, php-format
+msgid "Rejected %1$s: %2$s"
+msgstr ""
+
+#. translators: 1: date, 2: reason.
+#: admin/pages/recommendations.php:263
+msgid "no reason given"
+msgstr ""
+
+#. translators: %s: the input that is missing.
+#: admin/pages/recommendations.php:280
+#, php-format
+msgid "Not ranked. Missing: %s"
+msgstr ""
+
+#. translators: %s: the input that is missing.
+#: admin/pages/recommendations.php:280
+msgid "Not ranked: the impact cannot be worked out"
+msgstr ""
+
+#: admin/pages/recommendations.php:291
 msgid "The issue"
 msgstr ""
 
 #. translators: 1: figures when marked done, 2: days until the check, 3: days in each window, 4: days from done to the after-window.
-#: admin/pages/recommendations.php:172
+#: admin/pages/recommendations.php:305
 #, php-format
 msgid "When marked done: %1$s. Checked about %2$d days later: the %3$d days before against the %3$d days after, from %4$d days after the change, beside the rest of the site. Impact is counted per 28 days."
 msgstr ""
 
-#: admin/pages/recommendations.php:173
+#: admin/pages/recommendations.php:306
 msgid "The check"
 msgstr ""
 
 #. translators: %s: a number of pages.
 #. translators: %s: number of pages.
-#: admin/pages/recommendations.php:180
+#: admin/pages/recommendations.php:313
 #: includes/integrations/search-console-types.php:505
 #, php-format
 msgid "%s page"
@@ -1069,122 +1096,133 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the reasons Search Console gives.
-#: admin/pages/recommendations.php:183
+#: admin/pages/recommendations.php:316
 #, php-format
 msgid "Reason given: %s"
 msgstr ""
 
 #. translators: 1: checked pages in the section that are indexed, 2: pages checked in the section.
-#: admin/pages/recommendations.php:216
+#: admin/pages/recommendations.php:349
 #, php-format
 msgid "%1$s of %2$s checked pages in this section are indexed"
 msgstr ""
 
 #. translators: %s: up to five page addresses.
-#: admin/pages/recommendations.php:223
+#: admin/pages/recommendations.php:356
 #, php-format
 msgid "For example: %s"
 msgstr ""
 
-#: admin/pages/recommendations.php:225
+#: admin/pages/recommendations.php:358
 msgid "Pages in this group"
 msgstr ""
 
-#: admin/pages/recommendations.php:227
+#: admin/pages/recommendations.php:360
 msgid "Evidence for"
 msgstr ""
 
-#: admin/pages/recommendations.php:228
+#: admin/pages/recommendations.php:361
 msgid "Evidence against"
 msgstr ""
 
-#: admin/pages/recommendations.php:228
+#: admin/pages/recommendations.php:361
 msgid "Nothing found that challenges it."
 msgstr ""
 
-#: admin/pages/recommendations.php:229
-#: includes/db/keyword-table.php:49
-msgid "Context"
+#. translators: %s: number of context lines.
+#: admin/pages/recommendations.php:367
+#, php-format
+msgid "Context (%s)"
 msgstr ""
 
-#: admin/pages/recommendations.php:231
+#. translators: %s: number of lines shown by default.
+#: admin/pages/recommendations.php:374
+#, php-format
+msgid "Show the first %s"
+msgstr ""
+
+#. translators: %s: number of context lines.
+#: admin/pages/recommendations.php:375
+#, php-format
+msgid "See all %s context items"
+msgstr ""
+
+#: admin/pages/recommendations.php:381
 msgid "How the evidence stands"
 msgstr ""
 
-#: admin/pages/recommendations.php:233
+#: admin/pages/recommendations.php:383
 msgid "Missing inputs"
 msgstr ""
 
-#: admin/pages/recommendations.php:235
-#: admin/sections/overview/rising-week.php:20
-#: admin/tables/class-insightweb-rising-table.php:70
-msgid "Sources"
+#: admin/pages/recommendations.php:387
+msgid "Sources and period"
 msgstr ""
 
 #. translators: %s: source name.
-#: admin/pages/recommendations.php:238
+#: admin/pages/recommendations.php:392
 #, php-format
 msgid "%s: fresh"
 msgstr ""
 
 #. translators: %s: source name.
-#: admin/pages/recommendations.php:238
+#: admin/pages/recommendations.php:392
 #, php-format
 msgid "%s: late"
 msgstr ""
 
 #. translators: %s: act, investigate, monitor or hold.
-#: admin/pages/recommendations.php:247
+#: admin/pages/recommendations.php:406
 #, php-format
 msgid "The rules say: %s."
 msgstr ""
 
 #. translators: %s: the recommended action.
-#: admin/pages/recommendations.php:251
+#: admin/pages/recommendations.php:410
 #, php-format
 msgid "Recommended action: %s"
 msgstr ""
 
 #. translators: %s: why the rules would wait.
-#: admin/pages/recommendations.php:255
+#: admin/pages/recommendations.php:414
 #, php-format
 msgid "Why wait: %s"
 msgstr ""
 
 #. translators: %s: how the result will be checked.
-#: admin/pages/recommendations.php:259
+#: admin/pages/recommendations.php:418
 #, php-format
 msgid "How it will be checked: %s"
 msgstr ""
 
-#: admin/pages/recommendations.php:261
+#: admin/pages/recommendations.php:420
 msgid "The rules' decision"
 msgstr ""
 
 #. translators: %s: the owner's reason for holding.
-#: admin/pages/recommendations.php:267
+#: admin/pages/recommendations.php:426
 #, php-format
 msgid "Reason for the hold: %s"
 msgstr ""
 
 #. translators: %s: date.
-#: admin/pages/recommendations.php:271
+#: admin/pages/recommendations.php:430
 #, php-format
 msgid "Review date: %s"
 msgstr ""
 
-#: admin/pages/recommendations.php:273
-#: admin/pages/recommendations.php:334
+#: admin/pages/recommendations.php:432
+#: admin/pages/recommendations.php:490
 msgid "Your decision"
 msgstr ""
 
 #. translators: %s: title.
-#: admin/pages/recommendations.php:280
+#: admin/pages/recommendations.php:439
 #, php-format
 msgid "Waits on: %s"
 msgstr ""
 
-#: admin/pages/recommendations.php:282
+#: admin/pages/recommendations.php:441
 #: admin/sections/overview/site-notes.php:23
 #: admin/sections/skills/own.php:149
 #: admin/tables/class-insightweb-checklist-table.php:164
@@ -1194,272 +1232,310 @@ msgid "Remove"
 msgstr ""
 
 #. translators: %s: titles of the other recommendations in the bundle.
-#: admin/pages/recommendations.php:288
+#: admin/pages/recommendations.php:447
 #, php-format
 msgid "Bundled with: %s"
 msgstr ""
 
 #. translators: %s: titles of the other recommendations in the bundle.
-#: admin/pages/recommendations.php:288
+#: admin/pages/recommendations.php:447
 msgid "(the bundle is done)"
 msgstr ""
 
 #. translators: %s: titles of the other recommendations in the bundle.
-#: admin/pages/recommendations.php:288
+#: admin/pages/recommendations.php:447
 msgid "(the bundle is not done yet)"
 msgstr ""
 
-#: admin/pages/recommendations.php:290
+#: admin/pages/recommendations.php:449
 msgid "Leave bundle"
 msgstr ""
 
-#: admin/pages/recommendations.php:295
+#: admin/pages/recommendations.php:454
 msgid "Dependencies and bundles"
 msgstr ""
 
-#: admin/pages/recommendations.php:303
+#: admin/pages/recommendations.php:462
 msgid "History"
 msgstr ""
 
-#: admin/pages/recommendations.php:326
+#: admin/pages/recommendations.php:477
 msgid "History, newest first"
 msgstr ""
 
-#: admin/pages/recommendations.php:326
+#: admin/pages/recommendations.php:477
 msgid "Nothing recorded yet."
 msgstr ""
 
-#: admin/pages/recommendations.php:339
+#: admin/pages/recommendations.php:487
 msgid "Review date (monitor or hold; empty is 28 days from today)"
 msgstr ""
 
-#: admin/pages/recommendations.php:340
+#: admin/pages/recommendations.php:488
 msgid "Reason (needed for a hold)"
 msgstr ""
 
-#: admin/pages/recommendations.php:345
+#: admin/pages/recommendations.php:497
+msgid "Clear decision"
+msgstr ""
+
+#: admin/pages/recommendations.php:503
 msgid "What was changed (one line)"
 msgstr ""
 
-#: admin/pages/recommendations.php:346
+#: admin/pages/recommendations.php:504
 msgid "Mark done"
 msgstr ""
 
-#: admin/pages/recommendations.php:354
+#: admin/pages/recommendations.php:512
 msgid "Reject"
 msgstr ""
 
-#: admin/pages/recommendations.php:356
+#: admin/pages/recommendations.php:514
 msgid "Another recommendation (start typing its title)"
 msgstr ""
 
-#: admin/pages/recommendations.php:357
+#: admin/pages/recommendations.php:515
 msgid "This waits on it"
 msgstr ""
 
-#: admin/pages/recommendations.php:358
+#: admin/pages/recommendations.php:516
 msgid "Bundle with it"
 msgstr ""
 
-#: admin/pages/recommendations.php:361
+#: admin/pages/recommendations.php:519
 msgid "Put back"
 msgstr ""
 
-#: admin/pages/recommendations.php:368
+#: admin/pages/recommendations.php:526
 msgid "Also about this page"
 msgstr ""
 
+#: admin/pages/recommendations.php:567
+msgid "Back to the list"
+msgstr ""
+
+#. translators: 1: this item's place in its kind, 2: items in its kind.
+#: admin/pages/recommendations.php:570
+#, php-format
+msgid "%1$s of %2$s"
+msgstr ""
+
 #. translators: 1: shown, 2: all.
-#: admin/pages/recommendations.php:391
+#: admin/pages/recommendations.php:590
 #, php-format
 msgid "Showing the first %1$d of %2$d."
 msgstr ""
 
-#: admin/pages/recommendations.php:398
+#. translators: %s: name of a place.
+#: admin/pages/recommendations.php:619
+#, php-format
+msgid "Kinds in %s"
+msgstr ""
+
+#. translators: 1: first item shown, 2: last item shown, 3: items in the kind, 4: the kind.
+#: admin/pages/recommendations.php:630
+#, php-format
+msgid "Showing %1$s to %2$s of %3$s in %4$s."
+msgstr ""
+
+#: admin/pages/recommendations.php:633
+msgid "Previous"
+msgstr ""
+
+#: admin/pages/recommendations.php:634
+msgid "Next"
+msgstr ""
+
+#: admin/pages/recommendations.php:647
 msgid "No run is stored yet"
 msgstr ""
 
-#: admin/pages/recommendations.php:398
+#: admin/pages/recommendations.php:647
 msgid "The first run happens with the next daily job. To start one by hand, run: wp insightweb rec-run"
 msgstr ""
 
-#: admin/pages/recommendations.php:403
+#: admin/pages/recommendations.php:652
 #: admin/sections/settings/import.php:306
 msgid "Preview"
 msgstr ""
 
-#: admin/pages/recommendations.php:403
+#: admin/pages/recommendations.php:652
 msgid "Worked out now from the stored rows, and not saved. Nothing can be decided or marked here until a run is stored; the order and the figures may differ then."
 msgstr ""
 
-#: admin/pages/recommendations.php:433
+#: admin/pages/recommendations.php:685
 msgid "Not-indexed groups in value order: the 28-day impressions of their pages, plus a role weight times the page count (at most 50). Impressions not known count as 0. Groups left out on purpose are listed apart."
 msgstr ""
 
-#: admin/pages/recommendations.php:435
+#: admin/pages/recommendations.php:687
 msgid "Nothing to queue"
 msgstr ""
 
-#: admin/pages/recommendations.php:435
+#: admin/pages/recommendations.php:687
 msgid "No open not-indexed group in the last run."
 msgstr ""
 
-#: admin/pages/recommendations.php:439
+#: admin/pages/recommendations.php:691
 #: admin/sections/skills/own.php:114
 msgid "Group"
 msgstr ""
 
-#: admin/pages/recommendations.php:439
+#: admin/pages/recommendations.php:691
 #: admin/sections/overview/request-indexing.php:26
 #: admin/sections/overview/request-indexing.php:29
 #: admin/tables/class-insightweb-checklist-table.php:49
-#: admin/tables/class-insightweb-keywords-table.php:105
+#: admin/tables/class-insightweb-keywords-table.php:107
 #: admin/tables/class-insightweb-pages-table.php:84
 msgid "Impressions (28 days)"
 msgstr ""
 
-#: admin/pages/recommendations.php:439
+#: admin/pages/recommendations.php:691
 msgid "Value"
 msgstr ""
 
-#: admin/pages/recommendations.php:439
+#: admin/pages/recommendations.php:691
 msgid "Action"
 msgstr ""
 
-#: admin/pages/recommendations.php:447
+#: admin/pages/recommendations.php:699
 msgid "Queue"
 msgstr ""
 
-#: admin/pages/recommendations.php:450
+#: admin/pages/recommendations.php:702
 msgid "Left out on purpose"
 msgstr ""
 
 #. translators: %d: days.
-#: admin/pages/recommendations.php:468
+#: admin/pages/recommendations.php:723
 #, php-format
 msgid "What the stored figures suggest. Fix first comes before the ranked list; Investigate holds what cannot be ranked yet. Open an item for its evidence. Mark one done when you have acted on it: it is checked about %d days later against the rest of the site, and impact is counted per 28 days."
 msgstr ""
 
-#. translators: 1: date and time of the run, 2: rule set version, 3: number of items.
-#: admin/pages/recommendations.php:491
-#, php-format
-msgid "Last run: %1$s, rule set %2$d, %3$d items."
-msgstr ""
-
 #. translators: 1: checked count, 2: helped, 3: no change, 4: worse.
-#: admin/pages/recommendations.php:495
+#: admin/pages/recommendations.php:759
 #, php-format
 msgid "Track record: of %1$d checked, %2$d helped, %3$d no change, %4$d worse, each compared with the figures when it was marked done."
 msgstr ""
 
-#: admin/pages/recommendations.php:515
+#: admin/pages/recommendations.php:765
+msgid "Test connection"
+msgstr ""
+
+#: admin/pages/recommendations.php:776
+msgid "Run details"
+msgstr ""
+
+#. translators: %d: rule set version.
+#: admin/pages/recommendations.php:776
+#, php-format
+msgid "Rule set %d."
+msgstr ""
+
+#. translators: %d: rule set version.
+#: admin/pages/recommendations.php:776
+msgid "Score: each item has a score from 0 to 100. It is kept with the item and is not drawn on the rows."
+msgstr ""
+
+#: admin/pages/recommendations.php:785
 msgid "Indexing"
 msgstr ""
 
-#: admin/pages/recommendations.php:538
+#: admin/pages/recommendations.php:786
+msgid "Recommendation views"
+msgstr ""
+
+#: admin/pages/recommendations.php:808
 msgid "Nothing to recommend"
 msgstr ""
 
-#: admin/pages/recommendations.php:538
+#: admin/pages/recommendations.php:808
 msgid "The last run found nothing that is still open."
 msgstr ""
 
-#: admin/pages/recommendations.php:542
+#: admin/pages/recommendations.php:816
 #: admin/sections/overview/recommendations.php:46
 msgid "Fix first"
 msgstr ""
 
-#: admin/pages/recommendations.php:542
+#: admin/pages/recommendations.php:816
 msgid "Problems that stop a page from being found or read. They are not ranked against the list below: fix them before it."
 msgstr ""
 
-#: admin/pages/recommendations.php:544
+#: admin/pages/recommendations.php:816
 msgid "Nothing to fix first."
 msgstr ""
 
-#: admin/pages/recommendations.php:550
-msgid "Page quality"
-msgstr ""
-
-#: admin/pages/recommendations.php:550
-#: admin/pages/recommendations.php:551
-msgid "None."
-msgstr ""
-
-#: admin/pages/recommendations.php:551
-msgid "Duplicates"
-msgstr ""
-
-#: admin/pages/recommendations.php:554
+#: admin/pages/recommendations.php:817
 msgid "Ranked by priority"
 msgstr ""
 
-#: admin/pages/recommendations.php:554
+#: admin/pages/recommendations.php:817
 msgid "Best first: the extra clicks expected in 28 days, weighed by how sure the figures are."
 msgstr ""
 
-#: admin/pages/recommendations.php:555
+#: admin/pages/recommendations.php:817
 msgid "Nothing ranked."
 msgstr ""
 
-#: admin/pages/recommendations.php:557
+#: admin/pages/recommendations.php:818
 #: includes/functions/recommendation-log.php:140
 msgid "Investigate"
 msgstr ""
 
-#: admin/pages/recommendations.php:557
+#: admin/pages/recommendations.php:818
 msgid "Not ranked: an input needed to work out the impact is missing, or a signal challenges the trigger. Each names what is missing."
 msgstr ""
 
-#: admin/pages/recommendations.php:558
+#: admin/pages/recommendations.php:818
 msgid "Nothing to investigate."
 msgstr ""
 
-#: admin/pages/recommendations.php:568
+#: admin/pages/recommendations.php:829
 msgid "Nothing held"
 msgstr ""
 
-#: admin/pages/recommendations.php:568
+#: admin/pages/recommendations.php:829
 msgid "A recommendation you hold waits here until its review date."
 msgstr ""
 
-#: admin/pages/recommendations.php:569
+#: admin/pages/recommendations.php:830
 msgid "Nothing rejected"
 msgstr ""
 
-#: admin/pages/recommendations.php:569
+#: admin/pages/recommendations.php:830
 msgid "Recommendations you reject are kept here with their reason."
 msgstr ""
 
-#: admin/pages/recommendations.php:570
+#: admin/pages/recommendations.php:831
 msgid "Nothing waiting for its check"
 msgstr ""
 
-#: admin/pages/recommendations.php:570
+#: admin/pages/recommendations.php:831
 msgid "Mark an open recommendation done after you act on it."
 msgstr ""
 
-#: admin/pages/recommendations.php:571
+#: admin/pages/recommendations.php:832
 msgid "Nothing checked yet"
 msgstr ""
 
 #. translators: %d: days.
-#: admin/pages/recommendations.php:571
+#: admin/pages/recommendations.php:832
 #, php-format
 msgid "A done recommendation is checked about %d days after you mark it."
 msgstr ""
 
 #. translators: %d: days.
-#: admin/pages/recommendations.php:572
+#: admin/pages/recommendations.php:833
 msgid "Nothing here"
 msgstr ""
 
 #. translators: %d: days.
-#: admin/pages/recommendations.php:572
+#: admin/pages/recommendations.php:833
 msgid "An open recommendation that a complete run no longer finds moves here, with its history."
 msgstr ""
 
-#: admin/pages/recommendations.php:647
+#: admin/pages/recommendations.php:909
 #: admin/sections/settings/connections.php:172
 #: admin/sections/settings/keys.php:475
 #: includes/functions/recommendation-log.php:1201
@@ -2718,7 +2794,7 @@ msgstr ""
 #. translators: 1: Helped, No change or Worse, 2: the check's note: the click rate or position in both windows, and the rest of the site.
 #: admin/screen.php:137
 #: admin/sections/settings/connections.php:1174
-#: includes/functions/rec-view.php:703
+#: includes/functions/rec-view.php:938
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
@@ -2814,7 +2890,7 @@ msgstr ""
 #: admin/sections/overview/top.php:172
 #: admin/sections/overview/top.php:210
 #: admin/sections/overview/top.php:241
-#: admin/tables/class-insightweb-keywords-table.php:107
+#: admin/tables/class-insightweb-keywords-table.php:109
 #: admin/tables/class-insightweb-pages-table.php:86
 #: includes/imports/ai-imports.php:160
 #: includes/imports/imports.php:492
@@ -2844,7 +2920,7 @@ msgstr ""
 #: admin/sections/overview/top.php:210
 #: admin/sections/overview/top.php:226
 #: admin/sections/overview/top.php:241
-#: admin/tables/class-insightweb-keywords-table.php:106
+#: admin/tables/class-insightweb-keywords-table.php:108
 #: admin/tables/class-insightweb-pages-table.php:85
 #: includes/cron/report-email.php:63
 #: includes/functions/sourcing-keywords.php:36
@@ -3026,7 +3102,8 @@ msgid "last day %s"
 msgstr ""
 
 #: admin/sections/overview/content-gaps.php:19
-#: admin/tables/class-insightweb-keywords-table.php:562
+#: admin/tables/class-insightweb-keywords-table.php:572
+#: includes/functions/score-model.php:59
 msgid "Gap"
 msgstr ""
 
@@ -3104,7 +3181,7 @@ msgid "Search Console totals are not entered yet and no page has been inspected.
 msgstr ""
 
 #: admin/sections/overview/index-status.php:38
-#: admin/tables/class-insightweb-keywords-table.php:460
+#: admin/tables/class-insightweb-keywords-table.php:470
 msgid "Open Settings"
 msgstr ""
 
@@ -3265,7 +3342,7 @@ msgid "Views"
 msgstr ""
 
 #: admin/sections/overview/not-found.php:40
-#: admin/tables/class-insightweb-keywords-table.php:102
+#: admin/tables/class-insightweb-keywords-table.php:104
 #: admin/tables/class-insightweb-rising-table.php:76
 msgid "Status"
 msgstr ""
@@ -3303,17 +3380,17 @@ msgid "P2 (gaps)"
 msgstr ""
 
 #: admin/sections/overview/priorities.php:21
-#: admin/tables/class-insightweb-keywords-table.php:167
+#: admin/tables/class-insightweb-keywords-table.php:171
 msgid "Conflicts"
 msgstr ""
 
 #: admin/sections/overview/priorities.php:22
-#: admin/tables/class-insightweb-keywords-table.php:168
+#: admin/tables/class-insightweb-keywords-table.php:172
 msgid "Quick wins"
 msgstr ""
 
 #: admin/sections/overview/priorities.php:23
-#: admin/tables/class-insightweb-keywords-table.php:170
+#: admin/tables/class-insightweb-keywords-table.php:174
 msgid "Tracked, not ranking"
 msgstr ""
 
@@ -3342,7 +3419,7 @@ msgstr ""
 
 #: admin/sections/overview/quick-wins.php:27
 #: admin/sections/overview/rising-week.php:20
-#: admin/tables/class-insightweb-keywords-table.php:117
+#: admin/tables/class-insightweb-keywords-table.php:119
 #: admin/tables/class-insightweb-rising-table.php:75
 msgid "Suggested action"
 msgstr ""
@@ -3450,6 +3527,11 @@ msgstr ""
 #: admin/sections/overview/rising-week.php:20
 #: admin/tables/class-insightweb-rising-table.php:71
 msgid "Growth"
+msgstr ""
+
+#: admin/sections/overview/rising-week.php:20
+#: admin/tables/class-insightweb-rising-table.php:70
+msgid "Sources"
 msgstr ""
 
 #: admin/sections/overview/rising-week.php:20
@@ -3651,7 +3733,7 @@ msgid "The chart fills in after the first Search Console import. Connect Search 
 msgstr ""
 
 #: admin/sections/overview/top.php:247
-#: admin/tables/class-insightweb-keywords-table.php:460
+#: admin/tables/class-insightweb-keywords-table.php:470
 #: admin/tables/class-insightweb-simple-table.php:324
 msgid "Nothing here yet"
 msgstr ""
@@ -3796,7 +3878,7 @@ msgstr ""
 
 #: admin/sections/settings/connections.php:148
 #: admin/sections/settings/connections.php:1005
-#: admin/sections/settings/keys.php:808
+#: admin/sections/settings/keys.php:814
 msgid "Disconnect"
 msgstr ""
 
@@ -4775,7 +4857,7 @@ msgid "Expected a valid Google Alerts RSS feed URL."
 msgstr ""
 
 #: admin/sections/settings/keys.php:696
-#: admin/sections/settings/keys.php:857
+#: admin/sections/settings/keys.php:863
 msgid "Saved"
 msgstr ""
 
@@ -4783,40 +4865,40 @@ msgstr ""
 msgid "Saved. Use Test to try it."
 msgstr ""
 
-#: admin/sections/settings/keys.php:799
-#: admin/sections/settings/keys.php:851
+#: admin/sections/settings/keys.php:805
+#: admin/sections/settings/keys.php:857
 msgid "Defined in wp-config.php"
 msgstr ""
 
 #. translators: %s: service name.
-#: admin/sections/settings/keys.php:802
+#: admin/sections/settings/keys.php:808
 #, php-format
 msgid "Key for %s"
 msgstr ""
 
 #. translators: %s: service name.
-#: admin/sections/settings/keys.php:802
-#: admin/sections/settings/keys.php:853
+#: admin/sections/settings/keys.php:808
+#: admin/sections/settings/keys.php:859
 msgid "Paste key…"
 msgstr ""
 
-#: admin/sections/settings/keys.php:805
+#: admin/sections/settings/keys.php:811
 msgid "Check"
 msgstr ""
 
-#: admin/sections/settings/keys.php:814
+#: admin/sections/settings/keys.php:820
 msgid "Save credentials"
 msgstr ""
 
-#: admin/sections/settings/keys.php:864
+#: admin/sections/settings/keys.php:870
 msgid "Save key"
 msgstr ""
 
-#: admin/sections/settings/keys.php:868
+#: admin/sections/settings/keys.php:874
 msgid "Key settings · saved"
 msgstr ""
 
-#: admin/sections/settings/keys.php:868
+#: admin/sections/settings/keys.php:874
 msgid "Add API key"
 msgstr ""
 
@@ -5127,7 +5209,7 @@ msgstr ""
 #. translators: %s: the keyword.
 #: admin/tables/class-insightweb-checklist-table.php:145
 #: admin/tables/class-insightweb-clarity-table.php:85
-#: admin/tables/class-insightweb-keywords-table.php:475
+#: admin/tables/class-insightweb-keywords-table.php:485
 #: admin/tables/class-insightweb-links-table.php:166
 #: admin/tables/class-insightweb-pages-table.php:76
 #: admin/tables/class-insightweb-rising-table.php:245
@@ -5153,7 +5235,7 @@ msgid "Mobile / PC / Tablet"
 msgstr ""
 
 #: admin/tables/class-insightweb-clarity-table.php:140
-#: admin/tables/class-insightweb-keywords-table.php:162
+#: admin/tables/class-insightweb-keywords-table.php:166
 #: admin/tables/class-insightweb-links-table.php:89
 #: admin/tables/class-insightweb-pages-table.php:141
 #: admin/tables/class-insightweb-rising-table.php:126
@@ -5189,329 +5271,347 @@ msgid "Score"
 msgstr ""
 
 #: admin/tables/class-insightweb-keywords-table.php:100
-msgid "Recommended use"
+msgid "Cohort"
 msgstr ""
 
 #: admin/tables/class-insightweb-keywords-table.php:101
-msgid "Priority"
+msgid "Coverage"
+msgstr ""
+
+#: admin/tables/class-insightweb-keywords-table.php:102
+msgid "Recommended use"
 msgstr ""
 
 #: admin/tables/class-insightweb-keywords-table.php:103
+msgid "Priority"
+msgstr ""
+
+#: admin/tables/class-insightweb-keywords-table.php:105
 msgid "Topic"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:108
+#: admin/tables/class-insightweb-keywords-table.php:110
 msgid "Change"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:109
+#: admin/tables/class-insightweb-keywords-table.php:111
 msgid "Bing impressions (90 days)"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:111
+#: admin/tables/class-insightweb-keywords-table.php:113
 msgid "Trends"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:112
+#: admin/tables/class-insightweb-keywords-table.php:114
 msgid "Volume (imports)"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:113
+#: admin/tables/class-insightweb-keywords-table.php:115
 #: includes/imports/tool-imports.php:33
 msgid "Ubersuggest"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:114
+#: admin/tables/class-insightweb-keywords-table.php:116
 msgid "vidIQ (YouTube)"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:115
+#: admin/tables/class-insightweb-keywords-table.php:117
 #: includes/imports/tool-imports.php:51
 #: includes/integrations/integration-drivers.php:40
 #: includes/integrations/serp-drivers.php:91
 msgid "OpenSEO"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:116
+#: admin/tables/class-insightweb-keywords-table.php:118
 msgid "OpenSEO position"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:144
+#: admin/tables/class-insightweb-keywords-table.php:148
 msgid "Set priority P1"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:145
+#: admin/tables/class-insightweb-keywords-table.php:149
 msgid "Set priority P2"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:146
+#: admin/tables/class-insightweb-keywords-table.php:150
 msgid "Set priority P3"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:147
+#: admin/tables/class-insightweb-keywords-table.php:151
 msgid "Use the calculated priority"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:148
-#: admin/tables/class-insightweb-keywords-table.php:519
+#: admin/tables/class-insightweb-keywords-table.php:152
+#: admin/tables/class-insightweb-keywords-table.php:529
 msgid "Stop tracking"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:149
-#: admin/tables/class-insightweb-keywords-table.php:521
+#: admin/tables/class-insightweb-keywords-table.php:153
+#: admin/tables/class-insightweb-keywords-table.php:531
 msgid "Track again"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:150
-#: admin/tables/class-insightweb-keywords-table.php:524
+#: admin/tables/class-insightweb-keywords-table.php:154
+#: admin/tables/class-insightweb-keywords-table.php:534
 msgid "Reopen suggestion"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:166
+#: admin/tables/class-insightweb-keywords-table.php:170
 msgid "Gaps"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:169
+#: admin/tables/class-insightweb-keywords-table.php:173
 msgid "Decided"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:171
+#: admin/tables/class-insightweb-keywords-table.php:175
 msgid "Entities"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:256
+#: admin/tables/class-insightweb-keywords-table.php:260
 msgid "All roles"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:259
+#: admin/tables/class-insightweb-keywords-table.php:263
 msgid "All topics"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:270
 #: admin/tables/class-insightweb-keywords-table.php:274
+#: admin/tables/class-insightweb-keywords-table.php:278
 msgid "Added since the first map"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:276
+#: admin/tables/class-insightweb-keywords-table.php:280
 msgid "All page types"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:280
+#: admin/tables/class-insightweb-keywords-table.php:284
 msgid "All path sections"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:284
+#: admin/tables/class-insightweb-keywords-table.php:288
 msgid "All focus health"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:286
-#: includes/functions/score.php:557
+#: admin/tables/class-insightweb-keywords-table.php:290
+#: includes/functions/score.php:564
 msgid "Focus keyphrase, poor rank"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:287
-#: includes/functions/score.php:558
+#: admin/tables/class-insightweb-keywords-table.php:291
+#: includes/functions/score.php:565
 msgid "Should be a focus keyphrase"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:292
+#: admin/tables/class-insightweb-keywords-table.php:296
 msgid "All ownership"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:294
-#: includes/functions/score.php:559
+#: admin/tables/class-insightweb-keywords-table.php:298
+#: includes/functions/score.php:566
 msgid "Owned by a news page, should be an evergreen page"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:295
-#: includes/functions/score.php:560
+#: admin/tables/class-insightweb-keywords-table.php:299
+#: includes/functions/score.php:567
 msgid "No canonical owner"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:460
+#: admin/tables/class-insightweb-keywords-table.php:470
 msgid "The first daily run (07:10, site time) seeds the keyword map and reads Search Console. Settings, Action list, Run daily update starts it at once."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:463
+#: admin/tables/class-insightweb-keywords-table.php:473
 #: admin/tables/class-insightweb-sourcing-table.php:314
 msgid "No keywords match"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:463
+#: admin/tables/class-insightweb-keywords-table.php:473
 msgid "No keyword fits these filters."
 msgstr ""
 
 #. translators: %s: number of listing names.
-#: admin/tables/class-insightweb-keywords-table.php:486
+#: admin/tables/class-insightweb-keywords-table.php:496
 #, php-format
 msgid "Listing names (%s)"
 msgstr ""
 
 #. translators: %d: number of listing names listed one by one.
-#: admin/tables/class-insightweb-keywords-table.php:488
+#: admin/tables/class-insightweb-keywords-table.php:498
 #, php-format
 msgid "All Directory listing names in one row. The %d that moved most are listed one by one; the Entities view lists them all."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:499
+#: admin/tables/class-insightweb-keywords-table.php:509
 msgid "Entity, top mover"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:499
+#: admin/tables/class-insightweb-keywords-table.php:509
 msgid "Entity"
 msgstr ""
 
 #. translators: %s: priority such as P1.
-#: admin/tables/class-insightweb-keywords-table.php:511
+#: admin/tables/class-insightweb-keywords-table.php:521
 #, php-format
 msgid "Set %s"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:515
+#: admin/tables/class-insightweb-keywords-table.php:525
 msgid "Use calculated"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:526
+#: admin/tables/class-insightweb-keywords-table.php:536
 msgid "Decide, with reason"
 msgstr ""
 
 #. translators: %s: calculated priority.
-#: admin/tables/class-insightweb-keywords-table.php:548
+#: admin/tables/class-insightweb-keywords-table.php:558
 #, php-format
 msgid "Set by you; calculated %s"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:561
+#: admin/tables/class-insightweb-keywords-table.php:571
 msgid "Has page"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:563
+#: admin/tables/class-insightweb-keywords-table.php:573
 msgid "Conflict"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:564
+#: admin/tables/class-insightweb-keywords-table.php:574
 msgid "Two owner pages, none ranks yet"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:575
+#: admin/tables/class-insightweb-keywords-table.php:585
 msgid "Directory pattern, not searched"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:577
+#: admin/tables/class-insightweb-keywords-table.php:587
 msgid "not ranking"
 msgstr ""
 
 #. translators: %s: positions gained or lost.
-#: admin/tables/class-insightweb-keywords-table.php:611
+#: admin/tables/class-insightweb-keywords-table.php:621
 #, php-format
 msgid "up %s"
 msgstr ""
 
 #. translators: %s: positions gained or lost.
-#: admin/tables/class-insightweb-keywords-table.php:611
+#: admin/tables/class-insightweb-keywords-table.php:621
 #, php-format
 msgid "down %s"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:639
+#: admin/tables/class-insightweb-keywords-table.php:649
 msgid "Decided, no action"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:648
+#: admin/tables/class-insightweb-keywords-table.php:658
 msgid "Decided before reasons were kept"
 msgstr ""
 
 #. translators: %s: the suggestion that was decided.
-#: admin/tables/class-insightweb-keywords-table.php:652
+#: admin/tables/class-insightweb-keywords-table.php:662
 #, php-format
 msgid "Was: %s"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:669
+#: admin/tables/class-insightweb-keywords-table.php:679
 msgid "Not enough data to score this keyword yet."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:669
+#: admin/tables/class-insightweb-keywords-table.php:679
 msgid "Not enough data"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:691
+#: admin/tables/class-insightweb-keywords-table.php:701
 msgid "Worth acting on"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:692
+#: admin/tables/class-insightweb-keywords-table.php:702
 msgid "Some potential"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:693
+#: admin/tables/class-insightweb-keywords-table.php:703
 msgid "Low"
 msgstr ""
 
 #. translators: 1: score 0-100, 2: what that band means, 3: the score at which a keyword is worth acting on.
-#: admin/tables/class-insightweb-keywords-table.php:696
+#: admin/tables/class-insightweb-keywords-table.php:706
 #, php-format
 msgid "Score %1$d of 100: %2$s (worth acting on from %3$d)."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:698
+#: admin/tables/class-insightweb-keywords-table.php:708
 msgid "Scored by the earlier method; the next daily update re-scores it."
 msgstr ""
 
+#: admin/tables/class-insightweb-keywords-table.php:725
+#: admin/tables/class-insightweb-keywords-table.php:741
+#: includes/functions/score-model.php:72
+msgid "Not yet"
+msgstr ""
+
+#: admin/tables/class-insightweb-keywords-table.php:743
+msgid "Share of the weight of the signals that apply to this cohort that has data. A Gap keyword is scored on demand and momentum only, so 100% means both have data."
+msgstr ""
+
 #. translators: %s: the page path that should own the keyword.
-#: admin/tables/class-insightweb-keywords-table.php:729
+#: admin/tables/class-insightweb-keywords-table.php:773
 #, php-format
 msgid "Owner: %s"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:751
+#: admin/tables/class-insightweb-keywords-table.php:795
 msgid "Fewer impressions than the quick-win minimum: this position says little."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:751
+#: admin/tables/class-insightweb-keywords-table.php:795
 msgid "too few impressions"
 msgstr ""
 
 #. translators: %s: searches a month.
-#: admin/tables/class-insightweb-keywords-table.php:763
+#: admin/tables/class-insightweb-keywords-table.php:807
 #, php-format
 msgid "%s a month"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:781
+#: admin/tables/class-insightweb-keywords-table.php:825
 msgid "Bing off"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:781
+#: admin/tables/class-insightweb-keywords-table.php:825
 msgid "Bing Webmaster is not connected: connect it under Settings → Connections."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:782
+#: admin/tables/class-insightweb-keywords-table.php:826
 msgid "Bing refused"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:782
+#: admin/tables/class-insightweb-keywords-table.php:826
 msgid "Bing refused the last request (HTTP 429 or 403), so there is no figure."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:783
+#: admin/tables/class-insightweb-keywords-table.php:827
 msgid "Bing run failed"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:784
+#: admin/tables/class-insightweb-keywords-table.php:828
 msgid "No Bing data"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:784
+#: admin/tables/class-insightweb-keywords-table.php:828
 msgid "Bing has no figure for this keyword in the last 90 days."
 msgstr ""
 
 #. translators: %s: searches a week.
-#: admin/tables/class-insightweb-keywords-table.php:797
+#: admin/tables/class-insightweb-keywords-table.php:841
 #, php-format
 msgid "%s a week (Bing)"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:800
+#: admin/tables/class-insightweb-keywords-table.php:844
 msgid "No volume figure"
 msgstr ""
 
@@ -6230,8 +6330,12 @@ msgstr ""
 msgid "Include"
 msgstr ""
 
+#: includes/db/keyword-table.php:49
+msgid "Context"
+msgstr ""
+
 #: includes/db/keyword-table.php:50
-#: includes/functions/score.php:546
+#: includes/functions/score.php:553
 msgid "Exclude"
 msgstr ""
 
@@ -6514,28 +6618,28 @@ msgstr ""
 msgid "Check page quality"
 msgstr ""
 
-#: includes/functions/compute.php:759
+#: includes/functions/compute.php:767
 msgid "Some keyword records could not be updated: "
 msgstr ""
 
-#: includes/functions/content-gaps.php:33
+#: includes/functions/content-gaps.php:36
 msgid "High demand, no page yet (P2)"
 msgstr ""
 
 #. translators: 1: search phrase, 2: impressions in 28 days, 3: average position.
-#: includes/functions/content-gaps.php:35
+#: includes/functions/content-gaps.php:38
 #, php-format
 msgid "\"%1$s\": %2$s impressions (28 days)"
 msgstr ""
 
 #. translators: 1: search phrase, 2: impressions in 28 days, 3: average position.
-#: includes/functions/content-gaps.php:35
+#: includes/functions/content-gaps.php:38
 #, php-format
 msgid "\"%1$s\": %2$s impressions (28 days), position %3$s"
 msgstr ""
 
 #. translators: 1: gap line, 2: suggested page type such as "New page: guide".
-#: includes/functions/content-gaps.php:38
+#: includes/functions/content-gaps.php:41
 #, php-format
 msgid "%1$s (suggested: %2$s)"
 msgstr ""
@@ -7275,15 +7379,15 @@ msgid "Measured against the fallback table, because this site has too few rows f
 msgstr ""
 
 #: includes/functions/rec-view.php:116
-msgid "Supported: nothing challenges the trigger"
+msgid "Supported: nothing challenges the basis"
 msgstr ""
 
 #: includes/functions/rec-view.php:118
-msgid "Mixed: one signal challenges the trigger"
+msgid "Mixed: one signal challenges the basis"
 msgstr ""
 
 #: includes/functions/rec-view.php:120
-msgid "Contradicted: several signals challenge the trigger"
+msgid "Contradicted: several signals challenge the basis"
 msgstr ""
 
 #: includes/functions/rec-view.php:122
@@ -7335,254 +7439,284 @@ msgid "Nothing was judged in the run on %1$s. The list is from the last accepted
 msgstr ""
 
 #. translators: 1: a kind of recommendation, 2: its sources and why each stopped it.
-#: includes/functions/rec-view.php:203
+#: includes/functions/rec-view.php:205
 #, php-format
 msgid "%1$s: not judged today (%2$s). Its open items stay as they were."
 msgstr ""
 
 #. translators: %s: a kind of recommendation.
-#: includes/functions/rec-view.php:205
+#: includes/functions/rec-view.php:207
 #, php-format
 msgid "%s: not judged today. Its open items stay as they were."
 msgstr ""
 
 #. translators: 1: a kind of recommendation, 2: items kept, 3: items found.
-#: includes/functions/rec-view.php:213
+#: includes/functions/rec-view.php:216
 #, php-format
 msgid "%1$s: %2$s shown of %3$s."
 msgstr ""
 
 #. translators: 1: what is measured, 2: the figure now, 3: the figure before.
-#: includes/functions/rec-view.php:299
+#: includes/functions/rec-view.php:302
 #, php-format
 msgid "%1$s: %2$s now, %3$s before."
 msgstr ""
 
-#: includes/functions/rec-view.php:342
-#: includes/functions/rec-view.php:366
+#: includes/functions/rec-view.php:345
+#: includes/functions/rec-view.php:369
 msgid "Open Keywords, quick wins"
 msgstr ""
 
-#: includes/functions/rec-view.php:344
+#: includes/functions/rec-view.php:347
 msgid "Open Keywords, gaps"
 msgstr ""
 
-#: includes/functions/rec-view.php:346
+#: includes/functions/rec-view.php:349
 msgid "Open Trending"
 msgstr ""
 
-#: includes/functions/rec-view.php:349
-#: includes/functions/rec-view.php:368
+#: includes/functions/rec-view.php:352
+#: includes/functions/rec-view.php:371
 msgid "Open Pages"
 msgstr ""
 
-#: includes/functions/rec-view.php:354
+#: includes/functions/rec-view.php:357
 msgid "Open index status"
 msgstr ""
 
 #. translators: %s: a site section such as /news/.
-#: includes/functions/rec-view.php:356
+#: includes/functions/rec-view.php:359
 #, php-format
 msgid "Open index status for %s"
 msgstr ""
 
-#: includes/functions/rec-view.php:358
+#: includes/functions/rec-view.php:361
 msgid "Open Clarity"
 msgstr ""
 
-#: includes/functions/rec-view.php:360
+#: includes/functions/rec-view.php:363
 msgid "Open Pages, page quality"
 msgstr ""
 
-#: includes/functions/rec-view.php:363
+#: includes/functions/rec-view.php:366
 msgid "Open Server checks"
 msgstr ""
 
-#. translators: %d: number of addresses.
-#: includes/functions/rec-view.php:670
+#: includes/functions/rec-view.php:633
+msgid "Duplicates"
+msgstr ""
+
+#: includes/functions/rec-view.php:639
+msgid "Page quality"
+msgstr ""
+
+#. translators: 1: date and time of the run, 2: number of items stored.
+#: includes/functions/rec-view.php:728
 #, php-format
-msgid "%d address"
-msgid_plural "%d addresses"
+msgid "Last run: %1$s. %2$s item."
+msgid_plural "Last run: %1$s. %2$s items."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/functions/rec-view.php:673
+#. translators: 1: days in the window, 2: the last day of the window.
+#: includes/functions/rec-view.php:794
+#, php-format
+msgid "%1$d days to %2$s, compared with the %1$d days before."
+msgstr ""
+
+#. translators: 1: number of sources, 2: their names.
+#: includes/functions/rec-view.php:846
+#, php-format
+msgid "%1$s source not judged today: %2$s. Its items stay as they were."
+msgid_plural "%1$s sources not judged today: %2$s. Their items stay as they were."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of addresses.
+#: includes/functions/rec-view.php:905
+#, php-format
+msgid "%s address"
+msgid_plural "%s addresses"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/functions/rec-view.php:908
 msgid "no figures"
 msgstr ""
 
 #. translators: 1: search position, 2: impressions, 3: clicks.
-#: includes/functions/rec-view.php:676
+#: includes/functions/rec-view.php:911
 #, php-format
 msgid "position %1$s, %2$s impressions, %3$s clicks"
 msgstr ""
 
 #. translators: 1: Helped, No change, Worse or Too little data, 2: days waited, 3: figures when marked done, 4: figures at the check.
-#: includes/functions/rec-view.php:706
+#: includes/functions/rec-view.php:941
 #, php-format
 msgid "%1$s, compared with the figures when it was marked done. Then: %3$s. After %2$d days: %4$s."
 msgstr ""
 
 #. translators: 1: earlier state, 2: new state.
-#: includes/functions/rec-view.php:752
+#: includes/functions/rec-view.php:987
 #, php-format
 msgid "State: %1$s to %2$s."
 msgstr ""
 
-#: includes/functions/rec-view.php:754
+#: includes/functions/rec-view.php:989
 msgid "Put back by hand."
 msgstr ""
 
-#: includes/functions/rec-view.php:755
+#: includes/functions/rec-view.php:990
 msgid "Its review date came."
 msgstr ""
 
-#: includes/functions/rec-view.php:756
+#: includes/functions/rec-view.php:991
 msgid "Held by decision."
 msgstr ""
 
-#: includes/functions/rec-view.php:757
+#: includes/functions/rec-view.php:992
 msgid "A decision was set."
 msgstr ""
 
 #. translators: 1: earlier decision, 2: new decision.
-#: includes/functions/rec-view.php:765
+#: includes/functions/rec-view.php:1000
 #, php-format
 msgid "Your decision: %1$s to %2$s."
 msgstr ""
 
 #. translators: %d: round number.
-#: includes/functions/rec-view.php:769
+#: includes/functions/rec-view.php:1004
 #, php-format
 msgid "Marked done (round %d)."
 msgstr ""
 
 #. translators: %s: the owner's line about what was changed.
-#: includes/functions/rec-view.php:772
+#: includes/functions/rec-view.php:1007
 #, php-format
 msgid "What was changed: %s"
 msgstr ""
 
-#: includes/functions/rec-view.php:775
+#: includes/functions/rec-view.php:1010
 msgid "helped"
 msgstr ""
 
-#: includes/functions/rec-view.php:776
+#: includes/functions/rec-view.php:1011
 msgid "no change"
 msgstr ""
 
-#: includes/functions/rec-view.php:777
+#: includes/functions/rec-view.php:1012
 msgid "worse"
 msgstr ""
 
 #. translators: %s: helped, no change or worse.
-#: includes/functions/rec-view.php:780
+#: includes/functions/rec-view.php:1015
 #, php-format
 msgid "Checked: %s, compared with the figures when it was marked done."
 msgstr ""
 
-#: includes/functions/rec-view.php:782
+#: includes/functions/rec-view.php:1017
 msgid "The addresses in this group changed."
 msgstr ""
 
 #. translators: %s: title of another recommendation, or a bundle id.
-#: includes/functions/rec-view.php:786
+#: includes/functions/rec-view.php:1021
 #, php-format
 msgid "Added to bundle %s."
 msgstr ""
 
 #. translators: %s: title of another recommendation, or a bundle id.
-#: includes/functions/rec-view.php:786
+#: includes/functions/rec-view.php:1021
 #, php-format
 msgid "Now waits on: %s."
 msgstr ""
 
 #. translators: %s: a bundle id.
-#: includes/functions/rec-view.php:790
+#: includes/functions/rec-view.php:1025
 #, php-format
 msgid "Removed from bundle %s."
 msgstr ""
 
 #. translators: %s: title of another recommendation.
-#: includes/functions/rec-view.php:794
+#: includes/functions/rec-view.php:1029
 #, php-format
 msgid "No longer waits on %s: it was rejected."
 msgstr ""
 
 #. translators: %s: title of another recommendation.
-#: includes/functions/rec-view.php:797
+#: includes/functions/rec-view.php:1032
 #, php-format
 msgid "No longer waits on: %s."
 msgstr ""
 
-#: includes/functions/rec-view.php:799
+#: includes/functions/rec-view.php:1034
 msgid "A dependency was refused because it would make a loop."
 msgstr ""
 
-#: includes/functions/rec-view.php:799
+#: includes/functions/rec-view.php:1034
 msgid "Flagged."
 msgstr ""
 
-#: includes/functions/rec-view.php:812
+#: includes/functions/rec-view.php:1047
 msgid "Decision saved."
 msgstr ""
 
-#: includes/functions/rec-view.php:813
+#: includes/functions/rec-view.php:1048
 msgid "Held. It comes back on its review date, or sooner if its figures change materially."
 msgstr ""
 
-#: includes/functions/rec-view.php:814
+#: includes/functions/rec-view.php:1049
 msgid "Marked done. It is checked after the waiting time."
 msgstr ""
 
-#: includes/functions/rec-view.php:815
+#: includes/functions/rec-view.php:1050
 msgid "Rejected. It comes back only if its figures change materially, or when you put it back."
 msgstr ""
 
-#: includes/functions/rec-view.php:816
+#: includes/functions/rec-view.php:1051
 msgid "Put back. Its history is kept."
 msgstr ""
 
-#: includes/functions/rec-view.php:817
+#: includes/functions/rec-view.php:1052
 msgid "Dependency added."
 msgstr ""
 
-#: includes/functions/rec-view.php:818
+#: includes/functions/rec-view.php:1053
 msgid "Dependency removed."
 msgstr ""
 
-#: includes/functions/rec-view.php:819
+#: includes/functions/rec-view.php:1054
 msgid "Bundled. Each recommendation keeps its own decision and check."
 msgstr ""
 
-#: includes/functions/rec-view.php:820
+#: includes/functions/rec-view.php:1055
 msgid "Removed from the bundle."
 msgstr ""
 
-#: includes/functions/rec-view.php:823
+#: includes/functions/rec-view.php:1058
 msgid "Nothing changed. The recommendation may have moved on since this page was loaded."
 msgstr ""
 
-#: includes/functions/rec-view.php:824
+#: includes/functions/rec-view.php:1059
 msgid "Not saved: a hold needs a reason."
 msgstr ""
 
-#: includes/functions/rec-view.php:825
+#: includes/functions/rec-view.php:1060
 msgid "Not added: it would make a loop, because that recommendation already waits on this one. The pair is noted in the history."
 msgstr ""
 
-#: includes/functions/rec-view.php:826
+#: includes/functions/rec-view.php:1061
 msgid "Nothing changed: that link is already there."
 msgstr ""
 
-#: includes/functions/rec-view.php:827
+#: includes/functions/rec-view.php:1062
 msgid "Not added: choose another recommendation from the list."
 msgstr ""
 
-#: includes/functions/rec-view.php:828
+#: includes/functions/rec-view.php:1063
 msgid "Not added: a recommendation cannot wait on itself or be bundled with itself."
 msgstr ""
 
-#: includes/functions/rec-view.php:830
+#: includes/functions/rec-view.php:1065
 msgid "Not saved: the database could not record the link. Nothing changed; try again."
 msgstr ""
 
@@ -8219,27 +8353,35 @@ msgstr ""
 msgid "Asked; no term passed the filters."
 msgstr ""
 
-#: includes/functions/score.php:540
+#: includes/functions/score-model.php:57
+msgid "Striking distance"
+msgstr ""
+
+#: includes/functions/score-model.php:58
+msgid "Far"
+msgstr ""
+
+#: includes/functions/score.php:547
 msgid "Focus keyphrase → page"
 msgstr ""
 
-#: includes/functions/score.php:541
+#: includes/functions/score.php:548
 msgid "Write a new page"
 msgstr ""
 
-#: includes/functions/score.php:542
+#: includes/functions/score.php:549
 msgid "Secondary keyphrase"
 msgstr ""
 
-#: includes/functions/score.php:543
+#: includes/functions/score.php:550
 msgid "Candidate: news"
 msgstr ""
 
-#: includes/functions/score.php:544
+#: includes/functions/score.php:551
 msgid "Candidate: library"
 msgstr ""
 
-#: includes/functions/score.php:545
+#: includes/functions/score.php:552
 msgid "Candidate: campaign"
 msgstr ""
 
@@ -8911,6 +9053,46 @@ msgid "%d address was already read, so it was dropped."
 msgid_plural "%d addresses were already read, so they were dropped."
 msgstr[0] ""
 msgstr[1] ""
+
+#: includes/integrations/amplitude.php:197
+msgid "This does not look like an Amplitude project API key: it should be letters and digits only."
+msgstr ""
+
+#: includes/integrations/amplitude.php:201
+msgid "The key has the right shape. Nothing was sent to Amplitude."
+msgstr ""
+
+#: includes/integrations/amplitude.php:214
+msgid "The theme is loading Amplitude (its WUGWEB_AMPLITUDE_API_KEY setting). Remove it there, and this takes over with no other change. Until then InsightWeb prints nothing."
+msgstr ""
+
+#: includes/integrations/amplitude.php:219
+msgid "Data region"
+msgstr ""
+
+#: includes/integrations/amplitude.php:220
+msgid "United States"
+msgstr ""
+
+#: includes/integrations/amplitude.php:221
+msgid "European Union"
+msgstr ""
+
+#: includes/integrations/amplitude.php:222
+msgid "Session replay"
+msgstr ""
+
+#: includes/integrations/amplitude.php:223
+msgid "Autocapture"
+msgstr ""
+
+#: includes/integrations/amplitude.php:251
+msgid "Amplitude project API key (website analytics)"
+msgstr ""
+
+#: includes/integrations/amplitude.php:252
+msgid "Amplitude → Settings → Projects → your project → API key. It runs only after a consent tool allows analytics. A check looks at the shape of the key only."
+msgstr ""
 
 #: includes/integrations/bing-crawl.php:40
 msgid "Bing crawl (weekly)"
