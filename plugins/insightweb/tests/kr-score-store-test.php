@@ -84,13 +84,13 @@ $old = array(
 foreach ( $old as $name => $want ) {
 	ks_check( isset( $cols[ $name ] ) && $cols[ $name ] === $want, "scores.{$name} is unchanged: " . ( isset( $cols[ $name ] ) ? implode( ' ', $cols[ $name ] ) : 'missing' ) );
 }
-$new = array( 'kr_cohort', 'kr_status', 'kr_coverage', 'kr_state_d', 'kr_state_o', 'kr_state_m', 'kr_state_e', 'kr_num', 'kr_den', 'kr_input_from', 'kr_input_to', 'kr_volume_src', 'kr_reject', 'kr_at' );
+$new = array( 'kr_cohort', 'kr_status', 'kr_coverage', 'kr_state_d', 'kr_state_o', 'kr_state_m', 'kr_state_e', 'kr_num', 'kr_den', 'kr_input_from', 'kr_input_to', 'kr_volume_src', 'kr_reject', 'kr_at', 'kr_prev_cohort', 'kr_prev_pos', 'kr_prev_at' );
 foreach ( $new as $name ) {
 	ks_check( isset( $cols[ $name ] ) && 'NULL' === $cols[ $name ][1], "scores.{$name} exists and is NULL by default (not computed yet): " . ( isset( $cols[ $name ] ) ? implode( ' ', $cols[ $name ] ) : 'missing' ) );
 }
 ks_check( array_keys( $cols ) === array_merge( array_keys( $old ), $new ), 'the new columns follow the old ones, in the listed order, nothing else was added' );
 ks_check( 1 === preg_match( '/PRIMARY KEY  \(kw_id\),\s+KEY score \(score\),\s+KEY focus_health \(focus_health\),\s+KEY owner_flag \(owner_flag\)/', $def ), 'the keys are unchanged (two spaces after PRIMARY KEY, as dbDelta needs)' );
-ks_check( 1 === preg_match( "/const INSIGHTWEB_SI_DB_VERSION = '9'/", $schema ), 'the Search Insights schema version is 9' );
+ks_check( 1 === preg_match( "/const INSIGHTWEB_SI_DB_VERSION = '10'/", $schema ), 'the Search Insights schema version is 10' );
 ks_check( in_array( 'scores', insightweb_si_table_names(), true ), 'the scores table is in the table list uninstall drops' );
 
 // 2. The mapper.

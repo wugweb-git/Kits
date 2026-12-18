@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_DB_VERSION = '9'; // 2: links table (31 Oct 2026). 3: scores table (17 Nov 2026). 4: country detail, metrics cp and cq in the obs table (28 Nov 2026; no column changes, dbDelta runs again). 5: the recommendation records (issues, attempts, observations, history, links; docs/recommendations-spec.md). 6: the rule-set decision kept apart from the owner's (rec_issues.rule_decision) and the Opportunity Intelligence keys per observation (rec_observations.oi). 7: rec_history's explanation column had been named explain, a MySQL reserved word, so version 6 never created that table yet still recorded 6 (found on test.wugweb.com, 7 Dec 2026); the column is renamed and dbDelta runs again. 8: psi_backup, the copies the PageSpeed repair keeps before it changes or deletes a monthly row (11 Dec 2026; dbDelta creates it). 9: the scores table gains the Keyword Rank model's columns (kr_*, all NULL = not computed yet; 18 Dec 2026; dbDelta adds them, the old columns are untouched).
+const INSIGHTWEB_SI_DB_VERSION = '10'; // 2: links table (31 Oct 2026). 3: scores table (17 Nov 2026). 4: country detail, metrics cp and cq in the obs table (28 Nov 2026; no column changes, dbDelta runs again). 5: the recommendation records (issues, attempts, observations, history, links; docs/recommendations-spec.md). 6: the rule-set decision kept apart from the owner's (rec_issues.rule_decision) and the Opportunity Intelligence keys per observation (rec_observations.oi). 7: rec_history's explanation column had been named explain, a MySQL reserved word, so version 6 never created that table yet still recorded 6 (found on test.wugweb.com, 7 Dec 2026); the column is renamed and dbDelta runs again. 8: psi_backup, the copies the PageSpeed repair keeps before it changes or deletes a monthly row (11 Dec 2026; dbDelta creates it). 9: the scores table gains the Keyword Rank model's columns (kr_*, all NULL = not computed yet; 18 Dec 2026; dbDelta adds them, the old columns are untouched). 10: the scores table gains the drop-out record (Keyword Rank F1: kr_prev_cohort, kr_prev_pos, kr_prev_at; 18 Dec 2026; dbDelta adds them, the old columns are untouched).
 const INSIGHTWEB_SI_DB_OPTION  = 'insightweb_db';
 
 // insightweb_si_table() and insightweb_si_now() live with the keyword table in InsightWeb's includes/db/keyword-table.php.
@@ -184,6 +184,9 @@ function insightweb_si_install_tables(): void {
 		kr_volume_src varchar(24) NULL,
 		kr_reject varchar(191) NULL,
 		kr_at datetime NULL,
+		kr_prev_cohort varchar(8) NULL,
+		kr_prev_pos decimal(5,1) NULL,
+		kr_prev_at datetime NULL,
 		PRIMARY KEY  (kw_id),
 		KEY score (score),
 		KEY focus_health (focus_health),
