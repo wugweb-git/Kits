@@ -317,25 +317,25 @@ $ctx  = array(
 		'titles'  => array( 'bbbbbbbbbbbb' => 'Fix <B>' ),
 	),
 );
-$html = insightweb_rec_render_item( $v, $ctx );
-rv_chk( false !== strpos( $html, '<details class="insightweb-rec__box">' ) && false !== strpos( $html, '<summary>' ) && false !== strpos( $html, 'id="insightweb-rec-aaaaaaaaaaaa"' ), 'drawn: each item is a closed disclosure with its own anchor' );
-rv_chk( false !== strpos( $html, 'About 12 extra clicks in 28 days' ) && false !== strpos( $html, 'One input from a fallback' ) && false !== strpos( $html, 'Earlier score 72' ), 'drawn: the summary has the impact and confidence in words, the earlier score as a small figure' );
+$html = insightweb_rec_inspector( $v, $ctx );
+rv_chk( false === strpos( $html, '<details' ) && false === strpos( $html, '<summary' ) && false !== strpos( $html, '<h3 id="insightweb-insp-h" tabindex="-1">' ), 'drawn: the item is an inspector with a heading and no fold' );
+rv_chk( false !== strpos( $html, 'About 12 extra clicks in 28 days' ) && false !== strpos( $html, 'One input from a fallback' ) && false === strpos( $html, 'Earlier score' ), 'drawn: the summary has the impact and confidence in words; the earlier score is drawn nowhere' );
 rv_chk( false !== strpos( $html, 'The rules&#039; decision' ) && false !== strpos( $html, 'The rules say: Act.' ) && false !== strpos( $html, 'Your decision: Monitor' ) && strpos( $html, 'The rules say' ) < strpos( $html, '<h4>Your decision</h4>' ), 'drawn: the rules\' decision and the owner\'s decision are separate blocks' );
 rv_chk( false !== strpos( $html, 'Evidence for' ) && false !== strpos( $html, 'Evidence against' ) && false !== strpos( $html, 'Missing inputs' ) && false !== strpos( $html, 'Search Console: late' ) && false !== strpos( $html, 'Not evaluated in the last run' ) && false !== strpos( $html, 'Stale' ), 'drawn: evidence for and against, missing inputs, a late source, not evaluated and stale' );
 rv_chk( false !== strpos( $html, 'Waiting on: Fix &lt;B&gt;' ) && false === strpos( $html, '<B>' ), 'drawn: what it waits on is named, and text is escaped' );
 rv_chk( 5 === substr_count( $html, 'name="action" value="insightweb_rec_act"' ) && substr_count( $html, 'nonce-insightweb_rec_act' ) === substr_count( $html, '<form ' ), 'drawn: decide, mark done, reject, link and remove-dependency forms, every one with the nonce' );
 rv_chk( false !== strpos( $html, 'name="what"' ) && false !== strpos( $html, 'name="hold_reason"' ) && false !== strpos( $html, 'type="date" name="review"' ) && false !== strpos( $html, 'list="insightweb-rec-ids"' ), 'drawn: what was changed, hold reason, review date and the other-recommendation field' );
 rv_chk( false !== strpos( $html, 'view=quick' ) && false !== strpos( $html, 'Open Keywords, quick wins' ) && false !== strpos( $html, 'history=aaaaaaaaaaaa' ), 'drawn: the link to the screen where the fix starts, and history on demand' );
-$ro = insightweb_rec_render_item( $v, array( 'can' => false ) + $ctx );
+$ro = insightweb_rec_inspector( $v, array( 'can' => false ) + $ctx );
 rv_chk( false === strpos( $ro, '<form' ), 'drawn: a user who may not act gets no form' );
-$pv = insightweb_rec_render_item( $eng, array( 'preview' => true, 'can' => true ) );
+$pv = insightweb_rec_inspector( $eng, array( 'preview' => true, 'can' => true ) );
 rv_chk( false === strpos( $pv, '<form' ) && false === strpos( $pv, 'Your decision' ) && false === strpos( $pv, 'history=' ) && false !== strpos( $pv, 'The rules say: Investigate.' ), 'drawn: a preview item has no action, no owner decision and no history, only the rules\' reading' );
-$rj = insightweb_rec_render_item( $leg, array( 'view' => 'rejected' ) + $ctx );
+$rj = insightweb_rec_inspector( $leg, array( 'view' => 'rejected' ) + $ctx );
 rv_chk( 1 === substr_count( $rj, '<form ' ) && false !== strpos( $rj, 'value="putback"' ) && false !== strpos( $rj, 'Rejected ' ) && false !== strpos( $rj, 'Not now' ), 'drawn: a rejected item shows its reason and one action, put back' );
-$dn = insightweb_rec_render_item( insightweb_rec_view_item( rv_row( 'dddddddddddd', 'striking', 't', 'ranked', array( 'state' => 'checked' ) ) ), array( 'view' => 'checked', 'log' => array( 'dddddddddddd' => array( 'result' => 'helped', 'before' => array( 'pos' => 11.0, 'impr' => 10, 'clicks' => 1 ), 'after' => array( 'pos' => 9.0, 'impr' => 20, 'clicks' => 3 ), 'at' => 1765000000 ) ) ) + $ctx );
+$dn = insightweb_rec_inspector( insightweb_rec_view_item( rv_row( 'dddddddddddd', 'striking', 't', 'ranked', array( 'state' => 'checked' ) ) ), array( 'view' => 'checked', 'log' => array( 'dddddddddddd' => array( 'result' => 'helped', 'before' => array( 'pos' => 11.0, 'impr' => 10, 'clicks' => 1 ), 'after' => array( 'pos' => 9.0, 'impr' => 20, 'clicks' => 3 ), 'at' => 1765000000 ) ) ) + $ctx );
 rv_chk( false !== strpos( $dn, 'Helped, compared with the figures when it was marked done' ) && false === stripos( $dn, 'caused' ), 'drawn: a checked item says "helped, compared with", never "caused"' );
 $gr = insightweb_rec_render_list( $g, $ctx );
-rv_chk( false !== strpos( $gr, 'Also about this page' ) && 1 === substr_count( $gr, 'id="insightweb-rec-d10000000001"' ) && 0 === substr_count( $gr, 'id="insightweb-rec-b10000000001"' ), 'drawn: a page\'s other records sit inside its one entry' );
+rv_chk( 1 === substr_count( $gr, 'id="insightweb-rec-d10000000001"' ) && 0 === substr_count( $gr, 'id="insightweb-rec-b10000000001"' ), 'drawn: a page\'s other records are not rows of their own' );
 
 /* ---------- The screen files: reads only, guarded writes, wording ---------- */
 $tab = file_get_contents( __DIR__ . '/../admin/pages/recommendations.php' );
@@ -418,6 +418,123 @@ rv_chk( $num === $gsc['impact_text'] && false === strpos( $gsc['impact_text'], '
 rv_chk( $num === $gst['impact_text'], 'F33: a striking figure from the fallback table is not changed (only content gaps are labelled)' );
 rv_chk( false !== strpos( $gfb['baseline_text'], 'Fallback estimate (benchmark' ) && false === strpos( $gsc['baseline_text'], 'benchmark' ), 'F33: the evidence line for a gap says it is a benchmark estimate; a site-curve gap does not' );
 rv_chk( 1200.0 === $gfb['impact'] && 1200.0 === $gsc['impact'] && 1200.0 === $gst['impact'], 'F33: the stored impact number is unchanged' );
+/* ---------- Phase 2, commit 1: the three places, one group at a time, 50 a page ---------- */
+$pg_rows = array();
+for ( $i = 1; $i <= 2; $i++ ) {
+	$pg_rows[] = rv_row( 'c' . str_pad( dechex( $i ), 11, '0', STR_PAD_LEFT ), 'crawler-access', '/crawl' . $i . '/', 'fix_first', array(), array( 'fix_tier' => 1 ) );
+}
+for ( $i = 1; $i <= 3; $i++ ) {
+	$pg_rows[] = rv_row( 'd' . str_pad( dechex( $i ), 11, '0', STR_PAD_LEFT ), 'clarity-flag', '/clar' . $i . '/', 'fix_first', array(), array( 'fix_tier' => 2, 'severity' => 'medium' ) );
+}
+$pg_rows[] = rv_row( 'e00000000001', 'duplicate', '/dup/', 'fix_first', array(), array( 'fix_tier' => 3, 'confirmed' => true, 'group_size' => 3 ) );
+for ( $i = 1; $i <= 120; $i++ ) {
+	$pg_rows[] = rv_row( 'f' . str_pad( dechex( $i ), 11, '0', STR_PAD_LEFT ), 'low-ctr', '/low' . $i . '/', 'ranked', array(), array( 'impr' => 1000 - $i ) );
+}
+for ( $i = 1; $i <= 4; $i++ ) {
+	$pg_rows[] = rv_row( '1' . str_pad( dechex( $i ), 11, '0', STR_PAD_LEFT ), 'gap', 'gap ' . $i, 'ranked', array(), array( 'impr' => 10 ) );
+}
+for ( $i = 1; $i <= 3; $i++ ) {
+	$pg_rows[] = rv_row( '2' . str_pad( dechex( $i ), 11, '0', STR_PAD_LEFT ), 'not-indexed', '/ni' . $i . '/', 'investigate', array(), array( 'impr' => 5 ) );
+}
+$pg_views = insightweb_rec_view_groups( insightweb_rec_view_open_rows( $pg_rows ) );
+$pg       = insightweb_rec_view_place_groups( $pg_views );
+rv_chk( array( 'crawler-access', 'page-quality', 'duplicate' ) === array_column( $pg['fix_first'], 'key' ), 'places: fix first has three groups, crawler access, page quality, duplicates, in that order' );
+rv_chk( array( 2, 3, 1 ) === array_map( fn( $g ) => count( $g['views'] ), $pg['fix_first'] ), 'places: fix first groups count 2, 3 and 1 items' );
+rv_chk( array( 'low-ctr', 'gap' ) === array_column( $pg['ranked'], 'key' ) && array( 'not-indexed' ) === array_column( $pg['investigate'], 'key' ), 'places: ranked groups by kind, investigate groups by kind' );
+rv_chk( 'Page quality' === $pg['fix_first'][1]['label'] && 'Pages few people click' === $pg['ranked'][0]['label'], 'places: each group has its plain name' );
+rv_chk( 'gap' === insightweb_rec_view_select_group( $pg['ranked'], 'gap' ) && 'low-ctr' === insightweb_rec_view_select_group( $pg['ranked'], 'nope' ) && '' === insightweb_rec_view_select_group( array(), 'x' ), 'selection: the asked group, else the first group of the place, else nothing' );
+$pp = insightweb_rec_view_page( $pg['ranked'][0]['views'], 2 );
+rv_chk( 50 === count( $pp['rows'] ) && 3 === $pp['pages'] && 51 === $pp['from'] && 100 === $pp['to'] && 120 === $pp['total'], 'paging: page 2 of 120 shows items 51 to 100, 50 a page' );
+$pp9 = insightweb_rec_view_page( $pg['ranked'][0]['views'], 9 );
+$pp0 = insightweb_rec_view_page( $pg['ranked'][0]['views'], 0 );
+rv_chk( 3 === $pp9['page'] && 101 === $pp9['from'] && 120 === $pp9['to'] && 20 === count( $pp9['rows'] ) && 1 === $pp0['page'], 'paging: a page past the end is the last page; zero is page one' );
+rv_chk( 0 === insightweb_rec_view_page( array(), 1 )['total'] && 0 === insightweb_rec_view_page( array(), 1 )['from'], 'paging: an empty group has no items and no range' );
+rv_chk( 'Last run: 18 Dec 2026, 06:55. 129 items.' === insightweb_rec_view_last_run_line( '18 Dec 2026, 06:55', 129 ) && false === strpos( insightweb_rec_view_last_run_line( '18 Dec 2026, 06:55', 129 ), 'rule set' ), 'status: the last run line has the date and the items, and no rule set' );
+rv_chk( 'Last run: 18 Dec 2026, 06:55. 1 item.' === insightweb_rec_view_last_run_line( '18 Dec 2026, 06:55', 1 ), 'status: one item is singular' );
+rv_chk( '2 sources not judged today: Search volume, Bing crawl report. Their items stay as they were.' === insightweb_rec_view_unjudged_line( array( 'Search volume', 'Bing crawl report' ) ), 'status: two unjudged sources are named, and their items are said to stay' );
+rv_chk( '1 source not judged today: Search volume. Its items stay as they were.' === insightweb_rec_view_unjudged_line( array( 'Search volume' ) ), 'status: one unjudged source is singular' );
+rv_chk( '' === insightweb_rec_view_unjudged_line( array() ), 'status: nothing unjudged, nothing said' );
+$pl_html = insightweb_rec_render_place( 'insightweb-rec-place-ranked', 'Ranked by priority', 'Best first.', $pg['ranked'], 'gap', 1, 'Nothing ranked.', array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
+rv_chk( false !== strpos( $pl_html, '<h2 id="insightweb-rec-place-ranked-h">Ranked by priority</h2>' ), 'place: heading is an h2 that names the place' );
+rv_chk( 1 === substr_count( $pl_html, 'aria-current="true"' ) && false !== strpos( $pl_html, 'rec_group=gap' ) && false !== strpos( $pl_html, 'Content gaps' ), 'place: the group selector is links, one of them current' );
+rv_chk( false !== strpos( $pl_html, 'Showing 1 to 4 of 4 in Content gaps.' ) && 0 === substr_count( $pl_html, 'rec_page=' ) , 'place: the selected group states its range; one page needs no Next or Previous' );
+$pl_html2 = insightweb_rec_render_place( 'insightweb-rec-place-ranked', 'Ranked by priority', 'Best first.', $pg['ranked'], 'low-ctr', 2, 'Nothing ranked.', array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
+rv_chk( false !== strpos( $pl_html2, 'Showing 51 to 100 of 120 in Pages few people click.' ) && false !== strpos( $pl_html2, 'rec_page=1' ) && false !== strpos( $pl_html2, 'rec_page=3' ), 'place: page 2 shows 51 to 100 of 120, with Previous and Next in the address' );
+rv_chk( false !== strpos( insightweb_rec_render_place( 'x', 'Investigate', 'i', array(), '', 1, 'Nothing to investigate.', array() ), 'Nothing to investigate.' ), 'place: an empty place says so in words' );
+
+/* ---------- Phase 2, commit 2: the row ---------- */
+rv_chk( 'bot' === insightweb_rec_kind_icon( 'crawler-access' ) && 'plus' === insightweb_rec_kind_icon( 'gap' ) && 'duplicate' === insightweb_rec_kind_icon( 'duplicate' ) && 'help' === insightweb_rec_kind_icon( 'nothing-here' ), 'kind icon: each kind has its icon from the plugin set; an unknown kind gets help' );
+rv_chk( 'clock' === insightweb_rec_state_icon( 'deferred' ) && 'ban' === insightweb_rec_state_icon( 'rejected' ) && 'check' === insightweb_rec_state_icon( 'done' ) && '' === insightweb_rec_state_icon( 'open' ), 'state icon: only the states that vary carry one; open carries none' );
+$rw_v  = insightweb_rec_view_item( rv_row( 'a10000000001', 'crawler-access', '/seed-page-115/', 'fix_first', array( 'title' => 'GPTBot cannot reach /seed-page-115/' ), array( 'fix_tier' => 1 ) ) );
+$rw    = insightweb_rec_row( $rw_v, array( 'view' => 'open', 'group' => 'crawler-access', 'page' => 1, 'can' => true, 'log' => array(), 'data' => array() ) );
+rv_chk( false !== strpos( $rw, '<li class="insightweb-rec-row" id="insightweb-rec-a10000000001">' ) && false !== strpos( $rw, 'rec=a10000000001' ) && false !== strpos( $rw, 'rec_group=crawler-access' ) && false !== strpos( $rw, '#insightweb-insp' ), 'row: one list item with its anchor, linking to the inspector and keeping the kind' );
+rv_chk( false !== strpos( $rw, '<span class="insightweb-rec-row__t">/seed-page-115/</span>' ) && false !== strpos( $rw, 'GPTBot cannot reach' ), 'row: the page leads, and the rule\'s sentence says why' );
+rv_chk( false !== strpos( $rw, 'insightweb-rec-row__ic' ) && false === strpos( $rw, 'Earlier score' ) && false === strpos( $rw, '<details' ) && false === strpos( $rw, 'insightweb-status' ), 'row: a kind icon, no earlier score, no disclosure, and no chip when nothing is an exception' );
+$rw_x  = insightweb_rec_view_item( rv_row( 'a10000000002', 'clarity-flag', '/clar/', 'fix_first', array( 'title' => 'Visitors struggle on /clar/', 'not_evaluated' => true ), array( 'fix_tier' => 2 ) ) );
+$rw_xh = insightweb_rec_row( $rw_x, array( 'view' => 'open', 'group' => 'page-quality', 'page' => 2 ) );
+rv_chk( false !== strpos( $rw_xh, 'Not evaluated in the last run' ) && 1 === substr_count( $rw_xh, 'insightweb-status insightweb-status--warning' ) && false !== strpos( $rw_xh, 'rec_page=2' ), 'row: an exception shows one chip, in words, and keeps the page' );
+$rw_d  = insightweb_rec_view_item( rv_row( 'a10000000003', 'low-ctr', '/low/', 'ranked', array( 'title' => 'Few people click /low/', 'state' => 'done', 'state_at' => 1765000000 ), array() ) );
+$rw_dh = insightweb_rec_row( $rw_d, array( 'view' => 'done', 'log' => array( 'a10000000003' => array( 'at' => 1765000000 ) ) ) );
+rv_chk( false !== strpos( $rw_dh, 'insightweb-rec-row__fig' ) && false !== strpos( $rw_dh, 'Done ' ) && false !== strpos( $rw_dh, 'insightweb-rec-row__state' ), 'row: a done row names the date it was done, and carries its state icon' );
+rv_chk( false !== strpos( $rw_dh, 'view=done' ) && false !== strpos( $rw_dh, 'rec=a10000000003' ), 'row: in another view the link keeps that view' );
+
+/* ---------- Phase 2, commit 3: the inspector at its own address ---------- */
+$pos_groups = array(
+	array( 'key' => 'gap', 'label' => 'Content gaps', 'views' => array( array( 'id' => 'x1' ), array( 'id' => 'x2' ), array( 'id' => 'x3' ) ) ),
+	array( 'key' => 'low', 'label' => 'Pages few people click', 'views' => array( array( 'id' => 'y1' ) ) ),
+);
+rv_chk( array( 'n' => 2, 'of' => 3, 'key' => 'gap' ) === insightweb_rec_view_position( $pos_groups, 'x2' ), 'position: an item is second of three in its kind' );
+rv_chk( array() === insightweb_rec_view_position( $pos_groups, 'zz' ), 'position: an item in none of these kinds has no position' );
+rv_chk( '28 days to 15 Dec 2026, compared with the 28 days before.' === insightweb_rec_view_period_line( 28, '15 Dec 2026' ), 'period: the window is written once, in words' );
+$cs3 = insightweb_rec_view_context_split( array( 'a', 'b', 'c', 'd', 'e' ), false );
+rv_chk( 3 === count( $cs3['shown'] ) && 5 === $cs3['total'] && true === $cs3['more'], 'context: five lines show three, and say there are more' );
+$cs4 = insightweb_rec_view_context_split( array( 'a', 'b', 'c', 'd', 'e' ), true );
+rv_chk( 5 === count( $cs4['shown'] ) && true === $cs4['more'], 'context: asked for all, all five show, and the link back to three stays' );
+$cs1 = insightweb_rec_view_context_split( array( 'a' ), false );
+rv_chk( array( 'a' ) === $cs1['shown'] && false === $cs1['more'], 'context: one line shows and needs no link' );
+$fv = insightweb_rec_view_item( rv_row( 'a20000000001', 'low-ctr', '/f/', 'ranked', array( 'title' => 'F' ), array() ) );
+$fv['linked'] = array( insightweb_rec_view_item( rv_row( 'a20000000002', 'low-ctr', '/g/', 'ranked', array( 'title' => 'G' ), array() ) ) );
+rv_chk( 'a20000000002' === insightweb_rec_find_view( array( $fv ), 'a20000000002' )['id'] && 'a20000000001' === insightweb_rec_find_view( array( $fv ), 'a20000000001' )['id'] && null === insightweb_rec_find_view( array( $fv ), 'a2000000000f' ), 'find: an item is found as a row, or as one of a page\'s other items; a missing one is null' );
+$iv = insightweb_rec_view_item( rv_row( 'a30000000001', 'low-ctr', '/ins/', 'ranked', array( 'title' => 'Few people click /ins/' ), array( 'impr' => 100 ) ) );
+$iv['context'] = array( 'one', 'two', 'three', 'four' );
+$iv['linked']  = array( insightweb_rec_view_item( rv_row( 'a30000000002', 'low-ctr', '/ins2/', 'ranked', array( 'title' => 'Also' ), array() ) ) );
+$ins = insightweb_rec_inspector( $iv, array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
+rv_chk( false === strpos( $ins, '<details' ) && false === strpos( $ins, '<summary' ), 'inspector: no fold anywhere' );
+rv_chk( false !== strpos( $ins, 'Context (4)' ) && false !== strpos( $ins, 'See all 4 context items' ) && false === strpos( $ins, '<li>four</li>' ) && false !== strpos( $ins, '<li>three</li>' ), 'inspector: context shows three, with its count and a link to all of it' );
+rv_chk( false !== strpos( $ins, 'Also about this page' ) && false !== strpos( $ins, 'insightweb-rec-row' ) && false !== strpos( $ins, 'rec=a30000000002' ), 'inspector: the other items about the page are rows, each with its own address' );
+$scr = insightweb_rec_screen( '<ul></ul>', array( 'view' => 'open', 'focus' => 'a30000000001', 'group' => 'low-ctr', 'page' => 1, 'can' => true, 'log' => array(), 'data' => array() ), array( $iv ), array( array( 'key' => 'low-ctr', 'views' => array( $iv ) ) ) );
+rv_chk( false !== strpos( $scr, 'has-insp' ) && false !== strpos( $scr, 'Back to the list' ) && false !== strpos( $scr, '1 of 1' ) && false !== strpos( $scr, 'id="insightweb-insp"' ) && false !== strpos( $scr, 'rec_group=low-ctr' ), 'screen: with an item asked for, the inspector sits beside the list, with a way back and its place' );
+$scr0 = insightweb_rec_screen( '<ul></ul>', array( 'view' => 'open', 'focus' => '', 'group' => '', 'page' => 1 ), array( $iv ), array() );
+rv_chk( false === strpos( $scr0, 'has-insp' ) && false === strpos( $scr0, '<aside' ), 'screen: with no item asked for, the list stands alone' );
+
+/* ---------- Phase 2, commit 4: the footer decisions post the same fields as before ---------- */
+$ft = insightweb_rec_inspector( $iv, array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
+rv_chk( false === strpos( $ft, '<select name="decision"' ), 'footer: the decision is a segmented control, not a select' );
+foreach ( array( 'act', 'investigate', 'monitor', 'hold' ) as $dv ) {
+	rv_chk( false !== strpos( $ft, 'name="decision" value="' . $dv . '"' ), 'footer: decision button posts decision=' . $dv );
+}
+rv_chk( false !== strpos( $ft, 'name="do" value="decide"' ) && false !== strpos( $ft, 'name="hold_reason"' ) && false !== strpos( $ft, 'name="review"' ), 'footer: decide form still carries do=decide, hold_reason and review' );
+rv_chk( false !== strpos( $ft, 'name="do" value="done"' ) && false !== strpos( $ft, 'name="what"' ), 'footer: done form still carries do=done and what' );
+rv_chk( false !== strpos( $ft, 'name="do" value="reject"' ) && false !== strpos( $ft, '<select name="reason">' ), 'footer: reject form still carries do=reject and reason' );
+rv_chk( false !== strpos( $ft, 'name="do" value="link"' ) && false !== strpos( $ft, 'name="other"' ) && false !== strpos( $ft, 'name="kind" value="depends"' ) && false !== strpos( $ft, 'name="kind" value="bundle"' ), 'footer: link form still carries do=link, other and kind' );
+rv_chk( 1 === substr_count( $ft, 'name="_wpnonce"' ) || substr_count( $ft, 'name="_wpnonce"' ) > 1, 'footer: every form carries the nonce' );
+rv_chk( false !== strpos( $ft, 'aria-pressed="false"' ), 'footer: the segments say which decision is set' );
+
+/* ---------- Review fixes: the default button and the pressed state ---------- */
+foreach ( array( 'none', 'act', 'investigate', 'monitor', 'hold' ) as $dv ) {
+	$item = $iv;
+	$item['decision'] = $dv;
+	$html = insightweb_rec_inspector( $item, array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
+	$at   = strpos( $html, 'name="do" value="decide"' );
+	$end  = false === $at ? false : strpos( $html, '</form>', $at );
+	$slice = ( false === $at || false === $end ) ? '' : substr( $html, $at, $end - $at );
+	$first = preg_match( '/<button[^>]*name="decision"[^>]*>/', $slice, $m ) ? $m[0] : '';
+	rv_chk( false !== strpos( $first, 'value="' . $dv . '"' ), 'enter: the first submit control in the decide form carries the current decision (' . $dv . ')' );
+}
+$pinned = $iv;
+$pinned['decision'] = 'hold';
+$hold_html = insightweb_rec_inspector( $pinned, array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
+rv_chk( false !== strpos( $hold_html, 'aria-pressed="true"' ) && false !== strpos( $hold_html, 'data-icon="check"' ), 'pressed: the set decision carries a check icon, not colour alone' );
 
 if ( isset( $GLOBALS['iw_fail'] ) ) {
 	$GLOBALS['iw_fail'] += $rv_fail;

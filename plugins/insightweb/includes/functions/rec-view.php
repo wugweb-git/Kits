@@ -113,11 +113,11 @@ function insightweb_rec_view_baseline( $baseline, string $type = '' ): string {
 function insightweb_rec_view_evidence( string $state ): string {
 	switch ( $state ) {
 		case 'supported':
-			return __( 'Supported: nothing challenges the trigger', 'insightweb' );
+			return __( 'Supported: nothing challenges the basis', 'insightweb' );
 		case 'mixed':
-			return __( 'Mixed: one signal challenges the trigger', 'insightweb' );
+			return __( 'Mixed: one signal challenges the basis', 'insightweb' );
 		case 'contradicted':
-			return __( 'Contradicted: several signals challenge the trigger', 'insightweb' );
+			return __( 'Contradicted: several signals challenge the basis', 'insightweb' );
 		case 'inconclusive':
 			return __( 'Inconclusive: some inputs are missing', 'insightweb' );
 	}
@@ -185,6 +185,7 @@ function insightweb_rec_view_run_rules( array $entry, array $registry, array $la
 	$out = array(
 		'not_judged' => array(),
 		'cut'        => array(),
+		'sources'    => array(), // plain names of the sources that stopped a rule, once each
 	);
 	$why = (array) ( $entry['why'] ?? array() );
 	foreach ( (array) ( $entry['rules'] ?? array() ) as $rule => $judged ) {
@@ -194,7 +195,8 @@ function insightweb_rec_view_run_rules( array $entry, array $registry, array $la
 		$parts = array();
 		foreach ( (array) ( $registry[ $rule ]['sources'] ?? array() ) as $src ) {
 			if ( isset( $why[ $src ] ) ) {
-				$parts[] = insightweb_rec_view_source_label( (string) $src ) . ', ' . insightweb_rec_view_source_why( (string) $why[ $src ] );
+				$parts[]           = insightweb_rec_view_source_label( (string) $src ) . ', ' . insightweb_rec_view_source_why( (string) $why[ $src ] );
+				$out['sources'][] = insightweb_rec_view_source_label( (string) $src );
 			}
 		}
 		$name = (string) ( $labels[ $rule ] ?? $rule );
@@ -204,6 +206,7 @@ function insightweb_rec_view_run_rules( array $entry, array $registry, array $la
 			/* translators: %s: a kind of recommendation. */
 			: sprintf( __( '%s: not judged today. Its open items stay as they were.', 'insightweb' ), $name );
 	}
+	$out['sources'] = array_values( array_unique( $out['sources'] ) );
 	$per = (int) ( $entry['per_rule'] ?? 0 );
 	foreach ( (array) ( $entry['cut'] ?? array() ) as $rule => $n ) {
 		if ( (int) $n <= 0 || $per <= 0 ) {
@@ -611,6 +614,238 @@ function insightweb_rec_view_top( array $views, int $n = 5 ): array {
 	return array_slice( array_merge( $pl['tier1'], $pl['quality'], $pl['duplicates'], $pl['ranked'] ), 0, max( 1, $n ) );
 }
 
+
+/**
+ * The kind a view is grouped under inside its place (pure). Fix first has three kinds: crawler access by its own type,
+ * page quality (the clarity and speed flags, together) and duplicates. The other places group by type.
+ *
+ * @param array  $v      View from insightweb_rec_view_item().
+ * @param string $place  fix_first, ranked or investigate.
+ * @param array  $labels Type labels (insightweb_rec_type_labels()).
+ * @return array{key:string,label:string}
+ */
+function insightweb_rec_view_group_of( array $v, string $place, array $labels ): array {
+	$type = (string) ( $v['type'] ?? '' );
+	if ( 'fix_first' === $place ) {
+		if ( 'duplicate' === $type || 3 === ( $v['fix_tier'] ?? null ) ) {
+			return array(
+				'key'   => 'duplicate',
+				'label' => __( 'Duplicates', 'insightweb' ),
+			);
+		}
+		if ( 1 !== ( $v['fix_tier'] ?? null ) ) {
+			return array(
+				'key'   => 'page-quality',
+				'label' => __( 'Page quality', 'insightweb' ),
+			);
+		}
+	}
+	return array(
+		'key'   => $type,
+		'label' => (string) ( $labels[ $type ] ?? $type ),
+	);
+}
+
+/**
+ * The groups of each place, in the order they are drawn (pure). Each group keeps the order its views came in.
+ *
+ * @param array[] $views Views from insightweb_rec_view_groups(), open items only.
+ * @return array{fix_first:array[],ranked:array[],investigate:array[]} Each group: key, label, views.
+ */
+function insightweb_rec_view_place_groups( array $views ): array {
+	$pl     = insightweb_rec_view_places( $views );
+	$labels = function_exists( 'insightweb_rec_type_labels' ) ? insightweb_rec_type_labels() : array();
+	$by     = static function ( array $list, string $place ) use ( $labels ): array {
+		$out = array();
+		foreach ( $list as $v ) {
+			$g = insightweb_rec_view_group_of( $v, $place, $labels );
+			if ( ! isset( $out[ $g['key'] ] ) ) {
+				$out[ $g['key'] ] = array(
+					'key'   => $g['key'],
+					'label' => $g['label'],
+					'views' => array(),
+				);
+			}
+			$out[ $g['key'] ]['views'][] = $v;
+		}
+		return array_values( $out );
+	};
+	return array(
+		'fix_first'   => $by( array_merge( $pl['tier1'], $pl['quality'], $pl['duplicates'] ), 'fix_first' ),
+		'ranked'      => $by( $pl['ranked'], 'ranked' ),
+		'investigate' => $by( $pl['investigate'], 'investigate' ),
+	);
+}
+
+/**
+ * The group a place shows: the one asked for when the place has it, else its first group. '' when the place is empty.
+ *
+ * @param array[] $groups Groups from insightweb_rec_view_place_groups() for one place.
+ * @param string  $key    The group asked for (from the address).
+ */
+function insightweb_rec_view_select_group( array $groups, string $key ): string {
+	foreach ( $groups as $g ) {
+		if ( (string) $g['key'] === $key ) {
+			return $key;
+		}
+	}
+	return $groups ? (string) $groups[0]['key'] : '';
+}
+
+/**
+ * One page of a group (pure). A page past the end is the last page; a page below one is the first. Items are numbered
+ * from 1 in the group's own order.
+ *
+ * @param array[] $views Views of one group.
+ * @param int     $page  The page asked for, from 1.
+ * @param int     $size  Items a page (INSIGHTWEB_REC_VIEW_MAX).
+ * @return array{rows:array[],page:int,pages:int,from:int,to:int,total:int}
+ */
+function insightweb_rec_view_page( array $views, int $page, int $size = INSIGHTWEB_REC_VIEW_MAX ): array {
+	$size  = max( 1, $size );
+	$views = array_values( $views );
+	$total = count( $views );
+	$pages = (int) ceil( $total / $size );
+	$page  = max( 1, min( max( 1, $pages ), $page ) );
+	$start = ( $page - 1 ) * $size;
+	$rows  = array_slice( $views, $start, $size );
+	return array(
+		'rows'  => $rows,
+		'page'  => $page,
+		'pages' => $pages,
+		'from'  => $total ? $start + 1 : 0,
+		'to'    => $total ? $start + count( $rows ) : 0,
+		'total' => $total,
+	);
+}
+
+/**
+ * The status line that says when the last run happened and how many items it stored (pure: the caller formats the date).
+ * It does not name the rule set: that is for support, under Run details.
+ */
+function insightweb_rec_view_last_run_line( string $when, int $items ): string {
+	/* translators: 1: date and time of the run, 2: number of items stored. */
+	return sprintf( _n( 'Last run: %1$s. %2$s item.', 'Last run: %1$s. %2$s items.', $items, 'insightweb' ), $when, number_format_i18n( $items ) );
+}
+
+/**
+ * The icon that names a kind of recommendation, from the plugin's own set (pure). An unknown kind gets help.
+ */
+function insightweb_rec_kind_icon( string $type ): string {
+	$map = array(
+		'crawler-access' => 'bot',
+		'bing-crawl'     => 'bot',
+		'clarity-flag'   => 'view',
+		'pagespeed-flag' => 'gauge',
+		'duplicate'      => 'duplicate',
+		'low-ctr'        => 'trending-down',
+		'striking'       => 'bar-chart',
+		'gap'            => 'plus',
+		'not-indexed'    => 'eye-off',
+		'real-conflict'  => 'warning',
+		'rising'         => 'bar-chart',
+	);
+	return $map[ $type ] ?? 'help';
+}
+
+/**
+ * The icon for a state, drawn only where the state varies (pure): open carries none, so an open list is not decorated.
+ */
+function insightweb_rec_state_icon( string $state ): string {
+	$map = array(
+		'deferred'          => 'clock',
+		'rejected'          => 'ban',
+		'done'              => 'check',
+		'checked'           => 'check',
+		'no-longer-applies' => 'stale',
+	);
+	return $map[ $state ] ?? '';
+}
+
+/**
+ * Where an item sits in the kind it is in (pure): its place counted from 1, the kind's size and its key. Empty when the
+ * item is in none of the kinds given.
+ *
+ * @param array[] $groups Kinds (key, views), in the order they are drawn.
+ */
+function insightweb_rec_view_position( array $groups, string $id ): array {
+	foreach ( $groups as $g ) {
+		foreach ( array_values( (array) $g['views'] ) as $i => $v ) {
+			if ( (string) $v['id'] === $id ) {
+				return array(
+					'n'   => $i + 1,
+					'of'  => count( (array) $g['views'] ),
+					'key' => (string) $g['key'],
+				);
+			}
+		}
+	}
+	return array();
+}
+
+/**
+ * The period the windowed figures cover, in words (pure): the caller formats the end day.
+ *
+ * @param int    $days   Days in the window.
+ * @param string $to_day The last day, formatted for the owner.
+ */
+function insightweb_rec_view_period_line( int $days, string $to_day ): string {
+	/* translators: 1: days in the window, 2: the last day of the window. */
+	return sprintf( __( '%1$d days to %2$s, compared with the %1$d days before.', 'insightweb' ), $days, $to_day );
+}
+
+/**
+ * The context lines the inspector shows (pure): the first three, or all of them when asked. The total and whether there
+ * is more to see are returned, so the count and the link can be drawn without folding anything.
+ *
+ * @param string[] $lines All context lines.
+ * @param bool     $all   Show every line.
+ * @param int      $n     Lines shown by default.
+ * @return array{shown:string[],total:int,more:bool}
+ */
+function insightweb_rec_view_context_split( array $lines, bool $all, int $n = 3 ): array {
+	$lines = array_values( $lines );
+	$total = count( $lines );
+	return array(
+		'shown' => $all || $total <= $n ? $lines : array_slice( $lines, 0, $n ),
+		'total' => $total,
+		'more'  => $total > $n,
+	);
+}
+
+/**
+ * The view of one item among views and their other items (pure). Null when it is not there.
+ *
+ * @param array[] $views Views (insightweb_rec_view_item() or insightweb_rec_view_groups()).
+ */
+function insightweb_rec_find_view( array $views, string $id ): ?array {
+	foreach ( $views as $v ) {
+		if ( (string) $v['id'] === $id ) {
+			return $v;
+		}
+		foreach ( (array) ( $v['linked'] ?? array() ) as $l ) {
+			if ( (string) $l['id'] === $id ) {
+				return $l;
+			}
+		}
+	}
+	return null;
+}
+
+/**
+ * The status line for sources the last run could not judge (pure). Their open items stay as they were.
+ *
+ * @param string[] $sources Plain names of the sources, one each.
+ */
+function insightweb_rec_view_unjudged_line( array $sources ): string {
+	$sources = array_values( array_unique( array_filter( array_map( 'strval', $sources ) ) ) );
+	if ( ! $sources ) {
+		return '';
+	}
+	/* translators: 1: number of sources, 2: their names. */
+	return sprintf( _n( '%1$s source not judged today: %2$s. Its items stay as they were.', '%1$s sources not judged today: %2$s. Their items stay as they were.', count( $sources ), 'insightweb' ), number_format_i18n( count( $sources ) ), implode( ', ', $sources ) );
+}
+
 /**
  * The line under an item that names what it waits on.
  *
@@ -667,7 +902,7 @@ function insightweb_rec_view_bundles( string $id, array $edges, array $states, a
 function insightweb_rec_view_figures( array $f ): string {
 	if ( isset( $f['addresses'] ) ) {
 		/* translators: %d: number of addresses. */
-		return sprintf( _n( '%d address', '%d addresses', (int) $f['addresses'], 'insightweb' ), (int) $f['addresses'] );
+		return sprintf( _n( '%s address', '%s addresses', (int) $f['addresses'], 'insightweb' ), number_format_i18n( (int) $f['addresses'] ) );
 	}
 	if ( ! $f ) {
 		return __( 'no figures', 'insightweb' );
