@@ -46,6 +46,33 @@ $check( (bool) preg_match( "/\\\$wpdb->usermeta/", $clean ), 'the clean-up reads
 $check( (bool) preg_match( "/meta_key LIKE %s OR meta_key LIKE %s/", $clean ), 'user meta is deleted by key pattern, two patterns' );
 $check( str_contains( $clean, 'columnshidden' ), 'the hidden-columns key (…insightweb…columnshidden) is matched' );
 
+// 3b. The user-meta keys named by the 18 Dec audit (audit-main-18dec.md, finding 3) match the two patterns the clean-up uses.
+// LIKE semantics: % is any run of characters, _ is any one character.
+$like = static function ( string $pattern, string $key ): bool {
+	return (bool) preg_match( '/^' . strtr( preg_quote( $pattern, '/' ), array( '%' => '.*', '_' => '.' ) ) . '$/s', $key );
+};
+$user_meta_patterns = array( 'insightweb_%', '%insightweb%columnshidden' );
+$audit_keys         = array(
+	'insightweb_keywords_per_page',
+	'insightweb_sourcing_keywords_per_page',
+	'insightweb_server_per_page',
+	'insightweb_rising_per_page',
+	'insightweb_links_per_page',
+	'insightweb_clarity_per_page',
+	'insightweb_pages_per_page',
+	'insightweb_checklist_per_page',
+	'insightweb_seo_dash_range',
+	'manageinsightweb_page_insightweb-keywordscolumnshidden',
+);
+foreach ( $audit_keys as $key ) {
+	$hit = false;
+	foreach ( $user_meta_patterns as $pattern ) {
+		$hit = $hit || $like( $pattern, $key );
+	}
+	$check( $hit, "user meta $key is deleted by the clean-up" );
+}
+$check( ! $like( 'insightweb_%', 'rankweb_seo_settings' ) && ! $like( '%insightweb%columnshidden', 'managedashboardcolumnshidden' ), 'RankWeb and other plugins\' user meta is not matched' );
+
 // 4. uninstall.php delegates to the moved code and still names no list of its own.
 $check( (bool) preg_match( "/require_once __DIR__ \. '\/includes\/core\/site-cleanup\.php'/", $uninst ), 'uninstall.php loads includes/core/site-cleanup.php' );
 
