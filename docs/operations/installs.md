@@ -454,6 +454,19 @@ SourceWeb is not active on either site, so the Fetched and Published columns of 
 
 Not checked: the admin screens in a browser on either site, including the new sub-tab and a real CSV download.
 
+### 19 Dec 2026: InsightWeb from main `8f8680bb` on test.wugweb.com and wugweb.com, over SSH
+
+At the owner's word ("ok", to "Copy the current main to test.wugweb.com and wugweb.com over SSH now?"). One build for both: 231 files, sha256 `25e7dafd2838`, `php -l` failures 0, version 1.7.0. It adds, over `6607e333`: the Server introduction in plain words (pull request 100) and the Overview status cards that say each thing once, with the state as a word and an icon (101). Eight plugin files differ; no schema step (`insightweb_db` stays 10). staging.animalwrites.in was not named and was not copied; it stays on main `048570c3`. The theme was not touched.
+
+Backups taken first on each site, as their own step, and read before either copy, under `~/aw-backups` on the server: `test.wugweb.com-insightweb-20261219-pre-8f8680bb` (plugin folder 231 files; 14 tables, 654,306 bytes; options file) and `wugweb.com-insightweb-20261219-pre-8f8680bb` (231 files; 14 tables, 706,513 bytes; options file). Both dumps: gzip verified, end with "Dump completed", no error lines.
+
+| Site | Copy | Checks |
+| --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `6607e333`) to 1.7.0 (main `8f8680bb`), active, 231 files; copy exit 0, checksum comparison 0 differences | `insightweb_db` 10, keyword schema 4; 14 tables; keywords 835 and score rows 835, as before; 21 cron events (the weekly report job is absent because the emailed report is switched off on this site); the new card code loads; home 200, login 200; no `debug.log`; no `error_log` line after the copy |
+| wugweb.com | 1.7.0 (main `6607e333`) to 1.7.0 (main `8f8680bb`), active, 231 files; copy exit 0, checksum comparison 0 differences | `insightweb_db` 10, keyword schema 4; 14 tables; keywords 876 and score rows 876, as before; 22 cron events; the new card code loads; home 200, login 200; no `debug.log`; no `error_log` line after the copy |
+
+Not checked: the admin screens in a browser on either site. Amplitude is unchanged by this copy: still off on both sites until a key is saved in Settings → Connections.
+
 ### 19 Dec 2026: InsightWeb from main `6607e333` on test.wugweb.com and wugweb.com, over SSH, with the schema 9 to 10 step
 
 At the owner's word ("ok", to "Copy the current main to test.wugweb.com and wugweb.com over SSH now, including the schema 9 to 10 step?"). One build for both: 231 files, sha256 `1cbc133c471b`, `php -l` failures 0, version 1.7.0. It adds, over `b21e5924`: the Amplitude tag from the plugin (pull request 95), missing values as words (97), priority and position tags and two copy fixes (98), Keyword Rank G7 to G10 (91), the notice close button (90), the inspector heading's focus ring (94), and uninstall by exact key (92). staging.animalwrites.in was not named and was not copied; it stays on main `048570c3`.
