@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T19:28:57+00:00\n"
+"POT-Creation-Date: 2026-12-18T19:51:26+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
@@ -573,7 +573,7 @@ msgstr ""
 
 #: admin/pages/keywords.php:149
 #: admin/pages/rising.php:27
-#: admin/pages/server.php:540
+#: admin/pages/server.php:541
 msgid "Note"
 msgstr ""
 
@@ -1724,53 +1724,57 @@ msgid "Days per page"
 msgstr ""
 
 #: admin/pages/server.php:514
-msgid "What the server sees, per day, kept for good. Everything here is counted when a request reaches WordPress: a page the CDN or the server's page cache (LiteSpeed) answers from a stored copy is not counted, unless that cache lets the request through (docs/cdn.md, step C). Bandwidth is only in hPanel. No full IP address or user agent is stored."
+msgid "What the server sees, per day, kept for good. A request is counted when it reaches WordPress. A page that a CDN or the server's page cache answers from a stored copy is not counted, unless that cache lets the request through."
 msgstr ""
 
-#: admin/pages/server.php:519
-msgid "Today"
+#: admin/pages/server.php:515
+msgid "Bandwidth is not counted here: your host's control panel shows it. No full IP address or user agent is stored."
 msgstr ""
 
 #: admin/pages/server.php:520
-msgid "Last 7 days"
+msgid "Today"
 msgstr ""
 
 #: admin/pages/server.php:521
-msgid "Last 30 days"
+msgid "Last 7 days"
 msgstr ""
 
 #: admin/pages/server.php:522
+msgid "Last 30 days"
+msgstr ""
+
+#: admin/pages/server.php:523
 msgid "All days"
 msgstr ""
 
-#: admin/pages/server.php:535
+#: admin/pages/server.php:536
 #: admin/tables/class-insightweb-server-table.php:70
 msgid "Crawler requests"
 msgstr ""
 
-#: admin/pages/server.php:536
+#: admin/pages/server.php:537
 msgid "Crawler"
 msgstr ""
 
 #. translators: 1: crawler, 2: share of the busiest crawler in percent.
-#: admin/pages/server.php:565
+#: admin/pages/server.php:566
 #, php-format
 msgid "%1$s: %2$d%% of the busiest crawler"
 msgstr ""
 
-#: admin/pages/server.php:568
+#: admin/pages/server.php:569
 msgid "robots.txt name only, never visits"
 msgstr ""
 
-#: admin/pages/server.php:579
+#: admin/pages/server.php:580
 msgid "These are lower bounds. Most crawler hits are answered from a stored copy by a page cache or CDN in front of WordPress; those requests never reach PHP, so they are not counted here. Your host's own traffic report shows the full figure."
 msgstr ""
 
-#: admin/pages/server.php:586
+#: admin/pages/server.php:587
 msgid "Per day"
 msgstr ""
 
-#: admin/pages/server.php:590
+#: admin/pages/server.php:591
 msgid "Search days"
 msgstr ""
 
