@@ -29,7 +29,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return int
  */
 function insightweb_si_kr_div_half_up( int $num, int $den ): int {
-	return intdiv( 2 * $num + $den, 2 * $den );
+	// Quotient and remainder, with no product of the inputs: 2 * num + den would overflow a 64-bit integer for a large num (a TypeError
+	// in intdiv). The remainder rounds up at exactly half: r >= den - r is the same test as 2 * r >= den, without the doubling.
+	$q = intdiv( $num, $den );
+	$r = $num - $q * $den;
+	return $q + ( $r >= $den - $r ? 1 : 0 );
 }
 
 /**
@@ -40,7 +44,9 @@ function insightweb_si_kr_div_half_up( int $num, int $den ): int {
  * @return int
  */
 function insightweb_si_kr_scaled( float $v, int $scale = 1000000 ): int {
-	return (int) floor( $v * $scale + 0.5 );
+	$x = $v * $scale + 0.5;
+	// Bounded so the cast never leaves the integer range (a float past it is not representable): 4e18 is far above any real figure.
+	return $x >= 4.0e18 ? 4000000000000000000 : (int) floor( $x );
 }
 
 /**
@@ -51,6 +57,9 @@ function insightweb_si_kr_scaled( float $v, int $scale = 1000000 ): int {
  * @return int
  */
 function insightweb_si_kr_ratio_sub( float $value, float $cap ): int {
+	if ( $value >= $cap ) {
+		return 100; // at or over the cap: a full score, whatever the size (also keeps 100 * scaled value inside the integer range)
+	}
 	$den = max( 1, insightweb_si_kr_scaled( $cap ) );
 	return (int) min( 100, insightweb_si_kr_div_half_up( 100 * max( 0, insightweb_si_kr_scaled( $value ) ), $den ) );
 }
@@ -71,6 +80,9 @@ function insightweb_si_kr_opportunity_sub( float $pos ): int {
 	}
 	if ( $pos <= 20 ) {
 		return 100;
+	}
+	if ( $pos >= 100 ) {
+		return 0; // 30 - (pos - 50) / 50 x 30 reaches 0 at position 100 and stays there
 	}
 	$p = insightweb_si_kr_scaled( $pos ); // millionths of a position
 	if ( $pos <= 50 ) {
@@ -241,7 +253,7 @@ function insightweb_si_kr_signals( array $in ): array {
 
 	// Engagement: the click rate against the site's own curve at round(position). F11: a zero or absent curve value is Missing.
 	$curve    = (array) ( $in['curve'] ?? array() );
-	$expected = null !== $pos && isset( $curve[ (int) round( $pos ) ] ) ? (float) $curve[ (int) round( $pos ) ] : null;
+	$expected = null !== $pos && $pos < 1.0e6 && isset( $curve[ (int) round( $pos ) ] ) ? (float) $curve[ (int) round( $pos ) ] : null;
 	if ( 'KR-C5' === $cohort ) {
 		$e = insightweb_si_kr_na();
 		$why['E'] = 'not ranking';

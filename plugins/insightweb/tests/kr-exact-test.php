@@ -6,7 +6,9 @@
  *  - the old flat score functions are byte-identical (a golden table taken before the change);
  *  - an undated volume is excluded AND leaves the reason volume_undated with its source (the helper returns it, the store records it);
  *  - negative impressions and negative volume are rejected with a reason, never clamped;
- *  - Search Console failed and no position: Opportunity is Missing, not Not applicable.
+ *  - Search Console failed and no position (live check ok): Opportunity is Not applicable (the oracle's gsc-failed-c5-trends); live check failed and no position: Missing;
+ *  - the owner's rule (18 Dec 2026, Search Console Help 7042828): a Search Console position counts over a failed live check (O scored); no Search Console position and a failed live check: O Missing;
+ *  - no sub-score can overflow or throw, whatever the size of the input (5 million, 50 million, PHP_INT_MAX).
  *
  * Usage: php plugins/insightweb/tests/kr-exact-test.php
  *
@@ -109,6 +111,55 @@ ex( 'na' === $a['signals']['O']['state'] && 'na' === insightweb_si_kr_store_colu
 $m1 = insightweb_si_kr_model( null, $s2['signals'], 55 );
 $m2 = insightweb_si_kr_model( null, $a['signals'], 55 );
 ex( $m1['score'] === $m2['score'] && $m1['coverage'] === $m2['coverage'], 'in KR-C5 a Missing O changes neither the score nor the coverage' );
+
+// The owner's rule for the position source (18 Dec 2026): Search Console's own position is the stronger reading, so a failed live check
+// cannot void it. Named test: test_search_console_position_counts_over_a_failed_live_check.
+$lf = array( 'gsc' => 'connected', 'live' => 'failed', 'trends' => 'ok', 'volume' => true );
+$r  = insightweb_si_kr_signals( array( 'pos' => 7.4, 'pos_from' => 'search_console', 'impr' => 100, 'clicks' => 4, 'volume' => null, 'curve' => $curve, 'avail' => $lf ) );
+ex( 'scored' === $r['signals']['O']['state'] && 100 === $r['signals']['O']['value'], 'Search Console position present, live check failed: Opportunity is scored from the Search Console position' );
+$r = insightweb_si_kr_signals( array( 'pos' => null, 'pos_from' => null, 'impr' => 100, 'clicks' => 4, 'volume' => null, 'curve' => $curve, 'avail' => $lf ) );
+ex( 'missing' === $r['signals']['O']['state'], 'no Search Console position and the live check failed: Opportunity is Missing' );
+$r = insightweb_si_kr_signals( array( 'pos' => 7.4, 'pos_from' => 'live', 'impr' => 100, 'clicks' => 4, 'volume' => null, 'curve' => $curve, 'avail' => $lf ) );
+ex( 'missing' === $r['signals']['O']['state'], 'a position that came from the live check, with the live check failed: Opportunity is Missing' );
+
+// 4b. No sub-score overflows or throws, at any size. Engagement crashed (TypeError) for about 46-92 million clicks before this guard.
+$big = function ( int $clicks, int $impr, float $pos = 7.0 ) use ( $sig ) {
+	return $sig( array( 'pos' => $pos, 'impr' => $impr, 'clicks' => $clicks ) );
+};
+foreach ( array( array( 5000000, 20000000, 50 ), array( 46000000, 184000000, 50 ), array( 50000000, 200000000, 50 ), array( 90000000, 360000000, 50 ), array( 92000000, 92000000, 100 ), array( PHP_INT_MAX, PHP_INT_MAX, 100 ), array( PHP_INT_MAX >> 1, PHP_INT_MAX, 100 ), array( 1, PHP_INT_MAX, 0 ) ) as $t ) {
+	try {
+		$g = $big( $t[0], $t[1] );
+		ex( 'scored' === $g['signals']['E']['state'] && $t[2] === $g['signals']['E']['value'], "engagement at {$t[0]} clicks of {$t[1]} impressions (expected 0.5, so {$t[2]}): " . var_export( $g['signals']['E'], true ) );
+	} catch ( Throwable $x ) {
+		ex( false, "engagement at {$t[0]} clicks of {$t[1]} impressions threw " . get_class( $x ) . ': ' . $x->getMessage() );
+	}
+}
+foreach ( array( 'growth' => array( 1.0e300, PHP_INT_MAX, 1.0e19, 4.0e9 ), 'trends' => array( 1.0e300, PHP_INT_MAX, 1.0e19, 4.0e9 ) ) as $k => $vals ) {
+	foreach ( $vals as $v ) {
+		try {
+			$g = $sig( array( $k => $v ) );
+			ex( 100 === $g['signals']['M']['value'], "{$k} at " . var_export( $v, true ) . ' is capped at 100' );
+		} catch ( Throwable $x ) {
+			ex( false, "{$k} at " . var_export( $v, true ) . ' threw ' . get_class( $x ) );
+		}
+	}
+}
+foreach ( array( 1.0e18, 1.0e300, 9.0e15, 5.0e9 ) as $v ) {
+	try {
+		$g = $sig( array( 'pos' => $v, 'impr' => 400, 'clicks' => 0 ) );
+		ex( 0 === $g['signals']['O']['value'], 'opportunity at position ' . var_export( $v, true ) . ' is 0' );
+	} catch ( Throwable $x ) {
+		ex( false, 'opportunity at position ' . var_export( $v, true ) . ' threw ' . get_class( $x ) );
+	}
+}
+foreach ( array( PHP_INT_MAX, 1.0e300 ) as $v ) {
+	try {
+		$g = $sig( array( 'impr' => PHP_INT_MAX, 'clicks' => 0, 'volume' => (float) $v ) );
+		ex( 100 === $g['signals']['D']['value'], 'demand at ' . var_export( $v, true ) . ' is 100' );
+	} catch ( Throwable $x ) {
+		ex( false, 'demand at ' . var_export( $v, true ) . ' threw ' . get_class( $x ) );
+	}
+}
 
 // 5. Undated volume: excluded, with its reason and source.
 $obs = array( array( 'src' => 'kp', 'd' => '', 'value' => 900.0 ), array( 'src' => 'glimpse', 'd' => '2026-11-01', 'value' => 300.0 ), array( 'src' => 'glimpse', 'd' => 'not a date', 'value' => 50.0 ), array( 'src' => 'bing', 'd' => '', 'value' => 70.0 ) );

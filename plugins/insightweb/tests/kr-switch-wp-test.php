@@ -59,7 +59,7 @@ $file  = __DIR__ . '/fixtures/kr-oracle-hand-cells.json';
 $cells = is_file( $file ) ? ( json_decode( (string) file_get_contents( $file ), true )['cells'] ?? array() ) : array();
 $ok( count( $cells ) >= 50, 'the oracle fixture holds its cells (' . count( $cells ) . ')' );
 $skipped = array();
-$not_seedable = array();
+$differs = array();
 foreach ( $cells as $c ) {
 	$wipe();
 	$kw   = $c['kw'];
@@ -96,30 +96,15 @@ foreach ( $cells as $c ) {
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE kw_id = %d', $S, $id ), ARRAY_A );
 	$e   = $c['expected'];
 	$bad = array();
-	// The oracle's "position source failed" cells carry a Search Console position (pos28) with the live check failed, live_pos null and
-	// Search Console connected. A keyword's position in the real path is either Search Console's (source: connected) or the live
-	// check's (no Search Console row); no honest seed gives it a Search Console position AND a failed position source. They are
-	// listed as not seedable and are never counted as ok; the input-states test (pos_from 'live') proves the model gives the oracle's
-	// answer when the caller names that source.
+	// DIFFERS: owner decision, 18 Dec 2026. These five oracle cells carry a Search Console position (pos28) and a failed LIVE check
+	// (live_pos null, Search Console connected, impressions and clicks readable), and expect Opportunity Missing. The decided rule: the
+	// Search Console position counts, so Opportunity is scored from it and a failed live check cannot void it. Source: Search Console Help,
+	// "What are impressions, position, and clicks?" (support.google.com/webmasters/answer/7042828): the position is Google's own average
+	// over every real impression in the period; one live check can differ with location and history, so it is the weaker reading.
+	// The oracle file is not edited; the cell and the pipeline differ, and the difference is printed and counted (exactly five).
 	if ( 'failed' === ( $kw['position_source'] ?? 'ok' ) && null !== $p28 && 'missing' === $e['states']['O'] ) {
-		$not_seedable[] = $c['id'];
-		// The real path, as the review asked: Search Console rows from earlier days (seeded above), an earlier good Search Console run, and
-		// THIS run's sync recorded as failed in the run log. Read through the real compute. Opportunity is then Missing, as the cell says;
-		// but F10 makes impressions and clicks unreadable on the same failed run, so Demand and Engagement go Missing too, which the
-		// cell (site_gsc connected, D and E pass) does not say. The cell's own inputs contradict each other under any real seeding.
-		$GLOBALS['kr_t_avail'] = null;
-		defined( 'GOOGLESITEKIT_PLUGIN_MAIN_FILE' ) || define( 'GOOGLESITEKIT_PLUGIN_MAIN_FILE', __FILE__ );
-		insightweb_si_run_start( 'gsc' );
-		insightweb_si_run_ok( 'gsc', array() );
-		insightweb_si_run_start( 'gsc' );
-		insightweb_si_run_fail( 'gsc', 'test: the Search Console sync failed this run' );
-		$real_avail = insightweb_si_kr_availability_now();
-		insightweb_si_compute();
-		$real = $wpdb->get_row( $wpdb->prepare( 'SELECT kr_state_d, kr_state_o, kr_state_e, kr_status FROM %i WHERE kw_id = %d', $S, $id ), ARRAY_A );
-		insightweb_si_runs_update( function ( array $r ): array { unset( $r['gsc'] ); return $r; } );
-		$ok( 'failed' === $real_avail['gsc'] && 'missing' === $real['kr_state_o'], 'oracle cell ' . $c['id'] . ' with a real failed Search Console run: Opportunity is Missing, as the cell says' );
-		$ok( 'missing' === $real['kr_state_d'] && 'missing' === $real['kr_state_e'], 'oracle cell ' . $c['id'] . ' with a real failed Search Console run: Demand and Engagement are Missing too (F10); the cell says D ' . $e['states']['D'] . ', E ' . $e['states']['E'] . ': the cell contradicts itself' );
-		echo 'NOT SEEDABLE ' . $c['file'] . ' ' . $c['id'] . ': pos28 ' . $p28 . ' from Search Console (connected), live check failed, live_pos null; the stored row would score O from the Search Console position (' . ( $row['kr_state_o'] ?? 'no row' ) . ")\n";
+		$differs[] = $c['id'];
+		$ok( $row && 'scored' === $row['kr_state_o'] && 'KR-' . $e['cohort'] === $row['kr_cohort'], 'oracle cell ' . $c['file'] . ' ' . $c['id'] . ' DIFFERS (owner decision 18 Dec 2026: the Search Console position counts over a failed live check): Opportunity is scored from the Search Console position; oracle expected ' . ( 'scored' === $e['status'] ? 'score ' . $e['score'] : 'not enough data' ) . ' at coverage ' . $e['coverage'] . ', pipeline gives ' . ( $row ? ( 'scored' === $row['kr_status'] ? 'score ' . $row['score'] : 'not enough data' ) . ' at coverage ' . $row['kr_coverage'] : 'no row' ) );
 		continue;
 	}
 	if ( ! $row ) {
@@ -142,7 +127,7 @@ foreach ( $cells as $c ) {
 	abs( (float) $row['kr_coverage'] - round( (float) $e['coverage'], 2 ) ) < 0.011 || $bad[] = 'coverage ' . $row['kr_coverage'] . ' vs ' . $e['coverage'];
 	$ok( ! $bad, 'oracle cell ' . $c['file'] . ' ' . $c['id'] . ( $bad ? ': ' . implode( '; ', $bad ) : '' ) );
 }
-$ok( 5 === count( $not_seedable ), 'oracle cells listed NOT SEEDABLE (not counted as ok): ' . implode( ', ', $not_seedable ) );
+$ok( 5 === count( $differs ) && ( function () use ( $differs ) { sort( $differs ); return array( 'cov-c1-40', 'cov-c2-50-DM', 'cov-c3-45', 'cov-c4-50-DE', 'o-pos-failed' ) === $differs; } )(), 'exactly five oracle cells differ from the pipeline by the owner decision (Search Console position counts over a failed live check): ' . implode( ', ', $differs ) );
 $ok( array() === array_diff( $skipped, array( 'e-na' ) ), 'cells that cannot be seeded through the stored path: ' . ( $skipped ? implode( ', ', $skipped ) : 'none' ) . ' (a position with 0 impressions)' );
 $GLOBALS['kr_t_avail'] = null;
 
@@ -223,6 +208,18 @@ $rnp = $stored_row( $id_np );
 $ok( 'KR-C5' === $rnp['kr_cohort'] && 'na' === $rnp['kr_state_o'], 'finding 5: no position, Search Console failed but the live check worked: Opportunity Not applicable, as the oracle cell gsc-failed-c5-trends says (' . $rnp['kr_state_o'] . ')' );
 $GLOBALS['kr_t_avail'] = null;
 
+// test_search_console_position_counts_over_a_failed_live_check (owner decision 18 Dec 2026), through the real compute path
+$wipe();
+set_transient( 'insightweb_si_ctr_curve', array( 7 => 0.04 ), DAY_IN_SECONDS );
+$id_sp = $put_kw( 'rule search console position' );
+$id_np2 = $put_kw( 'rule no position' );
+$put_gsc( $id_sp, 100, 4, 7.4 );
+$GLOBALS['kr_t_avail'] = array( 'gsc' => 'connected', 'live' => 'failed', 'trends' => 'ok', 'volume' => true );
+insightweb_si_compute();
+$rsp = $stored_row( $id_sp );
+$rnp2 = $stored_row( $id_np2 );
+$ok( 'scored' === $rsp['kr_state_o'] && 'KR-C2' === $rsp['kr_cohort'], 'rule: a Search Console position with the live check failed: Opportunity is scored from it (' . $rsp['kr_state_o'] . ', ' . $rsp['kr_cohort'] . ')' );
+$ok( 'missing' === $rnp2['kr_state_o'], 'rule: no Search Console position and the live check failed: Opportunity is Missing (' . $rnp2['kr_state_o'] . ')' );
 // Rising: a growth of 0 or less is stored for the score, and both displays still show the dash.
 $wipe();
 foreach ( array( 'rise zero' => 0.0, 'rise negative' => -0.4, 'rise up' => 2.6 ) as $term => $g ) {
