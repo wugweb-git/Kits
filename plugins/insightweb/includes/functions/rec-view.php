@@ -89,7 +89,7 @@ function insightweb_rec_view_confidence( $confidence ): string {
  * (Keyword Rank F11): it is a benchmark, not this site's data.
  */
 function insightweb_rec_view_gap_estimate(): string {
-	return __( 'Fallback estimate from a benchmark, not this site\'s data', 'insightweb' );
+	return __( 'Fallback estimate (benchmark, not this site\'s data)', 'insightweb' );
 }
 
 /**

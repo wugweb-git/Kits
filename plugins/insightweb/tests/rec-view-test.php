@@ -413,10 +413,10 @@ $gfb = insightweb_rec_view_item( rv_row( 'c30000000001', 'gap', 'seed topic', 'r
 $gsc = insightweb_rec_view_item( rv_row( 'c30000000002', 'gap', 'seed topic', 'ranked', array( 'impact' => 1200.0, 'impact_kind' => 'clicks', 'confidence' => 1.0, 'baseline' => 'site_curve', 'state' => 'open' ) ) );
 $gst = insightweb_rec_view_item( rv_row( 'c30000000003', 'striking', 'seed term', 'ranked', array( 'impact' => 1200.0, 'impact_kind' => 'clicks', 'confidence' => 0.7, 'baseline' => 'fallback', 'state' => 'open' ) ) );
 $num = insightweb_rec_view_impact( 1200.0 );
-rv_chk( 0 === strpos( $gfb['impact_text'], $num ) && false !== strpos( $gfb['impact_text'], 'Fallback estimate from a benchmark, not this site\'s data' ), 'F33: a gap figure from the fallback table carries the estimate label after the same figure' );
+rv_chk( 0 === strpos( $gfb['impact_text'], $num ) && false !== strpos( $gfb['impact_text'], 'Fallback estimate (benchmark, not this site\'s data)' ), 'F33: a gap figure from the fallback table carries the estimate label after the same figure' );
 rv_chk( $num === $gsc['impact_text'] && false === strpos( $gsc['impact_text'], 'benchmark' ), 'F33: a gap figure from this site\'s own curve carries no estimate label' );
 rv_chk( $num === $gst['impact_text'], 'F33: a striking figure from the fallback table is not changed (only content gaps are labelled)' );
-rv_chk( false !== strpos( $gfb['baseline_text'], 'Fallback estimate from a benchmark' ) && false === strpos( $gsc['baseline_text'], 'benchmark' ), 'F33: the evidence line for a gap says it is a benchmark estimate; a site-curve gap does not' );
+rv_chk( false !== strpos( $gfb['baseline_text'], 'Fallback estimate (benchmark' ) && false === strpos( $gsc['baseline_text'], 'benchmark' ), 'F33: the evidence line for a gap says it is a benchmark estimate; a site-curve gap does not' );
 rv_chk( 1200.0 === $gfb['impact'] && 1200.0 === $gsc['impact'] && 1200.0 === $gst['impact'], 'F33: the stored impact number is unchanged' );
 
 if ( isset( $GLOBALS['iw_fail'] ) ) {
