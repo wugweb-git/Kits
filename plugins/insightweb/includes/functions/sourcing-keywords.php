@@ -148,63 +148,58 @@ function insightweb_si_sk_has_records( array $state ): bool {
 }
 
 /**
- * The rows: InsightWeb's Sourcing keywords, joined to SourceWeb's records on InsightWeb's normal form, then SourceWeb-only records.
+ * The rows: the keywords SourceWeb's report returns that carry a sourcing role, one row per keyword (InsightWeb's normal form), each joined
+ * to InsightWeb's own record of the same keyword for the 28-day keyword impressions. An InsightWeb keyword that SourceWeb has no record
+ * for is never listed, whatever its role bits; with SourceWeb absent, or its report invalid, there are no rows.
  *
- * @param array      $own   InsightWeb's rows: label, roles, impr28 (28-day keyword impressions or null).
+ * @param array      $own   InsightWeb's records to join to: label, impr28 (28-day keyword impressions or null). Never rows of their own.
  * @param array      $state insightweb_si_sk_report().
  * @param array|null $pages Post id => {impr, clicks} for the chosen window, or null when Search Console has no fresh data.
  * @return array[]
  */
 function insightweb_si_sk_rows( array $own, array $state, ?array $pages ): array {
-	$sw = array();
-	if ( 'ok' === ( $state['state'] ?? '' ) ) {
-		foreach ( (array) $state['rows'] as $r ) {
-			$sw[ insightweb_si_norm( (string) $r['label'] ) ] = $r;
-		}
+	if ( 'ok' !== ( $state['state'] ?? '' ) ) {
+		return array();
+	}
+	$mine = array();
+	foreach ( $own as $k ) {
+		$mine[ insightweb_si_norm( (string) $k['label'] ) ] = array(
+			'label' => (string) $k['label'],
+			'impr'  => isset( $k['impr28'] ) && null !== $k['impr28'] ? (int) $k['impr28'] : null,
+		);
 	}
 	$rows = array();
 	$seen = array();
-	$make = function ( string $label, int $roles, ?int $kw_impr, ?array $r ) use ( $state, $pages ): array {
-		$ids = $r ? array_values( array_unique( array_map( 'intval', (array) $r['pub_ids'] ) ) ) : array();
-		$i   = 0;
-		$c   = 0;
+	foreach ( (array) $state['rows'] as $r ) {
+		$norm = insightweb_si_norm( (string) $r['label'] );
+		// SourceWeb's report also holds worker records that are not sourcing (a Press-only keyword): this view lists sourcing roles only.
+		if ( isset( $seen[ $norm ] ) || ! ( (int) $r['roles'] & INSIGHTWEB_KW_SOURCING_ROLES ) ) {
+			continue;
+		}
+		$seen[ $norm ] = true;
+		$ids           = array_values( array_unique( array_map( 'intval', (array) $r['pub_ids'] ) ) );
+		$i             = 0;
+		$c             = 0;
 		foreach ( $ids as $id ) {
 			$i += (int) ( $pages[ $id ]['impr'] ?? 0 );
 			$c += (int) ( $pages[ $id ]['clicks'] ?? 0 );
 		}
-		$page_ok = null !== $pages;
-		return array(
-			'term'          => $label,
-			'roles'         => $roles,
-			'is_search'     => $r ? (bool) $r['is_search'] : false,
-			'search_on'     => $r ? (bool) $r['search_on'] : false,
-			'dismissed'     => $r ? (bool) $r['dismissed'] : false,
-			'estimated'     => $r ? (bool) $r['estimated'] : false,
-			'fetched'       => $r ? (int) $r['news_f'] + (int) $r['legal_f'] : null,
-			'published'     => $r ? (int) $r['news_p'] + (int) $r['legal_p'] : null,
-			'fetched_split' => $r ? array( 'news' => (int) $r['news_f'], 'library' => (int) $r['legal_f'] ) : null,
-			'published_split' => $r ? array( 'news' => (int) $r['news_p'], 'library' => (int) $r['legal_p'] ) : null,
-			'kw_impr'       => $kw_impr,
-			'impr'          => $page_ok && $r ? $i : null,
-			'clicks'        => $page_ok && $r ? $c : null,
-			'state'         => (string) ( $state['state'] ?? 'absent' ),
+		$rows[] = array(
+			'term'            => isset( $mine[ $norm ] ) ? $mine[ $norm ]['label'] : (string) $r['label'], // InsightWeb's spelling when it has the keyword.
+			'roles'           => (int) $r['roles'],
+			'is_search'       => (bool) $r['is_search'],
+			'search_on'       => (bool) $r['search_on'],
+			'dismissed'       => (bool) $r['dismissed'],
+			'estimated'       => (bool) $r['estimated'],
+			'fetched'         => (int) $r['news_f'] + (int) $r['legal_f'],
+			'published'       => (int) $r['news_p'] + (int) $r['legal_p'],
+			'fetched_split'   => array( 'news' => (int) $r['news_f'], 'library' => (int) $r['legal_f'] ),
+			'published_split' => array( 'news' => (int) $r['news_p'], 'library' => (int) $r['legal_p'] ),
+			'kw_impr'         => $mine[ $norm ]['impr'] ?? null,
+			'impr'            => null !== $pages ? $i : null,
+			'clicks'          => null !== $pages ? $c : null,
+			'state'           => 'ok',
 		);
-	};
-	foreach ( $own as $k ) {
-		$label = (string) $k['label'];
-		$norm  = insightweb_si_norm( $label );
-		if ( isset( $seen[ $norm ] ) ) {
-			continue;
-		}
-		$seen[ $norm ] = true;
-		$rows[]        = $make( $label, (int) $k['roles'], isset( $k['impr28'] ) && null !== $k['impr28'] ? (int) $k['impr28'] : null, $sw[ $norm ] ?? null );
-	}
-	foreach ( $sw as $norm => $r ) {
-		// SourceWeb's report also holds worker records that are not sourcing (a Press-only keyword): this view lists sourcing roles only.
-		if ( ! isset( $seen[ $norm ] ) && ( (int) $r['roles'] & INSIGHTWEB_KW_SOURCING_ROLES ) ) {
-			$seen[ $norm ] = true;
-			$rows[]        = $make( (string) $r['label'], (int) $r['roles'], null, $r );
-		}
 	}
 	return $rows;
 }

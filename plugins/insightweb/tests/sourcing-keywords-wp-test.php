@@ -1,7 +1,7 @@
 <?php
 /**
- * Keywords → Sourcing keywords on a throwaway WordPress with InsightWeb active: the sub-tab renders with SourceWeb absent (Fetched and
- * Published say what is missing, the Search Console figures are InsightWeb's) and with SourceWeb's function present (counts, Search
+ * Keywords → Sourcing keywords on a throwaway WordPress with InsightWeb active: the sub-tab renders with SourceWeb absent (no rows: one plain
+ * empty state, no table, no bulk bar) and with SourceWeb's function present (its report's sourcing-role keywords, never InsightWeb's own role bits) (counts, Search
  * column, the News/Library split as a tooltip); the old address tab=sourcing lands on the sub-tab; the bar still holds ten items and no
  * top-level sourcing item; the page prints no PHP notice. Made-up data only.
  *
@@ -37,6 +37,7 @@ foreach ( array( 'Topic Word' => 40, 'Quiet Word' => 0, 'Book' => 7 ) as $label 
 	$wpdb->insert( $K, array( 'norm' => insightweb_si_norm( $label ), 'label' => $label, 'roles' => 1, 'impr28' => $impr, 'created' => $now, 'updated' => $now ) );
 }
 $wpdb->insert( $K, array( 'norm' => 'not sourcing', 'label' => 'Not Sourcing', 'roles' => 4, 'impr28' => 99, 'created' => $now, 'updated' => $now ) );
+$wpdb->insert( $K, array( 'norm' => 'canned word', 'label' => 'Canned Word', 'roles' => 16, 'impr28' => 900, 'created' => $now, 'updated' => $now ) ); // role bits, no SourceWeb record
 require_once ABSPATH . 'wp-admin/includes/template.php';
 require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 require_once ABSPATH . 'wp-admin/includes/screen.php';
@@ -57,12 +58,32 @@ $render = function ( array $get ) {
 $ok( ! function_exists( 'sourceweb_sourcing_kw_report' ), 'precondition: SourceWeb is not loaded in this run' );
 $html = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing' ) );
 $ok( false !== strpos( $html, 'insightweb-subtabs' ) && false !== strpos( $html, 'Sourcing keywords' ), 'the sub-tab strip shows' );
-$ok( 3 === preg_match_all( '/<strong>(Topic Word|Quiet Word|Book)<\/strong>/', $html ), 'the three Sourcing keywords are rows; a keyword without a sourcing role is not' );
-$ok( false === strpos( $html, 'Not Sourcing' ), 'a tracked-only keyword is not listed' );
-$ok( substr_count( $html, 'Not available: needs SourceWeb' ) >= 6, 'Fetched and Published read "Not available: needs SourceWeb" on every row' );
+$ok( false !== strpos( $html, 'It needs SourceWeb active here.' ), 'SourceWeb absent: one plain empty state says what the tab is for and that it needs SourceWeb' );
+$ok( false === strpos( $html, 'Topic Word' ) && false === strpos( $html, 'Quiet Word' ) && false === strpos( $html, 'Not Sourcing' ) && false === strpos( $html, 'Canned Word' ), 'SourceWeb absent: none of InsightWeb\'s keywords is listed, whatever role bits they carry' );
+$ok( false === strpos( $html, 'wp-list-table' ) && false === strpos( $html, 'name="sk[]"' ) && false === strpos( $html, 'value="export_csv"' ) && false === strpos( $html, 'name="s"' ), 'SourceWeb absent: no table, no checkboxes, no bulk bar, no search box' );
+$ok( false === strpos( $html, 'Not available' ), 'SourceWeb absent: no "Not available" cell' );
+$ok( ! preg_match( '/(Notice|Warning|Deprecated|Fatal error)[^<]{0,40}:/', $html ), 'no PHP notice in the empty state' );
+
+// SourceWeb present: its function answers in the documented shape. The rows are its report's sourcing-role keywords, joined to
+// InsightWeb's row of the same keyword; "Canned Word" and "Not Sourcing" have role bits on InsightWeb's row but no SourceWeb record.
+if ( ! function_exists( 'sourceweb_sourcing_kw_report' ) ) {
+	function sourceweb_sourcing_kw_report( $days = 30 ) {
+		return array(
+			'records' => true,
+			'rows'    => array(
+				array( 'label' => 'TOPIC WORD', 'roles' => 1, 'is_search' => true, 'search_on' => true, 'dismissed' => false, 'estimated' => true, 'news_f' => 3, 'legal_f' => 2, 'news_p' => 1, 'legal_p' => 1, 'pub_ids' => array() ),
+				array( 'label' => 'Quiet Word', 'roles' => 1, 'is_search' => false, 'search_on' => true, 'dismissed' => false, 'estimated' => false, 'news_f' => 0, 'legal_f' => 0, 'news_p' => 0, 'legal_p' => 0, 'pub_ids' => array() ),
+				array( 'label' => 'Books', 'roles' => 1, 'is_search' => true, 'search_on' => false, 'dismissed' => true, 'estimated' => false, 'news_f' => 0, 'legal_f' => 4, 'news_p' => 0, 'legal_p' => 0, 'pub_ids' => array() ),
+				array( 'label' => 'Press Only Word', 'roles' => INSIGHTWEB_KW_ROLE_PRESS, 'is_search' => false, 'search_on' => true, 'dismissed' => false, 'estimated' => false, 'news_f' => 1, 'legal_f' => 0, 'news_p' => 0, 'legal_p' => 0, 'pub_ids' => array() ),
+			),
+		);
+	}
+}
+$html = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing' ) );
+$ok( 3 === preg_match_all( '/<strong>(Topic Word|Quiet Word|Book)<\/strong>/', $html ), 'with SourceWeb: the three sourcing-role keywords of its report are the rows' );
+$ok( false === strpos( $html, 'Not Sourcing' ) && false === strpos( $html, 'Canned Word' ) && false === strpos( $html, 'Press Only Word' ), 'an InsightWeb keyword SourceWeb has no record for is not listed; a Press-only record is not a sourcing keyword' );
 $ok( false !== strpos( $html, '>40<' ) && false !== strpos( $html, '>0<' ), 'the keyword impressions are InsightWeb\'s own: 40 and a measured 0' );
 $ok( false !== strpos( $html, 'Pages' ) && false !== strpos( $html, 'colgroup' ), 'two-level head: Keyword and Pages' );
-$ok( false === strpos( $html, 'Search</a>' ) && false === strpos( $html, '>Search<' ), 'no Search column without real SourceWeb records' );
 $ok( ! preg_match( '/(Notice|Warning|Deprecated|Fatal error)[^<]{0,40}:/', $html ), 'no PHP notice in the page' );
 $ok( false !== strpos( $html, 'period=3m' ) && false !== strpos( $html, 'aria-current="true"' ), 'the 28 days / 3 months switch is links with the choice in the address' );
 $h3 = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing', 'period' => '3m' ) );
@@ -71,9 +92,9 @@ $ok( preg_match( '#<a class="insightweb-pill insightweb-pill--choice is-on"[^>]*
 // The old address lands on the sub-tab; the plain Keywords address does not.
 $old = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'sourcing' ) );
 $_GET['tab'] = 'sourcing';
-$ok( 'keywords' === insightweb_si_tab() && false !== strpos( $old, 'Topic Word' ) && false !== strpos( $old, 'Not available: needs SourceWeb' ), 'tab=sourcing: the address resolves to Keywords and shows the sourcing list' );
+$ok( 'keywords' === insightweb_si_tab() && false !== strpos( $old, 'Topic Word' ) , 'tab=sourcing: the address resolves to Keywords and shows the sourcing list' );
 $plain = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords' ) );
-$ok( false === strpos( $plain, 'Not available: needs SourceWeb' ), 'the plain Keywords address is the keyword list, not the sourcing one' );
+$ok( false === strpos( $plain, 'Sourcing keywords</h' ) && false === strpos( $plain, 'name="sk[]"' ), 'the plain Keywords address is the keyword list, not the sourcing one' );
 
 // The bar: still ten items, no top-level sourcing item.
 $tree = insightweb_si_nav_tree( insightweb_si_tab_all() );
@@ -191,18 +212,7 @@ $ok( substr_count( $html, '<span>Impressions</span>' ) >= 2 && false === strpos(
 $_GET     = array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords' );
 $_REQUEST = $_GET;
 
-// SourceWeb present: its function answers in the documented shape.
-if ( ! function_exists( 'sourceweb_sourcing_kw_report' ) ) {
-	function sourceweb_sourcing_kw_report( $days = 30 ) {
-		return array(
-		'records' => true,
-		'rows'    => array(
-			array( 'label' => 'TOPIC WORD', 'roles' => 1, 'is_search' => true, 'search_on' => true, 'dismissed' => false, 'estimated' => true, 'news_f' => 3, 'legal_f' => 2, 'news_p' => 1, 'legal_p' => 1, 'pub_ids' => array() ),
-			array( 'label' => 'Books', 'roles' => 1, 'is_search' => true, 'search_on' => false, 'dismissed' => true, 'estimated' => false, 'news_f' => 0, 'legal_f' => 4, 'news_p' => 0, 'legal_p' => 0, 'pub_ids' => array() ),
-		),
-	);
-	}
-}
+// SourceWeb present (the stub is defined above): the counts, the Search column, the notes.
 $html = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing' ) );
 $ok( 3 === preg_match_all( '/<strong>(Topic Word|Quiet Word|Book)<\/strong>/', $html ), 'with SourceWeb: still three rows (TOPIC WORD and Books join on the normal form)' );
 $ok( false !== strpos( $html, 'title="News 3, Library 2">5<' ), 'Topic Word: fetched 5 with News 3 and Library 2 as the tooltip' );

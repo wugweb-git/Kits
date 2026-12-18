@@ -19,6 +19,8 @@ $state = array( 'state' => 'ok', 'records' => true, 'rows' => $report['rows'] );
 $own   = array(
 	array( 'label' => 'Topic Word', 'roles' => 1, 'impr28' => 40 ),
 	array( 'label' => 'Books', 'roles' => 1, 'impr28' => 7 ),
+	array( 'label' => 'Canned Word', 'roles' => 16, 'impr28' => 900 ), // Role bits on InsightWeb's row, SourceWeb has no record: never listed.
+	array( 'label' => 'Another Canned', 'roles' => 2, 'impr28' => 0 ),
 );
 $pages = array( 11 => array( 'impr' => 100, 'clicks' => 4 ), 12 => array( 'impr' => 50, 'clicks' => 1 ) );
 $rows  = insightweb_si_sk_rows( $own, $state, $pages );
@@ -26,14 +28,15 @@ $by    = array();
 foreach ( $rows as $r ) {
 	$by[ $r['term'] ] = $r;
 }
-sk_ok( 3 === count( $rows ), 'three keywords: two joined, one only in SourceWeb: ' . implode( ' | ', array_keys( $by ) ) );
+sk_ok( 3 === count( $rows ), 'exactly the three keywords of the report: two joined, one only in SourceWeb: ' . implode( ' | ', array_keys( $by ) ) );
 sk_ok( isset( $by['Topic Word'] ) && 5 === $by['Topic Word']['fetched'] && 2 === $by['Topic Word']['published'], 'TOPIC WORD joins Topic Word; fetched 3+2, published 1+1' );
 sk_ok( 3 === $by['Topic Word']['fetched_split']['news'] && 2 === $by['Topic Word']['fetched_split']['library'], 'the News and Library counts are kept in the split' );
 sk_ok( 40 === $by['Topic Word']['kw_impr'] && 150 === $by['Topic Word']['impr'] && 5 === $by['Topic Word']['clicks'], 'keyword impressions from InsightWeb; page figures summed over the published items' );
 sk_ok( isset( $by['Books'] ) && 1 === $by['Books']['fetched'] && 7 === $by['Books']['kw_impr'], 'Book joins Books by the normal form' );
 sk_ok( 0 === $by['Books']['impr'] && 0 === $by['Books']['clicks'], 'no published items with fresh Search Console data: a measured 0' );
 sk_ok( isset( $by['Only In SourceWeb'] ) && null === $by['Only In SourceWeb']['kw_impr'], 'a keyword only SourceWeb has still shows; its keyword impressions are missing, a dash' );
-sk_ok( 'SourceWeb' !== '' && insightweb_si_sk_has_records( $state ), 'records: Search column shows' );
+sk_ok( ! isset( $by['Canned Word'] ) && ! isset( $by['Another Canned'] ), 'an InsightWeb keyword with role bits but no SourceWeb record is NOT listed' );
+sk_ok( insightweb_si_sk_has_records( $state ), 'records: Search column shows' );
 sk_ok( true === $by['Only In SourceWeb']['is_search'] && false === $by['Only In SourceWeb']['search_on'], 'Search is SourceWeb\'s On/Off' );
 // SourceWeb's report also carries worker roles that are not sourcing: a Press-only keyword is not a Sourcing keyword.
 $state2 = array(

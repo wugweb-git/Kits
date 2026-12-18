@@ -1,6 +1,6 @@
 <?php
 /**
- * The Sourcing keywords list table (Keywords → Sourcing keywords): one row per keyword with a sourcing role, with its roles, the
+ * The Sourcing keywords list table (Keywords → Sourcing keywords): one row per keyword SourceWeb's report returns with a sourcing role (never InsightWeb's own role bits), with its roles, the
  * items SourceWeb fetched and published, the keyword's own Search Console impressions and its published pages' impressions and
  * clicks. Read only. Rows and sums come from includes/functions/sourcing-keywords.php.
  *
@@ -117,8 +117,12 @@ class InsightWeb_SI_Sourcing_Table extends WP_List_Table {
 		$runs        = function_exists( 'insightweb_si_runs' ) ? (int) ( insightweb_si_runs()['gsc']['ok'] ?? 0 ) : 0;
 		$this->fresh = function_exists( 'insightweb_hs_fresh' ) && insightweb_hs_fresh();
 		$this->stale = $runs > 0 && ! $this->fresh;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the keyword table, read once per screen.
-		$own   = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT label, roles, impr28 FROM %i WHERE roles & %d ORDER BY label LIMIT 5000', insightweb_si_table( 'keywords' ), INSIGHTWEB_KW_SOURCING_ROLES ), ARRAY_A );
+		// The rows are SourceWeb's report; InsightWeb's keyword table only gives the 28-day impressions to join to them (never a row of its own).
+		$own = array();
+		if ( 'ok' === $this->state['state'] && $this->state['rows'] ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the keyword table, read once per screen.
+			$own = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT label, impr28 FROM %i ORDER BY label LIMIT 20000', insightweb_si_table( 'keywords' ) ), ARRAY_A );
+		}
 		$pages = null;
 		if ( $this->fresh && function_exists( 'insightweb_si_page_metrics_for' ) ) {
 			$ids = array();
@@ -310,6 +314,6 @@ class InsightWeb_SI_Sourcing_Table extends WP_List_Table {
 			echo insightweb_state( 'empty', __( 'No keywords match', 'insightweb' ), __( 'No sourcing keyword fits this search.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			return;
 		}
-		echo insightweb_state( 'empty', __( 'No sourcing keywords yet', 'insightweb' ), __( 'Keywords with a sourcing role (Include, Context, Exclude, Search, Category word) show here.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped.
+		echo insightweb_state( 'empty', __( 'No sourcing keywords yet', 'insightweb' ), __( 'SourceWeb has no keyword with a sourcing role (Include, Context, Exclude, Search, Category word) yet.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped.
 	}
 }
