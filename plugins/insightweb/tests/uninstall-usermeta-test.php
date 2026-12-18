@@ -97,5 +97,34 @@ $left = array_keys( $GLOBALS['iw_usermeta'] );
 $check( 0 === count( array_intersect( $left, array_merge( array_map( fn( $k ) => 'wp_' . $k, $own_keys ), array_map( fn( $k ) => 'wp_3_' . $k, $own_keys ) ) ) ), 'network, all on: every site\'s keys are deleted' );
 $check( ! in_array( $range, $left, true ), 'network, all on: the user-wide dashboard range is deleted' );
 
+// 4. WordPress core saves the hidden columns UNPREFIXED: update_user_meta( $id, "manage{$page}columnshidden" ) in
+// wp-admin/includes/ajax-actions.php, so the key is managetoplevel_page_insightwebcolumnshidden on every site. It is user-wide
+// like the dashboard range: it goes with the user-wide step only, so a mixed network keeps it.
+$core_key = 'managetoplevel_page_insightwebcolumnshidden';
+$fill_core = function () use ( $core_key ) {
+	$GLOBALS['iw_usermeta'] = array( $core_key => 'x', 'managedashboardcolumnshidden' => 'x', 'nickname' => 'x' );
+};
+
+$fill_core();
+$GLOBALS['iw_opts'][1] = array( 'insightweb_delete_data' => 1 );
+iw_set_blog( 1 );
+insightweb_uninstall_site( $backup, true );
+$check( ! array_key_exists( $core_key, $GLOBALS['iw_usermeta'] ), 'core-written hidden columns key is deleted on a single site with the switch on' );
+$check( array_key_exists( 'managedashboardcolumnshidden', $GLOBALS['iw_usermeta'] ) && array_key_exists( 'nickname', $GLOBALS['iw_usermeta'] ), 'core-written key: other users\' meta (dashboard columns, nickname) is kept' );
+
+$fill_core();
+$GLOBALS['iw_opts'][1] = array( 'insightweb_delete_data' => 1 );
+$GLOBALS['iw_opts'][3] = array( 'insightweb_delete_data' => 0 );
+iw_set_blog( 1 );
+insightweb_uninstall_site( $backup, false );
+$check( array_key_exists( $core_key, $GLOBALS['iw_usermeta'] ), 'core-written key: a mixed network keeps it (the switch is off at site 3)' );
+
+$fill_core();
+$GLOBALS['iw_opts'][1] = array( 'insightweb_delete_data' => 1 );
+$GLOBALS['iw_opts'][3] = array( 'insightweb_delete_data' => 1 );
+iw_set_blog( 1 );
+insightweb_uninstall_site( $backup, true );
+$check( ! array_key_exists( $core_key, $GLOBALS['iw_usermeta'] ), 'core-written key: deleted when every site of the network has the switch on' );
+
 echo $failed ? "\n$failed FAILED\n" : "\nall ok\n";
 exit( $failed ? 1 : 0 );

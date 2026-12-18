@@ -137,8 +137,16 @@ function insightweb_uninstall_site( ?callable $backup = null, bool $user_wide = 
 	// The dashboard range (insightweb_seo_dash_range) is saved with update_user_meta(): one value per user for the whole network,
 	// not per site. It goes only with $user_wide, which uninstall.php sets when every site of the network has the switch on
 	// (or for the single site). Otherwise a site that keeps its data, and whose users still use the widget, keeps it.
+	// WordPress core saves the hidden columns of a screen UNPREFIXED, as manage<screen id>columnshidden (wp-admin/includes/ajax-actions.php),
+	// so the key is the same on every site: it is user-wide like the range above and goes with it, and no other site's data is touched.
 	if ( $user_wide ) {
 		delete_metadata( 'user', 0, 'insightweb_seo_dash_range', '', true );
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes user meta by key pattern.
+			$wpdb->prepare(
+				'DELETE FROM ' . $wpdb->usermeta . ' WHERE meta_key LIKE %s',
+				$wpdb->esc_like( 'manage' ) . '%' . $wpdb->esc_like( 'insightweb' ) . '%' . $wpdb->esc_like( 'columnshidden' )
+			)
+		);
 	}
 }
 

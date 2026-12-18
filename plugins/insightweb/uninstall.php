@@ -24,10 +24,11 @@
  *   results, Bing keyword volumes, …)
  * User settings (WordPress user meta), by key:
  *   each site's Screen Options and hidden columns, which WordPress stores with the site's table prefix (wp_insightweb_keywords_per_page
- *   on the first site, wp_3_insightweb_keywords_per_page on site 3, and wp_manage…insightweb…columnshidden); these go with that site's
+ *   on the first site, wp_3_insightweb_keywords_per_page on site 3); these go with that site's
  *   data, so a network site with the switch off keeps its users' settings.
- *   the dashboard range insightweb_seo_dash_range, one value per user for the whole network: it goes only when every site has the
- *   switch on (or for a single site). If any site keeps its data, it stays.
+ *   the hidden columns of each list screen, which WordPress core saves unprefixed as managetoplevel_page_insightweb…columnshidden
+ *   (and the dashboard range insightweb_seo_dash_range, one value per user for the whole network). Both are user-wide: they go only
+ *   when every site has the switch on (or for a single site). If any site keeps its data, they stay.
  * Scheduled events (taken off on every uninstall, see above):
  *   insightweb_adsense, insightweb_meta_daily, insightweb_openai_daily, insightweb_pinterest_daily, insightweb_daily, insightweb_rollup, insightweb_daily_telemetry_cron, insightweb_alerts, insightweb_trends, insightweb_ga4, insightweb_psi, insightweb_psi_more, insightweb_clarity, insightweb_clarity_retry,
  *   insightweb_bing, insightweb_bing_kw, insightweb_bing_crawl, insightweb_gsc_types, insightweb_inspect, insightweb_inspect_more, insightweb_crawl, insightweb_path_merge,
