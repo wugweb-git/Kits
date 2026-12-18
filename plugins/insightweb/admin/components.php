@@ -855,14 +855,30 @@ function insightweb_settings_section(): string {
 	return 'connections';
 }
 
-/** The Settings group tabs as pills (links). */
-function insightweb_settings_tabs_html( string $current ): string {
-	$out = '<div class="insightweb-pills insightweb-subtabs" role="group" aria-label="' . esc_attr__( 'Settings groups', 'insightweb' ) . '">';
-	foreach ( insightweb_settings_groups() as $slug => $g ) {
-		$on   = (string) $slug === $current;
-		$out .= '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" href="' . esc_url( add_query_arg( 'section', $slug, insightweb_si_url( 'settings' ) ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( $g[0] ) . '</a>';
+/**
+ * The sub-tabs of a screen: the views of one tab (Settings groups, Pages and AI search). One component, one look, so a view switch is never a plain
+ * link with a bar beside it. Each item is a real link (it changes the address, so it works without script and can be bookmarked); the open one carries
+ * aria-current. The row sits a level above the filter pills (which rows) that may follow it: a rule under it and room before the next level.
+ * The script scrolls the open one into view at phone width (insightweb-screen.js).
+ *
+ * @param string $label Names the group for assistive technology, such as "Settings groups".
+ * @param array  $items Each: array( text, address, open ). Text is escaped here; the address is escaped here.
+ */
+function insightweb_subtabs_html( string $label, array $items ): string {
+	$out = '<div class="insightweb-pills insightweb-subtabs" role="group" aria-label="' . esc_attr( $label ) . '">';
+	foreach ( $items as $it ) {
+		$out .= '<a class="insightweb-pill insightweb-pill--choice' . ( $it[2] ? ' is-on' : '' ) . '" href="' . esc_url( $it[1] ) . '"' . ( $it[2] ? ' aria-current="true"' : '' ) . '>' . esc_html( $it[0] ) . '</a>';
 	}
 	return $out . '</div>';
+}
+
+/** The Settings group tabs as sub-tabs (links). */
+function insightweb_settings_tabs_html( string $current ): string {
+	$items = array();
+	foreach ( insightweb_settings_groups() as $slug => $g ) {
+		$items[] = array( $g[0], add_query_arg( 'section', $slug, insightweb_si_url( 'settings' ) ), (string) $slug === $current );
+	}
+	return insightweb_subtabs_html( __( 'Settings groups', 'insightweb' ), $items );
 }
 
 /**

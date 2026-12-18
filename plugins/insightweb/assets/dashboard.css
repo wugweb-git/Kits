@@ -1170,6 +1170,9 @@
 @media (max-width: 600px) {
   #insightweb_dashboard .insightweb-subtabs { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: var(--insightweb-gap-tight); }
 }
+/* Sub-tabs are a level above the filter pills that can follow them (which rows): a rule under the row and room before the next level, so the two never read as one row.
+   Settings, the Pages views and any later view switch share this one rule. */
+#insightweb_dashboard .insightweb-subtabs { padding-bottom: var(--insightweb-gap); margin-bottom: var(--insightweb-gap-loose); border-bottom: var(--insightweb-bw) solid var(--insightweb-border); }
 #insightweb_dashboard .insightweb-subtabs > .insightweb-pill { flex: 0 0 auto; white-space: nowrap; }
 #insightweb_dashboard .insightweb-subtabs > .insightweb-pill { scroll-snap-align: start; }
 /* The Import preview table is as wide as a line of prose, not a pixel literal. */
