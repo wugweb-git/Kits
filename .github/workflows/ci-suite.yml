@@ -55,6 +55,7 @@ jobs:
               - 'packages/shared-php/**'
             insightweb:
               - 'plugins/insightweb/**'
+              - '.github/workflows/ci-suite.yml'
             rankweb:
               - 'plugins/rankweb/**'
             mailweb:
