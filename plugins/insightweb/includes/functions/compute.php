@@ -527,11 +527,16 @@ function insightweb_si_ctx( $r, array $quality ): array {
  * (wp_insightweb_scores); the shared keyword table is not touched.
  *
  * @param int                  $id  Keyword id.
- * @param array<string, mixed> $row insightweb_si_score_row() columns (score, the four parts, recommended, focus_health).
+ * @param array<string, mixed> $row insightweb_si_score_row() columns (score, the four parts, recommended, focus_health), and optionally the kr_* model columns (insightweb_si_kr_store_columns(); NULL stays NULL = not computed yet).
  * @return void
  */
 function insightweb_si_score_set( int $id, array $row ): void {
 	global $wpdb;
+	foreach ( array_keys( $row ) as $k ) { // a kr_ key that is not a column of the table would fail the write
+		if ( 0 === strpos( (string) $k, 'kr_' ) && ! in_array( $k, insightweb_si_kr_store_keys(), true ) ) {
+			unset( $row[ $k ] );
+		}
+	}
 	$row['kw_id']   = $id;
 	$row['updated'] = insightweb_si_now();
 	$wpdb->replace( insightweb_si_table( 'scores' ), $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

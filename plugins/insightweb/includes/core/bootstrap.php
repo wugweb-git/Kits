@@ -70,6 +70,7 @@ foreach ( array(
 	'includes/functions/score.php',
 	'includes/functions/score-model.php', // the Keyword Rank model core: pure, not called yet (tests/kr-model-core-test.php)
 	'includes/functions/score-inputs.php', // the Keyword Rank input states and availability map: pure, not called yet (tests/kr-input-states-test.php)
+	'includes/functions/score-store.php', // the Keyword Rank score store columns: pure, not called yet (tests/kr-score-store-test.php)
 	'includes/db/retention.php',
 	'includes/cron/cron.php',
 	'includes/core/health.php',
