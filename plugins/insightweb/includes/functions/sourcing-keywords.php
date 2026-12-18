@@ -200,7 +200,8 @@ function insightweb_si_sk_rows( array $own, array $state, ?array $pages ): array
 		$rows[]        = $make( $label, (int) $k['roles'], isset( $k['impr28'] ) && null !== $k['impr28'] ? (int) $k['impr28'] : null, $sw[ $norm ] ?? null );
 	}
 	foreach ( $sw as $norm => $r ) {
-		if ( ! isset( $seen[ $norm ] ) ) {
+		// SourceWeb's report also holds worker records that are not sourcing (a Press-only keyword): this view lists sourcing roles only.
+		if ( ! isset( $seen[ $norm ] ) && ( (int) $r['roles'] & INSIGHTWEB_KW_SOURCING_ROLES ) ) {
 			$seen[ $norm ] = true;
 			$rows[]        = $make( (string) $r['label'], (int) $r['roles'], null, $r );
 		}

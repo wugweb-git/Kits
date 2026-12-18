@@ -35,4 +35,20 @@ sk_ok( 0 === $by['Books']['impr'] && 0 === $by['Books']['clicks'], 'no published
 sk_ok( isset( $by['Only In SourceWeb'] ) && null === $by['Only In SourceWeb']['kw_impr'], 'a keyword only SourceWeb has still shows; its keyword impressions are missing, a dash' );
 sk_ok( 'SourceWeb' !== '' && insightweb_si_sk_has_records( $state ), 'records: Search column shows' );
 sk_ok( true === $by['Only In SourceWeb']['is_search'] && false === $by['Only In SourceWeb']['search_on'], 'Search is SourceWeb\'s On/Off' );
+// SourceWeb's report also carries worker roles that are not sourcing: a Press-only keyword is not a Sourcing keyword.
+$state2 = array(
+	'state'   => 'ok',
+	'records' => true,
+	'rows'    => sk_report(
+		array(
+			sk_report_row( array( 'label' => 'Press Only Word', 'roles' => INSIGHTWEB_KW_ROLE_PRESS, 'pub_ids' => array() ) ),
+			sk_report_row( array( 'label' => 'Category Only Word', 'roles' => INSIGHTWEB_KW_ROLE_CATEGORY, 'pub_ids' => array() ) ),
+			sk_report_row( array( 'label' => 'Search Only Word', 'roles' => INSIGHTWEB_KW_ROLE_SEARCH, 'pub_ids' => array() ) ),
+			sk_report_row( array( 'label' => 'Press And Include', 'roles' => INSIGHTWEB_KW_ROLE_PRESS | INSIGHTWEB_KW_ROLE_INCLUDE, 'pub_ids' => array() ) ),
+		)
+	)['rows'],
+);
+$names = array_column( insightweb_si_sk_rows( array(), $state2, null ), 'term' );
+sk_ok( ! in_array( 'Press Only Word', $names, true ), 'a SourceWeb record with only the Press role is not listed: ' . implode( ' | ', $names ) );
+sk_ok( in_array( 'Search Only Word', $names, true ) && in_array( 'Press And Include', $names, true ), 'a SourceWeb record with a sourcing role (Search, Include) still shows' );
 sk_done( 'sourcing-keywords-join' );
