@@ -123,20 +123,6 @@ function insightweb_si_snapshot_csv(): string {
 }
 
 /**
- * A CSV cell that a spreadsheet will not run as a formula. Search terms come from outside (Search Console, imports), so a
- * cell that starts with =, +, -, @, a tab or a carriage return gets a leading apostrophe (OWASP's CSV injection advice).
- * Numbers are left alone, so a figure such as -3 stays a number.
- *
- * @param string $s Cell text.
- */
-function insightweb_si_csv_cell( string $s ): string {
-	if ( '' === $s || is_numeric( $s ) ) {
-		return $s;
-	}
-	return false !== strpos( "=+-@\t\r", $s[0] ) ? "'" . $s : $s;
-}
-
-/**
  * A Markdown table cell: pipes escaped, line breaks removed.
  *
  * @param string $s Cell text.

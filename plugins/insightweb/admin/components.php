@@ -408,8 +408,8 @@ function insightweb_table_export_gate( string $plural, string $field ) {
 
 /**
  * Export selected (CSV), step 2 of 2: send the file and stop. Call it after insightweb_table_export_gate() passed, before any
- * output. UTF-8 with a byte-order mark (spreadsheets read accents), text that starts with = + - @ prefixed with a single quote
- * (insightweb_table_csv()), file name insightweb-<table>-<date>.csv.
+ * output. UTF-8 with a byte-order mark (spreadsheets read accents), text a spreadsheet would run as a formula prefixed with a single quote
+ * (insightweb_si_csv_cell(), numbers stay numbers; insightweb_table_csv()), file name insightweb-<table>-<date>.csv.
  *
  * @param string               $table   Table slug, such as sourcing-keywords.
  * @param array<string,string> $columns Visible column key => header label, in order. Leave hidden columns (Screen Options) out.

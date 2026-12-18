@@ -13,6 +13,7 @@
 define( 'ABSPATH', '/' );
 function add_action() {}
 function add_filter() {}
+require dirname( __DIR__ ) . '/includes/functions/table-export.php'; // the one guard, shared with the table exports
 require dirname( __DIR__ ) . '/includes/cron/snapshot.php';
 
 $fail = 0;
