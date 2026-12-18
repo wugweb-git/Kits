@@ -539,7 +539,8 @@ insightweb_table_screen_columns(
 	array(
 		'keywords'  => array(
 			'class'  => 'InsightWeb_SI_Keywords_Table',
-			'hidden' => array( 'live', 'trends', 'volume', 'ubersuggest', 'vidiq', 'openseo', 'openseo_pos' ),
+			// Coverage starts hidden so the default columns fit at 1280 px (Keyword Rank G9); Screen Options shows it, and a user's saved choice wins.
+			'hidden' => array( 'live', 'trends', 'volume', 'ubersuggest', 'vidiq', 'openseo', 'openseo_pos', 'coverage' ),
 		),
 		'sourcing'  => array( 'class' => 'InsightWeb_SI_Sourcing_Table' ),
 		'pages'     => array( 'class' => 'InsightWeb_SI_Pages_Table' ),
