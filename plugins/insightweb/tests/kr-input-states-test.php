@@ -79,8 +79,15 @@ $r = kri( array( 'pos' => 2.0 ), $curve, $ok );
 kri_check( 20 === kri_v( $r, 'O' ), 'O: position 2 scores 20' );
 $r = kri( array( 'pos' => null ), $curve, $ok );
 kri_check( 'na' === kri_st( $r, 'O' ) && 'KR-C5' === $r['cohort'], 'O: not ranking is Not applicable (KR-C5)' );
-$r = kri( array( 'pos' => 7.0 ), $curve, array_merge( $ok, array( 'pos_source' => 'failed' ) ) );
-kri_check( 'missing' === kri_st( $r, 'O' ), 'O: position source failed = Missing' );
+$pf = array_merge( $ok, array( 'pos_source' => 'failed' ) );
+$r  = kri( array( 'pos' => 7.0 ), $curve, $pf );
+kri_check( 'scored' === kri_st( $r, 'O' ) && 100 === kri_v( $r, 'O' ), 'O: a known position is scored although the position source failed' );
+$r = kri( array( 'pos' => null ), $curve, $pf );
+kri_check( 'missing' === kri_st( $r, 'O' ) && 'KR-C5' === $r['cohort'], 'O: no position and the source failed = Missing (cohort KR-C5 by position)' );
+$m = insightweb_si_kr_model( null, $r['signals'] );
+kri_check( 'na' === $m['states']['O'] && 100 === $m['applies'], 'O Missing in KR-C5: the model keeps it out of both sums, coverage unchanged' );
+$r = kri( array( 'pos' => null ), $curve, $ok );
+kri_check( 'na' === kri_st( $r, 'O' ), 'O: no position and the source fine = Not applicable' );
 
 // MOMENTUM.
 $r = kri( array( 'growth' => 2.5, 'trends' => 50 ), $curve, $ok );
@@ -243,11 +250,15 @@ foreach ( $cells as $c ) {
 	if ( $got !== $rej ) {
 		$bad[] = 'rejected clicks';
 	}
+	// The one known difference from the oracle: it makes O Missing whenever the position source failed, even with a known
+	// position. The orchestrator's rule (18 Dec 2026): a known position is scored whatever the live source did. A cell may differ
+	// only for that reason (position source failed and a position known); any other difference is a failure.
+	$known = $bad && 'failed' === ( $k['position_source'] ?? 'ok' ) && null !== $pos;
 	if ( $bad ) {
 		++$diff;
-		echo 'DIFF ' . $c['file'] . ' ' . $c['id'] . ': ' . implode( '; ', $bad ) . "\n";
+		echo ( $known ? 'KNOWN DIFF ' : 'DIFF ' ) . $c['file'] . ' ' . $c['id'] . ': ' . implode( '; ', $bad ) . "\n";
 	}
-	kri_check( ! $bad, 'oracle cell ' . $c['file'] . ' ' . $c['id'] );
+	kri_check( ! $bad || $known, 'oracle cell ' . $c['file'] . ' ' . $c['id'] );
 }
 echo 'oracle cells compared: ' . count( $cells ) . ", differing: {$diff}\n";
 

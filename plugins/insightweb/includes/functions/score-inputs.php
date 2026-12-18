@@ -81,16 +81,18 @@ function insightweb_si_kr_signals( array $in ): array {
 		$why['D'] = null === $total ? 'no impressions and no volume' : 'zero total without a connected 0 (R5, R6)';
 	}
 
-	// Opportunity: Not applicable when not ranking; Missing when the position source failed; else the existing curve.
-	if ( 'failed' === ( $avail['pos_source'] ?? 'ok' ) ) {
-		$o = insightweb_si_kr_missing();
-		$why['O'] = 'position source failed';
-	} elseif ( 'KR-C5' === $cohort ) {
-		$o = insightweb_si_kr_na();
-		$why['O'] = 'not ranking';
-	} else {
+	// Opportunity: a known position is scored whatever the live source did. With no position, a failed position source
+	// leaves "not ranking" and "unknown" apart, so O is Missing (the cohort is still KR-C5 by position, where O has no weight
+	// and the model keeps it out of both sums); with the source fine, no position is Not applicable.
+	if ( null !== $pos ) {
 		$o = insightweb_si_kr_scored( insightweb_si_score_opportunity( $pos ) );
 		$why['O'] = 'ranking';
+	} elseif ( 'failed' === ( $avail['pos_source'] ?? 'ok' ) ) {
+		$o = insightweb_si_kr_missing();
+		$why['O'] = 'no position and the position source failed';
+	} else {
+		$o = insightweb_si_kr_na();
+		$why['O'] = 'not ranking';
 	}
 
 	// Momentum: growth above 0, else Trends above 0, else growth of 0 or less (a scored 0), else Missing.
