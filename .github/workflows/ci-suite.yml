@@ -69,6 +69,8 @@ jobs:
               - 'plugins/insightweb/**'
               - '.github/workflows/ci-suite.yml'
               - 'tools/playground/wp-suites.py'
+              - 'tools/playground/package.json'
+              - 'tools/playground/package-lock.json'
             playground:
               - 'tools/playground/**'
             packaging:

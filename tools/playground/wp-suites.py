@@ -158,6 +158,23 @@ def run_suite(suite: str, plugin_dir: pathlib.Path, cli: str, timeout: int, resu
     return {"suite": suite, "ok": oks, "fail": fails, "secs": secs, "reasons": reasons, "setup": label}
 
 
+def prime_wordpress(cli: str, timeout: int) -> str:
+    """Download WordPress into the Playground cache once, before the suites start in parallel.
+
+    On a cold cache, every parallel run downloads the same WordPress zip to the same ".partial" file, and the CLI fails
+    in the runs that lose the race to rename it (ENOENT on rename, no suite output). One run here fills the cache first.
+    Returns "" on success, or the end of the CLI's output when the download failed.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        bp = pathlib.Path(tmp) / "blueprint.json"
+        bp.write_text(json.dumps({"preferredVersions": {"php": "8.2", "wp": "7.1"}, "steps": []}))
+        try:
+            proc = subprocess.run(shlex.split(cli) + ["run-blueprint", f"--blueprint={bp}"], capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return f"timed out after {timeout} s"
+    return "" if proc.returncode == 0 else (proc.stdout + proc.stderr)[-4000:]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--plugin", default="../../plugins/insightweb", help="the plugin folder (mounted into each Playground)")
@@ -185,6 +202,11 @@ def main() -> int:
     for s in suites:
         if s in SKIP:
             rows.append({"suite": s, "skip": SKIP[s]})
+    if to_run and not args.wp_core:
+        failure = prime_wordpress(args.cli, args.timeout)
+        if failure:
+            print(f"could not download WordPress for the Playground runs, so no suite was run:\n{failure}", file=sys.stderr)
+            return 1
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         futures = [pool.submit(run_suite, s, plugin_dir, args.cli, args.timeout, results, args.wp_core) for s in to_run]
         rows += [f.result() for f in futures]
