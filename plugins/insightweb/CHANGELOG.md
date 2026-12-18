@@ -6,6 +6,33 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 - Changed: Settings → Connections. A connected row shows Test and Manage only; the Manage menu holds Edit credentials, Import key file, Disconnect and, apart and asking first, Remove integration. Add integration is three steps (Service, Credentials, Configure and test) with a searchable grid of services. Test, Manage and the menu items are at least 44 px tall at 782 px and below; both search boxes announce how many integrations are shown.
 - Changed: the InsightWeb admin header is one navigation bar under the WordPress admin bar, Overview first: the wordmark, then every tab with its icon on one row from 1431 px (menu open) or 1307 px (menu folded), with a Menu button below that. The wordmark lines up with the page title, the page title is the tab name, WordPress notices print below the bar, and the Overview KPI tiles are tighter. With scripts off the tabs wrap onto rows inside the bar; everything stays reachable.
+- Changed: list tables no longer fold their columns behind a "Show more details" toggle on narrow screens. Every column stays at every width; a table scrolls sideways inside its own box, the page never does, and a column hidden in Screen Options stays hidden.
+- Fixed: the row checkboxes in Keywords, Backlinks, Rising and the Check list have a screen-reader label ("Select" and the row's name).
+- Fixed: crawler access on Recommendations reads the outside check as well as the inside one. A fresh inside check with an outside check 20 days old is now late; with no inside check yet, the outside state is used.
+- Changed: readme.txt says the plugin is tested up to WordPress 7.2 (it said 7.1).
+- Changed: error text from Pinterest, Meta, OpenAI and the REST reader drops the contents of script and style tags, as well as the tags.
+- Added: an Indexing view on the Recommendations tab lists the open not-indexed groups by value: the 28-day impressions of their pages, plus a role weight times the page count (at most 50). Groups left out on purpose are listed apart.
+- Added: a Requested button on each row of the Overview's Request indexing list. A page marked Requested is left off the list for 14 days, then listed again. The list sends nothing to Google.
+- Added: a warning on each Settings section except Schedule when a source has failed or is late, with one line per source and a link to Settings → Schedule.
+- Changed: a duplicate whose canonical or redirect is unknown or differs is listed under Investigate, not Fix first. Only a confirmed duplicate is fix first.
+- Added: an AI search section on the Pages tab: per page over 28 days, AI referral sessions, citations, engines, crawler visits by kind, and a flag for pages cited but not crawled lately. The table scrolls sideways inside its box, and each page is a row header.
+- Added: AI crawler visits are counted per page, per crawler kind (training, search, user) and day: request paths without query strings, at most 100 a kind a day, then "(other)". Ordinary visitors and other bots are not counted.
+- Changed: the When cell on Settings → Schedule says why a job has no booked run, in place of a dash: Switched off, Not connected (needs a key), Not booked: never run, or Nothing booked. A job whose connection has no key reads Needs a key, not Switched off; a disconnected source reads Not connected, not a run time.
+- Changed: the Server tab's self-check fetches a script on another host through WordPress's safe request, and does not fetch an address that is not http or https.
+- Changed: the notice after a run says "Run finished. See Settings → Schedule for each source."
+- Fixed: with the Google service account set, Search Console's country figures are read in pages of 25,000 rows, two pages a day at most, so a day reads up to 50,000 country rows, where Site Kit's read stops at 5,000. A day cut short is logged and keeps the rows read.
+- Fixed: the daily run log and the Overview's Sources row show P1 to P3 only. The P4 count they printed was always zero.
+- Fixed: the daily run checks a decided keyword against the figures taken when it was decided, so it reopens when they change materially, as the decision says. Before, that check never ran.
+- Fixed: the Overview's Recommendations box shows its rows. It was replaced by "Nothing here yet" when a row's text began with "No … yet".
+- Fixed: a Cloro reply without a remaining-credits figure shows the credits as unknown, not zero, so a working key is not paused by mistake.
+- Fixed: two saved entries of one driver kind each keep their own monthly budget. Before, the first entry's calls used up the second entry's share.
+- Fixed: the Recommendations and Skills tabs have icons in the tab bar; they showed a plain dot.
+- Changed: the screens name Settings → Connections (not Settings → Keys) and Settings → Reports and counting (not Visitor counting), and the Clarity run is shown at 00:10.
+- Changed: the Overview's Needs attention alert sits above the date row, as in the mock-up, with a red border and a bold red title.
+- Fixed: at 375 px, a table that holds only its empty message keeps the width of its box, so the message wraps instead of pushing the page wider.
+- Fixed: at 375 px, the Overview's Movers and AI referrals tables scroll inside their own box (the page was 576 px wide). Wrapped data tables size to their content and break words only at spaces; a KPI value made of words wraps in its card.
+- Fixed: the Overview boxes keep their height on desktop, and at 375 and 768 px a table's words wrap only at spaces.
+- Fixed: at 375 px, the Ahrefs and Semrush status cards on a connection row start under the name, not in the narrow mark column, so their words no longer break one per line.
 
 ## 1.7.0 (7 Dec 2026)
 
