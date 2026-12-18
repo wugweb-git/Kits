@@ -30,16 +30,21 @@ import sys
 import tempfile
 import time
 
-# Suite file name -> the reason it cannot run on the default install. Empty: every suite runs on the default install
-# (single site, networking off). A suite that sets its own permalinks, as several do, needs no entry.
-SKIP: dict[str, str] = {}
+# Suite file name -> the reason it cannot run on this route. Printed in the table; nothing is skipped silently.
+SKIP: dict[str, str] = {
+    "uninstall-site-delete-wp-test.php": "needs a multisite install; this route builds a single site (not provided yet)",
+}
 
-# Suite file name -> PHP run after the plugin is active and before the suite: an install the suite needs, not a skip.
-# The default install uses pretty permalinks; these suites are about plain (?p=) addresses.
+# Suite file name -> the set-up the suite needs before it runs, declared here and printed in the table.
+#   "php":    PHP run in its own request after activation (the install the suite is about, e.g. plain permalinks)
+#   "script": a script under the plugin folder, run in its own request after activation (fixture set-up, as run by hand)
 PLAIN_PERMALINKS = ("update_option( 'permalink_structure', '' ); global $wp_rewrite; "
                     "$wp_rewrite->set_permalink_structure( '' ); $wp_rewrite->flush_rules( true );")
-SETUP: dict[str, str] = {
-    "plain-page-keys-wp-test.php": PLAIN_PERMALINKS,
+SEED_SCRIPT = "tests/playground-runner/seed.php"
+SETUP: dict[str, dict] = {
+    "plain-page-keys-wp-test.php": {"php": PLAIN_PERMALINKS, "label": "plain permalinks (set in this runner)"},
+    "rec-handler-wp-test.php": {"script": SEED_SCRIPT, "label": SEED_SCRIPT},
+    "rec-preview-wp-test.php": {"script": SEED_SCRIPT, "label": SEED_SCRIPT},
 }
 
 FATAL = re.compile(r"Fatal error|PHP Fatal|Uncaught |Parse error")
@@ -49,21 +54,31 @@ SUMMARY_FAILED = re.compile(r"^\d+ FAILED\b", re.M)
 
 
 def blueprint(suite: str) -> dict:
-    """A clean install, the plugin activated in one request, then the suite in the next request.
+    """A clean install, the plugin activated in one request, the suite's declared set-up (if any) in its own request, then
+    the suite in its own request.
 
     The plugin creates its tables when WordPress loads it (on plugins_loaded), so it must be active before a request starts:
-    activating it inside the suite's own request is too late. Each request writes the suite's output to
-    /results/<suite>.txt as it runs.
+    activating it inside the suite's own request is too late. Each request's output is written to /results as it runs.
     """
-    setup = SETUP.get(suite, "")
+    setup = SETUP.get(suite, {})
     activate = """<?php
 require '/wordpress/wp-load.php';
 require_once '/wordpress/wp-admin/includes/plugin.php';
 activate_plugin( 'insightweb/insightweb.php', '', false, true );
 """
+    steps = [{"step": "runPHP", "code": activate}]
+    if "script" in setup:
+        steps.append({"step": "runPHP", "code": f"""<?php
+require '/wordpress/wp-load.php';
+ob_start( static function ( $buffer ) {{
+	file_put_contents( '/results/{suite}.setup.txt', $buffer, FILE_APPEND );
+	return '';
+}}, 1 );
+require '/wordpress/wp-content/plugins/insightweb/{setup["script"]}';
+"""})
     run = f"""<?php
 require '/wordpress/wp-load.php';
-{setup}
+{setup.get("php", "")}
 // Each chunk of output is written as it is produced (chunk size 1): a suite may exit() without running shutdown
 // functions, and the output must still reach the results file.
 ob_start( static function ( $buffer ) {{
@@ -72,10 +87,8 @@ ob_start( static function ( $buffer ) {{
 }}, 1 );
 require '/wordpress/wp-content/plugins/insightweb/tests/{suite}';
 """
-    return {
-        "preferredVersions": {"php": "8.2", "wp": "7.1"},
-        "steps": [{"step": "runPHP", "code": activate}, {"step": "runPHP", "code": run}],
-    }
+    steps.append({"step": "runPHP", "code": run})
+    return {"preferredVersions": {"php": "8.2", "wp": "7.1"}, "steps": steps}
 
 
 def _core_ignore(root: pathlib.Path):
@@ -135,10 +148,14 @@ def run_suite(suite: str, plugin_dir: pathlib.Path, cli: str, timeout: int, resu
             log = f"timed out after {timeout} s"
         out = res / f"{suite}.txt"
         text = out.read_text(errors="replace") if out.is_file() else ""
+        setup_out = res / f"{suite}.setup.txt"
+        setup_text = setup_out.read_text(errors="replace") if setup_out.is_file() else ""
     secs = time.monotonic() - t0
     oks, fails, reasons = judge(text, rc)
-    (results / f"{suite}.txt").write_text(text + ("\n--- playground log ---\n" + log[-4000:] if reasons else ""))
-    return {"suite": suite, "ok": oks, "fail": fails, "secs": secs, "reasons": reasons}
+    label = SETUP.get(suite, {}).get("label", "")
+    report = (f"--- set-up: {label} ---\n{setup_text}" if label else "") + text
+    (results / f"{suite}.txt").write_text(report + ("\n--- playground log ---\n" + log[-4000:] if reasons else ""))
+    return {"suite": suite, "ok": oks, "fail": fails, "secs": secs, "reasons": reasons, "setup": label}
 
 
 def main() -> int:
@@ -183,7 +200,10 @@ def main() -> int:
         bad = bool(r["reasons"])
         if bad:
             failed.append(r["suite"])
-        print(f"{r['suite']:<38} {'FAIL' if bad else 'pass':<7} {r['ok']:>4} {r['fail']:>4} {r['secs']:>6.1f}  {', '.join(r['reasons'])}")
+        notes = ", ".join(r["reasons"])
+        if r["setup"]:
+            notes = f"set-up: {r['setup']}" + (f"; {notes}" if notes else "")
+        print(f"{r['suite']:<38} {'FAIL' if bad else 'pass':<7} {r['ok']:>4} {r['fail']:>4} {r['secs']:>6.1f}  {notes}")
     ran = [r for r in rows if "skip" not in r]
     print(f"\n{len(ran)} suites run, {len(failed)} failed, {len(rows) - len(ran)} skipped; "
           f"{sum(r['ok'] for r in ran)} ok checks; total {total:.0f} s")
