@@ -327,43 +327,52 @@ body.pw-ui .insightweb-kpi__value--word { font: var(--insightweb-text-heading); 
 }
 
 /* ---------- Header and navigation bar ---------- */
+/* The bar's colours are semantic tokens (a dark surface, its text, soft and muted text, hover and rule), defined once from the grey scale: nothing below names a grey. */
+body.pw-ui {
+  --insightweb-nav-bg: var(--insightweb-gray-900);
+  --insightweb-nav-text: var(--insightweb-gray-0);
+  --insightweb-nav-text-soft: var(--insightweb-gray-200);
+  --insightweb-nav-text-muted: var(--insightweb-gray-400);
+  --insightweb-nav-hover-bg: var(--insightweb-gray-800);
+  --insightweb-nav-border: var(--insightweb-gray-600);
+}
 /* One dark bar under the WordPress admin bar: the wordmark, then every tab with its icon. The tabs never wrap or scroll sideways.
    --insightweb-fs-brand is the wordmark size: the mock-up's wordmark ink (108 px at 2000 px = 77.8 CSS px), plus 15 %. */
-body.pw-ui .insightweb-topnav { --insightweb-fs-brand: 1.07rem; --insightweb-h-topnav: 3.6rem; position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0 var(--insightweb-gap); box-sizing: border-box; min-height: var(--insightweb-h-topnav); margin: 0; padding: 0 var(--insightweb-gap-loose); background: var(--insightweb-gray-900); color: var(--insightweb-gray-0); }
+body.pw-ui .insightweb-topnav { --insightweb-fs-brand: 1.07rem; --insightweb-h-topnav: 3.6rem; position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0 var(--insightweb-gap); box-sizing: border-box; min-height: var(--insightweb-h-topnav); margin: 0; padding: 0 var(--insightweb-gap-loose); background: var(--insightweb-nav-bg); color: var(--insightweb-nav-text); }
 /* A brand name is never mirrored: in right-to-left the wordmark still reads insightweb (direction and isolation, at every width). */
-body.pw-ui .insightweb-topnav__brand { direction: ltr; unicode-bidi: isolate; display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: var(--insightweb-gap-tight) var(--insightweb-gap-icon); border-radius: var(--insightweb-radius-btn); color: var(--insightweb-gray-0); font: var(--insightweb-fw-bold) var(--insightweb-fs-brand)/1 var(--insightweb-font-sans); text-decoration: none; }
-body.pw-ui .insightweb-topnav__brand:hover { color: var(--insightweb-gray-0); text-decoration: none; }
-body.pw-ui .insightweb-topnav__insight { color: var(--insightweb-gray-0); }
-body.pw-ui .insightweb-topnav__web { color: var(--insightweb-gray-400); }
+body.pw-ui .insightweb-topnav__brand { direction: ltr; unicode-bidi: isolate; display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: var(--insightweb-gap-tight) var(--insightweb-gap-icon); border-radius: var(--insightweb-radius-btn); color: var(--insightweb-nav-text); font: var(--insightweb-fw-bold) var(--insightweb-fs-brand)/1 var(--insightweb-font-sans); text-decoration: none; }
+body.pw-ui .insightweb-topnav__brand:hover { color: var(--insightweb-nav-text); text-decoration: none; }
+body.pw-ui .insightweb-topnav__insight { color: var(--insightweb-nav-text); }
+body.pw-ui .insightweb-topnav__web { color: var(--insightweb-nav-text-muted); }
 body.pw-ui .insightweb-topnav__list { display: flex; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; align-items: stretch; min-width: 0; margin: 0; padding: 0; list-style: none; }
 body.pw-ui .insightweb-topnav__list > li { display: flex; margin: 0; }
-body.pw-ui .insightweb-topnav__link { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); min-height: var(--insightweb-h-control-lg); padding: 0 var(--insightweb-gap-tight); white-space: nowrap; color: var(--insightweb-gray-200); font: var(--insightweb-text-button); text-decoration: none; box-shadow: inset 0 -2px 0 transparent; }
-body.pw-ui .insightweb-topnav__link:hover { color: var(--insightweb-gray-0); background: var(--insightweb-gray-800); text-decoration: none; }
-body.pw-ui .insightweb-topnav__link.is-current, body.pw-ui .insightweb-topnav__link[aria-current="page"] { color: var(--insightweb-gray-0); font-weight: var(--insightweb-fw-semibold); box-shadow: inset 0 -2px 0 var(--insightweb-gray-0); }
-body.pw-ui .insightweb-topnav a:focus-visible, body.pw-ui .insightweb-topnav button:focus-visible { outline: 2px solid var(--insightweb-gray-0); outline-offset: -2px; box-shadow: none; }
-body.pw-ui .insightweb-topnav__toggle { display: none; align-items: center; gap: var(--insightweb-gap-icon); min-height: var(--insightweb-h-control-lg); margin-left: auto; padding: 0 var(--insightweb-gap); border: 0; border-radius: var(--insightweb-radius-btn); background: transparent; color: var(--insightweb-gray-0); font: var(--insightweb-text-button); cursor: pointer; }
-body.pw-ui .insightweb-topnav__toggle:hover, body.pw-ui .insightweb-topnav__toggle[aria-expanded="true"] { background: var(--insightweb-gray-800); }
+body.pw-ui .insightweb-topnav__link { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); min-height: var(--insightweb-h-control-lg); padding: 0 var(--insightweb-gap-tight); white-space: nowrap; color: var(--insightweb-nav-text-soft); font: var(--insightweb-text-button); text-decoration: none; box-shadow: inset 0 -2px 0 transparent; }
+body.pw-ui .insightweb-topnav__link:hover { color: var(--insightweb-nav-text); background: var(--insightweb-nav-hover-bg); text-decoration: none; }
+body.pw-ui .insightweb-topnav__link.is-current, body.pw-ui .insightweb-topnav__link[aria-current="page"] { color: var(--insightweb-nav-text); font-weight: var(--insightweb-fw-semibold); box-shadow: inset 0 -2px 0 var(--insightweb-nav-text); }
+body.pw-ui .insightweb-topnav a:focus-visible, body.pw-ui .insightweb-topnav button:focus-visible { outline: 2px solid var(--insightweb-nav-text); outline-offset: -2px; box-shadow: none; }
+body.pw-ui .insightweb-topnav__toggle { display: none; align-items: center; gap: var(--insightweb-gap-icon); min-height: var(--insightweb-h-control-lg); margin-left: auto; padding: 0 var(--insightweb-gap); border: 0; border-radius: var(--insightweb-radius-btn); background: transparent; color: var(--insightweb-nav-text); font: var(--insightweb-text-button); cursor: pointer; }
+body.pw-ui .insightweb-topnav__toggle:hover, body.pw-ui .insightweb-topnav__toggle[aria-expanded="true"] { background: var(--insightweb-nav-hover-bg); }
 /* Drop-downs: a group (Search, Site Health, Settings) is a parent with its children. With a script the parent is a button, and its children
    open below it on click, Enter or Space; without one the parent is a link to its first child and the children stay in the bar. */
 body.pw-ui .insightweb-topnav__group { position: relative; display: flex; align-items: stretch; }
 body.pw-ui .insightweb-topnav__sub { display: none; margin: 0; padding: 0; list-style: none; }
 body.pw-ui .insightweb-topnav__sub > li { display: flex; margin: 0; }
 body.pw-ui .insightweb-topnav__parent { display: none; align-items: center; gap: var(--insightweb-gap-icon); border: 0; border-radius: var(--insightweb-radius-btn); background: transparent; cursor: pointer; }
-body.pw-ui .insightweb-topnav__parent:hover { background: var(--insightweb-gray-800); }
+body.pw-ui .insightweb-topnav__parent:hover { background: var(--insightweb-nav-hover-bg); }
 body.pw-ui .insightweb-topnav__parent .insightweb-ico { width: .75rem; height: .75rem; }
 body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__parent-link { display: none; }
 body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__parent { display: inline-flex; }
 body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__sub { display: none; }
-body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin-top: var(--insightweb-gap-icon); padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-gray-900); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); animation: insightweb-nav-in 150ms ease-out; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin-top: var(--insightweb-gap-icon); padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-nav-bg); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); animation: insightweb-nav-in 150ms ease-out; }
 body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub > li { width: 100%; }
 body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
-body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset 3px 0 0 var(--insightweb-gray-0); }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset 3px 0 0 var(--insightweb-nav-text); }
 /* Without a script the bar shows the same ten top-level items, and each group's children are hidden until the group has focus or the pointer is over
    it: then they show in a panel under the parent (the parent is a link to the group's first child, so a click still lands somewhere). */
-body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__group:focus-within .insightweb-topnav__sub, body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__group:hover .insightweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin: 0; padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-gray-900); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); }
+body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__group:focus-within .insightweb-topnav__sub, body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__group:hover .insightweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin: 0; padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-nav-bg); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); }
 body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__sub > li { width: 100%; }
 body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__sub .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
-body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset 3px 0 0 var(--insightweb-gray-0); }
+body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset 3px 0 0 var(--insightweb-nav-text); }
 @media (max-width: 600px) {
   body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__group { position: static; }
   body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__sub { left: 0; right: 0; min-width: 0; }
@@ -377,7 +386,7 @@ body.pw-ui .insightweb-topnav__parent[aria-expanded="true"] .insightweb-ico { tr
    hide where the visitor is (the group is marked, the section is not). The open panel marks the child itself. */
 body.pw-ui .insightweb-topnav__where { display: none; }
 /* A click on a tab or section starts a page load; the line along the bar's lower edge says so until the next page replaces this one (transform only). It is mid grey, not white: the bar's lower edge meets the light page, and white would vanish there. */
-body.pw-ui .insightweb-topnav.is-pending::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--insightweb-gray-400); transform-origin: left center; animation: insightweb-nav-wait 6s cubic-bezier(.1, .6, .2, 1) forwards; pointer-events: none; }
+body.pw-ui .insightweb-topnav.is-pending::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--insightweb-nav-text-muted); transform-origin: left center; animation: insightweb-nav-wait 6s cubic-bezier(.1, .6, .2, 1) forwards; pointer-events: none; }
 @keyframes insightweb-nav-wait { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
 @media (prefers-reduced-motion: reduce) {
   body.pw-ui .insightweb-topnav__parent .insightweb-ico { transition: none; }
@@ -392,9 +401,9 @@ body.pw-ui .insightweb-topnav.is-pending::after { content: ""; position: absolut
 }
 /* Set apart: Skills, the last entry of the Settings drop-down, sits under a rule (it is a screen of its own, the entries above it are the sections
    of the Settings screen; Law of Common Region); More from Kits is the lighter, promotional item at the end of the bar. */
-body.pw-ui .insightweb-topnav__sub > li.insightweb-topnav__sub-end { margin-top: var(--insightweb-gap-tight); border-top: 1px solid var(--insightweb-gray-600); }
-body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link { font-weight: var(--insightweb-fw-regular); color: var(--insightweb-gray-400); }
-body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var(--insightweb-gray-0); }
+body.pw-ui .insightweb-topnav__sub > li.insightweb-topnav__sub-end { margin-top: var(--insightweb-gap-tight); border-top: 1px solid var(--insightweb-nav-border); }
+body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link { font-weight: var(--insightweb-fw-regular); color: var(--insightweb-nav-text-muted); }
+body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var(--insightweb-nav-text); }
 /* Three tiers (measured with the drop-downs closed, 18 Dec 2026, on the ten-item bar: Skills moved into Settings). The bar is the plugin area: W - 160 px
    with the WordPress menu open, W - 36 px folded. Full row: the wordmark 98 px, the ten items with their eight icons and the chevrons, a 12 px gap and
    52 px of bar padding (36 left, 16 right) need 1137.3 px, so it fits from 1299 px (menu open) and 1175 px (folded), 1.7 px to spare. Compact row: the
@@ -414,10 +423,10 @@ body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var
   body.pw-ui:not(.folded) .insightweb-topnav.is-js { flex-wrap: nowrap; }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__list { display: none; }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__toggle { display: inline-flex; }
-  body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--insightweb-gap-icon); padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-gray-900); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--insightweb-gap-icon); padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-nav-bg); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__list > li { width: 100%; }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
-  body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--insightweb-gray-0); }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--insightweb-nav-text); }
 }
 @media (max-width: 1030px) {
   body.pw-ui.folded .insightweb-topnav { flex-wrap: wrap; }
@@ -425,10 +434,10 @@ body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var
   body.pw-ui.folded .insightweb-topnav.is-js { flex-wrap: nowrap; }
   body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__list { display: none; }
   body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__toggle { display: inline-flex; }
-  body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--insightweb-gap-icon); padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-gray-900); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); }
+  body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--insightweb-gap-icon); padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-nav-bg); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); }
   body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__list > li { width: 100%; }
   body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
-  body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--insightweb-gray-0); }
+  body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--insightweb-nav-text); }
 }
 
 /* The Menu (narrow screens, where the tabs do not fit on the bar): the same groups as an accordion inside it; no fly-outs. Its targets
@@ -438,7 +447,7 @@ body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var
   body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: space-between; padding: 0 var(--insightweb-gap-loose); }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-left: calc(var(--insightweb-gap-loose) * 2); }
-  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group:not(.is-open) .insightweb-topnav__where { display: inline; margin-inline-start: auto; color: var(--insightweb-gray-400); font-weight: var(--insightweb-fw-regular); }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group:not(.is-open) .insightweb-topnav__where { display: inline; margin-inline-start: auto; color: var(--insightweb-nav-text-muted); font-weight: var(--insightweb-fw-regular); }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__where + .insightweb-ico { margin-inline-start: var(--insightweb-gap-icon); }
 }
 @media (max-width: 1030px) {
@@ -446,7 +455,7 @@ body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var
   body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: space-between; padding: 0 var(--insightweb-gap-loose); }
   body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
   body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-left: calc(var(--insightweb-gap-loose) * 2); }
-  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group:not(.is-open) .insightweb-topnav__where { display: inline; margin-inline-start: auto; color: var(--insightweb-gray-400); font-weight: var(--insightweb-fw-regular); }
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group:not(.is-open) .insightweb-topnav__where { display: inline; margin-inline-start: auto; color: var(--insightweb-nav-text-muted); font-weight: var(--insightweb-fw-regular); }
   body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__where + .insightweb-ico { margin-inline-start: var(--insightweb-gap-icon); }
 }
 /* Right to left (a WordPress site in Arabic, Hebrew, Persian or Urdu sets body.rtl): the bar's physical left and right rules mirror. */
@@ -455,14 +464,14 @@ body.pw-ui.rtl .insightweb-topnav__toggle { margin-right: auto; margin-left: 0; 
 /* WordPress pads #wpcontent on the right in RTL, so the bar's offset and the wordmark's inset (set for the left further down, under "The bar runs the full width") move to the right: left alone, the bar sits 10 to 20 px off and the page is wider than the window. */
 @media (min-width: 783px) { body.pw-ui.rtl .insightweb-topnav { margin-right: -20px; margin-left: 0; padding-right: 36px; padding-left: var(--insightweb-gap-loose); } }
 @media (max-width: 782px) { body.pw-ui.rtl .insightweb-topnav { margin-right: -10px; margin-left: 0; padding-right: 18px; padding-left: var(--insightweb-gap-loose); } }
-body.pw-ui.rtl .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link.is-current, body.pw-ui.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset -3px 0 0 var(--insightweb-gray-0); }
+body.pw-ui.rtl .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link.is-current, body.pw-ui.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset -3px 0 0 var(--insightweb-nav-text); }
 body.pw-ui.rtl .insightweb-topnav.is-pending::after { transform-origin: right center; }
 @media (max-width: 1154px) {
-  body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset -3px 0 0 var(--insightweb-gray-0); }
+  body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset -3px 0 0 var(--insightweb-nav-text); }
   body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-right: calc(var(--insightweb-gap-loose) * 2); padding-left: var(--insightweb-gap-loose); }
 }
 @media (max-width: 1030px) {
-  body.pw-ui.rtl.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.rtl.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset -3px 0 0 var(--insightweb-gray-0); }
+  body.pw-ui.rtl.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.rtl.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset -3px 0 0 var(--insightweb-nav-text); }
   body.pw-ui.rtl.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-right: calc(var(--insightweb-gap-loose) * 2); padding-left: var(--insightweb-gap-loose); }
 }
 /* Header: the tab name as the page title, and the connected count beside it. */
@@ -520,7 +529,7 @@ body.pw-ui .insightweb-pill--choice, body.pw-ui .insightweb-toolbar .insightweb-
 /* Needs attention: one red border all round (no thick left bar); the title bold in the error red; the text in the body colour, as in the mock-up. */
 body.pw-ui .insightweb-alert { border-left-width: var(--insightweb-bw); }
 body.pw-ui .insightweb-alert__title { font-weight: var(--insightweb-fw-bold); }
-body.pw-ui .insightweb-alert__list { color: var(--insightweb-gray-900); }
+body.pw-ui .insightweb-alert__list { color: var(--insightweb-text); }
 /* Space between the title and what follows it, as in the mock-up; KPI cards as tall as the mock-up's (about 146 px). */
 body.pw-ui .insightweb-head { margin-bottom: var(--insightweb-gap-loose); }
 /* Overview KPI tiles: 104 px tall as in the mock-up (the minimum is for the content; padding and borders add 18 px), the value directly under its label. An empty delta line takes no space. */
