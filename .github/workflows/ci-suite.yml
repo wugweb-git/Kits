@@ -355,6 +355,10 @@ jobs:
           php plugins/insightweb/tests/kr-switch-test.php
           php plugins/insightweb/tests/kr-exact-test.php
           php plugins/insightweb/tests/kr-eligible-test.php
+          php plugins/insightweb/tests/kr-brand-test.php
+          php plugins/insightweb/tests/kr-dropout-test.php
+          php plugins/insightweb/tests/kr-cohort-column-test.php
+          php plugins/insightweb/tests/rec-engine-test.php
           php plugins/insightweb/tests/keyword-disposition-test.php
           php plugins/insightweb/tests/change-log-test.php
           php plugins/insightweb/tests/pages-join-test.php
