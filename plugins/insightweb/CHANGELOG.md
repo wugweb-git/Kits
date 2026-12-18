@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Added: a Hotjar tag. Settings → Connections → Other keys has a "Hotjar Site ID (website analytics)" row (the key INSIGHTWEB_HOTJAR_SITE_ID in wp-config.php, or saved there). With a Site ID (digits only), the front end's head carries Hotjar's standard tracking code, version 6, taken from Hotjar's documentation (help.hotjar.com, "What is the Hotjar Tracking Code?"), as one script tag with type text/plain and data-wugweb-consent="analytics", the same attributes as the Amplitude tag: it stays inert until a consent tool allows analytics. Nothing is printed with no Site ID or one that is not digits only, and never in the admin. The tag only: no events, no identify calls, no other options (tests/hotjar-tag-test.php, tests/hotjar-wp-test.php).
 - Changed: the Last Search Console import tile and the Overview alert say Not yet, not Never, when no import is recorded; the line under it reads No successful import recorded. It runs daily at 07:10. The Check list and per-source last read use the same word.
 - Changed: the REST payloads, the report email, the Check list, the links import table, the rising-drops report and the Connections screen print words for a missing value; Connections says Not checked yet, and the Schedule screen no longer prints Last run beside Not run yet.
 - Changed: the Overview, Pages and Overview sections (campaigns, Clarity, referrers, indexing, trending week) print words for a missing value too; the Overview tiles read Not yet until the first count.
