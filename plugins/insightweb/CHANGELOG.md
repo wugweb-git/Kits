@@ -4,7 +4,6 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
-<<<<<<< HEAD
 - Fixed: the "?" help tip no longer overlaps the top of a control on its line (7 px over the Keep backup files menu at 375 px); it sits above the button by half the difference between a control and the button, plus 4 px.
 - Changed: a brand or tool with no shipped icon and no stored logo shows the Default icon, never a letter tile; the AI service uses its shipped icon on a fresh site too. A real logo still comes from the Icons section's server-side fetch, as before.
 - Changed: the uninstall (with the site's "delete data" switch on) also deletes the attachments InsightWeb fetched itself: the logos of Connections, Other keys and Rising sources, and the icons of the referring sites. Each one is marked when it is made, and an image an admin added to the Media Library is kept. The uninstall backup's header lists each attachment's id and file name, not the files.
@@ -57,6 +56,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Changed: on Recommendations, a content gap whose click figure comes from the fallback table is labelled "Fallback estimate from a benchmark, not this site's data" wherever it is shown (the item, its evidence and Overview). The figure, its order and the stored value are unchanged; gaps measured on this site's own curve and other kinds carry no label.
 - Changed: on Recommendations, a content gap whose click figure comes from the fallback table is labelled "Fallback estimate (benchmark, not this site's data)" wherever it is shown (the item, its evidence and Overview). The figure, its order and the stored value are unchanged; gaps measured on this site's own curve and other kinds carry no label.
 - Added: a test of the Recommendations decision, state and link controls through the real admin-post handler (tests/rec-handler-wp-test.php: act, investigate, monitor, hold, clear, done, reject, put back, link, unlink). It runs with wp eval-file on a throwaway install and is not in the CI suite.
+- Added: on Recommendations, a title search for a kind with more than 50 rows. It narrows that kind, the pager keeps the query, and it is not shown for smaller kinds. No other filter is added.
 - Changed: the information architecture note for Recommendations (docs/product/insightweb-ia.md) describes the places, the inspector at its own address, the decision control and the Undo window.
 - Changed: on Recommendations, the evidence verdicts say "basis" where they said "trigger", the address count is grouped (1,234 addresses), and the failed-run date is written as the day, month and year, not the site's date format.
 - Changed: on Recommendations, the score is explained in Run details (0 to 100). It is kept with each item and is not drawn on the rows.

@@ -536,6 +536,26 @@ $pinned['decision'] = 'hold';
 $hold_html = insightweb_rec_inspector( $pinned, array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
 rv_chk( false !== strpos( $hold_html, 'aria-pressed="true"' ) && false !== strpos( $hold_html, 'data-icon="check"' ), 'pressed: the set decision carries a check icon, not colour alone' );
 
+/* ---------- Search branch: title search, shown once a kind passes 50 rows ---------- */
+$srch = array( array( 'id' => 's1', 'title' => 'Blue widgets' ), array( 'id' => 's2', 'title' => 'Red gadgets' ), array( 'id' => 's3', 'title' => 'BLUE sofas' ) );
+rv_chk( array( 's1', 's3' ) === array_column( insightweb_rec_view_title_match( $srch, 'blue' ), 'id' ), 'search: title match is case-insensitive and keeps the order' );
+rv_chk( 3 === count( insightweb_rec_view_title_match( $srch, '' ) ), 'search: an empty query keeps every row' );
+rv_chk( array() === insightweb_rec_view_title_match( $srch, 'zebra' ), 'search: no match gives an empty list' );
+$many = array();
+for ( $i = 1; $i <= 51; $i++ ) {
+	$many[] = insightweb_rec_view_item( rv_row( sprintf( 'b5%010x', $i ), 'low-ctr', '/m' . $i . '/', 'ranked', array( 'title' => 'Page ' . $i ), array( 'impr' => 100 ) ) );
+}
+$few = array_slice( $many, 0, 3 );
+$grp = static fn( array $vs ): array => array( array( 'key' => 'low-ctr', 'label' => 'Pages few people click', 'views' => $vs ) );
+$shown_many = insightweb_rec_render_place( 'insightweb-rec-place-ranked', 'Ranked', 'intro', $grp( $many ), 'low-ctr', 1, 'Empty', array( 'view' => 'open' ) );
+rv_chk( false !== strpos( $shown_many, 'name="rec_q"' ), 'search: a kind with 51 rows shows the title search' );
+$shown_few = insightweb_rec_render_place( 'insightweb-rec-place-ranked', 'Ranked', 'intro', $grp( $few ), 'low-ctr', 1, 'Empty', array( 'view' => 'open' ) );
+rv_chk( false === strpos( $shown_few, 'name="rec_q"' ), 'search: a kind with 3 rows shows no search' );
+$hit = insightweb_rec_render_place( 'insightweb-rec-place-ranked', 'Ranked', 'intro', $grp( $many ), 'low-ctr', 1, 'Empty', array( 'view' => 'open', 'q' => 'Page 5' ) );
+rv_chk( false !== strpos( $hit, 'of 3 in' ) && false !== strpos( $hit, 'value="Page 5"' ), 'search: a query narrows the kind and keeps the query in the field' );
+$pg2 = insightweb_rec_render_place( 'insightweb-rec-place-ranked', 'Ranked', 'intro', $grp( $many ), 'low-ctr', 1, 'Empty', array( 'view' => 'open', 'q' => 'Page' ) );
+rv_chk( false !== strpos( $pg2, 'rec_page=2' ) && false !== strpos( $pg2, 'rec_q=Page' ), 'search: the pager keeps the query when the matches run to a second page' );
+
 if ( isset( $GLOBALS['iw_fail'] ) ) {
 	$GLOBALS['iw_fail'] += $rv_fail;
 } else {

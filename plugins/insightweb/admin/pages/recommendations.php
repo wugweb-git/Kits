@@ -625,11 +625,22 @@ function insightweb_rec_render_place( string $id, string $title, string $intro, 
 		$out .= '<li><a href="' . esc_url( insightweb_rec_url( array( 'rec_group' => (string) $g['key'] ) ) ) . '"' . ( $is ? ' aria-current="true"' : '' ) . '>' . esc_html( (string) $g['label'] ) . ' <span class="insightweb-rec__count">' . esc_html( number_format_i18n( count( $g['views'] ) ) ) . '</span></a></li>';
 	}
 	$out .= '</ul></nav>';
-	$pg   = insightweb_rec_view_page( (array) $chosen['views'], $sel === $key ? $page : 1 );
+	// Title search, shown only once the kind has more than one page of rows: the query narrows the kind before it is paged.
+	$search = count( (array) $chosen['views'] ) > INSIGHTWEB_REC_VIEW_MAX;
+	$q      = $search ? trim( (string) ( $ctx['q'] ?? '' ) ) : '';
+	if ( $search ) {
+		$out .= '<form class="insightweb-rec__search" role="search" method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '">'
+			. '<input type="hidden" name="page" value="' . esc_attr( defined( 'INSIGHTWEB_SI_SLUG' ) ? INSIGHTWEB_SI_SLUG : 'insightweb' ) . '"><input type="hidden" name="tab" value="recommendations">'
+			. '<input type="hidden" name="view" value="' . esc_attr( (string) ( $ctx['view'] ?? 'open' ) ) . '"><input type="hidden" name="rec_group" value="' . esc_attr( (string) $chosen['key'] ) . '">'
+			. '<label><span class="screen-reader-text">' . esc_html__( 'Search titles', 'insightweb' ) . '</span><input type="search" name="rec_q" value="' . esc_attr( $q ) . '" placeholder="' . esc_attr__( 'Search titles', 'insightweb' ) . '"></label> '
+			. '<button type="submit" class="button">' . esc_html__( 'Search', 'insightweb' ) . '</button></form>';
+	}
+	$views = '' !== $q ? insightweb_rec_view_title_match( (array) $chosen['views'], $q ) : (array) $chosen['views'];
+	$pg    = insightweb_rec_view_page( $views, $sel === $key ? $page : 1 );
 	$out .= insightweb_rec_render_list( $pg['rows'], $ctx + array( 'group' => (string) $chosen['key'], 'page' => $pg['page'] ) );
 	$out .= '<div class="insightweb-rec__pager"><p class="description">' . esc_html( sprintf( /* translators: 1: first item shown, 2: last item shown, 3: items in the kind, 4: the kind. */ __( 'Showing %1$s to %2$s of %3$s in %4$s.', 'insightweb' ), number_format_i18n( $pg['from'] ), number_format_i18n( $pg['to'] ), number_format_i18n( $pg['total'] ), (string) $chosen['label'] ) ) . '</p>';
 	if ( $pg['pages'] > 1 ) {
-		$base = array( 'rec_group' => (string) $chosen['key'] );
+		$base = array( 'rec_group' => (string) $chosen['key'] ) + ( '' !== $q ? array( 'rec_q' => $q ) : array() );
 		$prev = $pg['page'] > 1 ? '<a href="' . esc_url( insightweb_rec_url( $base + array( 'rec_page' => $pg['page'] - 1 ) ) ) . '">' . esc_html__( 'Previous', 'insightweb' ) . '</a>' : '<span aria-disabled="true">' . esc_html__( 'Previous', 'insightweb' ) . '</span>';
 		$next = $pg['page'] < $pg['pages'] ? '<a href="' . esc_url( insightweb_rec_url( $base + array( 'rec_page' => $pg['page'] + 1 ) ) ) . '">' . esc_html__( 'Next', 'insightweb' ) . '</a>' : '<span aria-disabled="true">' . esc_html__( 'Next', 'insightweb' ) . '</span>';
 		$out .= '<p class="insightweb-rec__pagelinks">' . $prev . ' ' . $next . '</p>';
@@ -711,6 +722,7 @@ function insightweb_page_recommendations(): void {
 	$focus   = isset( $_GET['rec'] ) ? preg_replace( '/[^a-f0-9]/', '', sanitize_text_field( wp_unslash( $_GET['rec'] ) ) ) : '';
 	$history = isset( $_GET['history'] ) ? preg_replace( '/[^a-f0-9]/', '', sanitize_text_field( wp_unslash( $_GET['history'] ) ) ) : '';
 	$group   = isset( $_GET['rec_group'] ) ? sanitize_key( wp_unslash( $_GET['rec_group'] ) ) : '';
+	$rec_q   = isset( $_GET['rec_q'] ) ? sanitize_text_field( wp_unslash( $_GET['rec_q'] ) ) : '';
 	$rec_ctx = isset( $_GET['rec_context'] ) ? sanitize_key( wp_unslash( $_GET['rec_context'] ) ) : '';
 	$page    = isset( $_GET['rec_page'] ) ? absint( wp_unslash( $_GET['rec_page'] ) ) : 1;
 	// phpcs:enable
@@ -740,6 +752,7 @@ function insightweb_page_recommendations(): void {
 		'group'       => $group,
 		'page'        => $page,
 		'context_all' => 'all' === $rec_ctx,
+		'q'           => $rec_q,
 		'period'      => $period,
 	);
 

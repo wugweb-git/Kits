@@ -763,6 +763,25 @@ function insightweb_rec_state_icon( string $state ): string {
 }
 
 /**
+ * The views whose title contains the query, in their order (pure). Case-insensitive; an empty query keeps every view.
+ *
+ * @param array[] $views Views (insightweb_rec_view_item()).
+ */
+function insightweb_rec_view_title_match( array $views, string $q ): array {
+	$q = trim( $q );
+	if ( '' === $q ) {
+		return array_values( $views );
+	}
+	$find = function_exists( 'mb_stripos' ) ? 'mb_stripos' : 'stripos';
+	return array_values(
+		array_filter(
+			$views,
+			static fn( array $v ): bool => false !== $find( (string) ( $v['title'] ?? '' ), $q )
+		)
+	);
+}
+
+/**
  * Where an item sits in the kind it is in (pure): its place counted from 1, the kind's size and its key. Empty when the
  * item is in none of the kinds given.
  *
