@@ -411,6 +411,20 @@ The one `error_log` line dated 18 Dec ("Table wp_insightweb_runs doesn't exist",
 
 Not checked: the admin screens in a browser on the site; the rule set constant was not read this time.
 
+### 18 Dec 2026: InsightWeb from main `9ba57c37` on wugweb.com (production), over SSH
+
+At the owner's word ("update both prod and test", "us e ssh for both"). The build is the one copied to test.wugweb.com earlier the same day (built from `a0455508`; `9ba57c37` adds only an installs record): 222 files, sha256 `beda84e62ae8f28b`, `php -l` failures 0, version 1.7.0. It does NOT contain the Keyword Rank scoring switch (pull request 57, merged afterwards as `3ea06e85`). test.wugweb.com already ran this code and was not copied again.
+
+Backup taken first, as its own step, and read before the copy: `~/aw-backups/wugweb.com-insightweb-20261218-pre-9ba57c37` on the server holds the plugin folder as it was (204 files, the build of 11 Dec), `insightweb-tables.sql.gz` (the 28 InsightWeb tables, 1,259,047 bytes, gzip verified, 28 `CREATE TABLE` statements) and `insightweb-options.json` (InsightWeb's options, readable by the account only).
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| wugweb.com | 1.7.0 (build of 11 Dec), 204 files, `insightweb_db` 8 | 1.7.0 (main `9ba57c37`), active, 222 files, `insightweb_db` 9 | copy exit 0 and a checksum comparison with 0 differences; row counts the same before and after (876 score rows, 282 recommendation items, 7,232 observation rows, 876 keywords); 20 InsightWeb cron events; home 200, login 200; no `debug.log`; no new `error_log` line (newest is 17 Dec) |
+
+Before the copy, one read-only Bing Webmaster call was made on this site through the plugin's own code (GetCrawlIssues, for bug 25): it answered with 0 rows and wrote nothing.
+
+Not checked: the admin screens in a browser on the site; the next daily run on the new code.
+
 ### 18 Dec 2026: MailWeb 3.9.0 on test.wugweb.com, over SSH
 
 At the owner's word ("use ssh to install mailweb (atest to test.wugeb.com)"). test.wugweb.com only; wugweb.com and every other site untouched. CI green on `e8568c33` (main) before the copy. Built with `tools/build/build-dist.py --target mailweb --track commercial` (853 files, sha256 `d45490b922b89d62`, every PHP file lints clean), copied with `rsync -a`; checksum dry run with `--delete` afterwards: 0 differences. Activated with `wp plugin activate mailweb`.
