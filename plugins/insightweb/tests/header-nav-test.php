@@ -24,7 +24,7 @@ function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF
 function esc_attr__( $s ) { return $s; }
 function esc_url( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
 function admin_url( $p = '' ) { return 'https://site.test/wp-admin/' . $p; }
-function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
+function add_query_arg( $args, $url = null ) { if ( ! is_array( $args ) ) { $args = array( $args => $url ); $url = func_get_arg( 2 ); } return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . http_build_query( $args ); }
 function wp_unslash( $s ) { return $s; }
 function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $k ) ); }
 function apply_filters( $tag, $value ) { return 'insightweb_si_tabs' === $tag ? $GLOBALS['TABS'] : $value; }
@@ -46,38 +46,74 @@ function header_nav_load( string $file, array $names ): void {
 $root = dirname( __DIR__ );
 header_nav_load( $root . '/includes/core/tabs.php', array( 'insightweb_tab_order' ) );
 header_nav_load( $root . '/includes/more-from-kits.php', array( 'insightweb_more_last' ) );
-header_nav_load( $root . '/admin/components.php', array( 'insightweb_label', 'insightweb_tab_icon', 'insightweb_head_connected' ) );
-header_nav_load( $root . '/admin/tab-nav.php', array( 'insightweb_si_url', 'insightweb_si_extra_tabs', 'insightweb_si_tab_labels_native', 'insightweb_si_tab_labels', 'insightweb_si_tab_nav_html' ) );
+header_nav_load( $root . '/admin/components.php', array( 'insightweb_label', 'insightweb_tab_icon', 'insightweb_head_connected', 'insightweb_settings_groups' ) );
+header_nav_load( $root . '/admin/tab-nav.php', array( 'insightweb_si_url', 'insightweb_si_extra_tabs', 'insightweb_si_tab_all', 'insightweb_si_nav_tree', 'insightweb_si_tab_labels', 'insightweb_si_nav_class', 'insightweb_si_nav_link_html', 'insightweb_si_nav_group_html', 'insightweb_si_tab_nav_html' ) );
 header_nav_load( $root . '/admin/header.php', array( 'insightweb_si_header_html', 'insightweb_si_footer_html' ) );
 
 $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 
-// The tab list the screen shows: the same function the bar and the screen both call.
-$GLOBALS['TABS'] = array( 'rising' => 'Rising', 'pages' => 'Pages', 'links' => 'Backlinks', 'more' => 'More from Kits' );
+// The bar's tree: its groups, their order and their children. The tabs come from the same filter the screen reads.
+$GLOBALS['TABS'] = array( 'recommendations' => 'Recommendations', 'rising' => 'Rising', 'pages' => 'Pages', 'links' => 'Backlinks', 'clarity' => 'Clarity', 'server' => 'Server', 'checklist' => 'Check list', 'skills' => 'Skills', 'extra_tab' => 'Extra tab', 'more' => 'More from Kits' );
+$tree = insightweb_si_nav_tree( insightweb_si_tab_all() );
+$top  = array();
+foreach ( $tree as $item ) { $top[] = $item['group'] ?? $item['key']; }
+t( array( 'overview', 'search', 'recommendations', 'links', 'clarity', 'extra_tab', 'health', 'settings', 'skills', 'more' ) === $top, 'the bar order: Overview, Search, Recommendations, Backlinks, Clarity, the filter\'s own tab, Site Health, Settings, Skills, More from Kits' );
+$kids = function ( $slug ) use ( $tree ) {
+	foreach ( $tree as $item ) {
+		if ( ( $item['group'] ?? '' ) === $slug ) {
+			return array_map( function ( $c ) { return $c['key'] ?? $c['section']; }, $item['children'] );
+		}
+	}
+	return null;
+};
+t( array( 'keywords', 'rising', 'pages' ) === $kids( 'search' ), 'Search holds Keywords, Rising and Pages, in that order' );
+t( array( 'server', 'checklist' ) === $kids( 'health' ), 'Site Health holds Server and Check list, in that order' );
+t( array( 'connections', 'schedule', 'numbers', 'import', 'reports', 'types', 'data' ) === $kids( 'settings' ), 'Settings holds the seven sections in the owner\'s order' );
+$sec_labels = array();
+foreach ( $tree as $item ) { if ( ( $item['group'] ?? '' ) === 'settings' ) { foreach ( $item['children'] as $c ) { $sec_labels[] = $c['label']; } } }
+t( array( 'Connections', 'Schedule', 'Numbers', 'Import', 'Reports and counting', 'Content types', 'Data' ) === $sec_labels, 'the Settings drop-down shows the section names as they are on the Settings page' );
+
+// The flat list the screen title reads: every tab once, in bar order.
 $labels = insightweb_si_tab_labels();
-$keys   = array_keys( $labels );
-t( 'overview' === $keys[0], 'the tab list starts with Overview' );
-t( 'settings' === $keys[ count( $keys ) - 2 ] && 'more' === end( $keys ), 'Settings comes before More from Kits, which is last' );
+t( array( 'overview', 'keywords', 'rising', 'pages', 'recommendations', 'links', 'clarity', 'extra_tab', 'server', 'checklist', 'settings', 'skills', 'more' ) === array_keys( $labels ), 'every tab is listed once, in bar order' );
 
-// The bar holds the same items as the tab list.
-$bar = insightweb_si_tab_nav_html( $labels, 'keywords' );
-preg_match_all( '#<a class="insightweb-topnav__link[^"]*"[^>]*href="[^"]*tab=([a-z0-9_]+)"#', $bar, $m );
-t( $keys === $m[1], 'the bar links, in order, are exactly the tab list (keys, order and addresses)' );
-$bar_labels = array();
-preg_match_all( '#<a class="insightweb-topnav__link[^"]*"[^>]*>(.*?)</a>#s', $bar, $lm );
-foreach ( $lm[1] as $inner ) {
-	$bar_labels[] = trim( preg_replace( '#<svg.*?</svg>#s', '', $inner ) );
+// The bar: one nav, one list, and each address exactly as today.
+$bar = insightweb_si_tab_nav_html( $tree, 'keywords' );
+t( 1 === substr_count( $bar, '<nav ' ) && 1 === substr_count( $bar, 'id="insightweb-topnav-menu"' ), 'one navigation landmark and one list' );
+foreach ( array_keys( $labels ) as $k ) {
+	t( false !== strpos( $bar, 'href="' . esc_url( insightweb_si_url( $k ) ) . '"' ), "the address of $k is unchanged (?page=insightweb&tab=$k)" );
 }
-t( array_values( array_map( 'esc_html', $labels ) ) === $bar_labels, 'the bar labels are the tab list labels' );
+foreach ( array( 'connections', 'schedule', 'numbers', 'import', 'reports', 'types', 'data' ) as $sec ) {
+	t( false !== strpos( $bar, 'href="' . esc_url( add_query_arg( 'section', $sec, insightweb_si_url( 'settings' ) ) ) . '"' ), "the Settings address for $sec is the one the pill uses today (&section=$sec)" );
+}
 
-// One aria-current, on the open tab only.
+// Parents are buttons with aria-expanded and aria-controls; the controlled list exists once.
+preg_match_all( '#<button type="button" class="insightweb-topnav__link insightweb-topnav__parent(?: is-current)?" aria-expanded="false" aria-controls="([a-z0-9-]+)"#', $bar, $pm );
+t( 3 === count( $pm[1] ), 'three parents (Search, Site Health, Settings), each a button with aria-expanded="false" and aria-controls' );
+$ok_ids = true;
+foreach ( $pm[1] as $id ) { $ok_ids = $ok_ids && 1 === substr_count( $bar, 'id="' . $id . '"' ); }
+t( $ok_ids, 'each parent controls a list that exists once in the bar' );
+t( 0 === substr_count( $bar, 'href="#"' ) && 0 === substr_count( $bar, 'href=""' ), 'no link goes nowhere' );
+
+// Without a script the parent is a link to its first child; the children are in the markup, so they stay reachable.
+preg_match_all( '#<a class="insightweb-topnav__link insightweb-topnav__parent-link(?: is-current)?" href="([^"]+)"#', $bar, $fm );
+t( $fm[1] === array( esc_url( insightweb_si_url( 'keywords' ) ), esc_url( insightweb_si_url( 'server' ) ), esc_url( insightweb_si_url( 'settings' ) ) ), 'without a script each parent is a link to its first child (Keywords, Server, Settings)' );
+
+// Current state: the parent when a child is open, the child with aria-current, and the title names the child.
 t( 1 === substr_count( $bar, 'aria-current="page"' ), 'exactly one aria-current in the bar' );
-t( 1 === preg_match( '#<a class="insightweb-topnav__link is-current"[^>]*href="[^"]*tab=keywords"[^>]*aria-current="page"#', $bar ), 'aria-current is on the open tab (keywords)' );
+t( 1 === preg_match( '#<li class="insightweb-topnav__group is-current" data-group="search">#', $bar ), 'Search is marked current while Keywords is open' );
+t( 1 === preg_match( '#<a class="insightweb-topnav__link is-current" href="[^"]*tab=keywords"[^>]*aria-current="page"#', $bar ), 'the open child (Keywords) has aria-current="page"' );
+$bar_s = insightweb_si_tab_nav_html( $tree, 'settings', 'schedule' );
+t( 1 === preg_match( '#<li class="insightweb-topnav__group is-current" data-group="settings">#', $bar_s ) && 1 === preg_match( '#<a class="insightweb-topnav__link is-current" href="[^"]*section=schedule"[^>]*aria-current="page"#', $bar_s ), 'Settings and its open section (Schedule) are current; the section has aria-current' );
+$bar_d = insightweb_si_tab_nav_html( $tree, 'settings' );
+t( 1 === preg_match( '#href="[^"]*section=connections"[^>]*aria-current="page"#', $bar_d ), 'Settings with no section shows Connections as the open section' );
+$bar_c = insightweb_si_tab_nav_html( $tree, 'clarity' );
+t( 1 === preg_match( '#<a class="insightweb-topnav__link is-current" href="[^"]*tab=clarity"[^>]*aria-current="page"#', $bar_c ) && 0 === preg_match( '#data-group="search"[^>]*is-current#', $bar_c ), 'a top-level tab is current on its own, and no group is' );
 
-// The wordmark goes to Overview; the menu button is a real button wired to its list.
-t( 1 === preg_match( '#<a class="insightweb-topnav__brand" href="[^"]*tab=overview"><span class="insightweb-topnav__insight">insight</span><span class="insightweb-topnav__web">web</span></a>#', $bar ), 'the wordmark links to Overview, "insight" then "web" in their own spans' );
-t( 1 === preg_match( '#<button type="button" class="insightweb-topnav__toggle" aria-expanded="false" aria-controls="insightweb-topnav-menu"#', $bar ) && 1 === substr_count( $bar, 'id="insightweb-topnav-menu"' ), 'the menu button is closed by default and controls the list by id' );
+// Skills sits set apart on the right, More from Kits is the lighter promotional item after it.
+t( 1 === preg_match( '#<li class="insightweb-topnav__end"><a class="insightweb-topnav__link[^"]*" href="[^"]*tab=skills"#', $bar ), 'Skills starts the set-apart group on the right' );
+t( 1 === preg_match( '#<li class="insightweb-topnav__promo"><a class="insightweb-topnav__link[^"]*" href="[^"]*tab=more"#', $bar ), 'More from Kits is the promotional item, last' );
 
 // The title is the tab name, on every tab.
 foreach ( $labels as $key => $label ) {
@@ -115,10 +151,16 @@ t( 1 === preg_match( '/body\\.pw-ui \\.insightweb-topnav \\{[^}]*\\}/', $css, $m
 t( false !== strpos( $css, 'margin-top: 46px; }' ) && false !== strpos( $css, 'padding-top: 0; }' ), 'at 600 px and below the bar takes the admin bar offset and #wpbody gives up its padding' );
 
 t( false !== strpos( $css, 'padding-left: 36px; }' ) && false !== strpos( $css, 'padding-left: 18px; }' ), 'the wordmark text starts where the page title starts: 36 px from 783 px up, 18 px at 782 px and below' );
-t( false !== strpos( $css, '@media (max-width: 1430px) {' ) && false !== strpos( $css, '@media (max-width: 1306px) {' ), 'the tabs switch to the Menu button below 1431 px (menu open) and 1307 px (menu folded), where the row fits with 14 px to spare' );
+t( false !== strpos( $css, '@media (max-width: 1212px) {' ) && false !== strpos( $css, '@media (max-width: 1088px) {' ), 'the tabs switch to the Menu button at 1212 px and below (menu open) and 1088 px and below (menu folded), where the row fits with 15 px to spare' );
 
 $narrow = strpos( $css, '@media (max-width: 600px) {' );
 t( false !== $narrow && false !== strpos( $css, 'margin-top: 46px; }', $narrow ) && false !== strpos( $css, '#wpcontent:has(> .insightweb-topnav) { display: flow-root; }', $narrow ), 'at 600 px and below the bar sits 46 px down, and its wrapper is a flow-root so that margin cannot move the wrapper and the absolute admin bar inside it (the bar is at the top, under the admin bar)' );
+
+// The drop-downs: a script opens and closes them from the keyboard, the mouse and focus; with no script every child stays in the markup.
+$js = (string) file_get_contents( $root . '/assets/admin/insightweb-screen.js' );
+t( false !== strpos( $js, "'ArrowDown'" ) && false !== strpos( $js, "'Escape'" ) && false !== strpos( $js, "'focusout'" ) && false !== strpos( $js, "'Home'" ) && false !== strpos( $js, "'End'" ) && false !== strpos( $js, 'aria-expanded' ), 'the drop-downs: Escape, arrow keys, Home and End, focus leaving the group, aria-expanded' );
+t( false !== strpos( $css, '.insightweb-topnav.is-js .insightweb-topnav__sub { display: none; }' ), 'with a script the drop-down lists are closed until opened' );
+t( false !== strpos( $css, '@keyframes insightweb-nav-in { from { opacity: 0; } to { opacity: 1; } }' ) && 1 === preg_match( '/@media \(prefers-reduced-motion: reduce\) \{[^}]*insightweb-topnav__sub[^}]*animation: none/', $css ), 'the drop-down opens with opacity only, and not under reduced motion' );
 
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );

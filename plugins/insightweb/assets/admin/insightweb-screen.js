@@ -40,16 +40,59 @@
 		function pump() { while (running < LIMIT && queue.length) { load(queue.shift()); } }
 		pump();
 	}
-	// Navigation bar: on a narrow screen the tabs open from a Menu button. Closed by default; the button opens and closes it
-	// (click, Enter or Space); Escape closes it and returns focus to the button. With no script the tabs stay on the bar.
+	// Navigation bar. A group (Search, Site Health, Settings) opens from its button: click, Enter or Space. Escape closes it and returns
+	// focus to the button; a click outside, or focus leaving the group, closes it; the arrow keys, Home and End move in the open list.
+	// The Menu (a narrow screen) opens and closes from its button, as before; Escape closes it and returns focus to it. With no script
+	// each parent is a link to its first child and every child stays in the markup.
 	function nav() {
 		var bar = d.querySelector('.insightweb-topnav');
-		var btn = bar && bar.querySelector('.insightweb-topnav__toggle');
-		if (!btn) { return; }
+		if (!bar) { return; }
+		var btn = bar.querySelector('.insightweb-topnav__toggle');
+		var groups = [].slice.call(bar.querySelectorAll('.insightweb-topnav__group'));
 		bar.classList.add('is-js');
-		function set(open) { bar.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
-		btn.addEventListener('click', function () { set(!bar.classList.contains('is-open')); });
-		d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bar.classList.contains('is-open')) { set(false); btn.focus(); } });
+		function setMenu(open) { bar.classList.toggle('is-open', open); if (btn) { btn.setAttribute('aria-expanded', open ? 'true' : 'false'); } }
+		function parentOf(g) { return g.querySelector('.insightweb-topnav__parent'); }
+		function setGroup(g, open) {
+			g.classList.toggle('is-open', open);
+			var p = parentOf(g);
+			if (p) { p.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+		}
+		function closeGroups(except) {
+			for (var i = 0; i < groups.length; i++) { if (groups[i] !== except && groups[i].classList.contains('is-open')) { setGroup(groups[i], false); } }
+		}
+		function linksOf(g) { return [].slice.call(g.querySelectorAll('.insightweb-topnav__sub a')); }
+		if (btn) { btn.addEventListener('click', function () { setMenu(!bar.classList.contains('is-open')); }); }
+		groups.forEach(function (g) {
+			var p = parentOf(g);
+			if (!p) { return; }
+			p.addEventListener('click', function () {
+				var open = !g.classList.contains('is-open');
+				closeGroups(g);
+				setGroup(g, open);
+			});
+			g.addEventListener('keydown', function (e) {
+				var links = linksOf(g), open = g.classList.contains('is-open'), i = links.indexOf(d.activeElement);
+				if (e.key === 'Escape' && open) { setGroup(g, false); p.focus(); e.stopPropagation(); return; }
+				if (e.target === p && e.key === 'ArrowDown') {
+					e.preventDefault();
+					if (!open) { closeGroups(g); setGroup(g, true); }
+					if (links.length) { links[0].focus(); }
+					return;
+				}
+				if (i < 0 || !open) { return; }
+				if (e.key === 'ArrowDown') { e.preventDefault(); links[(i + 1) % links.length].focus(); }
+				else if (e.key === 'ArrowUp') { e.preventDefault(); links[(i - 1 + links.length) % links.length].focus(); }
+				else if (e.key === 'Home') { e.preventDefault(); links[0].focus(); }
+				else if (e.key === 'End') { e.preventDefault(); links[links.length - 1].focus(); }
+			});
+			g.addEventListener('focusout', function (e) { if (!g.contains(e.relatedTarget)) { setGroup(g, false); } });
+		});
+		d.addEventListener('click', function (e) {
+			for (var i = 0; i < groups.length; i++) { if (groups[i].classList.contains('is-open') && !groups[i].contains(e.target)) { setGroup(groups[i], false); } }
+		});
+		d.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' && bar.classList.contains('is-open')) { setMenu(false); if (btn) { btn.focus(); } }
+		});
 	}
 	// Manage menu (Settings > Connections): Escape closes it and returns focus to its Manage button; a click outside closes it.
 	function manage() {

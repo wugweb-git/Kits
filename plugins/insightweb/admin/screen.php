@@ -41,7 +41,8 @@ function insightweb_screen_bar(): void {
 	if ( ! current_user_can( insightweb_si_cap() ) ) {
 		return;
 	}
-	echo insightweb_si_tab_nav_html( insightweb_si_tab_labels(), insightweb_si_tab() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$tab = insightweb_si_tab();
+	echo insightweb_si_tab_nav_html( insightweb_si_nav_tree( insightweb_si_tab_all() ), $tab, 'settings' === $tab && function_exists( 'insightweb_settings_section' ) ? insightweb_settings_section() : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 /** The Search Insights screen. */

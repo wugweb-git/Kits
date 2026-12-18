@@ -846,11 +846,33 @@ body.pw-ui .insightweb-topnav__link.is-current, body.pw-ui .insightweb-topnav__l
 body.pw-ui .insightweb-topnav a:focus-visible, body.pw-ui .insightweb-topnav button:focus-visible { outline: 2px solid var(--insightweb-gray-0); outline-offset: -2px; box-shadow: none; }
 body.pw-ui .insightweb-topnav__toggle { display: none; align-items: center; gap: var(--insightweb-gap-icon); min-height: var(--insightweb-h-control-lg); margin-left: auto; padding: 0 var(--insightweb-gap); border: 0; border-radius: var(--insightweb-radius-btn); background: transparent; color: var(--insightweb-gray-0); font: var(--insightweb-text-button); cursor: pointer; }
 body.pw-ui .insightweb-topnav__toggle:hover, body.pw-ui .insightweb-topnav__toggle[aria-expanded="true"] { background: var(--insightweb-gray-800); }
-/* Narrow: the tabs with their icons need 1204.6 px of row (measured), plus 52 px of bar padding (36 left, 16 right). The bar is the plugin area:
-   W - 160 px with the WordPress menu open, so the row fits from 1431 px (14 px to spare); with the menu folded it is W - 36 px, so the row fits from
-   1307 px (body.folded), also with 14 px to spare. Below those widths the bar shows the wordmark and a
-   Menu button, and the tabs open below it. With no script the tabs stay on the bar, wrapped onto a second line. */
-@media (max-width: 1430px) {
+/* Drop-downs: a group (Search, Site Health, Settings) is a parent with its children. With a script the parent is a button, and its children
+   open below it on click, Enter or Space; without one the parent is a link to its first child and the children stay in the bar. */
+body.pw-ui .insightweb-topnav__group { position: relative; display: flex; align-items: stretch; }
+body.pw-ui .insightweb-topnav__sub { display: contents; margin: 0; padding: 0; list-style: none; }
+body.pw-ui .insightweb-topnav__sub > li { display: flex; margin: 0; }
+body.pw-ui .insightweb-topnav__parent { display: none; align-items: center; gap: var(--insightweb-gap-icon); border: 0; border-radius: var(--insightweb-radius-btn); background: transparent; cursor: pointer; }
+body.pw-ui .insightweb-topnav__parent:hover { background: var(--insightweb-gray-800); }
+body.pw-ui .insightweb-topnav__parent .insightweb-ico { width: .75rem; height: .75rem; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__parent-link { display: none; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__parent { display: inline-flex; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__sub { display: none; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin-top: var(--insightweb-gap-icon); padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-gray-900); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); animation: insightweb-nav-in 150ms ease-out; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub > li { width: 100%; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset 3px 0 0 var(--insightweb-gray-0); }
+@keyframes insightweb-nav-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { animation: none; } }
+/* Set apart on the right: Skills starts after a rule; More from Kits is the lighter, promotional item. */
+body.pw-ui .insightweb-topnav__end { margin-left: var(--insightweb-gap); padding-left: var(--insightweb-gap); box-shadow: inset 1px 0 0 var(--insightweb-gray-600); }
+body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link { font-weight: var(--insightweb-fw-regular); color: var(--insightweb-gray-400); }
+body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var(--insightweb-gray-0); }
+/* Narrow: the bar needs 1038 px on one line (measured with the drop-downs closed: the wordmark 98 px, the tabs 875 px with their icons and
+   the chevrons, the gaps, and 52 px of bar padding, 36 left and 16 right). The bar is the plugin area: W - 160 px with the WordPress menu open, so
+   the row fits from 1213 px (15 px to spare); with the menu folded it is W - 36 px, so the row fits from 1089 px (body.folded), also with 15 px to
+   spare. Below those widths the bar shows the wordmark and a Menu button, and the groups open in the Menu as an accordion. With no script the tabs
+   stay on the bar, wrapped onto a second line. */
+@media (max-width: 1212px) {
   body.pw-ui:not(.folded) .insightweb-topnav { flex-wrap: wrap; }
   body.pw-ui:not(.folded) .insightweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js { flex-wrap: nowrap; }
@@ -861,7 +883,7 @@ body.pw-ui .insightweb-topnav__toggle:hover, body.pw-ui .insightweb-topnav__togg
   body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
   body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--insightweb-gray-0); }
 }
-@media (max-width: 1306px) {
+@media (max-width: 1088px) {
   body.pw-ui.folded .insightweb-topnav { flex-wrap: wrap; }
   body.pw-ui.folded .insightweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
   body.pw-ui.folded .insightweb-topnav.is-js { flex-wrap: nowrap; }
@@ -873,6 +895,22 @@ body.pw-ui .insightweb-topnav__toggle:hover, body.pw-ui .insightweb-topnav__togg
   body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--insightweb-gray-0); }
 }
 
+/* The Menu (narrow screens, where the tabs do not fit on the bar): the same groups as an accordion inside it; no fly-outs. Its targets
+   are the control height (44 px) or more. */
+@media (max-width: 1212px) {
+  body.pw-ui:not(.folded) .insightweb-topnav__group { flex-direction: column; width: 100%; }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: space-between; padding: 0 var(--insightweb-gap-loose); }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-left: calc(var(--insightweb-gap-loose) * 2); }
+  body.pw-ui:not(.folded) .insightweb-topnav__end { margin-left: 0; padding-left: 0; box-shadow: inset 0 1px 0 var(--insightweb-gray-600); }
+}
+@media (max-width: 1088px) {
+  body.pw-ui.folded .insightweb-topnav__group { flex-direction: column; width: 100%; }
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: space-between; padding: 0 var(--insightweb-gap-loose); }
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-left: calc(var(--insightweb-gap-loose) * 2); }
+  body.pw-ui.folded .insightweb-topnav__end { margin-left: 0; padding-left: 0; box-shadow: inset 0 1px 0 var(--insightweb-gray-600); }
+}
 /* Header: the tab name as the page title, and the connected count beside it. */
 body.pw-ui .insightweb-head__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--insightweb-gap-tight) var(--insightweb-gap-loose); }
 
