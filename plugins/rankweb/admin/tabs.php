@@ -80,7 +80,7 @@ function rankweb_ui_url( string $screen ): string {
 
 /**
  * The working tools: screen => { label, desc, url }, the ones the current user can open. Read from the menu itself, so a screen
- * of a module switched off is not listed. They are one tab of the tab bar (Tools) with a row of buttons under it.
+ * of a module switched off is not listed. They are the Tools drop-down of the navigation bar (rankweb_nav_tree()).
  *
  * @return array[] Keyed by screen ('links', 'images', 'csv', 'redirects', 'transport', 'webp').
  */
@@ -120,7 +120,7 @@ function rankweb_ui_tools(): array {
 }
 
 /**
- * The name of a screen, for the meta line and the browser tab title.
+ * The name of a screen, for the page title and the browser tab title.
  *
  * @param string $screen A screen from rankweb_ui_wanted(), or 'more'.
  */

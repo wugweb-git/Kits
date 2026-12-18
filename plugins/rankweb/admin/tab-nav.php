@@ -1,6 +1,7 @@
 <?php
 /**
- * The tab bar's tabs (Dashboard, Insights, Modules, FAQ, Tools, Skills, Settings, More from Kits) and each tab's icon.
+ * The navigation bar under the WordPress admin bar: its tabs (Dashboard, Insights, Modules, FAQ, Tools, Settings, Skills, More from
+ * Kits), each tab's icon, the tree the bar draws (Tools and Settings as drop-downs) and the bar's markup.
  *
  * @package rankweb
  */
@@ -30,8 +31,8 @@ function rankweb_tab_icon( string $key ): string {
 }
 
 /**
- * The plugin's tab bar: Dashboard, Insights, Modules, FAQ, Tools (the tools are its sub-navigation), Settings, then More from Kits
- * last (more-from-kits.php). One row; the bar scrolls sideways when the window is narrow.
+ * The plugin's tabs, in bar order: Dashboard, Insights, Modules, FAQ, Tools (a drop-down of the tool screens), Settings, Skills, then
+ * More from Kits last (more-from-kits.php). The bar (rankweb_topnav_html()) draws these.
  *
  * @param string $screen The open screen's slug ('' when none of them is open).
  * @return array [ { slug, label, url, current } ].
@@ -73,12 +74,6 @@ function rankweb_ui_tabs( string $screen ): array {
 			'current' => isset( $tools[ $screen ] ),
 		);
 	}
-	$tabs[] = array(
-		'slug'    => 'skills',
-		'label'   => __( 'Skills', 'rankweb' ),
-		'url'     => rankweb_ui_url( 'skills' ),
-		'current' => 'skills' === $screen,
-	);
 	// No Search Insights tab: it is InsightWeb's, with its own menu (owner, 11 Nov 2026).
 	if ( current_user_can( 'manage_options' ) ) {
 		$tabs[] = array(
@@ -88,5 +83,145 @@ function rankweb_ui_tabs( string $screen ): array {
 			'current' => 'settings' === $screen,
 		);
 	}
+	$tabs[] = array(
+		'slug'    => 'skills',
+		'label'   => __( 'Skills', 'rankweb' ),
+		'url'     => rankweb_ui_url( 'skills' ),
+		'current' => 'skills' === $screen,
+	);
 	return function_exists( 'rankweb_more_tab' ) ? rankweb_more_tab( $tabs, 'more' === $screen ) : $tabs;
 }
+
+/**
+ * The bar's tree, in bar order: each item is a tab, or a group (a parent with children). Tools is a group of the tool screens;
+ * Settings is a group of its sections when there are any, else a plain tab. Every other tab is itself. Pure.
+ *
+ * @param array[] $tabs     From rankweb_ui_tabs(): [ { slug, label, url, current } ].
+ * @param array   $tools    From rankweb_ui_tool_screens(): screen => { label, url }.
+ * @param array[] $sections From rankweb_settings_nav(): [ { url, label, current } ] (empty: Settings is a plain tab).
+ * @param string  $screen   The open screen.
+ * @return array[] Each { slug, label, url, current }, and for a group also { group, children: [ { slug, label, url, current, icon } ] }.
+ */
+function rankweb_nav_tree( array $tabs, array $tools, array $sections, string $screen ): array {
+	$out = array();
+	foreach ( $tabs as $t ) {
+		$slug = (string) ( $t['slug'] ?? '' );
+		$item = array(
+			'slug'    => $slug,
+			'label'   => (string) ( $t['label'] ?? '' ),
+			'url'     => (string) ( $t['url'] ?? '' ),
+			'current' => ! empty( $t['current'] ),
+		);
+		$kids = array();
+		if ( 'tools' === $slug ) {
+			foreach ( $tools as $key => $tool ) {
+				$kids[] = array(
+					'slug'    => (string) $key,
+					'label'   => (string) $tool['label'],
+					'url'     => (string) $tool['url'],
+					'current' => (string) $key === $screen,
+					'icon'    => true,
+				);
+			}
+		} elseif ( 'settings' === $slug ) {
+			foreach ( $sections as $sec ) {
+				$kids[] = array(
+					'slug'    => 'settings',
+					'label'   => (string) $sec['label'],
+					'url'     => (string) $sec['url'],
+					'current' => 'settings' === $screen && ! empty( $sec['current'] ),
+					'icon'    => false,
+				);
+			}
+		}
+		if ( $kids ) {
+			$item['group']    = $slug;
+			$item['children'] = $kids;
+		}
+		$out[] = $item;
+	}
+	return $out;
+}
+
+/** The set-apart class of a top-level tab: Skills starts the group on the right, More from Kits is the lighter promotional item. */
+function rankweb_nav_class( string $slug ): string {
+	return 'skills' === $slug ? 'rankweb-topnav__end' : ( 'more' === $slug ? 'rankweb-topnav__promo' : '' );
+}
+
+/** One tab link: its icon (unless $icon is false) and label, aria-current when it is the open tab. */
+function rankweb_nav_link_html( string $slug, string $label, string $url, bool $on, bool $icon = true ): string {
+	return '<a class="rankweb-topnav__link' . ( $on ? ' is-current' : '' ) . '" href="' . esc_url( $url ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . ( $icon ? rankweb_label( rankweb_tab_icon( $slug ), $label ) : esc_html( $label ) ) . '</a>';
+}
+
+/**
+ * One group: the parent (a button that opens the children, and a link for a reader without a script: Tools to its first tool,
+ * Settings to Settings) and its children (in the markup either way). The group is current when one of its children is open.
+ *
+ * @param array $item A group from rankweb_nav_tree().
+ */
+function rankweb_nav_group_html( array $item ): string {
+	$slug = (string) $item['group'];
+	$id   = 'rankweb-topnav-sub-' . $slug;
+	$kids = '';
+	foreach ( $item['children'] as $c ) {
+		$kids .= '<li>' . rankweb_nav_link_html( (string) $c['slug'], (string) $c['label'], (string) $c['url'], ! empty( $c['current'] ), ! empty( $c['icon'] ) ) . '</li>';
+	}
+	$parent_href = 'tools' === $slug ? (string) $item['children'][0]['url'] : (string) $item['url'];
+	$cur         = ! empty( $item['current'] ) ? ' is-current' : '';
+	return '<li class="rankweb-topnav__group' . $cur . '" data-group="' . esc_attr( $slug ) . '">'
+		. '<a class="rankweb-topnav__link rankweb-topnav__parent-link' . $cur . '" href="' . esc_url( $parent_href ) . '">' . esc_html( (string) $item['label'] ) . '</a>'
+		. '<button type="button" class="rankweb-topnav__link rankweb-topnav__parent' . $cur . '" aria-expanded="false" aria-controls="' . esc_attr( $id ) . '">' . esc_html( (string) $item['label'] ) . rankweb_icon( 'chevron-down' ) . '</button>'
+		. '<ul class="rankweb-topnav__sub" id="' . esc_attr( $id ) . '">' . $kids . '</ul>'
+		. '</li>';
+}
+
+/**
+ * The navigation bar: the wordmark (to the Dashboard), a Menu button for when the tabs do not fit, and the tree: each tab one link
+ * with its icon and label, and each group a parent (rankweb_nav_group_html()). The open tab is marked aria-current; a group holding
+ * it is marked current too.
+ *
+ * @param array[] $tree From rankweb_nav_tree().
+ */
+function rankweb_topnav_html( array $tree ): string {
+	$html  = '<nav class="rankweb-topnav" aria-label="' . esc_attr__( 'RankWeb', 'rankweb' ) . '">';
+	$html .= '<a class="rankweb-topnav__brand" href="' . esc_url( rankweb_ui_url( 'dashboard' ) ) . '"><span class="rankweb-topnav__rank">rank</span><span class="rankweb-topnav__web">web</span></a>';
+	$html .= '<button type="button" class="rankweb-topnav__toggle" aria-expanded="false" aria-controls="rankweb-topnav-menu">' . rankweb_icon( 'list' ) . '<span>' . esc_html__( 'Menu', 'rankweb' ) . '</span></button>';
+	$html .= '<ul class="rankweb-topnav__list" id="rankweb-topnav-menu">';
+	foreach ( $tree as $item ) {
+		if ( isset( $item['children'] ) ) {
+			$html .= rankweb_nav_group_html( $item );
+			continue;
+		}
+		$cls   = rankweb_nav_class( (string) $item['slug'] );
+		$html .= '<li' . ( '' !== $cls ? ' class="' . $cls . '"' : '' ) . '>' . rankweb_nav_link_html( (string) $item['slug'], (string) $item['label'], (string) $item['url'], ! empty( $item['current'] ) ) . '</li>';
+	}
+	return $html . '</ul></nav>';
+}
+
+/** The open screen, for the bar: a screen from rankweb_ui_wanted(), 'more' on More from Kits, '' elsewhere. */
+function rankweb_nav_screen(): string {
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
+	if ( 'rankweb-more' === $page ) {
+		return 'more';
+	}
+	return function_exists( 'rankweb_ui_wanted' ) ? rankweb_ui_wanted() : '';
+}
+
+/**
+ * The navigation bar, printed in the admin header (not inside the content), so it is the first thing under the WordPress admin bar
+ * and WordPress's notices print below it. Priority 10000: after components.php drops the legacy strip (priorities 0 to 9999).
+ */
+function rankweb_screen_bar(): void {
+	$screen = rankweb_nav_screen();
+	if ( '' === $screen || ! function_exists( 'rankweb_is_own_screen' ) || ! rankweb_is_own_screen() ) {
+		return;
+	}
+	$allowed = 'more' === $screen ? ( function_exists( 'rankweb_more_allowed' ) && rankweb_more_allowed() ) : current_user_can( rankweb_ui_cap( $screen ) );
+	if ( ! $allowed ) {
+		return;
+	}
+	$tools    = function_exists( 'rankweb_ui_tool_screens' ) ? rankweb_ui_tool_screens() : array();
+	$sections = function_exists( 'rankweb_settings_nav' ) && function_exists( 'rankweb_seo_setting_tabs' ) && current_user_can( 'manage_options' ) ? rankweb_settings_nav() : array();
+	echo rankweb_topnav_html( rankweb_nav_tree( rankweb_ui_tabs( $screen ), $tools, $sections, $screen ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+}
+add_action( 'in_admin_header', 'rankweb_screen_bar', 10000 );

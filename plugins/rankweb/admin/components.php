@@ -456,8 +456,8 @@ add_filter(
 /* ---------- The page top every RankWeb screen shares ---------- */
 
 /**
- * A row of buttons under the tab bar for the parts of one tab (the tools, the Settings groups, the views of a screen). The open one
- * carries aria-current. Wraps inside the page instead of scrolling; the tab bar above it stays one row.
+ * A row of buttons under the page title for the parts of one tab (the Settings groups, the views of a screen). The open one carries
+ * aria-current. Wraps inside the page instead of scrolling.
  *
  * @param array[] $items Each: url, label, icon, current (bool).
  * @param string  $label Accessible name of the row.
@@ -483,11 +483,12 @@ function rankweb_subnav( array $items, string $label ): string {
 }
 
 /**
- * Print one RankWeb screen: the wrapper, the shared top, the body (a callable that echoes), all run through the table, heading and
- * notice clean-up so every screen reads the same.
+ * Print one RankWeb screen: the wrapper, the shared top (the tab name as the title, the screen's sub-navigation), the body (a
+ * callable that echoes) and the quiet footer line, all run through the table, heading and notice clean-up so every screen reads
+ * the same. The navigation bar prints earlier, in the admin header (rankweb_screen_bar()).
  *
  * @param string   $screen Open screen slug.
- * @param string   $label  The screen's name.
+ * @param string   $label  The screen's name (the page title).
  * @param callable $body   Prints the body.
  * @param array[]  $extra  Optional sub-navigation (see rankweb_screen_header()).
  */
@@ -495,6 +496,7 @@ function rankweb_screen( string $screen, string $label, callable $body, array $e
 	ob_start();
 	echo '<div class="wrap">' . rankweb_screen_header( $screen, $label, $extra, $extra_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 	$body();
+	echo rankweb_screen_footer_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</div>';
 	echo rankweb_wrap_tables( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escapes its own output.
 }
