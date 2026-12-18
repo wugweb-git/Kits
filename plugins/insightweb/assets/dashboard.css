@@ -1283,6 +1283,12 @@
 #insightweb_dashboard .insightweb-rec-toast { position: fixed; right: var(--insightweb-gap); bottom: var(--insightweb-gap); z-index: 100000; max-width: min(28rem, calc(100vw - 2 * var(--insightweb-gap))); display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); align-items: center; padding: var(--insightweb-gap) var(--insightweb-gap-loose); border: var(--insightweb-bw) solid var(--insightweb-border-strong); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); color: var(--insightweb-text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
 #insightweb_dashboard .insightweb-rec-toast p { margin: 0; flex: 1 1 12rem; }
 #insightweb_dashboard .insightweb-rec-toast button:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
+/* A warning, an error or information notice has a close button at its top right: it stays until the reader closes it. */
+#insightweb_dashboard .insightweb-notice__x { float: right; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: var(--insightweb-h-control); min-height: var(--insightweb-h-control); margin: calc(var(--insightweb-space-2) * -1) 0 calc(var(--insightweb-space-2) * -1) var(--insightweb-gap-tight); padding: 0; border: 0; border-radius: var(--insightweb-radius-btn); background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
+#insightweb_dashboard .insightweb-notice__x:hover { background: var(--insightweb-border-soft); }
+#insightweb_dashboard .insightweb-notice__x:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 0; }
+/* With scripts off the close button would do nothing, so it is not shown (WordPress keeps no-js on the body until its own script runs); the notice simply stays. */
+#insightweb_dashboard.no-js .insightweb-notice__x { display: none; }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 #insightweb_dashboard .insightweb-jobs { max-width: var(--insightweb-w-page); }
 
