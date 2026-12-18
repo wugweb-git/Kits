@@ -19,7 +19,7 @@ $r28   = insightweb_si_sk_rows( $own, $state, array( 11 => array( 'impr' => 10, 
 $r90   = insightweb_si_sk_rows( $own, $state, array( 11 => array( 'impr' => 90, 'clicks' => 9 ) ) );
 sk_ok( 10 === $r28[0]['impr'] && 90 === $r90[0]['impr'] && 9 === $r90[0]['clicks'], 'the page columns follow the figures of the chosen window' );
 $none = insightweb_si_sk_rows( $own, $state, null );
-sk_ok( null === $none[0]['impr'] && null === $none[0]['clicks'] && '—' === insightweb_si_sk_cell( $none[0], 'impr', false ), 'no fresh Search Console data: dash, not 0' );
+sk_ok( null === $none[0]['impr'] && null === $none[0]['clicks'] && '—' === insightweb_si_sk_cell( $none[0], 'impr' ), 'no fresh Search Console data: dash, not 0' );
 sk_ok( 3 === $none[0]['kw_impr'], 'the keyword impressions are InsightWeb\'s 28-day figure whatever the window' );
 foreach ( array( '28d', '3m' ) as $p ) {
 	$url = insightweb_si_sk_url( 'https://example.test/wp-admin/admin.php?page=insightweb&tab=keywords', $p );

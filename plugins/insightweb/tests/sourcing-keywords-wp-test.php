@@ -139,7 +139,7 @@ $req( $good );
 $ex = insightweb_sk_export_build();
 $ok( is_array( $ex ) && false !== strpos( $ex['csv'], 'Topic Word' ) && false !== strpos( $ex['csv'], 'Book' ) && false === strpos( $ex['csv'], 'Quiet Word' ), 'the CSV holds the selected keywords only' );
 $ok( is_array( $ex ) && 3 === count( array_filter( explode( "\n", $ex['csv'] ) ) ) && 0 === strpos( $ex['csv'], 'Keyword,Roles' ), 'a title line and one line per selected keyword' );
-$ok( is_array( $ex ) && 1 === preg_match( '/^sourcing-keywords-\d{4}-\d{2}-\d{2}\.csv$/', $ex['file'] ), 'the file name carries the date' );
+$ok( is_array( $ex ) && 1 === preg_match( '/^insightweb-sourcing-keywords-\d{4}-\d{2}-\d{2}\.csv$/', $ex['file'] ), 'the file name carries the date' );
 $bad = $good;
 unset( $bad['_wpnonce'] );
 $req( $bad );
@@ -170,6 +170,24 @@ update_user_option( 1, 'manage' . get_current_screen()->id . 'columnshidden', ar
 $ex4 = insightweb_sk_export_build();
 $ok( is_array( $ex4 ) && false === strpos( explode( "\n", $ex4['csv'] )[0], 'Fetched' ) && false !== strpos( explode( "\n", $ex4['csv'] )[0], 'Published' ), 'the CSV has the visible columns only' );
 delete_user_option( 1, 'manage' . get_current_screen()->id . 'columnshidden' );
+// The shared gate (admin/components.php) and the shared streaming helper exist for the other tables to reuse.
+$ok( function_exists( 'insightweb_table_export_gate' ) && function_exists( 'insightweb_table_export_csv' ), 'the shared export helpers are in components.php' );
+$req( array( 'page' => INSIGHTWEB_SI_SLUG ) );
+$ok( null === insightweb_table_export_gate( 'sourcing-keywords', 'sk' ), 'gate: not an export request gives null' );
+$req( $good );
+$g5 = insightweb_table_export_gate( 'sourcing-keywords', 'sk' );
+$ok( array( 'Topic Word', 'Book' ) === $g5, 'gate: nonce and capability pass, the selected keys come back' );
+$req( array( 'action' => 'export_csv', '_wpnonce' => 'bad', 'sk' => array( 'x' ) ) );
+$ok( is_wp_error( insightweb_table_export_gate( 'sourcing-keywords', 'sk' ) ), 'gate: a bad nonce is an error' );
+$ok( 2 <= substr_count( $html, 'value="export_csv"' ), 'the bulk menu is on top and at the bottom of the table' );
+$hnone = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing', 'none' => '1' ) );
+$ok( false !== strpos( $hnone, 'Select at least one keyword to export.' ), 'exporting with nothing selected says so' );
+$_GET     = array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing' );
+$_REQUEST = $_GET;
+do_action( 'current_screen', get_current_screen() );
+$oc = apply_filters( 'manage_' . get_current_screen()->id . '_columns', array() );
+$ok( 'Keyword: Impressions' === ( $oc['sourcing__kw_impr'] ?? '' ) && 'Pages: Impressions' === ( $oc['sourcing__impr'] ?? '' ) && 'Pages: Clicks' === ( $oc['sourcing__clicks'] ?? '' ), 'Screen Options → Columns tells the two Impressions apart by their group' );
+$ok( substr_count( $html, '<span>Impressions</span>' ) >= 2 && false === strpos( $html, 'Pages: Impressions' ), 'the table heads keep the one word' );
 $_GET     = array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords' );
 $_REQUEST = $_GET;
 

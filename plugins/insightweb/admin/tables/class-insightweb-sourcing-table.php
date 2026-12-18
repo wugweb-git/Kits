@@ -75,9 +75,20 @@ class InsightWeb_SI_Sourcing_Table extends WP_List_Table {
 		return array( 'cb' => '<input type="checkbox">' ) + insightweb_si_sk_columns( insightweb_si_sk_has_records( $this->state ) );
 	}
 
-	/** Every column this table can show, for Screen Options → Columns (the page asks before the rows are read). */
+	/**
+	 * Every column this table can show, for Screen Options → Columns (the page asks before the rows are read). The table's heads keep
+	 * one word; here each column carries its group, so the two Impressions can be told apart.
+	 */
 	public function option_columns(): array {
-		return array( 'cb' => '<input type="checkbox">' ) + insightweb_si_sk_columns( true );
+		$cols = insightweb_si_sk_columns( true );
+		foreach ( insightweb_si_sk_groups( true ) as $g ) {
+			foreach ( $g[1] as $k ) {
+				if ( in_array( $k, array( 'kw_impr', 'impr', 'clicks' ), true ) ) {
+					$cols[ $k ] = $g[0] . ': ' . $cols[ $k ];
+				}
+			}
+		}
+		return array( 'cb' => '<input type="checkbox">' ) + $cols;
 	}
 
 	/** The columns that sort. */

@@ -59,6 +59,7 @@ foreach ( array(
 	'includes/db/path-merge.php',
 	'includes/integrations/search-console.php',
 	'includes/functions/compute.php',
+	'includes/functions/table-export.php', // Export selected (CSV): the pure part (tests/table-export-test.php)
 	'includes/functions/sourcing-keywords.php', // the Sourcing keywords sub-tab of Keywords: columns, join, sums (tests/sourcing-keywords-*-test.php)
 	'includes/functions/view-aliases.php', // accepted spellings of a view in a link (tests/view-alias-test.php)
 	'includes/functions/inspect-order.php', // URL Inspection order (tests/inspect-order-test.php)

@@ -1,12 +1,13 @@
 <?php
 /**
- * The CSV of the selected Sourcing keywords: header row of the shown column titles, one line per row, quoting, and a leading
- * quote on any text a spreadsheet would run as a formula. Usage: php plugins/insightweb/tests/sourcing-keywords-export-test.php
+ * The shared table CSV (insightweb_table_csv): header row of the shown column titles, one line per row, quoting, and a leading
+ * quote on any text a spreadsheet would run as a formula. Usage: php plugins/insightweb/tests/table-export-test.php
  *
  * @package insightweb
  */
 
 require __DIR__ . '/fixtures/sk-harness.php';
+require dirname( __DIR__ ) . '/includes/functions/table-export.php';
 
 $cols = array( 'term' => 'Keyword', 'fetched' => 'Fetched', 'impr' => 'Impressions' );
 $rows = array(
@@ -17,17 +18,17 @@ $rows = array(
 $cell = function ( $row, $col ) {
 	return 'term' === $col ? (string) $row['term'] : insightweb_si_sk_cell( $row, $col );
 };
-$csv  = insightweb_si_sk_csv( $cols, $rows, $cell );
+$csv  = insightweb_table_csv( $cols, $rows, $cell );
 $out  = array_map( function ( $l ) { return str_getcsv( $l, ',', '"', '' ); }, array_filter( explode( "\n", $csv ) ) );
 sk_ok( array( 'Keyword', 'Fetched', 'Impressions' ) === $out[0], 'the first line is the column titles' );
 sk_ok( 4 === count( $out ), 'one line per row after the titles' );
 sk_ok( array( 'Wildlife rescue', '20', '—' ) === $out[1], 'a missing figure is a dash, as on screen' );
 sk_ok( 'Dogs, "stray"' === $out[2][0], 'commas and quotes survive' );
 sk_ok( "'=HYPERLINK(\"x\")" === $out[3][0], 'text that starts with = gets a leading quote' );
-foreach ( array( '+1', '-1', '@a', "\tx" ) as $bad ) {
-	$one = str_getcsv( trim( explode( "\n", insightweb_si_sk_csv( array( 'term' => 'K' ), array( array( 'term' => $bad ) ), $cell ) )[1], "\r" ), ',', '"', '' );
+foreach ( array( '+1', '-1', '@a', "\tx", "\rx" ) as $bad ) {
+	$one = str_getcsv( trim( explode( "\n", insightweb_table_csv( array( 'term' => 'K' ), array( array( 'term' => $bad ) ), $cell ) )[1], "\r" ), ',', '"', '' );
 	sk_ok( "'" === substr( $one[0], 0, 1 ), 'formula start ' . json_encode( $bad ) . ' is neutralised' );
 }
-sk_ok( "K\n" === insightweb_si_sk_csv( array( 'term' => 'K' ), array(), $cell ), 'no rows: just the titles' );
-sk_ok( 'sourcing-keywords-2026-12-18.csv' === insightweb_si_sk_csv_name( '2026-12-18' ), 'the file name carries the date' );
-sk_done( 'sourcing-keywords-export' );
+sk_ok( "K\n" === insightweb_table_csv( array( 'term' => 'K' ), array(), $cell ), 'no rows: just the titles' );
+sk_ok( 'insightweb-sourcing-keywords-2026-12-18.csv' === insightweb_table_csv_name( 'sourcing-keywords', '2026-12-18' ), 'the file name carries the date' );
+sk_done( 'table-export' );
