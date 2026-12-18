@@ -34,7 +34,7 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 	 * @var array per_page (0: all on one page), total (rows are already that page), primary, fixed (bool), empty
 	 * (text when there are no rows; null: core's "No items found."), foot (bool: the footer header row), sortable
 	 * (column => true to sort descending first, false ascending first; the rows keep their own order until a heading
-	 * is clicked), caption (a screen-reader caption).
+	 * is clicked), caption (a screen-reader caption), labelledby (the id of the heading that names the table).
 	 */
 	private $opts;
 
@@ -48,7 +48,7 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 		parent::__construct( array( 'singular' => $plural, 'plural' => $plural, 'ajax' => false, 'screen' => get_current_screen() ? get_current_screen() : WP_Screen::get( 'toplevel_page_' . INSIGHTWEB_SI_SLUG ) ) ); // An Overview box is drawn by admin-ajax, which has no current screen.
 		$this->cols = isset( $cols['cb'] ) ? $cols : array( 'cb' => '<input type="checkbox">' ) + $cols; // The checkbox column is always first.
 		$this->rows = $rows;
-		$this->opts = $opts + array( 'per_page' => 20, 'search' => true, 'total' => null, 'primary' => (string) array_key_first( $cols ), 'fixed' => false, 'empty' => null, 'foot' => true, 'sortable' => array(), 'caption' => '' );
+		$this->opts = $opts + array( 'per_page' => 20, 'search' => true, 'total' => null, 'primary' => (string) array_key_first( $cols ), 'fixed' => false, 'empty' => null, 'foot' => true, 'sortable' => array(), 'caption' => '', 'labelledby' => '' );
 	}
 
 	/**
@@ -69,7 +69,7 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 		}
 		$this->display_tablenav( 'top' );
 		$this->screen->render_screen_reader_content( 'heading_list' );
-		echo '<table class="wp-list-table ' . esc_attr( implode( ' ', $this->get_table_classes() ) ) . '">';
+		echo '<table class="wp-list-table ' . esc_attr( implode( ' ', $this->get_table_classes() ) ) . '"' . ( '' !== (string) $this->opts['labelledby'] ? ' aria-labelledby="' . esc_attr( $this->opts['labelledby'] ) . '"' : '' ) . '>';
 		$this->print_table_description();
 		echo '<thead><tr>';
 		$this->print_column_headers();

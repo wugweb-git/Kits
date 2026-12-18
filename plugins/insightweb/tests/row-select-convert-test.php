@@ -32,6 +32,14 @@ t( '<a href="/a/">/a/</a>' === $calls[0]['rows'][0]['c0'] && '1,200' === $calls[
 t( 'Top pages' === $calls[0]['opts']['caption'], 'the heading is the table\'s caption' );
 t( array( 'c0' => false, 'c1' => true ) === $calls[0]['opts']['sortable'], 'every head sorts; a column of numbers starts with the biggest' );
 
+// A table with no heading above it in its HTML (an Overview box: the page prints the title around the box) is named by that title.
+$calls = array();
+insightweb_si_standard_tables( '<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>', 'movers', $render, 'Movers (28 days)' );
+t( 'Movers (28 days)' === $calls[0]['opts']['caption'], 'a table with no heading takes the box title as its caption' );
+$calls = array();
+insightweb_si_standard_tables( '<h2>Own heading</h2><table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>', 'movers', $render, 'Movers (28 days)' );
+t( 'Own heading' === $calls[0]['opts']['caption'], 'a heading in the HTML wins over the box title' );
+
 $calls = array();
 $two   = '<h2>Same</h2><table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table><table><thead><tr><th>A</th></tr></thead><tbody><tr><td>2</td></tr></tbody></table>';
 insightweb_si_standard_tables( $two, 'box', $render );

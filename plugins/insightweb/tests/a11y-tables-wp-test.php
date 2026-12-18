@@ -53,9 +53,68 @@ foreach ( $cases as $class => $c ) {
 	$ok( '' !== ( $in[0] ?? '' ) && $named, $class . ': the row checkbox has an id and a label that names the row' );
 	$ok( false !== strpos( $html, 'class="screen-reader-text"' ), $class . ': the label is for screen readers only' );
 }
-$src = (string) file_get_contents( $dir . 'admin/pages/pages.php' );
-$ok( false !== strpos( $src, 'id="insightweb-ai-heading"' ) && false !== strpos( $src, 'aria-labelledby="insightweb-ai-heading"' ), 'AI search table: named by its heading' );
-$ok( false !== strpos( $src, '<th scope="row" class="insightweb-ai-page">' ), 'AI search table: the page column is a row header' );
+// The tables that went standard (insightweb_si_simple_table): judged on the HTML they print, not on the source. Each has an accessible name
+// (the heading it is labelled by, else its caption) and each row's first data cell is a row header (WordPress 7.1 prints the primary cell as th scope=row itself; this checks that it still does).
+require_once $dir . 'admin/tables/admin-table.php';
+$dom_of = function ( string $html ): array {
+	$d = new DOMDocument();
+	libxml_use_internal_errors( true );
+	$d->loadHTML( '<?xml encoding="utf-8"?><body>' . $html . '</body>' );
+	libxml_clear_errors();
+	return array( $d, new DOMXPath( $d ) );
+};
+$name_of = function ( DOMXPath $x, DOMElement $table ): string {
+	$by = $table->getAttribute( 'aria-labelledby' );
+	if ( '' !== $by ) {
+		foreach ( explode( ' ', $by ) as $id ) {
+			$el = $x->query( '//*[@id="' . $id . '"]' )->item( 0 );
+			if ( $el && '' !== trim( $el->textContent ) ) {
+				return trim( $el->textContent );
+			}
+		}
+	}
+	$cap = $x->query( './caption', $table )->item( 0 );
+	return $cap ? trim( $cap->textContent ) : '';
+};
+$row_headers = function ( DOMXPath $x, DOMElement $table ): array {
+	$bad = array();
+	foreach ( $x->query( './tbody/tr', $table ) as $i => $tr ) {
+		$ths = $x->query( './th[@scope="row" and not(contains(@class,"check-column"))]', $tr );
+		if ( 1 !== $ths->length || '' === trim( $ths->item( 0 )->textContent ) ) {
+			$bad[] = $i;
+		}
+	}
+	return $bad;
+};
+$cols = array( 'path' => 'Page', 'sessions' => 'Sessions' );
+$rows = array( array( 'path' => '/blog/a/', 'sessions' => '5' ), array( 'path' => '/blog/b/', 'sessions' => '7' ) );
+// A plain simple table with a caption.
+ob_start();
+insightweb_si_simple_table( 'a11y-demo', $cols, $rows, array( 'caption' => 'Demo pages' ) );
+list( $d, $x ) = $dom_of( (string) ob_get_clean() );
+$t = $x->query( '//table[contains(@class,"wp-list-table")]' )->item( 0 );
+$ok( $t && 'Demo pages' === $name_of( $x, $t ), 'standard table: named by its caption' );
+$ok( $t && array() === $row_headers( $x, $t ) && 2 === $x->query( './tbody/tr', $t )->length, 'standard table: each row\'s first data cell is a row header (th scope=row), besides the checkbox cell' );
+// One labelled by a heading on the page.
+ob_start();
+echo '<h2 id="demo-heading">The demo heading</h2>';
+insightweb_si_simple_table( 'a11y-demo-2', $cols, $rows, array( 'labelledby' => 'demo-heading' ) );
+list( $d, $x ) = $dom_of( (string) ob_get_clean() );
+$t = $x->query( '//table[contains(@class,"wp-list-table")]' )->item( 0 );
+$ok( $t && 'demo-heading' === $t->getAttribute( 'aria-labelledby' ) && 'The demo heading' === $name_of( $x, $t ), 'standard table: named by the heading it points at (aria-labelledby)' );
+// The AI search table on the Pages tab, as the page prints it.
+ob_start();
+echo '<h2 id="insightweb-ai-heading">AI search by page (28 days)</h2>';
+insightweb_si_ai_table(
+	array(
+		array( 'path' => '/blog/a/', 'sessions' => '5', 'cites' => '0', 'engines' => 'x', 'training' => '0', 'search' => '0', 'user' => '0', 'last' => 'Not yet', 'flag' => '', '_sort' => array() ),
+	),
+	'insightweb-ai-heading'
+);
+list( $d, $x ) = $dom_of( (string) ob_get_clean() );
+$t = $x->query( '//table[contains(@class,"wp-list-table")]' )->item( 0 );
+$ok( $t && 'insightweb-ai-heading' === $t->getAttribute( 'aria-labelledby' ) && 'AI search by page (28 days)' === $name_of( $x, $t ), 'AI search table: named by its heading' );
+$ok( $t && array() === $row_headers( $x, $t ) && 1 === $x->query( './tbody/tr', $t )->length && '/blog/a/' === trim( $x->query( './tbody/tr/th[@scope="row" and not(contains(@class,"check-column"))]', $t )->item( 0 )->textContent ), 'AI search table: the page column is a row header' );
 foreach ( array( 'links', 'rising' ) as $f ) {
 	$c = (string) file_get_contents( $dir . 'admin/tables/class-insightweb-' . $f . '-table.php' );
 	$ok( 1 === preg_match( '/for="cb-select-[a-z]+-\' \. esc_attr\( \(string\) \$item->id \) \. \'"/', $c ) && 1 === preg_match( '/id="cb-select-[a-z]+-\' \. esc_attr\( \(string\) \$item->id \) \. \'"/', $c ), $f . ': label for and checkbox id use the same escaped string' );
