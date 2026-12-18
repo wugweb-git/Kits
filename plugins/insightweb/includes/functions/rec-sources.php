@@ -152,17 +152,44 @@ function insightweb_rec_run_facts( string $key ): array {
 	return $out;
 }
 
-/** Whether the table holds at least one row of a source and metric. */
-function insightweb_rec_has_obs( string $src, string $metric = '' ): bool {
+/**
+ * Whether the table holds at least one row of a source and metric (F10: per site and window).
+ *
+ * With a window (the run's, from insightweb_rec_window()), only rows dated inside it count: a source whose rows are all
+ * before the window has no data for that run. The date is the row's d, except for URL Inspection, whose rows carry one
+ * fixed date (2000-01-01): its date is the day each page was checked, fetched. With no window the answer is as before: any
+ * row at all.
+ *
+ * @param string     $src    Source (gsc, inspect, bing, clarity, psi, kp, glimpse, trends ...).
+ * @param string     $metric Metric, or '' for any.
+ * @param array|null $window Run window: from and to (Y-m-d, both inclusive). Null: any date.
+ * @param string     $date   The date column to test: 'd' (the default) or 'fetched'.
+ */
+function insightweb_rec_has_obs( string $src, string $metric = '', ?array $window = null, string $date = 'd' ): bool {
 	global $wpdb;
 	if ( ! insightweb_si_ready() ) {
 		return false;
 	}
-	$o = insightweb_si_table( 'obs' );
-	if ( '' === $metric ) {
-		return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i WHERE src = %s LIMIT 1', $o, $src ) );
+	$o     = insightweb_si_table( 'obs' );
+	$where = 'src = %s';
+	$args  = array( $o, $src );
+	if ( '' !== $metric ) {
+		$where .= ' AND metric = %s';
+		$args[] = $metric;
 	}
-	return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i WHERE src = %s AND metric = %s LIMIT 1', $o, $src, $metric ) );
+	if ( null !== $window ) {
+		if ( 'fetched' === $date ) {
+			$where .= ' AND fetched >= %s AND fetched < %s';
+			$args[] = $window['from'] . ' 00:00:00';
+			$args[] = ( new DateTimeImmutable( $window['to'] ) )->modify( '+1 day' )->format( 'Y-m-d' ) . ' 00:00:00';
+		} else {
+			$where .= ' AND d >= %s AND d <= %s';
+			$args[] = $window['from'];
+			$args[] = $window['to'];
+		}
+	}
+	// $where is built from the fixed fragments above only; every value goes through prepare().
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i WHERE {$where} LIMIT 1", $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- see the comment above.
 }
 
 /** Whether Site Kit (which carries Search Console and PageSpeed) is installed. */
@@ -175,7 +202,7 @@ function insightweb_rec_sitekit_installed(): bool {
  *
  * @return array<string, array{state: string, fresh: bool}> Source key => state and freshness.
  */
-function insightweb_rec_source_states(): array {
+function insightweb_rec_source_states( ?array $window = null ): array {
 	$key_set = function ( string $name ): bool {
 		return function_exists( 'insightweb_si_key' ) && '' !== insightweb_si_key( $name );
 	};
@@ -193,7 +220,7 @@ function insightweb_rec_source_states(): array {
 				'installed' => insightweb_rec_sitekit_installed(),
 				'off'       => $off_conn( 'gsc' ),
 				'connected' => $gsc_conn,
-				'has_rows'  => insightweb_rec_has_obs( 'gsc', 'p' ),
+				'has_rows'  => insightweb_rec_has_obs( 'gsc', 'p', $window ),
 			)
 		)
 	);
@@ -206,7 +233,7 @@ function insightweb_rec_source_states(): array {
 				'installed' => insightweb_rec_sitekit_installed(),
 				'off'       => $out['gsc']['state'] === 'off',
 				'connected' => $gsc_conn,
-				'has_rows'  => insightweb_rec_has_obs( 'inspect', 'index' ),
+				'has_rows'  => insightweb_rec_has_obs( 'inspect', 'index', $window, 'fetched' ),
 			)
 		)
 	);
@@ -243,7 +270,7 @@ function insightweb_rec_source_states(): array {
 					'installed' => true,
 					'connected' => $bing_key,
 					'off'       => $bing_key && ! $bing_on,
-					'has_rows'  => insightweb_rec_has_obs( 'bing', $cfg[1] ),
+					'has_rows'  => insightweb_rec_has_obs( 'bing', $cfg[1], $window ),
 				)
 			)
 		);
@@ -258,7 +285,7 @@ function insightweb_rec_source_states(): array {
 				'installed' => true,
 				'connected' => $clarity_key,
 				'off'       => $clarity_key && function_exists( 'insightweb_si_clarity_on' ) && ! insightweb_si_clarity_on(),
-				'has_rows'  => insightweb_rec_has_obs( 'clarity', 'flag' ),
+				'has_rows'  => insightweb_rec_has_obs( 'clarity', 'flag', $window ),
 			)
 		)
 	);
@@ -270,7 +297,7 @@ function insightweb_rec_source_states(): array {
 			array(
 				'installed' => true,
 				'connected' => insightweb_rec_sitekit_installed() || $key_set( 'INSIGHTWEB_PSI_KEY' ),
-				'has_rows'  => insightweb_rec_has_obs( 'psi', 'flag' ),
+				'has_rows'  => insightweb_rec_has_obs( 'psi', 'flag', $window ),
 			)
 		)
 	);
@@ -930,10 +957,11 @@ function insightweb_rec_feed_duplicate_evidence( bool $gsc_known ): array {
  * @return array<string, mixed>
  */
 function insightweb_rec_feeds(): array {
-	$states = insightweb_rec_source_states();
+	$window = insightweb_rec_window( insightweb_rec_today() );
+	$states = insightweb_rec_source_states( $window );
 	$gsc    = 'ok' === $states['gsc']['state'];
 	return array(
-		'window'             => insightweb_rec_window( insightweb_rec_today() ),
+		'window'             => $window,
 		'gaps'               => insightweb_rec_feed_gaps(),
 		'not_indexed'        => insightweb_rec_feed_not_indexed( $gsc ),
 		'crawler_access'     => insightweb_rec_feed_crawler_access( $gsc ),

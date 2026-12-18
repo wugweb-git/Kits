@@ -469,6 +469,18 @@ re_chk( array() === re_of( $raw_states, 'gap' ), 'source states as the feed give
 $norm = insightweb_rec_norm_states( array( 'gsc' => array( 'state' => 'failed', 'fresh' => false ), 'inspect' => 'no_data', 'crawl_inside' => 'ok', 'redirects' => 'not_connected', 'mystery' => 'ok' ) );
 re_chk( 'failed' === $norm['search_console'] && 'not_yet' === $norm['url_inspection'] && 'ok' === $norm['crawler_access'] && 'not_connected' === $norm['redirects'], 'state names: no_data is not yet; failed stays failed; unknown source keys are ignored' );
 
+// F10: a source with no rows inside the run's window is no data for that run (state no_data, engine not_yet). Its rules are
+// Not available exactly as for a source that never had rows. The window itself is checked in tests/rec-window-wp-test.php.
+$f10_kw  = array( array( 'label' => 'f10 term', 'impr' => 900, 'clicks' => 1, 'pos' => 12.0 ) );
+$f10_ok  = insightweb_rec_build( $f10_kw, array(), array( 'sources' => insightweb_rec_norm_states( array( 'gsc' => array( 'state' => 'ok', 'fresh' => true ) ) ) ) );
+$f10_nd  = insightweb_rec_build( $f10_kw, array(), array( 'sources' => insightweb_rec_norm_states( array( 'gsc' => array( 'state' => 'no_data', 'fresh' => true ) ) ) ) );
+$f10_nev = insightweb_rec_build( $f10_kw, array(), array( 'sources' => array( 'search_console' => 'not_yet' ) ) );
+$f10_s   = re_of( $f10_ok, 'striking' )[0] ?? null;
+$f10_n   = re_of( $f10_nd, 'striking' )[0] ?? null;
+re_chk( null !== $f10_s && 'ranked' === $f10_s['place'] && array() === $f10_s['na'], 'F10: rows inside the window: the striking term is ranked, nothing is Not available' );
+re_chk( null !== $f10_n && 'investigate' === $f10_n['place'] && in_array( 'search_console', $f10_n['na'], true ), 'F10: rows only before the window: the striking term is Not available for the run (investigate, search_console missing)' );
+re_chk( $f10_nd === $f10_nev, 'F10: rows only before the window give the same items as a source that never had rows' );
+
 /* ---------- 12. Freshness and ease ---------- */
 $fr = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'source_states' => array( 'gsc' => array( 'state' => 'ok', 'fresh' => false ) ) ) );
 re_chk( isset( $fr[0]['freshness']['search_console'] ) && false === $fr[0]['freshness']['search_console'], 'freshness: a late Search Console source flags every item that uses it' );
