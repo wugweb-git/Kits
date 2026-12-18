@@ -2,7 +2,7 @@
 Contributors: wugweb
 Tags: news, sources, feeds, curation, ai
 Requires at least: 7.1
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 0.8.0
 License: GPLv3 or later
