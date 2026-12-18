@@ -28,6 +28,8 @@
 			var inside = box.querySelector('.inside'), tries = parseInt(box.getAttribute('data-iw-tries') || '0', 10) + 1;
 			box.setAttribute('data-iw-tries', String(tries));
 			var body = new URLSearchParams({ action: 'insightweb_box', nonce: nonce, box: box.getAttribute('data-iw-box') });
+			if (box._iwArgs) { body.set('args', box._iwArgs); }
+			box.setAttribute('aria-busy', 'true');
 			running++;
 			fetch(url, { method: 'POST', credentials: 'same-origin', body: body })
 				.then(function (r) { return r.json(); })
@@ -35,10 +37,33 @@
 				.catch(function () {
 					if (tries < 3) { setTimeout(function () { queue.push(box); pump(); }, 800 * tries); } else { fail(box, inside); }
 				})
-				.then(function () { running--; pump(); });
+				.then(function () { box.removeAttribute('aria-busy'); running--; pump(); });
 		}
 		function pump() { while (running < LIMIT && queue.length) { load(queue.shift()); } }
 		pump();
+		// A table inside a box is the standard list table: its sort, page and search links ask the server for this box again with that choice
+		// (the box is drawn by admin-ajax, so the links would otherwise lead there). The bulk Apply posts as it is: it downloads the CSV.
+		function boxArgs(box, href) {
+			var out = new URLSearchParams(), q = new URLSearchParams(href || '');
+			['orderby', 'order', 'paged'].forEach(function (k) { if (q.has(k)) { out.set(k, q.get(k)); } });
+			[].forEach.call(box.querySelectorAll('.search-box input[type=search]'), function (i) { if (i.name && i.value) { out.set(i.name, i.value); } });
+			return out.toString();
+		}
+		function again(box, args) { box._iwArgs = args; box.removeAttribute('data-iw-tries'); queue.push(box); pump(); }
+		[].forEach.call(list, function (box) {
+			box.addEventListener('click', function (e) {
+				var a = e.target.closest ? e.target.closest('.tablenav-pages a, th.sortable a, th.sorted a') : null;
+				if (!a || !box.contains(a)) { return; }
+				e.preventDefault();
+				again(box, boxArgs(box, a.search.replace(/^\?/, '')));
+			});
+			box.addEventListener('submit', function (e) {
+				var b = e.submitter;
+				if (!b || !b.closest('.search-box')) { return; }
+				e.preventDefault();
+				again(box, boxArgs(box, ''));
+			});
+		});
 	}
 	// Navigation bar. A group (Search, Site Health, Settings) opens from its button: click, Enter or Space, or by hover with a mouse on the
 	// desktop row. Escape closes it and returns

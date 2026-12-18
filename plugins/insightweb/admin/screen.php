@@ -111,7 +111,11 @@ function insightweb_screen_frame(): void {
 
 	echo insightweb_si_footer_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</div>';
-	echo insightweb_wrap_tables( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escapes its own output.
+	$screen_html = (string) ob_get_clean();
+	if ( 'recommendations' !== $tab ) { // The Recommendations list is being rebuilt on its own branch; its table is left as it is.
+		$screen_html = insightweb_si_standard_tables( $screen_html, $tab ); // Every plain data table becomes the standard list table.
+	}
+	echo insightweb_wrap_tables( $screen_html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escapes its own output.
 }
 
 /**

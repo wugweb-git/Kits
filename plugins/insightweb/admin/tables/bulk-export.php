@@ -84,6 +84,11 @@ function insightweb_si_export_boot(): void {
 		}
 	}
 	ob_start();
+	// An export from an Overview box: the box is drawn here, in the buffer, so its table answers the request.
+	$box = isset( $_REQUEST['insightweb_box'] ) ? sanitize_key( wp_unslash( $_REQUEST['insightweb_box'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- the table checks the nonce before it sends anything.
+	if ( '' !== $box && function_exists( 'insightweb_overview_section_html' ) && current_user_can( insightweb_si_cap() ) ) {
+		insightweb_overview_section_html( $box );
+	}
 }
 
 /**

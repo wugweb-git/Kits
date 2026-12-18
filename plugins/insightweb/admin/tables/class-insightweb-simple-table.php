@@ -45,7 +45,7 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 	 * @param array  $opts   Options (see $opts).
 	 */
 	public function __construct( $plural, array $cols, array $rows, array $opts = array() ) {
-		parent::__construct( array( 'singular' => $plural, 'plural' => $plural, 'ajax' => false, 'screen' => get_current_screen() ) );
+		parent::__construct( array( 'singular' => $plural, 'plural' => $plural, 'ajax' => false, 'screen' => get_current_screen() ? get_current_screen() : WP_Screen::get( 'toplevel_page_' . INSIGHTWEB_SI_SLUG ) ) ); // An Overview box is drawn by admin-ajax, which has no current screen.
 		$this->cols = isset( $cols['cb'] ) ? $cols : array( 'cb' => '<input type="checkbox">' ) + $cols; // The checkbox column is always first.
 		$this->rows = $rows;
 		$this->opts = $opts + array( 'per_page' => 20, 'search' => true, 'total' => null, 'primary' => (string) array_key_first( $cols ), 'fixed' => false, 'empty' => null, 'foot' => true, 'sortable' => array(), 'caption' => '' );
@@ -58,7 +58,11 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 	public function display() {
 		$this->export_if_requested();
 		echo '<form method="get" class="insightweb-bulk-form"><div>';
-		foreach ( array( 'page', 'tab', 'view', 'group' ) as $key ) {
+		$box = isset( $GLOBALS['insightweb_si_box'] ) ? (string) $GLOBALS['insightweb_si_box'] : '';
+		if ( '' !== $box ) { // An Overview box (drawn by admin-ajax): its export is posted to the Overview, which draws the box again to answer it.
+			echo '<input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="overview"><input type="hidden" name="insightweb_box" value="' . esc_attr( $box ) . '">';
+		}
+		foreach ( '' !== $box ? array() : array( 'page', 'tab', 'view', 'group' ) as $key ) {
 			if ( isset( $_GET[ $key ] ) && is_scalar( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
 				echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( sanitize_text_field( wp_unslash( (string) $_GET[ $key ] ) ) ) . '">'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
 			}
@@ -157,16 +161,16 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 	protected function display_tablenav( $which ) {
 		echo '<div class="tablenav ' . esc_attr( $which ) . '">';
 		if ( 'top' === $which ) {
-			wp_nonce_field( 'bulk-' . $this->_args['plural'] );
+			echo '<input type="hidden" name="_wpnonce" value="' . esc_attr( wp_create_nonce( 'bulk-' . $this->_args['plural'] ) ) . '">'; // No id: wp_nonce_field() would print the same id on every table of the screen.
 		}
-		echo '<div class="alignleft actions bulkactions">';
-		$this->bulk_actions( $which );
-		echo '</div>';
 		if ( 'top' === $which && $this->opts['search'] ) {
 			$id = esc_attr( $this->_args['plural'] ) . '-search-input';
 			// The same markup as insightweb_table_toolbar(), so the search looks and opens like the other tables' (an icon that opens when tapped).
 			echo '<div class="insightweb-toolbar"><p class="search-box"><label class="screen-reader-text" for="' . $id . '">' . esc_html( $this->search_label() ) . '</label><input type="search" id="' . $id . '" name="' . esc_attr( $this->search_param() ) . '" value="' . esc_attr( $this->search_term() ) . '" placeholder=" " aria-label="' . esc_attr( $this->search_label() ) . '"><input type="submit" class="button" value="' . esc_attr__( 'Search', 'insightweb' ) . '"></p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 		}
+		echo '<div class="alignleft actions bulkactions">';
+		$this->bulk_actions( $which );
+		echo '</div>';
 		if ( $this->opts['per_page'] ) {
 			$this->pagination( $which );
 		}
@@ -241,7 +245,13 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 			return $rows;
 		}
 		$desc = isset( $_GET['order'] ) && 'desc' === strtolower( sanitize_key( wp_unslash( $_GET['order'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only sort.
-		$val  = fn( $r ) => array_key_exists( $col, (array) ( $r['_sort'] ?? array() ) ) ? $r['_sort'][ $col ] : trim( wp_strip_all_tags( (string) ( $r[ $col ] ?? '' ) ) );
+		$val  = function ( $r ) use ( $col ) {
+			if ( array_key_exists( $col, (array) ( $r['_sort'] ?? array() ) ) ) {
+				return $r['_sort'][ $col ];
+			}
+			$text = insightweb_si_export_text( (string) ( $r[ $col ] ?? '' ) );
+			return preg_match( '/^-?[\d,]*\.?\d+\s*%?$/', $text ) ? (float) str_replace( ',', '', $text ) : $text; // 1,234 and 12% sort as numbers.
+		};
 		usort(
 			$rows,
 			function ( $a, $b ) use ( $val, $desc ) {
@@ -283,8 +293,8 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 					$text .= '|' . insightweb_si_export_text( (string) ( $row[ $col ] ?? '' ) );
 				}
 			}
-			$key            = substr( md5( $text ), 0, 12 );
-			$seen[ $key ]   = ( $seen[ $key ] ?? 0 ) + 1;
+			$key               = substr( md5( $text ), 0, 12 );
+			$seen[ $key ]      = ( $seen[ $key ] ?? 0 ) + 1;
 			$rows[ $i ]['_id'] = $seen[ $key ] > 1 ? $key . '-' . $seen[ $key ] : $key;
 		}
 		return $rows;

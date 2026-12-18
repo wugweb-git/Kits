@@ -30,9 +30,11 @@ function insightweb_overview_section_html( string $key ): string {
 	if ( ! isset( $boxes[ $key ] ) || ! is_callable( $boxes[ $key ][1] ) ) {
 		return '';
 	}
+	$GLOBALS['insightweb_si_box'] = $key; // The tables in this box post their export to the Overview and name the box.
 	ob_start();
 	call_user_func( $boxes[ $key ][1] );
-	$html = (string) ob_get_clean();
+	$html = insightweb_si_standard_tables( (string) ob_get_clean(), $key ); // Every plain data table in the box becomes the standard list table.
+	unset( $GLOBALS['insightweb_si_box'] );
 	if ( insightweb_overview_box_is_empty( $html ) ) {
 		$html = '<p class="description">' . esc_html__( 'Nothing here yet. It fills in when its figures arrive.', 'insightweb' ) . '</p>';
 	}
@@ -47,6 +49,14 @@ function insightweb_overview_section_ajax(): void {
 		wp_send_json_error( array( 'message' => __( 'Not allowed.', 'insightweb' ) ), 403 );
 	}
 	$key  = isset( $_POST['box'] ) ? sanitize_key( wp_unslash( $_POST['box'] ) ) : '';
+	if ( isset( $_POST['args'] ) ) { // A sort, a search or a page link inside the box: the box is drawn again with that choice.
+		wp_parse_str( (string) wp_unslash( $_POST['args'] ), $args ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each key is checked and each value sanitised below.
+		foreach ( (array) $args as $k => $v ) {
+			if ( is_scalar( $v ) && ( in_array( $k, array( 'orderby', 'order', 'paged' ), true ) || preg_match( '/^[a-z0-9_-]+_s$/', (string) $k ) ) ) {
+				$_GET[ $k ] = $_REQUEST[ $k ] = sanitize_text_field( (string) $v );
+			}
+		}
+	}
 	$html = insightweb_overview_section_html( $key );
 	if ( '' === $html ) {
 		wp_send_json_error( array( 'message' => __( 'Unknown section.', 'insightweb' ) ), 404 );

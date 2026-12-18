@@ -296,6 +296,8 @@ jobs:
           php plugins/insightweb/tests/a11y-names-test.php
           php plugins/insightweb/tests/context-dev-key-test.php
           php plugins/insightweb/tests/batch-a-looks-test.php
+          php plugins/insightweb/tests/row-select-test.php
+          php plugins/insightweb/tests/row-select-convert-test.php
           php plugins/insightweb/tests/no-visible-kits-core-test.php
           php plugins/insightweb/tests/bing-cursor-test.php
           php plugins/insightweb/tests/custom-integrations-ui-test.php
