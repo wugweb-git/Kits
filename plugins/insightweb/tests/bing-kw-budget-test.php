@@ -54,7 +54,7 @@ $src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrations/
 $t( (bool) preg_match( '/add_filter\(\s*.insightweb_si_cron_hooks.*INSIGHTWEB_SI_BING_KW_MORE/s', $src ), 'follow-up: the hook is in insightweb_si_cron_hooks' );
 $t( (bool) preg_match( '/add_action\(\s*INSIGHTWEB_SI_BING_KW_MORE/', $src ), 'follow-up: the hook runs the keyword run' );
 $t( substr_count( $src, 'catch ( Throwable' ) >= 1 && (bool) preg_match( '/foreach \( insightweb_si_bing_kw_order.*?try \{.*?insightweb_si_bing_call.*?\} catch \( Throwable/s', $src ), 'each keyword call sits in a try/catch' );
-$u = (string) file_get_contents( dirname( __DIR__ ) . '/uninstall.php' );
+$u = (string) file_get_contents( dirname( __DIR__ ) . '/includes/core/site-cleanup.php' ); // the clean-up moved here from uninstall.php.
 $t( false !== strpos( $u, "'insightweb_bing_kw_more'" ), 'uninstall: the follow-up hook is unscheduled' );
 $t( false !== strpos( $u, "delete_option( 'insightweb_bing_kw_pass' )" ), 'uninstall: the pass option is deleted' );
 $t( false !== strpos( $u, "delete_option( 'insightweb_bing_kw_next' )" ), 'uninstall: the next-start option is deleted' );
