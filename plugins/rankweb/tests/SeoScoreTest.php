@@ -305,6 +305,16 @@ final class SeoScoreTest extends PHPUnit\Framework\TestCase {
 		$this->assertSame( RankWeb_Seo_Score::MISSING, RankWeb_Seo_Score::structured_data( null, true, false ) );
 	}
 
+	public function testImagesShareThatHaveSizeAndLazyLoading(): void {
+		$this->assertSame( 'na', RankWeb_Seo_Score::images( array() ) );
+		$ok   = array( 'sized' => true, 'lazy' => true );
+		$top  = array( 'sized' => true, 'lazy' => false ); // the first image is above the fold: it need not be lazy
+		$bare = array( 'sized' => false, 'lazy' => true );
+		$this->assertSame( 100.0, RankWeb_Seo_Score::images( array( $top, $ok, $ok ) ) );
+		$this->assertSame( 50.0, RankWeb_Seo_Score::images( array( $top, $bare ) ) );
+		$this->assertSame( 50.0, RankWeb_Seo_Score::images( array( $ok, $top ) ), 'a second image that is not lazy fails' );
+	}
+
 	public function testHttpsAndMobile(): void {
 		$this->assertSame( 100.0, RankWeb_Seo_Score::https_mobile( true, true ) );
 		$this->assertSame( 50.0, RankWeb_Seo_Score::https_mobile( true, false ) );

@@ -42,6 +42,10 @@ function update_post_meta( $id, $key, $v ) { $GLOBALS['meta'][ $id ][ $key ] = $
 function delete_post_meta( $id, $key ) { unset( $GLOBALS['meta'][ $id ][ $key ] ); return true; }
 function get_the_title( $id ) { return $GLOBALS['posts'][ $id ]->post_title; }
 function strip_shortcodes( $s ) { return $s; }
+function get_transient( $k ) { return $GLOBALS['transients'][ $k ] ?? false; }
+function set_transient( $k, $v, $t ) { $GLOBALS['transients'][ $k ] = $v; return true; }
+define( 'HOUR_IN_SECONDS', 3600 );
+define( 'DAY_IN_SECONDS', 86400 );
 function get_post_modified_time( $f, $gmt, $post ) { return $post->mod; }
 function home_url( $p = '' ) { return 'https://example.org' . $p; }
 function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
@@ -188,6 +192,15 @@ t( 3000.0 === $rd['lcp_ms'] && 150.0 === $rd['inp_ms'] && 0.05 === $rd['cls'] &&
 t( abs( rankweb_seo_score_compute( 1 )['checks']['C2']['cwv'] - 83.33333 ) < 0.001, 'LCP 3 s (50), INP 150 ms (100), CLS 0.05 (100) = 83' );
 $GLOBALS['si_on'] = false;
 t( null === rankweb_seo_score_reads( 1 )['lcp_ms'], 'Search Insights not ready: Missing, nothing read' );
+
+// Images and the viewport tag.
+$GLOBALS['filters']['rankweb_seo_score_viewport'][] = fn() => true;
+$r4 = rankweb_seo_score_compute( 1 );
+t( 100.0 === $r4['checks']['C2']['https_mobile'], 'https and a viewport tag: 100' );
+t( 0.0 === $r4['checks']['C2']['images'], 'an image with no width and height fails the images check' );
+$GLOBALS['filters']['rankweb_seo_score_viewport'] = array( fn() => false );
+t( 50.0 === rankweb_seo_score_compute( 1 )['checks']['C2']['https_mobile'], 'no viewport tag: 50' );
+$GLOBALS['filters']['rankweb_seo_score_viewport'] = array();
 
 // The post-list cell (bulk-edit.php) reads what was stored.
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
