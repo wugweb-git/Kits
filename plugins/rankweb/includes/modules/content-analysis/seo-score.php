@@ -203,6 +203,9 @@ function rankweb_seo_score_in_sitemap( WP_Post $post, bool $noindex ) {
 	return ( ! function_exists( 'is_post_type_viewable' ) || is_post_type_viewable( $post->post_type ) ) ? 100.0 : 0.0;
 }
 
+// The Accessibility Checker table check below is kept for one request only, never in a persistent object cache.
+wp_cache_add_non_persistent_groups( array( 'rankweb_seo_score_tables' ) );
+
 /**
  * SEO-C3 from the Accessibility Checker plugin: the rules with open issues on this item in its table
  * `<prefix>accessibility_checker` (an issue ignored for the item or for the whole site counts as passed, as in the plugin).
@@ -217,10 +220,12 @@ function rankweb_seo_score_c3_edac( WP_Post $post ): ?array {
 	global $wpdb;
 	$id    = (int) $post->ID;
 	$table = $wpdb->prefix . 'accessibility_checker';
-	$present = wp_cache_get( $table, 'rankweb_seo_score_tables' ); // asked once per request (an hour with a persistent object cache), not once per item.
+	// Asked once per request, not once per item. The group is kept out of a persistent object cache (below), so a
+	// plugin installed a minute ago is seen on the next request.
+	$present = wp_cache_get( $table, 'rankweb_seo_score_tables' );
 	if ( 'yes' !== $present && 'no' !== $present ) {
 		$present = $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ? 'yes' : 'no'; // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a table check, read only.
-		wp_cache_set( $table, $present, 'rankweb_seo_score_tables', HOUR_IN_SECONDS );
+		wp_cache_set( $table, $present, 'rankweb_seo_score_tables' );
 	}
 	if ( 'yes' !== $present ) {
 		return null; // the plugin is not on the site.

@@ -82,6 +82,7 @@ function get_transient( $k ) { return $GLOBALS['transients'][ $k ] ?? false; }
 function set_transient( $k, $v, $t ) { $GLOBALS['transients'][ $k ] = $v; return true; }
 function wp_cache_get( $k, $g = '' ) { return $GLOBALS['wpcache'][ $g ][ $k ] ?? false; }
 function wp_cache_set( $k, $v, $g = '', $t = 0 ) { $GLOBALS['wpcache'][ $g ][ $k ] = $v; return true; }
+function wp_cache_add_non_persistent_groups( $groups ) { $GLOBALS['wpcache_np'] = array_merge( $GLOBALS['wpcache_np'] ?? array(), (array) $groups ); }
 define( 'HOUR_IN_SECONDS', 3600 );
 define( 'DAY_IN_SECONDS', 86400 );
 function get_post_modified_time( $f, $gmt, $post ) { return $post->mod; }
@@ -211,6 +212,7 @@ t( 93 === $c3['score'] && 100 === $c3['coverage'], 'Accessibility Checker issues
 $GLOBALS['meta'][1]['_edac_post_checked_js'] = $GLOBALS['posts'][1]->mod - 60;
 $stale = rankweb_seo_score_compute( 1 )['cohorts']['C3'];
 t( null === $stale['score'] && 0 === $stale['coverage'], 'a scan older than the last change is stale: Missing (coverage 0)' );
+t( in_array( 'rankweb_seo_score_tables', $GLOBALS['wpcache_np'] ?? array(), true ), 'the table answer is never kept in a persistent object cache, so a plugin installed later is seen on the next request' );
 t( 1 === $GLOBALS['wpdb']->shows, 'the table is looked for once a request, not once per item (' . $GLOBALS['wpdb']->shows . ' looks for 3 scores)' );
 $GLOBALS['meta'][1]['_edac_post_checked_js'] = $GLOBALS['posts'][1]->mod + 60;
 $GLOBALS['wpdb']->tables = array();
