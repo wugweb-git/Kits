@@ -879,12 +879,12 @@
 /* The open child's name beside its group. It shows only in the narrow Menu, and only while the group is closed: there a closed group would otherwise
    hide where the visitor is (the group is marked, the section is not). The open panel marks the child itself. */
 #insightweb_dashboard .insightweb-topnav__where { display: none; }
-/* A click on a tab or section starts a page load; the line under the bar says so until the next page replaces this one (transform only). */
-#insightweb_dashboard .insightweb-topnav.is-pending::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: var(--insightweb-gray-0); transform-origin: left center; animation: insightweb-nav-wait 6s cubic-bezier(.1, .6, .2, 1) forwards; pointer-events: none; }
+/* A click on a tab or section starts a page load; the line along the bar's lower edge says so until the next page replaces this one (transform only). It is mid grey, not white: the bar's lower edge meets the light page, and white would vanish there. */
+#insightweb_dashboard .insightweb-topnav.is-pending::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--insightweb-gray-400); transform-origin: left center; animation: insightweb-nav-wait 6s cubic-bezier(.1, .6, .2, 1) forwards; pointer-events: none; }
 @keyframes insightweb-nav-wait { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
 @media (prefers-reduced-motion: reduce) {
   #insightweb_dashboard .insightweb-topnav__parent .insightweb-ico { transition: none; }
-  #insightweb_dashboard .insightweb-topnav.is-pending::after { animation: none; transform: none; opacity: .6; }
+  #insightweb_dashboard .insightweb-topnav.is-pending::after { animation: none; transform: none; }
 }
 /* Windows high contrast and other forced colours remove box-shadow, which draws the current tab's underline, the current section's bar and the
    panel's edge. An underline and a border take their place (the focus ring is an outline and stays). */
