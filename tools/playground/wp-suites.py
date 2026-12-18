@@ -31,13 +31,12 @@ import tempfile
 import time
 
 # Suite file name -> the reason it cannot run on this route. Printed in the table; nothing is skipped silently.
-SKIP: dict[str, str] = {
-    "uninstall-site-delete-wp-test.php": "needs a multisite install; this route builds a single site (not provided yet)",
-}
+SKIP: dict[str, str] = {}
 
 # Suite file name -> the set-up the suite needs before it runs, declared here and printed in the table.
 #   "php":    PHP run in its own request after activation (the install the suite is about, e.g. plain permalinks)
 #   "script": a script under the plugin folder, run in its own request after activation (fixture set-up, as run by hand)
+#   "multisite": the install is a network (enableMultisite) and the plugin is network-activated, as the suite requires
 PLAIN_PERMALINKS = ("update_option( 'permalink_structure', '' ); global $wp_rewrite; "
                     "$wp_rewrite->set_permalink_structure( '' ); $wp_rewrite->flush_rules( true );")
 SEED_SCRIPT = "tests/playground-runner/rec-seed.php"
@@ -45,6 +44,7 @@ SETUP: dict[str, dict] = {
     "plain-page-keys-wp-test.php": {"php": PLAIN_PERMALINKS, "label": "plain permalinks (set in this runner)"},
     "rec-handler-wp-test.php": {"script": SEED_SCRIPT, "label": SEED_SCRIPT},
     "rec-preview-wp-test.php": {"script": SEED_SCRIPT, "label": SEED_SCRIPT},
+    "uninstall-site-delete-wp-test.php": {"multisite": True, "label": "multisite network, plugin network-active (set in this runner)"},
 }
 
 FATAL = re.compile(r"Fatal error|PHP Fatal|Uncaught |Parse error")
@@ -61,12 +61,14 @@ def blueprint(suite: str) -> dict:
     activating it inside the suite's own request is too late. Each request's output is written to /results as it runs.
     """
     setup = SETUP.get(suite, {})
-    activate = """<?php
+    network = bool(setup.get("multisite"))
+    activate = f"""<?php
 require '/wordpress/wp-load.php';
 require_once '/wordpress/wp-admin/includes/plugin.php';
-activate_plugin( 'insightweb/insightweb.php', '', false, true );
+activate_plugin( 'insightweb/insightweb.php', '', {"true" if network else "false"}, true );
 """
-    steps = [{"step": "runPHP", "code": activate}]
+    steps = [{"step": "enableMultisite"}] if network else []
+    steps.append({"step": "runPHP", "code": activate})
     if "script" in setup:
         steps.append({"step": "runPHP", "code": f"""<?php
 require '/wordpress/wp-load.php';
@@ -136,6 +138,10 @@ def run_suite(suite: str, plugin_dir: pathlib.Path, cli: str, timeout: int, resu
             f"--mount={res}:/results",
             f"--mount={plugin_copy}:/wordpress/wp-content/plugins/insightweb",
         ]
+        if SETUP.get(suite, {}).get("multisite"):
+            # Playground refuses to make a network on a host with a port ("WordPress multisites do not support custom
+            # ports"), and run-blueprint defaults to http://127.0.0.1:<random port>. The site URL without a port avoids it.
+            cmd += ["--site-url=http://127.0.0.1"]
         if wp_core:  # local runs without access to api.wordpress.org: a copy of WordPress already on disk, without a previous install
             wp_copy = work / "wordpress"
             shutil.copytree(wp_core, wp_copy, ignore=_core_ignore(pathlib.Path(wp_core)))
