@@ -68,12 +68,12 @@ $r = insightweb_si_score_row( $kw( $kr( array( 'impr' => 0, 'clicks' => 0, 'pos'
 sw( 'scored' === $r['kr_status'] && false !== strpos( $r['recommended'], 'exclude' ), 'a SCORED zero with no impressions is still "exclude" (unchanged for real data)' );
 
 // 3. The floor is compared unrounded: 54.6 shows 55 and is not at the floor; 55.0 is.
-$u = insightweb_si_recommended_use( array( 'score' => 55, 'at_floor' => false, 'pos' => null, 'has_page' => false, 'impr' => 5 ) );
+$u = insightweb_si_recommended_use( array( 'score' => 55, 'eligible' => false, 'pos' => null, 'has_page' => false, 'impr' => 5 ) );
 sw( ! in_array( 'write-page', $u, true ), 'shown 55 but under the floor unrounded: not "write a new page"' );
-$u = insightweb_si_recommended_use( array( 'score' => 55, 'at_floor' => true, 'pos' => null, 'has_page' => false, 'impr' => 5 ) );
+$u = insightweb_si_recommended_use( array( 'score' => 55, 'eligible' => true, 'pos' => null, 'has_page' => false, 'impr' => 5 ) );
 sw( in_array( 'write-page', $u, true ), 'at the floor: "write a new page"' );
 $u = insightweb_si_recommended_use( array( 'score' => 70, 'pos' => null, 'has_page' => false, 'impr' => 5 ) );
-sw( in_array( 'write-page', $u, true ), 'without at_floor the old comparison is used (callers that do not pass it are unchanged)' );
+sw( in_array( 'write-page', $u, true ), 'without eligible the old comparison is used (callers that do not pass it are unchanged)' );
 sw( false === insightweb_si_is_focus_candidate( 55, 7.0, true, false ) && true === insightweb_si_is_focus_candidate( 54, 7.0, true, true ) && true === insightweb_si_is_focus_candidate( 60, 7.0, true ), 'focus candidate: at_floor overrides the rounded comparison; absent = as before' );
 
 // 4. insightweb_si_score() with 'kr' calls the model; without it, the flat score is what it was.
