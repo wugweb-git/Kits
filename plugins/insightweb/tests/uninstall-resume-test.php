@@ -189,5 +189,38 @@ iw_pass( array( 'budget' => 0, 'backup' => iw_backup(), 'clock' => 'iw_clock' ) 
 $check( false === get_site_option( 'insightweb_uninstall_progress', false ), 'a switched-off site is not run again: the second delete finishes' );
 $check( array( 3 ) === $GLOBALS['iw_backed'], 'and only the switched-on site was backed up' );
 
+// 8. A site that can never be cleaned must not keep the plugin for good. It fails on two deletes in a row: the second names
+// it and says what the next delete does. The third skips it, so the plugin is removed; the site's data stays where it is.
+iw_seed( array( 1, 3 ), array( 1 => true, 3 => true ) );
+$GLOBALS['iw_fail'] = array( 3 );
+$first = iw_pass( array( 'budget' => 1e9, 'backup' => iw_backup(), 'clock' => 'iw_clock' ) );
+$check( false !== strpos( $first, 'could not be cleaned (ids 3)' ) && false === strpos( $first, 'failed twice' ), 'a first failure names the site and does not yet say it will be skipped: "' . $first . '"' );
+$second = iw_pass( array( 'budget' => 1e9, 'backup' => iw_backup(), 'clock' => 'iw_clock' ) );
+$check( false !== strpos( $second, 'Site(s) 3 have now failed twice' ) && false !== strpos( $second, 'removes the plugin' ), 'the second failure says the next delete removes the plugin and leaves the data: "' . $second . '"' );
+$third = iw_pass( array( 'budget' => 1e9, 'backup' => iw_backup(), 'clock' => 'iw_clock' ) );
+$check( 'done' === $third, 'the third delete finishes, so the plugin can be removed' );
+$check( array( 1, 3, 3 ) === $GLOBALS['iw_backed'], 'site 3 is tried twice and then skipped (backups: ' . implode( ',', $GLOBALS['iw_backed'] ) . ')' );
+$check( isset( $GLOBALS['iw_opts'][3]['insightweb_db'] ) && 'data-3' === $GLOBALS['iw_opts'][3]['insightweb_db'], 'the skipped site keeps its InsightWeb data' );
+$check( ! isset( $GLOBALS['iw_opts'][1]['insightweb_db'] ), 'the other site is cleaned' );
+$check( ! isset( $GLOBALS['iw_site_opts']['insightweb_uninstall_progress'] ), 'the progress option goes with that delete' );
+$check( array_key_exists( 'managetoplevel_page_insightwebcolumnshidden', $GLOBALS['iw_usermeta'] ), 'user-wide settings stay, because a site with data was left' );
+
+// 9. One site (not a network): the dispatch is as before. Its clean-up runs with its own switch, and no network pass or
+// progress option is involved. The switch is off here, so nothing is backed up and the data stays.
+$GLOBALS['iw_multi'] = false;
+$GLOBALS['iw_blog']  = 1;
+iw_seed( array( 1 ), array( 1 => false ) );
+insightweb_uninstall_main();
+$check( ! isset( $GLOBALS['iw_site_opts']['insightweb_uninstall_progress'] ), 'single site: no progress option is written' );
+$check( array() === $GLOBALS['iw_backed'], 'single site: with the switch off nothing is backed up' );
+$check( isset( $GLOBALS['iw_opts'][1]['insightweb_db'] ), 'single site: the switched-off site keeps its data, as before' );
+$GLOBALS['iw_multi'] = true;
+
+// 10. WP-CLI has no host time limit: its delete runs every site in one pass, whatever the budget says.
+define( 'WP_CLI', true );
+iw_seed( array( 1, 3, 5 ), array( 1 => true, 3 => true, 5 => true ) );
+$msg = iw_pass( array( 'budget' => 0, 'backup' => iw_backup(), 'clock' => 'iw_clock' ) );
+$check( 'done' === $msg && array( 1, 3, 5 ) === $GLOBALS['iw_backed'], 'WP-CLI: a budget of 0 still cleans every site in one delete (' . $msg . ')' );
+
 echo $failed ? "$failed failed\n" : "all ok\n";
 exit( $failed ? 1 : 0 );

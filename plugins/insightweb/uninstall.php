@@ -150,6 +150,10 @@ function insightweb_uninstall_network( array $opts = array() ): void {
 	$done = array_values( array_map( 'intval', (array) ( $state['done'] ?? array() ) ) );
 	$on   = array_values( array_map( 'intval', (array) ( $state['on'] ?? array() ) ) );
 
+	$fails = array(); // Site id => deletes in a row that failed to clean it (cleared when it is cleaned).
+	foreach ( (array) ( $state['fails'] ?? array() ) as $fail_id => $fail_n ) {
+		$fails[ (int) $fail_id ] = (int) $fail_n;
+	}
 	$failed  = array();
 	$ran     = 0;   // Sites run in this delete.
 	$spent   = 0.0; // Seconds those sites took.
@@ -160,6 +164,12 @@ function insightweb_uninstall_network( array $opts = array() ): void {
 			if ( ! insightweb_uninstall_site_has_leftovers( $site_id, in_array( $site_id, $on, true ) ) ) {
 				continue; // Cleaned by an earlier delete, and nothing of ours has come back.
 			}
+		}
+		if ( ( $fails[ $site_id ] ?? 0 ) >= 2 ) {
+			// Failed on two deletes in a row. Skipped, so that a site which can never be cleaned does not keep the plugin for good:
+			// its InsightWeb data stays where it is, and the error log names it.
+			error_log( sprintf( 'InsightWeb uninstall: site %d was skipped after two failed deletes; its InsightWeb data is kept. Remove it by hand if needed.', $site_id ) );
+			continue;
 		}
 		if ( $ran > 0 && ( (float) $clock() - $start ) + ( $spent / $ran ) >= $budget ) {
 			$stopped = true; // The next site would take this delete past its budget.
@@ -178,11 +188,13 @@ function insightweb_uninstall_network( array $opts = array() ): void {
 			if ( $result['on'] ) {
 				$on[] = $site_id;
 			}
+			unset( $fails[ $site_id ] );
 		} else {
-			$failed[] = $site_id;
+			$failed[]          = $site_id;
+			$fails[ $site_id ] = ( $fails[ $site_id ] ?? 0 ) + 1;
 		}
 		// Saved after every site: a stop at any point loses at most the site in progress, and that one is run again.
-		update_site_option( INSIGHTWEB_UNINSTALL_PROGRESS, array( 'done' => $done, 'on' => $on ) );
+		update_site_option( INSIGHTWEB_UNINSTALL_PROGRESS, array( 'done' => $done, 'on' => $on, 'fails' => $fails ) );
 	}
 
 	$total   = count( $all );
@@ -199,14 +211,21 @@ function insightweb_uninstall_network( array $opts = array() ): void {
 		return;
 	}
 	if ( $failed ) {
-		insightweb_uninstall_stop(
-			sprintf(
-				/* translators: 1: number of sites not cleaned, 2: their ids. */
-				__( 'InsightWeb: %1$d site(s) could not be cleaned (ids %2$s). The plugin files are kept. Check the error log, then delete InsightWeb again to retry.', 'insightweb' ),
-				count( $failed ),
-				implode( ', ', $failed )
-			)
+		$message = sprintf(
+			/* translators: 1: number of sites not cleaned, 2: their ids. */
+			__( 'InsightWeb: %1$d site(s) could not be cleaned (ids %2$s). The plugin files are kept. Check the error log, then delete InsightWeb again to retry.', 'insightweb' ),
+			count( $failed ),
+			implode( ', ', $failed )
 		);
+		$twice = array_values( array_filter( $failed, fn( $id ) => ( $fails[ $id ] ?? 0 ) >= 2 ) );
+		if ( $twice ) {
+			$message .= ' ' . sprintf(
+				/* translators: %s: the ids of the sites that failed on two deletes in a row. */
+				__( 'Site(s) %s have now failed twice: deleting InsightWeb again removes the plugin and leaves their InsightWeb data in place, to be removed by hand.', 'insightweb' ),
+				implode( ', ', $twice )
+			);
+		}
+		insightweb_uninstall_stop( $message );
 		return;
 	}
 	if ( $all && array() === array_diff( $all, $on ) ) {
