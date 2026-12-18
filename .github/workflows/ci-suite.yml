@@ -286,6 +286,7 @@ jobs:
           php plugins/insightweb/tests/date-field-focus-test.php
           php plugins/insightweb/tests/trending-screen-test.php
           php plugins/insightweb/tests/a11y-names-test.php
+          php plugins/insightweb/tests/context-dev-key-test.php
           php plugins/insightweb/tests/no-visible-kits-core-test.php
           php plugins/insightweb/tests/bing-cursor-test.php
           php plugins/insightweb/tests/custom-integrations-ui-test.php

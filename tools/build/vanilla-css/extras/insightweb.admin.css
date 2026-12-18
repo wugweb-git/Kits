@@ -650,3 +650,5 @@ body.pw-ui input.insightweb-date:focus-within:not(:focus)::-webkit-calendar-pick
 /* Trending paste form: the "What it is" radios sit on the first line of their label. WordPress gives a radio margin: -.25rem .25rem 0 0, which put each about 6 px
    above the text. Centre it on the first line (line height 1.5 of .875rem, less the 1rem radio, halved). Only this form's choices carry the class (18 Dec 2026). */
 body.pw-ui .insightweb-choices--aligned label input[type="radio"] { margin: calc((var(--insightweb-lh-body) * var(--insightweb-fs-3) - 1rem) / 2) var(--insightweb-gap-icon) 0 0; }
+/* A key's help line (Settings, Other keys) says what the key is for and what is sent: shown whole, not clamped to two lines like a row's short description. */
+body.pw-ui .insightweb-row__desc.insightweb-row__help { display: block; -webkit-line-clamp: unset; overflow: visible; }

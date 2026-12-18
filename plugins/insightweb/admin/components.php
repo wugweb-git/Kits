@@ -705,7 +705,7 @@ function insightweb_section_icon( string $title ): string {
 function insightweb_settings_groups(): array {
 	// Row titles as the rows print them (translated), so a translated admin puts each row in its own group.
 	return array(
-		'connections' => array( __( 'Connections', 'insightweb' ), array( __( 'Connections', 'insightweb' ), __( 'Other keys', 'insightweb' ), __( 'Icons', 'insightweb' ) ) ),
+		'connections' => array( __( 'Connections', 'insightweb' ), array( __( 'Connections', 'insightweb' ), __( 'Other keys', 'insightweb' ) ) ),
 		'schedule'    => array( __( 'Schedule', 'insightweb' ), array( __( 'Schedule and run now', 'insightweb' ), __( 'Keyword map seed', 'insightweb' ) ) ),
 		'numbers'     => array( __( 'Numbers', 'insightweb' ), array( __( 'Numbers', 'insightweb' ), __( 'News (GDELT)', 'insightweb' ), __( 'Bing searches', 'insightweb' ), __( 'Search Console Page indexing', 'insightweb' ) ) ),
 		'import'      => array( __( 'Import', 'insightweb' ), array( __( 'Import', 'insightweb' ), __( 'Seeds for keyword tools', 'insightweb' ) ) ),

@@ -52,7 +52,7 @@ Seven groups, each a sub-tab:
 
 | Sub-tab | Sections |
 |---|---|
-| Connections | Connections (one row per service), Other keys, Icons |
+| Connections | Connections (one row per service), Other keys (the Context.dev API key is one of them) |
 | Schedule | Schedule and run now (each job carries Daily, Weekly or Monthly), Keyword map seed |
 | Numbers | Numbers, News (GDELT), Bing searches, Search Console Page indexing |
 | Import | Import (one screen), Seeds for keyword tools |
@@ -64,7 +64,7 @@ Seven groups, each a sub-tab:
 
 **Add integration** is three steps: Service (choose from a grid of services), Credentials, and Configure and test. A custom integration (name, URL, key) is a row like any other. The generic REST reader reads any JSON endpoint: pick the path, map the fields, read now or daily. Nothing is coded per service.
 
-**Icons** appear by themselves: a logo comes from Context.dev when its key is saved under Other keys, else the site's favicon, else a monogram. There is no switch.
+Icons appear by themselves: a logo comes from Context.dev when its key is saved under Other keys, else the site's favicon, else a monogram. There is no switch and no Icons block (the owner, 18 Dec 2026: "Context.dev API key to be with other keys and not icons", "remove that icon crap"); the key is a row of Other keys like the rest, and a failed fetch shows its reason and Retry on the integration's own row.
 
 ## Where data comes in
 
