@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Changed: Settings → Connections. A connected row shows Test and Manage only; the Manage menu holds Edit credentials, Import key file, Disconnect and, apart and asking first, Remove integration. Add integration is three steps (Service, Credentials, Configure and test) with a searchable grid of services. Test, Manage and the menu items are at least 44 px tall at 782 px and below; both search boxes announce how many integrations are shown.
 - Changed: the InsightWeb admin header is one navigation bar under the WordPress admin bar, Overview first: the wordmark, then every tab with its icon on one row from 1431 px (menu open) or 1307 px (menu folded), with a Menu button below that. The wordmark lines up with the page title, the page title is the tab name, WordPress notices print below the bar, and the Overview KPI tiles are tighter. With scripts off the tabs wrap onto rows inside the bar; everything stays reachable.
 
 ## 1.7.0 (7 Dec 2026)

@@ -339,3 +339,16 @@ Backups first, in `~/aw-backups`: `20261211-110718-testwugweb-insightweb.tgz` an
 Added by this build: the Semrush read, AdSense through Site Kit, the per-source run lines, the Bing "site not in this account" message.
 
 Settings changed on test.wugweb.com only, by the orchestrator at the owner's request ("all is already entered check test.wugweb.com"): the saved meta, pinterest and openai entries switched from kind "generic" to meta, pinterest and openai-ads (the earlier definitions are kept in the option `insightweb_custom_backup_20261211`); the OpenAI pixel id the owner gave in chat saved on the openai entry; one OpenAI ads read run (3 calls: no ad activity in 28 days, 50 recent pixel events). Not yet checked in a browser: the admin screens.
+
+### 18 Dec 2026: current main on test.wugweb.com
+
+At the owner's word ("ssh to test.wugweb.com for testing", then "merge branches and then ssh"). test.wugweb.com only; wugweb.com and every other site untouched. CI green on `a8a35ed2` (all jobs) before the copy. One commercial build (214 files, sha256 `b45a0f53dc0a8121`) copied with `rsync --delete`; a second pass with `--checksum --dry-run --itemize-changes` listed no difference.
+
+Backup first, in `~/aw-backups`: folder `test.wugweb.com-insightweb-20261218-pre-main` (204 files, count matches the site before the copy). The database tables were not dumped before this copy.
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `878393dd`), 204 files | 1.7.0 (main `a8a35ed2`), active, 214 files | rule set 2 loaded; home 200, login 200; `admin_init` runs under WP-CLI with no error; InsightWeb cron events scheduled |
+
+Added by this build: everything merged from 11 to 18 Dec 2026 (see the plugin CHANGELOG): the header bar, tables that keep every column, the 768 and 375 px layout, Settings → Connections, the Recommendations rule changes under rule set 2, the SVG logo cleaner, the Plugin Check clean-up.
+
