@@ -160,13 +160,13 @@ function insightweb_si_score_floor(): int {
  * by insightweb_si_use_labels(). Suggestions only.
  *
  * Rules:
- * - focus-page   — has an owning page and ranks in the winnable band (positions 4–20): make it that page's focus keyphrase.
- * - write-page   — real demand (score at/above the floor) but no page and not ranking: write a new page.
+ * - focus-page   — has an owning page, ranks in the winnable band (positions 4–20) and is eligible (insightweb_si_kr_eligible()): make it that page's focus keyphrase.
+ * - write-page   — an eligible keyword (a valid score at/above the floor) but no page and not ranking: write a new page.
  * - secondary    — has demand and a page, but already ranks top-3 or the term is a minor variant: add as a secondary keyphrase.
  * - sourcing:TYPE — the keyword's topic maps to a sourcing content type (news / library / campaign) in SourceWeb's list.
- * - exclude      — carries the Exclude role, or is off-topic with no demand.
+ * - exclude      — carries the Exclude role, or is off-topic with no demand (never an eligible keyword, nor one with no valid score).
  *
- * @param array{score?: int, at_floor?: bool|null, ned?: bool, pos?: float|null, has_page?: bool, impr?: int, roles?: int, topic?: string, is_minor?: bool} $kw Keyword facts.
+ * @param array{score?: int, eligible?: bool|null, ned?: bool, pos?: float|null, has_page?: bool, impr?: int, roles?: int, topic?: string, is_minor?: bool} $kw Keyword facts.
  * @param array<string, string>                                                                                           $sourcing_types topic (lower-case) => 'news'|'library'|'campaign', read from SourceWeb (empty when SourceWeb is absent).
  * @return string[] Recommended-use keys, in display order.
  */
@@ -178,9 +178,11 @@ function insightweb_si_recommended_use( array $kw, array $sourcing_types = array
 	$roles    = (int) ( $kw['roles'] ?? 0 );
 	$exclude  = defined( 'INSIGHTWEB_KW_ROLE_EXCLUDE' ) ? (int) INSIGHTWEB_KW_ROLE_EXCLUDE : 128;
 	$floor    = insightweb_si_score_floor();
-	// The model compares the floor on the unrounded score: when the caller gives at_floor, that decides ("worth acting on").
-	$at_floor = array_key_exists( 'at_floor', $kw ) && null !== $kw['at_floor'] ? (bool) $kw['at_floor'] : $score >= $floor;
 	$ned      = ! empty( $kw['ned'] ); // "Not enough data": no score; a stored 0 is not a real 0 here.
+	// ONE eligibility rule for every "worth doing" call (Keyword Rank F3): a valid score, coverage of 50% or more and the unrounded
+	// score at or above the floor, decided by insightweb_si_kr_eligible(). A caller with no model result gives the score and the
+	// floor test is made on it, as it always was.
+	$eligible = array_key_exists( 'eligible', $kw ) && null !== $kw['eligible'] ? (bool) $kw['eligible'] : ( ! $ned && $score >= $floor );
 	$out      = array();
 
 	if ( $roles & $exclude ) {
@@ -188,10 +190,10 @@ function insightweb_si_recommended_use( array $kw, array $sourcing_types = array
 	}
 
 	$winnable = null !== $pos && $pos > 3 && $pos <= 20;
-	if ( $has_page && $winnable ) {
+	if ( $has_page && $winnable && $eligible ) {
 		$out[] = 'focus-page';
 	}
-	if ( ! $has_page && $at_floor && ( null === $pos || $pos > 20 ) ) {
+	if ( ! $has_page && $eligible && ( null === $pos || $pos > 20 ) ) {
 		$out[] = 'write-page';
 	}
 	if ( $has_page && ( ( null !== $pos && $pos <= 3 ) || ! empty( $kw['is_minor'] ) ) ) {
@@ -203,7 +205,7 @@ function insightweb_si_recommended_use( array $kw, array $sourcing_types = array
 		$out[] = 'sourcing:' . $type;
 	}
 
-	if ( ! $out && ! $ned && ! $at_floor && 0 === $impr ) {
+	if ( ! $out && ! $eligible && ! $ned && 0 === $impr ) { // never on an eligible keyword, nor on one with no valid score
 		$out[] = 'exclude';
 	}
 	return array_values( array_unique( $out ) );
@@ -233,11 +235,11 @@ function insightweb_si_sourcing_type( string $topic, array $sourcing_types ): st
  * @param int        $score    Keyword score.
  * @param float|null $pos      Position.
  * @param bool       $has_page An owning page.
- * @param bool|null  $at_floor The model's floor test on the unrounded score; null = compare the score as before.
+ * @param bool|null  $eligible The one eligibility rule (insightweb_si_kr_eligible()); null = compare the score with the floor as before.
  * @return bool
  */
-function insightweb_si_is_focus_candidate( int $score, ?float $pos, bool $has_page, ?bool $at_floor = null ): bool {
-	return $has_page && null !== $pos && $pos > 3 && $pos <= 20 && ( null === $at_floor ? $score >= insightweb_si_score_floor() : $at_floor );
+function insightweb_si_is_focus_candidate( int $score, ?float $pos, bool $has_page, ?bool $eligible = null ): bool {
+	return $has_page && null !== $pos && $pos > 3 && $pos <= 20 && ( null === $eligible ? $score >= insightweb_si_score_floor() : $eligible );
 }
 
 /**
@@ -501,7 +503,7 @@ function insightweb_si_score_row( array $kw, array $sourcing_types = array() ): 
 	$rec      = insightweb_si_recommended_use(
 		array(
 			'score'    => $s['score'],
-			'at_floor' => $kr ? $kr['at_floor'] : null,
+			'eligible' => $kr ? $kr['eligible'] : null,
 			'ned'      => $kr ? $kr['ned'] : false,
 			'pos'      => $pos,
 			'has_page' => $has_page,
@@ -514,7 +516,7 @@ function insightweb_si_score_row( array $kw, array $sourcing_types = array() ): 
 	);
 	$focus    = defined( 'INSIGHTWEB_SI_ROLE_FOCUS' ) ? (int) INSIGHTWEB_SI_ROLE_FOCUS : 2;
 	$in_a     = (bool) ( $roles & $focus );
-	$in_b     = insightweb_si_is_focus_candidate( $s['score'], $pos, $has_page, $kr ? $kr['at_floor'] : null );
+	$in_b     = insightweb_si_is_focus_candidate( $s['score'], $pos, $has_page, $kr ? $kr['eligible'] : null );
 	$row      = array(
 		'score'         => $s['score'],
 		's_demand'      => $s['demand'],

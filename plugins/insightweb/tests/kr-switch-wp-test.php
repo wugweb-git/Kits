@@ -277,6 +277,14 @@ require_once INSIGHTWEB_DIR . 'admin/tables/class-insightweb-keywords-table.php'
 $kt = new InsightWeb_SI_Keywords_Table();
 $cs = new ReflectionMethod( $kt, 'column_score' );
 $ok( false !== strpos( $cs->invoke( $kt, (object) array( 'id' => 1, 'iw_score' => 60, 'iw_kr_status' => null ) ), 'earlier method' ) && false === strpos( $cs->invoke( $kt, (object) array( 'id' => 1, 'iw_score' => 60, 'iw_kr_status' => 'scored' ) ), 'earlier method' ), 'Keywords table: a score the model has not re-scored yet says so in its title; a re-scored one does not' );
+// G6 review finding 2: the band reads the one eligibility rule, not the rounded score.
+$row = fn( $score, $num, $den, $st = 'scored' ) => (object) array( 'id' => 1, 'iw_score' => $score, 'iw_kr_status' => $st, 'iw_kr_num' => $num, 'iw_kr_den' => $den, 'iw_kr_coverage' => 100 );
+$h546 = $cs->invoke( $kt, $row( 55, 5460, 100 ) );
+$h550 = $cs->invoke( $kt, $row( 55, 5500, 100 ) );
+$ok( false === strpos( $h546, 'score--hi' ) && false === strpos( $h546, 'Worth acting on' ), 'Keywords band: 54.6 shown as 55 is NOT "Worth acting on" (below the floor unrounded)' );
+$ok( false !== strpos( $h550, 'score--hi' ) && false !== strpos( $h550, 'Worth acting on' ), 'Keywords band: exactly 55.0 is "Worth acting on"' );
+$ok( false !== strpos( $cs->invoke( $kt, (object) array( 'id' => 1, 'iw_score' => 0, 'iw_kr_status' => 'not_enough_data' ) ), 'Not enough data' ), 'Keywords band: no valid score still shows the Not enough data cell' );
+$ok( false !== strpos( $cs->invoke( $kt, (object) array( 'id' => 1, 'iw_score' => 60, 'iw_kr_status' => null ) ), 'score--hi' ), 'Keywords band: a row not yet re-scored by the model keeps its earlier band (marked as the earlier method)' );
 $wipe();
 $GLOBALS['kr_t_avail'] = null;
 

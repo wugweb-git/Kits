@@ -400,7 +400,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		$agg    = $this->plain_all() ? $this->entity_row() : null; // Counts as the first row of page 1.
 		$shift  = $agg ? 1 : 0;
 		$from   = $store ? '%i k LEFT JOIN %i s ON s.kw_id = k.id' : '%i';
-		$select = $store ? 'k.*, s.score iw_score, s.kr_status iw_kr_status, s.recommended iw_recommended, s.focus_health iw_focus_health, s.owner_path iw_owner_path, s.owner_type iw_owner_type, s.owner_flag iw_owner_flag' : '*';
+		$select = $store ? 'k.*, s.score iw_score, s.kr_status iw_kr_status, s.kr_num iw_kr_num, s.kr_den iw_kr_den, s.kr_coverage iw_kr_coverage, s.recommended iw_recommended, s.focus_health iw_focus_health, s.owner_path iw_owner_path, s.owner_type iw_owner_type, s.owner_flag iw_owner_flag' : '*';
 		$lbl    = $store ? 'k.label' : 'label';
 		$pre    = $store ? array( $t, $sc ) : array( $t );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber,PluginCheck.Security.DirectDB.UnescapedDBParameter -- conditions and order built from fixed parts with placeholders; table names via %i.
@@ -671,6 +671,22 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		$score = max( 0, min( 100, (int) $item->iw_score ) );
 		$floor = insightweb_si_score_floor();
 		$band  = $score >= $floor ? 'hi' : ( $score >= (int) round( $floor / 2 ) ? 'mid' : 'lo' );
+		if ( '' !== (string) ( $item->iw_kr_status ?? '' ) && function_exists( 'insightweb_si_kr_eligible' ) ) {
+			// Keyword Rank F3: "worth acting on" is the one eligibility rule (unrounded score at or above the floor), never the rounded score.
+			$kr = insightweb_si_kr_from_columns(
+				array(
+					'score'       => $item->iw_score,
+					'kr_status'   => $item->iw_kr_status,
+					'kr_num'      => $item->iw_kr_num ?? null,
+					'kr_den'      => $item->iw_kr_den ?? null,
+					'kr_coverage' => $item->iw_kr_coverage ?? null,
+				),
+				$floor
+			);
+			if ( 'hi' === $band && ! insightweb_si_kr_eligible( $kr ) ) {
+				$band = 'mid'; // 54.6 is shown as 55 but is below the floor: some potential, not worth acting on.
+			}
+		}
 		$names = array(
 			'hi'  => __( 'Worth acting on', 'insightweb' ),
 			'mid' => __( 'Some potential', 'insightweb' ),

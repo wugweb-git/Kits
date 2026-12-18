@@ -831,6 +831,19 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 					'trends' => $k['trends'] ?? null,
 				)
 			)['score'];
+			// Keyword Rank (G6, F3): a row that carries the model's stored result is decided by the one eligibility rule. Below the
+			// floor it is left out; with no valid score, or coverage under 50%, it is listed under Investigate with no impact; an
+			// eligible term keeps its place and shows the model score. A keyword with no stored model result has no valid score, so it is listed under
+			// Investigate (the spec); only a row built without a 'kr' key at all (a caller that does not go through keyword_rows) is left as it was.
+			$kr_investigate = false;
+			if ( isset( $k['kr'] ) && is_array( $k['kr'] ) && function_exists( 'insightweb_si_kr_decision' ) ) {
+				$decision = insightweb_si_kr_decision( $k['kr'] );
+				if ( 'below_floor' === $decision ) {
+					continue;
+				}
+				$kr_investigate = 'no_score' === $decision;
+				$score          = $kr_investigate ? 0 : (int) $k['kr']['score']; // no valid score: nothing is shown, never an invented 0
+			}
 			$facts  = sprintf( 'Search term: "%s". Average position over 28 days: %.1f. Impressions: %d. Clicks: %d.', $label, $pos, $impr, $clicks );
 			$src    = array( 'search_console' );
 			if ( isset( $rising_page[ $label ] ) ) {
@@ -863,6 +876,13 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 					'impr'        => $impr,
 				)
 			);
+			if ( $kr_investigate ) { // the impact is not ranked on a keyword with no valid score
+				$last                        = array_key_last( $striking );
+				$striking[ $last ]['place']    = 'investigate';
+				$striking[ $last ]['impact']   = null;
+				$striking[ $last ]['priority'] = null;
+				$striking[ $last ]['facts']   .= ' Keyword score: not enough data yet, so this is not ranked.';
+			}
 		}
 	}
 
@@ -996,6 +1016,19 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 					$vol_na,
 					array( 'rising', 'volume' )
 				);
+			}
+		}
+		// Keyword Rank (G6): a gap term the model has a stored result for shows that score (none when it has no valid score),
+		// so this list and the Keywords table agree. Display only: it sorts and ranks nothing.
+		$kr_gap = array();
+		foreach ( $feed['gaps'] as $row ) {
+			if ( isset( $row['kr'] ) && is_array( $row['kr'] ) ) {
+				$kr_gap[ insightweb_rec_id( 'gap', insightweb_rec_text( $row['target'] ?? '' ) ) ] = $row['kr'];
+			}
+		}
+		foreach ( $gaps as $gi => $g ) {
+			if ( isset( $kr_gap[ $g['id'] ] ) ) {
+				$gaps[ $gi ]['score'] = null === ( $kr_gap[ $g['id'] ]['score'] ?? null ) ? 0 : (int) $kr_gap[ $g['id'] ]['score'];
 			}
 		}
 		// One record per term: a gap and a rising row for the same term are one issue; the sources are joined.
@@ -1639,9 +1672,10 @@ function insightweb_rec_keyword_rows( int $from, int $to, int $min_impr ): array
 		array_push( $args, $min_impr, $mask );
 	}
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, ...$args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- $sql is built from fixed strings only.
+	$kr   = insightweb_rec_kr_by_labels( array_map( static fn( $r ) => (string) $r->label, $rows ) ); // Keyword Rank: the stored result, for the striking rule.
 	$kw   = array();
 	foreach ( $rows as $r ) {
-		$kw[] = array(
+		$kw[] = ( function_exists( 'insightweb_si_kr_from_columns' ) ? array( 'kr' => $kr[ (string) $r->label ] ?? insightweb_si_kr_from_columns( array() ) ) : array() ) + array(
 			'label'     => (string) $r->label,
 			'impr'      => (int) $r->impr28,
 			'clicks'    => (int) $r->clicks28,
@@ -1651,6 +1685,58 @@ function insightweb_rec_keyword_rows( int $from, int $to, int $min_impr ): array
 		);
 	}
 	return $kw;
+}
+
+/**
+ * The stored Keyword Rank results for keywords by label, each in the model result's shape (insightweb_si_kr_from_columns()).
+ * A label with no row is left out of the answer: the caller treats it as having no valid score.
+ *
+ * @param string[] $labels Keyword labels.
+ * @return array<string, array>
+ */
+function insightweb_rec_kr_by_labels( array $labels ): array {
+	global $wpdb;
+	$out = array();
+	if ( ! function_exists( 'insightweb_si_kr_from_columns' ) ) {
+		return $out;
+	}
+	foreach ( array_chunk( array_values( array_unique( $labels ) ), 400 ) as $chunk ) {
+		$in   = implode( ',', array_fill( 0, count( $chunk ), '%s' ) );
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT k.label, s.score, s.kr_status, s.kr_coverage, s.kr_num, s.kr_den FROM %i k LEFT JOIN %i s ON s.kw_id = k.id WHERE k.label IN ({$in})", insightweb_si_table( 'keywords' ), insightweb_si_table( 'scores' ), ...$chunk ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- the placeholders are built from the count.
+		foreach ( $rows as $r ) {
+			$out[ (string) $r['label'] ] = insightweb_si_kr_from_columns( $r );
+		}
+	}
+	return $out;
+}
+
+/**
+ * Gap rows with the stored Keyword Rank result of their keyword added, where the row names one (kw_id).
+ *
+ * @param array<int,array> $gaps Gap feed rows.
+ * @return array<int,array>
+ */
+function insightweb_rec_attach_kr_to_gaps( array $gaps ): array {
+	global $wpdb;
+	$ids = array_values( array_unique( array_filter( array_map( static fn( $g ) => (int) ( $g['kw_id'] ?? 0 ), $gaps ) ) ) );
+	if ( ! $ids || ! function_exists( 'insightweb_si_kr_from_columns' ) ) {
+		return $gaps;
+	}
+	$by = array();
+	foreach ( array_chunk( $ids, 400 ) as $chunk ) {
+		$in   = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT k.id, s.score, s.kr_status, s.kr_coverage, s.kr_num, s.kr_den FROM %i k LEFT JOIN %i s ON s.kw_id = k.id WHERE k.id IN ({$in})", insightweb_si_table( 'keywords' ), insightweb_si_table( 'scores' ), ...$chunk ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- the placeholders are built from the count.
+		foreach ( $rows as $r ) {
+			$by[ (int) $r['id'] ] = insightweb_si_kr_from_columns( $r );
+		}
+	}
+	foreach ( $gaps as $i => $g ) {
+		$id = (int) ( $g['kw_id'] ?? 0 );
+		if ( isset( $by[ $id ] ) ) {
+			$gaps[ $i ]['kr'] = $by[ $id ];
+		}
+	}
+	return $gaps;
 }
 
 /**
@@ -1692,6 +1778,9 @@ function insightweb_rec_live_list( int $limit, int $per_rule ): array {
 		'ease'             => (array) apply_filters( 'insightweb_rec_ease', array() ),
 		'brand_check'      => function_exists( 'insightweb_si_is_brand' ) ? 'insightweb_si_is_brand' : null,
 	);
+	if ( ! empty( $opt['gaps'] ) ) {
+		$opt['gaps'] = insightweb_rec_attach_kr_to_gaps( (array) $opt['gaps'] ); // Keyword Rank (G6): the gap items show the model score.
+	}
 	// The quota is applied before Opportunity Intelligence, so only the kept items are read for it. It adds keys only, so
 	// the order is the one the rules gave.
 	$res          = $per_rule > 0 ? insightweb_rec_build_quota( $kw, $pages, $opt ) : array( 'items' => insightweb_rec_build( $kw, $pages, $opt ) ) + $none;
