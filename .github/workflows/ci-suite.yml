@@ -338,6 +338,7 @@ jobs:
           php plugins/rankweb/tests/run.php
           php plugins/rankweb/tests/no-animal-writes-test.php
           php plugins/rankweb/tests/post-type-roles-test.php
+          php plugins/rankweb/tests/seo-score-glue-test.php
           php plugins/rankweb/tests/phpunit-lite.php
           node plugins/rankweb/tests/sidebar-score.test.js
           php plugins/rankweb/tests/uninstall-test.php

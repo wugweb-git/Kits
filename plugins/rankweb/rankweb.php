@@ -57,6 +57,7 @@ require_once RANKWEB_DIR . 'includes/modules/media/media-columns.php'; // Media 
 require_once RANKWEB_DIR . 'includes/modules/reprint/reprint.php'; // Reprint, Content Syndication & Canonical Attribution engine (Reprint benchmark).
 require_once RANKWEB_DIR . 'includes/integrations/import-columns.php'; // SEO columns another system stores under its own keys are copied into the SEO plugin's fields (sites opt in by prefix).
 require_once RANKWEB_DIR . 'includes/modules/content-analysis/editor-sidebar.php'; // Gutenberg Block Editor Sidebar & Live 0-100 Score Engine (Rank Math/Yoast benchmark).
+require_once RANKWEB_DIR . 'includes/modules/content-analysis/seo-score.php'; // The SEO Score: six cohorts, coverage, gates (Notion page "SEO Score", approved 2 Dec 2026).
 
 /** Whether Rank Math is active (it loads after this plugin, so this is asked on plugins_loaded). */
 function rankweb_seo_extras_rank_math() {

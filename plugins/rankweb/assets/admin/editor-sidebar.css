@@ -207,3 +207,9 @@
 .rankweb-sidebar-content .components-base-control__help {
 	margin-bottom: 12px;
 }
+
+.rankweb-score-note {
+	margin: -4px 0 12px;
+	color: #50575e;
+	font-size: 12px;
+}

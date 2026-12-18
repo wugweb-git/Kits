@@ -147,6 +147,17 @@
 		const categoryIds = useSelect( ( select ) => select( 'core/editor' ).getEditedPostAttribute( 'categories' ) || [] );
 		const categories = useSelect( ( select ) => ( categoryIds.length > 1 ? select( 'core' ).getEntityRecords( 'taxonomy', 'category', { include: categoryIds, per_page: 100 } ) : null ), [ categoryIds.join( ',' ) ] );
 		const { editPost } = useDispatch( 'core/editor' );
+		const postId = useSelect( ( select ) => select( 'core/editor' ).getCurrentPostId() );
+		const saving = useSelect( ( select ) => select( 'core/editor' ).isSavingPost() );
+
+		// The SEO Score is worked out on the server (six cohorts, coverage, gates) and read here; it is fresh after each save.
+		const [ model, setModel ] = useState( null );
+		useEffect( function() {
+			if ( ! postId || saving || ! wp.apiFetch ) {
+				return;
+			}
+			wp.apiFetch( { path: '/rankweb/v1/seo-score/' + postId } ).then( setModel ).catch( function() { setModel( null ); } );
+		}, [ postId, saving ] );
 
 		const [ previewMode, setPreviewMode ] = useState( 'desktop' );
 		const keyword = meta.rank_math_focus_keyword || '';
@@ -161,6 +172,29 @@
 		const imageUrl = featured && featured.source_url ? featured.source_url : '';
 
 		const { score, checks } = calculateSeoScore( shownTitle, content, keyword );
+
+		// The page's SEO Score as the server worked it out (saved page); the checklist below is live writing help only.
+		let modelText = __( 'Save to score', 'rankweb' );
+		let modelClass = 'rankweb-score-pill--ok';
+		let modelNote = '';
+		if ( model ) {
+			const cov = null === model.coverage || undefined === model.coverage ? '' : sprintf( __( 'coverage %d%%', 'rankweb' ), model.coverage );
+			if ( 'scored' === model.status ) {
+				modelText = model.score + ' / 100';
+				modelClass = model.score >= 80 ? 'rankweb-score-pill--good' : ( model.score >= 50 ? 'rankweb-score-pill--ok' : 'rankweb-score-pill--bad' );
+				modelNote = cov;
+			} else {
+				const labels = {
+					not_enough_data: __( 'Not enough data', 'rankweb' ),
+					not_indexable: __( 'Not indexable', 'rankweb' ),
+					redirects: __( 'Redirects', 'rankweb' ),
+					removed: __( 'Removed', 'rankweb' )
+				};
+				modelText = labels[ model.status ] || model.status;
+				modelClass = 'rankweb-score-pill--bad';
+				modelNote = cov;
+			}
+		}
 
 		let scoreClass = 'rankweb-score-pill--bad';
 		if ( score >= 80 ) scoreClass = 'rankweb-score-pill--good';
@@ -196,9 +230,10 @@
 					el(
 						'div',
 						{ className: 'rankweb-score-card' },
-						el( 'span', { className: 'rankweb-score-card__label' }, __( 'SEO Content Score', 'rankweb' ) ),
-						el( 'span', { className: 'rankweb-score-pill ' + scoreClass }, score + ' / 100' )
+						el( 'span', { className: 'rankweb-score-card__label' }, __( 'SEO Score', 'rankweb' ) ),
+						el( 'span', { className: 'rankweb-score-pill ' + modelClass }, modelText )
 					),
+					modelNote ? el( 'p', { className: 'rankweb-score-note' }, modelNote ) : null,
 					el(
 						TextControl,
 						{
@@ -225,7 +260,7 @@
 							value: keyword,
 							help: __( 'Enter the primary search query this post aims to rank for.', 'rankweb' ),
 							onChange: function( nextValue ) {
-								editPost( { meta: Object.assign( {}, meta, { rank_math_focus_keyword: nextValue, _rankweb_score: score } ) } );
+								editPost( { meta: Object.assign( {}, meta, { rank_math_focus_keyword: nextValue } ) } );
 							}
 						}
 					),
@@ -408,7 +443,7 @@
 					el(
 						'div',
 						{ style: { marginTop: '20px' } },
-						el( 'strong', { style: { display: 'block', marginBottom: '10px' } }, __( 'SEO Checklist & Content Analysis', 'rankweb' ) ),
+						el( 'strong', { style: { display: 'block', marginBottom: '10px' } }, __( 'Writing hints (live)', 'rankweb' ) ),
 						el(
 							'ul',
 							{ className: 'rankweb-checklist' },

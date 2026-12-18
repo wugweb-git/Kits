@@ -87,4 +87,11 @@ final class SeoBarTest extends PHPUnit\Framework\TestCase {
 		$this->assertSame( 'Own text', $own['description'] );
 		$this->assertFalse( $own['noindex'] );
 	}
+
+	public function testTheAddressLengthIsCountedInCharactersNotBytes(): void {
+		$short = RankWeb_Seo_Bar::checks( array( 'slug' => str_repeat( 'é', 75 ) ) ); // 75 characters, 150 bytes.
+		$long  = RankWeb_Seo_Bar::checks( array( 'slug' => str_repeat( 'é', 76 ) ) );
+		$this->assertSame( '', $this->status( $short, 'slug' ) );
+		$this->assertSame( 'warn', $this->status( $long, 'slug' ) );
+	}
 }
