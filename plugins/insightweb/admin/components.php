@@ -128,6 +128,23 @@ function insightweb_first_primary( bool &$taken ): string {
 	return 'primary';
 }
 
+/**
+ * An on/off setting as a switch: the native checkbox (it submits and toggles with Space as before) with role="switch", drawn as a track and a thumb.
+ * One label holds the box, the track (decoration) and the text, so the text is its name and the whole row is the touch target.
+ *
+ * @param string $name  Field name.
+ * @param string $label Visible text, plain (escaped here).
+ * @param bool   $on    Whether it is on.
+ * @param array  $a     id, disabled (bool), class (extra on the label).
+ */
+function insightweb_switch( string $name, string $label, bool $on, array $a = array() ): string {
+	$id  = isset( $a['id'] ) ? ' id="' . esc_attr( (string) $a['id'] ) . '"' : '';
+	$dis = ! empty( $a['disabled'] ) ? ' disabled' : '';
+	$cls = 'insightweb-switch' . ( isset( $a['class'] ) ? ' ' . esc_attr( (string) $a['class'] ) : '' );
+	return '<label class="' . $cls . '"><input type="checkbox" role="switch"' . $id . ' name="' . esc_attr( $name ) . '" value="1"' . checked( $on, true, false ) . $dis . '>'
+		. '<span class="insightweb-switch__track" aria-hidden="true"></span><span class="insightweb-switch__label">' . esc_html( $label ) . '</span></label>';
+}
+
 /** A submit button with an icon (replaces submit_button() on InsightWeb's screens). */
 function insightweb_submit( string $label, string $icon, string $variant = '', string $name = 'submit', string $attrs = '' ): string {
 	return insightweb_btn(

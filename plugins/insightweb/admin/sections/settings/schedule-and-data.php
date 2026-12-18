@@ -28,7 +28,7 @@ function insightweb_section_settings_schedule_and_data(): void {
 	do_action( 'insightweb_si_settings_rows' ); // More rows: imports and paste forms (imports.php).
 	echo '<tr><th scope="row">' . esc_html__( 'Keeping data', 'insightweb' ) . '</th><td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_keep_data">';
 	wp_nonce_field( 'insightweb_keep_data' );
-	echo '<p><label><input type="checkbox" name="delete_data" value="1"' . checked( insightweb_delete_data_on(), true, false ) . '> ' . esc_html__( 'Delete this plugin\'s data when it is deleted', 'insightweb' ) . '</label></p>';
+	echo '<p>' . insightweb_switch( 'delete_data', __( 'Delete this plugin\'s data when it is deleted', 'insightweb' ), (bool) insightweb_delete_data_on() ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<p class="description">' . esc_html__( 'Off: deleting the plugin keeps every table, setting and key, so installing it again finds everything as it was.', 'insightweb' ) . '</p>';
 	echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Save', 'insightweb' ), 'save', array( 'type' => 'submit', 'variant' => 'primary', 'size' => 'sm' ) ) . '</p></form></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<tr><th scope="row"><label for="insightweb-confirm">' . esc_html__( 'Delete Search Insights data', 'insightweb' ) . '</label></th><td>';

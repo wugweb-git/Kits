@@ -149,7 +149,7 @@ add_action(
 		echo '<tr><th scope="row">' . esc_html__( 'Search report by email', 'insightweb' ) . '</th><td>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_report_save">';
 		wp_nonce_field( 'insightweb_report_save' );
-		echo '<p><label><input type="checkbox" name="on" value="1"' . checked( $s['on'], true, false ) . '> ' . esc_html__( 'Email the Search Console figures to the site administrator', 'insightweb' ) . '</label></p>';
+		echo '<p>' . insightweb_switch( 'on', __( 'Email the Search Console figures to the site administrator', 'insightweb' ), ! empty( $s['on'] ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '<p><label for="insightweb-report-freq">' . esc_html__( 'How often', 'insightweb' ) . '</label> <select id="insightweb-report-freq" name="freq"><option value="weekly"' . selected( $s['freq'], 'weekly', false ) . '>' . esc_html__( 'Every Monday', 'insightweb' ) . '</option><option value="monthly"' . selected( $s['freq'], 'monthly', false ) . '>' . esc_html__( 'First Monday of the month', 'insightweb' ) . '</option></select></p>';
 		echo '<p><label for="insightweb-report-brand">' . esc_html__( 'First line of the email (optional)', 'insightweb' ) . '</label><br><input type="text" id="insightweb-report-brand" name="brand" class="regular-text" maxlength="120" value="' . esc_attr( $s['brand'] ) . '"></p>';
 		echo insightweb_submit( __( 'Save', 'insightweb' ), 'save', '', 'submit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.

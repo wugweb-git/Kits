@@ -1180,6 +1180,18 @@ body.pw-ui .insightweb-dialog { width: min(28rem, calc(100vw - var(--insightweb-
 body.pw-ui .insightweb-dialog::backdrop { background: color-mix(in srgb, var(--insightweb-text) 45%, transparent); }
 body.pw-ui .insightweb-dialog__msg { margin: 0 0 var(--insightweb-gap-loose); font: var(--insightweb-text-subheading); max-width: none; }
 body.pw-ui .insightweb-dialog__actions { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); justify-content: flex-end; }
+/* The on/off switch (insightweb_switch() in admin/components.php): the native checkbox, drawn as a track and a thumb, from tokens only. The whole label is
+   44 px tall to touch; the box itself is hidden by position, not display, so it keeps focus and Space. Off is the strong border colour, on is the accent. */
+body.pw-ui .insightweb-switch { display: inline-flex; align-items: center; gap: var(--insightweb-gap); min-height: var(--insightweb-h-control-lg); cursor: pointer; position: relative; }
+body.pw-ui .insightweb-switch input { position: absolute; opacity: 0; inline-size: 100%; block-size: 100%; margin: 0; cursor: pointer; }
+body.pw-ui .insightweb-switch__track { flex: none; position: relative; inline-size: 2.25rem; block-size: 1.25rem; border-radius: var(--insightweb-radius-chip); background: var(--insightweb-border-strong); transition: background var(--insightweb-dur); }
+body.pw-ui .insightweb-switch__track::after { content: ""; position: absolute; inset-block-start: 0.125rem; inset-inline-start: 0.125rem; inline-size: 1rem; block-size: 1rem; border-radius: var(--insightweb-radius-chip); background: var(--insightweb-surface); box-shadow: 0 1px 2px color-mix(in srgb, var(--insightweb-text) 35%, transparent); transition: transform var(--insightweb-dur); }
+body.pw-ui .insightweb-switch input:checked + .insightweb-switch__track { background: var(--insightweb-accent); }
+body.pw-ui .insightweb-switch input:checked + .insightweb-switch__track::after { transform: translateX(1rem); }
+body.pw-ui .insightweb-switch input:focus-visible + .insightweb-switch__track { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
+body.pw-ui .insightweb-switch input:disabled + .insightweb-switch__track, body.pw-ui .insightweb-switch input:disabled ~ .insightweb-switch__label { opacity: 0.5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { body.pw-ui .insightweb-switch__track, body.pw-ui .insightweb-switch__track::after { transition: none; } }
+@media (forced-colors: active) { body.pw-ui .insightweb-switch__track { border: 1px solid ButtonText; } body.pw-ui .insightweb-switch input:checked + .insightweb-switch__track { background: Highlight; } body.pw-ui .insightweb-switch__track::after { background: ButtonText; } }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 body.pw-ui .insightweb-jobs { max-width: var(--insightweb-w-page); }
 
