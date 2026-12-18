@@ -73,10 +73,11 @@ check( 'a push the tracker installs later still waits', () => {
 	assert.deepStrictEqual( Array.from( vm.runInContext( 'seen', c ) ), [ 'gtm.click' ] );
 } );
 
-check( 'fbq and ttq.track wait too; fbq keeps its own fields', () => {
+check( 'fbq (through its callMethod) and ttq.track wait too; fbq stays the same function', () => {
 	const c = makeWindow();
-	vm.runInContext( 'var calls = []; window.fbq = function () { calls.push("fbq"); }; window.fbq.version = "2.0"; window.ttq = { track: function () { calls.push("ttq"); } };', c );
-	assert.strictEqual( vm.runInContext( 'window.fbq.version', c ), '2.0' );
+	// fbq as the pixel shapes it: the function hands calls to callMethod, which fbevents.js puts on it (tests/yield-fbq.test.js has the full base code).
+	vm.runInContext( 'var calls = []; var stub = function () { stub.callMethod.apply(stub, arguments); }; window.fbq = stub; window.fbq.version = "2.0"; window.fbq.callMethod = function () { calls.push("fbq"); }; window.ttq = { track: function () { calls.push("ttq"); } };', c );
+	assert.strictEqual( vm.runInContext( 'window.fbq === stub && window.fbq.version', c ), '2.0' );
 	c.fire( 'keydown' );
 	vm.runInContext( 'window.fbq("track","Lead"); window.ttq.track("Click");', c );
 	assert.strictEqual( vm.runInContext( 'calls.length', c ), 0 );

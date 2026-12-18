@@ -344,6 +344,7 @@ jobs:
           php plugins/rankweb/tests/seo-score-glue-test.php
           php plugins/rankweb/tests/phpunit-lite.php
           node plugins/rankweb/tests/sidebar-score.test.js
+          node plugins/rankweb/tests/yield-fbq.test.js
           php plugins/rankweb/tests/uninstall-test.php
           php plugins/rankweb/tests/redirect-store-test.php
           php plugins/rankweb/tests/no-tenant-shipped-data-test.php
