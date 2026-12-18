@@ -5,7 +5,8 @@
  *
  * 1. The 28-day window: 28 days ending yesterday.
  * 2. Source states: the six states, in the order the Notion page gives, and freshness as Site Health reads it.
- * 3. Content gaps: Bing's weekly searches to 28 days (÷ 7 × 28), the latest week only, stale or missing is null, a known zero is 0.
+ * 3. Content gaps: Keyword Planner and Glimpse monthly figures, through the one volume helper (F5); Bing is not a volume;
+ *    no figure is null; a known zero is 0.
  * 4. Not indexed, crawler access, Bing crawl findings, Clarity and PageSpeed flags: rows, filters, impressions when known.
  * 5. Rising terms: impr is always null; the linked keyword sits under linked_* keys only.
  * 6. Duplicate evidence: redirects as stored; canonical reported as not available.
@@ -66,43 +67,35 @@ $gaps = array(
 	array( 'id' => 5, 'label' => 'no volume row', 'impr28' => 2, 'pos28' => null, 'action' => '', 'status' => 'gap' ),
 	array( 'id' => 6, 'label' => 'stale volume', 'impr28' => 2, 'pos28' => null, 'action' => '', 'status' => 'gap' ),
 );
-$vol = array(
-	1 => array( array( '2026-11-29', 100.0 ), array( '2026-12-06', 280.0 ), array( '2026-11-22', 999.0 ) ), // latest week wins
-	2 => array( array( '2026-12-06', 70.0 ) ),
-	3 => array( array( '2026-12-06', 0.0 ) ),                  // a measured zero is a known 0
-	6 => array( array( '2026-10-01', 500.0 ) ),                // older than 35 days: no volume now
-);
-$g = insightweb_rec_shape_gaps( $gaps, $vol, $today );
+// Content gaps (F5, the owner's ruling): the volume is a Keyword Planner or Glimpse month only, through the one helper
+// (includes/functions/volume.php). Bing is not a volume, so a Bing week alone is null, and so is no figure at all.
+$g = insightweb_rec_shape_gaps( $gaps, array() );
 rsrc_check( 6 === count( $g ), 'gaps: one row per gap record, none dropped' );
-rsrc_check( 1120.0 === $g[0]['volume_28d'], 'gaps: latest Bing week 280 searches → 280 ÷ 7 × 28 = 1,120 (not the older week)' );
+rsrc_check( null === $g[0]['volume_28d'] && null === $g[1]['volume_28d'], 'gaps: a Bing week alone is no volume now (F5: Keyword Planner and Glimpse only), so null' );
 rsrc_check( 'court ruling' === $g[0]['target'] && 120 === $g[0]['impr'] && null === $g[0]['position'], 'gaps: target is the keyword, impr its 28-day impressions, no position when none' );
-rsrc_check( 280.0 === $g[1]['volume_28d'] && 14.3 === $g[1]['position'], 'gaps: 70 searches a week → 70 ÷ 7 × 28 = 280; position rounded to one decimal' );
-rsrc_check( 0.0 === $g[2]['volume_28d'], 'gaps: a measured zero volume is 0, not null' );
-rsrc_check( null === $g[3]['volume_28d'] && null === $g[4]['volume_28d'], 'gaps: no week row → null volume (Investigate, never 0)' );
-rsrc_check( null === $g[5]['volume_28d'], 'gaps: a week older than 35 days is no volume now' );
+rsrc_check( 14.3 === $g[1]['position'], 'gaps: position rounded to one decimal' );
 rsrc_check( '' === $g[3]['action'] && 'news-explainer' === $g[1]['action'], 'gaps: action copied from the gap record' );
 rsrc_check( ! array_key_exists( 'trends', $g[0] ), 'gaps: no Trends index field is ever shaped' );
+rsrc_check( ! array_key_exists( 'volume_source', $g[0] ) && ! array_key_exists( 'volume_source', $g[1] ), 'gaps: no volume, no source key' );
 
-// Bug 24: Glimpse and Keyword Planner monthly volumes already stored are read too. Order: the latest month of Glimpse or
-// Keyword Planner (a tie goes to Glimpse), then Bing's week. A month figure counts for 92 days; ÷ 30 × 28.
-rsrc_check( $g === insightweb_rec_shape_gaps( $gaps, $vol, $today, array() ), 'bug 24: with no monthly figures the shaped rows are identical to before (Bing only)' );
+// Bug 24, as the owner ruled it (F5): the newest dated month of Keyword Planner or Glimpse; Keyword Planner wins a tie;
+// the month's own days: monthly × 28 ÷ days in that month. No age cut-off.
 $mon = array(
-	1 => array( array( 'glimpse', '2026-11-01', 3000.0 ), array( 'kp', '2026-10-01', 900.0 ) ),  // Glimpse, the latest month: 3000 ÷ 30 × 28 = 2,800
-	2 => array( array( 'kp', '2026-11-01', 600.0 ) ),                                              // only Keyword Planner: 560; Bing (280) is passed over
-	3 => array( array( 'kp', '2026-11-01', 0.0 ) ),                                                // a measured zero is 0, not null
-	4 => array( array( 'kp', '2026-11-01', 450.0 ), array( 'glimpse', '2026-11-01', 300.0 ) ),     // same month: Glimpse wins → 280
-	5 => array( array( 'kp', '2026-08-01', 900.0 ) ),                                              // older than 92 days: no volume now
-	6 => array( array( 'kp', '2026-09-01', 300.0 ), array( 'glimpse', '2026-10-01', 150.0 ) ),     // the later month wins, Glimpse here: 140
+	1 => array( array( 'src' => 'glimpse', 'd' => '2026-11-01', 'value' => 3000.0 ), array( 'src' => 'kp', 'd' => '2026-10-01', 'value' => 900.0 ) ),  // Glimpse, the newest month: 3000 ÷ 30 × 28 = 2,800
+	2 => array( array( 'src' => 'kp', 'd' => '2026-11-01', 'value' => 600.0 ) ),                                              // Keyword Planner alone: 600 ÷ 30 × 28 = 560
+	3 => array( array( 'src' => 'kp', 'd' => '2026-11-01', 'value' => 0.0 ) ),                                                // a measured zero is 0, not null
+	4 => array( array( 'src' => 'kp', 'd' => '2026-11-01', 'value' => 450.0 ), array( 'src' => 'glimpse', 'd' => '2026-11-01', 'value' => 300.0 ) ),     // same date: Keyword Planner wins → 420 (was Glimpse 280)
+	5 => array( array( 'src' => 'kp', 'd' => '2026-08-01', 'value' => 900.0 ) ),                                              // 100 days old: still used, 900 ÷ 31 × 28 = 812.9 (was no volume: the 92-day cut)
+	6 => array( array( 'src' => 'kp', 'd' => '2026-09-01', 'value' => 300.0 ), array( 'src' => 'glimpse', 'd' => '2026-10-01', 'value' => 150.0 ) ),     // the newer month wins, Glimpse: 150 ÷ 31 × 28 = 135.5 (was 140: ÷ 30)
 );
-$gm = insightweb_rec_shape_gaps( $gaps, $vol, $today, $mon );
-rsrc_check( 2800.0 === $gm[0]['volume_28d'] && 'glimpse' === $gm[0]['volume_source'], 'bug 24: Glimpse month 3,000 → 2,800 and the source is named glimpse (over Bing 280 a week)' );
-rsrc_check( 560.0 === $gm[1]['volume_28d'] && 'kp' === $gm[1]['volume_source'], 'bug 24: Keyword Planner 600 → 560, source kp, ahead of the Bing week' );
+$gm = insightweb_rec_shape_gaps( $gaps, $mon );
+rsrc_check( 2800.0 === $gm[0]['volume_28d'] && 'glimpse' === $gm[0]['volume_source'], 'bug 24: Glimpse month 3,000 → 2,800 and the source is named glimpse' );
+rsrc_check( 560.0 === $gm[1]['volume_28d'] && 'kp' === $gm[1]['volume_source'], 'bug 24: Keyword Planner 600 → 560, source kp' );
 rsrc_check( 0.0 === $gm[2]['volume_28d'] && 'kp' === $gm[2]['volume_source'], 'bug 24: a measured zero month is 0' );
-rsrc_check( 280.0 === $gm[3]['volume_28d'] && 'glimpse' === $gm[3]['volume_source'], 'bug 24: the same month in both: Glimpse wins' );
-rsrc_check( null === $gm[4]['volume_28d'] && ! array_key_exists( 'volume_source', $gm[4] ), 'bug 24: an old month figure is no volume, and no Bing row is the old answer: null' );
-rsrc_check( 140.0 === $gm[5]['volume_28d'] && 'glimpse' === $gm[5]['volume_source'], 'bug 24: the later month wins whichever source it is' );
-rsrc_check( ! array_key_exists( 'volume_source', $g[0] ) && ! array_key_exists( 'volume_source', $g[1] ), 'bug 24: a Bing-only row carries no new key' );
-$bing_only = insightweb_rec_shape_gaps( $gaps, $vol, $today, array( 9 => array( array( 'kp', '2026-11-01', 1.0 ) ) ) );
+rsrc_check( 420.0 === $gm[3]['volume_28d'] && 'kp' === $gm[3]['volume_source'], 'bug 24: the same date in both: Keyword Planner wins → 450 ÷ 30 × 28 = 420' );
+rsrc_check( 812.9 === $gm[4]['volume_28d'] && 'kp' === $gm[4]['volume_source'], 'bug 24: a month 100 days old is used → 900 ÷ 31 × 28 = 812.9' );
+rsrc_check( 135.5 === $gm[5]['volume_28d'] && 'glimpse' === $gm[5]['volume_source'], 'bug 24: the newer month wins whichever source it is → 150 ÷ 31 × 28 = 135.5' );
+$bing_only = insightweb_rec_shape_gaps( $gaps, array( 9 => array( array( 'src' => 'kp', 'd' => '2026-11-01', 'value' => 1.0 ) ) ) );
 rsrc_check( $bing_only === $g, 'bug 24: monthly figures for another keyword change nothing' );
 
 /* ---------- 4. Not indexed ---------- */

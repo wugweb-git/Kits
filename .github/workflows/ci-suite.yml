@@ -307,6 +307,7 @@ jobs:
           php plugins/insightweb/tests/material-reopen-test.php
           php plugins/insightweb/tests/rec-intended-test.php
           php plugins/insightweb/tests/rec-intended-live-test.php
+          php plugins/insightweb/tests/volume-test.php
           php plugins/insightweb/tests/multisite-activation-test.php
           php plugins/insightweb/tests/deactivate-network-test.php
           php plugins/insightweb/tests/csv-guard-test.php

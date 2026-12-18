@@ -570,10 +570,18 @@ function insightweb_si_compute(): array {
 	$links = $wpdb->get_results( $wpdb->prepare( 'SELECT kw_id, obj_type, obj_id, path, role, src FROM %i', $p ) );
 	$qw    = function_exists( 'insightweb_kw_ready' ) && insightweb_kw_ready(); // the quick_win column (keyword table version 3)
 	$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT id, label, topic, roles, priority, priority_override, status, action, page, impr28, clicks28, pos28, pos_prev, live_pos, live_txt, live_date, trends' . ( $qw ? ', quick_win, dismissed, disposition_fig' : '' ) . ' FROM %i', $k ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- a fixed column name, no input
-	// Score inputs: the latest monthly volume per keyword (Keyword Planner import or Glimpse, glimpse.php), and the rising growth, for the score store.
+	// Score inputs: the monthly volume per keyword (Keyword Planner import or Glimpse, glimpse.php), picked by the one volume rule
+	// (volume.php, F5: the newest dated month, Keyword Planner wins a same-date tie, undated left out), and the rising growth, for the score store.
+	$vol_rows = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, src, d, value FROM %i WHERE src IN ('kp', 'glimpse') AND metric = 'volume'", $o ) ) as $v ) {
+		$vol_rows[ (int) $v->kw_id ][] = array( 'src' => (string) $v->src, 'd' => (string) $v->d, 'value' => null === $v->value ? null : (float) $v->value );
+	}
 	$vol = array();
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, value FROM %i WHERE src IN ('kp', 'glimpse') AND metric = 'volume' ORDER BY d", $o ) ) as $v ) {
-		$vol[ (int) $v->kw_id ] = (int) $v->value; // Ordered by date: the latest wins.
+	foreach ( $vol_rows as $kw => $list ) {
+		$pick = insightweb_si_volume_28d( $list );
+		if ( null !== $pick ) {
+			$vol[ $kw ] = (int) $pick['monthly']; // The score keeps the monthly unit it always had.
+		}
 	}
 	$growth = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT kw_id, MAX(growth) g FROM %i WHERE kw_id > 0 GROUP BY kw_id', insightweb_si_table( 'rising' ) ) ) as $g ) {

@@ -27,8 +27,7 @@ if ( ! defined( 'INSIGHTWEB_REC_WINDOW_DAYS' ) ) {
 	define( 'INSIGHTWEB_REC_WINDOW_DAYS', 28 );
 }
 const INSIGHTWEB_REC_CLARITY_DAYS = 3;  // A page flagged on this many days in the window is a page-quality item.
-const INSIGHTWEB_REC_VOLUME_STALE = 35; // A Bing volume week older than this (days before today) is no volume now.
-const INSIGHTWEB_REC_VOLUME_STALE_MONTH = 92; // A Glimpse or Keyword Planner month figure (d = first of the month) older than this is no volume now (bug 24).
+require_once __DIR__ . '/volume.php'; // insightweb_si_volume_28d(): the one volume rule for gaps and scores (Keyword Rank F5).
 const INSIGHTWEB_REC_CRAWL_STALE  = 8;  // The inside crawler check is weekly; a run older than this is late.
 
 /**
@@ -320,54 +319,32 @@ function insightweb_rec_source_states(): array {
 /* ---------- Feed 1: content gaps (REC-C3) ---------- */
 
 /**
- * Keyword Rank gap records as feed rows (pure). A gap's volume comes from what is already stored, in this order (bug 24):
- * 1. the latest monthly figure from Glimpse or the Keyword Planner import, if it is not older than 92 days (the later
- *    month wins; in the same month Glimpse, a measured figure, wins over the Keyword Planner lower bound): monthly
- *    searches divided by 30, times 28, and the row says which source gave it under volume_source (glimpse or kp);
- * 2. else the latest Bing week for its keyword, weekly searches divided by 7, times 28 (the answer before bug 24, with no
- *    volume_source key).
- * With no volume (or a stale one) it is null, and a Trends index is never used as a volume.
+ * Keyword Rank gap records as feed rows (pure). A gap's volume is the one volume rule (volume.php, the owner's ruling F5):
+ * only Keyword Planner and Glimpse monthly figures count, the newest dated month wins (Keyword Planner wins a same-date
+ * tie), an undated figure is left out, and the figure is 28 days: monthly searches × 28 ÷ the days in that month. There is
+ * no age cut-off and no Bing volume. With no qualifying figure the volume is null (Investigate), and a Trends index is
+ * never used as a volume. When a volume is shaped, volume_source says which source gave it (kp or glimpse).
  *
- * @param array  $gaps    Gap records: id, label, status, action, impr28, pos28, page, note.
- * @param array  $volumes kw_id => list of [d (Y-m-d), value (weekly searches)] (Bing).
- * @param string $today   Today (Y-m-d).
- * @param array  $monthly kw_id => list of [src (glimpse or kp), d (Y-m-d, first of the month), value (searches a month)].
+ * @param array $gaps Gap records: id, label, status, action, impr28, pos28, page, note.
+ * @param array $obs  kw_id => the keyword's stored rows: array( 'src' => 'kp'|'glimpse', 'd' => 'Y-m-d', 'value' => float|null ).
  * @return array<int, array{target: string, impr: int, volume_28d: float|null, position: float|null, action: string, status: string, kw_id: int}>
  */
-function insightweb_rec_shape_gaps( array $gaps, array $volumes, string $today, array $monthly = array() ): array {
-	$cut  = ( new DateTimeImmutable( $today ) )->modify( '-' . INSIGHTWEB_REC_VOLUME_STALE . ' days' )->format( 'Y-m-d' );
-	$mcut = ( new DateTimeImmutable( $today ) )->modify( '-' . INSIGHTWEB_REC_VOLUME_STALE_MONTH . ' days' )->format( 'Y-m-d' );
+function insightweb_rec_shape_gaps( array $gaps, array $obs = array() ): array {
 	$rows = array();
 	foreach ( $gaps as $g ) {
-		$id     = (int) ( $g['id'] ?? 0 );
-		$latest = null;
-		foreach ( (array) ( $volumes[ $id ] ?? array() ) as $v ) {
-			if ( (string) $v[0] >= $cut && ( null === $latest || (string) $v[0] > (string) $latest[0] ) ) {
-				$latest = $v;
-			}
-		}
-		// A monthly Glimpse or Keyword Planner figure first: the latest month; in a tie Glimpse (a measured figure) wins.
-		$month = null;
-		foreach ( (array) ( $monthly[ $id ] ?? array() ) as $m ) {
-			if ( (string) $m[1] < $mcut ) {
-				continue;
-			}
-			if ( null === $month || (string) $m[1] > (string) $month[1] || ( (string) $m[1] === (string) $month[1] && 'glimpse' === $m[0] && 'glimpse' !== $month[0] ) ) {
-				$month = $m;
-			}
-		}
+		$id  = (int) ( $g['id'] ?? 0 );
+		$vol = insightweb_si_volume_28d( (array) ( $obs[ $id ] ?? array() ) );
 		$row = array(
 			'target'     => (string) ( $g['label'] ?? '' ),
 			'impr'       => (int) ( $g['impr28'] ?? 0 ),
-			'volume_28d' => null === $latest ? null : round( (float) $latest[1] / 7 * 28, 1 ),
+			'volume_28d' => null === $vol ? null : round( $vol['volume_28d'], 1 ),
 			'position'   => isset( $g['pos28'] ) && null !== $g['pos28'] ? round( (float) $g['pos28'], 1 ) : null,
 			'action'     => (string) ( $g['action'] ?? '' ),
 			'status'     => (string) ( $g['status'] ?? '' ),
 			'kw_id'      => $id,
 		);
-		if ( null !== $month ) {
-			$row['volume_28d']    = round( (float) $month[2] / 30 * 28, 1 );
-			$row['volume_source'] = (string) $month[0];
+		if ( null !== $vol ) {
+			$row['volume_source'] = $vol['source'];
 		}
 		$rows[] = $row;
 	}
@@ -376,7 +353,7 @@ function insightweb_rec_shape_gaps( array $gaps, array $volumes, string $today, 
 
 /**
  * Reader: the Keyword Rank gap records (the rows insightweb_si_searches_gaps() is built from, with the same filters) and
- * their stored volumes: the latest Bing week and, for bug 24, the latest Glimpse and Keyword Planner months.
+ * their stored Keyword Planner and Glimpse monthly figures, read for the one volume rule (volume.php).
  *
  * @return array<int, array<string, mixed>>
  */
@@ -395,28 +372,17 @@ function insightweb_rec_feed_gaps(): array {
 		$gaps[] = $r;
 	}
 	$ids = array_map( 'intval', array_column( $gaps, 'id' ) );
-	$vol = array();
+	// Keyword Planner and Glimpse monthly figures already stored (F5): read from the same table, nothing is fetched.
+	$obs = array();
 	if ( $ids ) {
 		$o   = insightweb_si_table( 'obs' );
-		$cut = ( new DateTimeImmutable( insightweb_rec_today() ) )->modify( '-' . INSIGHTWEB_REC_VOLUME_STALE . ' days' )->format( 'Y-m-d' );
 		$in  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		$sql = $wpdb->prepare( "SELECT kw_id, d, value FROM %i WHERE src = 'bing' AND metric = 'kw-volume' AND period = 'week' AND d >= %s AND kw_id IN ({$in})", array_merge( array( $o, $cut ), $ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is only %d placeholders.
+		$sql = $wpdb->prepare( "SELECT kw_id, src, d, value FROM %i WHERE src IN ('kp', 'glimpse') AND metric = 'volume' AND value IS NOT NULL AND kw_id IN ({$in})", array_merge( array( $o ), $ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is only %d placeholders.
 		foreach ( (array) $wpdb->get_results( $sql, ARRAY_A ) as $v ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql is the result of $wpdb->prepare() on the line above; its IN list is only %d placeholders.
-			$vol[ (int) $v['kw_id'] ][] = array( (string) $v['d'], (float) $v['value'] );
+			$obs[ (int) $v['kw_id'] ][] = array( 'src' => (string) $v['src'], 'd' => (string) $v['d'], 'value' => (float) $v['value'] );
 		}
 	}
-	// Glimpse and Keyword Planner monthly volumes already stored (bug 24): read from the same table, nothing is fetched.
-	$monthly = array();
-	if ( $ids ) {
-		$o    = insightweb_si_table( 'obs' );
-		$mcut = ( new DateTimeImmutable( insightweb_rec_today() ) )->modify( '-' . INSIGHTWEB_REC_VOLUME_STALE_MONTH . ' days' )->format( 'Y-m-d' );
-		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		$sql  = $wpdb->prepare( "SELECT kw_id, src, d, value FROM %i WHERE src IN ('kp', 'glimpse') AND metric = 'volume' AND d >= %s AND value IS NOT NULL AND kw_id IN ({$in})", array_merge( array( $o, $mcut ), $ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		foreach ( (array) $wpdb->get_results( $sql, ARRAY_A ) as $v ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql is the result of $wpdb->prepare() on the line above; its IN list is only %d placeholders.
-			$monthly[ (int) $v['kw_id'] ][] = array( (string) $v['src'], (string) $v['d'], (float) $v['value'] );
-		}
-	}
-	return insightweb_rec_shape_gaps( $gaps, $vol, insightweb_rec_today(), $monthly );
+	return insightweb_rec_shape_gaps( $gaps, $obs );
 }
 
 /* ---------- Feed 2: pages not indexed (REC-C4 evidence and "fix first") ---------- */

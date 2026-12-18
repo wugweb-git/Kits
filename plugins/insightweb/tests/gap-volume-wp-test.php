@@ -7,10 +7,10 @@
  * site with data you keep, and not on staging or production:
  *   wp --path=/path/to/throwaway eval-file plugins/insightweb/tests/gap-volume-wp-test.php
  *
- * It proves: a Glimpse month, a Keyword Planner month and a Bing week each give the gap its volume; with all three the
- * later month wins and Glimpse wins a tie, and Bing is only the fallback; an old month is passed over for a fresh Bing
- * week; a gap with only Bing data reads and builds exactly as before (no source text in its evidence); the evidence
- * names the source; and the read sends nothing and writes nothing.
+ * It proves, under the owner's F5 ruling (the one helper, includes/functions/volume.php): a Glimpse month and a Keyword
+ * Planner month each give the gap its volume, × 28 ÷ the days in that month; with both in the same month Keyword Planner
+ * wins; the newest dated month wins; a month 120 days old is still used (no age cut-off); a Bing week alone is no volume
+ * (the gap goes to Investigate); the evidence names the source; and the read sends nothing and writes nothing.
  *
  * @package insightweb
  */
@@ -88,12 +88,14 @@ foreach ( insightweb_rec_feed_gaps() as $r ) {
 $rows_after = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $o ) );
 
 $ok( 7 === count( $feed ), 'all seven gap keywords are read' );
-$ok( 2800.0 === $feed['gv-glimpse only']['volume_28d'] && 'glimpse' === $feed['gv-glimpse only']['volume_source'], 'a Glimpse month alone: 3,000 → 2,800, source glimpse' );
-$ok( 560.0 === $feed['gv-planner only']['volume_28d'] && 'kp' === $feed['gv-planner only']['volume_source'], 'a Keyword Planner month alone: 600 → 560, source kp' );
-$ok( 280.0 === $feed['gv-bing only']['volume_28d'] && ! array_key_exists( 'volume_source', $feed['gv-bing only'] ), 'a Bing week alone: 70 → 280 as before, and no source key' );
-$ok( 2800.0 === $feed['gv-all three']['volume_28d'] && 'glimpse' === $feed['gv-all three']['volume_source'], 'all three: Glimpse beats Keyword Planner and Bing in the same month' );
-$ok( 280.0 === $feed['gv-same month']['volume_28d'] && 'glimpse' === $feed['gv-same month']['volume_source'], 'the same month in both monthly sources: Glimpse wins' );
-$ok( 280.0 === $feed['gv-old planner fresh bing']['volume_28d'] && ! array_key_exists( 'volume_source', $feed['gv-old planner fresh bing'] ), 'a Planner month older than 92 days is passed over for the fresh Bing week' );
+$days_month = (int) ( new DateTimeImmutable( $month ) )->format( 't' );
+$days_old   = (int) ( new DateTimeImmutable( $old ) )->format( 't' );
+$ok( round( 3000 * 28 / $days_month, 1 ) === $feed['gv-glimpse only']['volume_28d'] && 'glimpse' === $feed['gv-glimpse only']['volume_source'], 'a Glimpse month alone: 3,000 × 28 ÷ days in the month, source glimpse' );
+$ok( round( 600 * 28 / $days_month, 1 ) === $feed['gv-planner only']['volume_28d'] && 'kp' === $feed['gv-planner only']['volume_source'], 'a Keyword Planner month alone: 600 × 28 ÷ days in the month, source kp' );
+$ok( null === $feed['gv-bing only']['volume_28d'] && ! array_key_exists( 'volume_source', $feed['gv-bing only'] ), 'a Bing week alone is no volume now (F5): null, no source key' );
+$ok( round( 600 * 28 / $days_month, 1 ) === $feed['gv-all three']['volume_28d'] && 'kp' === $feed['gv-all three']['volume_source'], 'all three: the same month in Keyword Planner and Glimpse: Keyword Planner wins; Bing is ignored' );
+$ok( round( 450 * 28 / $days_month, 1 ) === $feed['gv-same month']['volume_28d'] && 'kp' === $feed['gv-same month']['volume_source'], 'the same month in both monthly sources: Keyword Planner wins' );
+$ok( round( 9000 * 28 / $days_old, 1 ) === $feed['gv-old planner fresh bing']['volume_28d'] && 'kp' === $feed['gv-old planner fresh bing']['volume_source'], 'a Planner month 120 days old is still used (no 92-day cut-off); the Bing week does not replace it' );
 $ok( null === $feed['gv-no volume']['volume_28d'], 'no figure anywhere: null, never 0' );
 $ok( $rows_before === $rows_after, 'reading writes nothing' );
 $ok( 0 === $http, 'reading sends nothing' );
@@ -108,7 +110,7 @@ foreach ( $items as $it ) {
 }
 $ok( false !== strpos( $by['gv-glimpse only']['facts'], 'Volume source: Glimpse' ) && 'ranked' === $by['gv-glimpse only']['place'], 'the Glimpse item is ranked and its evidence names Glimpse' );
 $ok( false !== strpos( $by['gv-planner only']['facts'], 'Volume source: Keyword Planner' ), 'the Keyword Planner item names Keyword Planner' );
-$ok( false === strpos( $by['gv-bing only']['facts'], 'Volume source' ) && 'Search term: "gv-bing only". Search volume over 28 days: 280. Impressions: 300. Average position: not known. No page of this site in the top 20.' === $by['gv-bing only']['facts'], 'the Bing-only item keeps its evidence text exactly' );
+$ok( 'investigate' === $by['gv-bing only']['place'] && null === $by['gv-bing only']['impact'] && false === strpos( $by['gv-bing only']['facts'], 'Volume source' ), 'a Bing-only gap is Investigate with no source text (Bing is not a volume now)' );
 $ok( 'investigate' === $by['gv-no volume']['place'] && null === $by['gv-no volume']['impact'], 'no volume: still Investigate' );
 
 $wpdb->query( "DELETE FROM {$k} WHERE label LIKE 'gv-%'" );
