@@ -43,6 +43,7 @@ function wp_cache_set( $k, $v, $g = '', $t = 0 ) { return true; }
 /** Test stand-in for $wpdb over $GLOBALS['O']: the three statement shapes the run-log lock uses (A24). */
 class LockDb {
 	public $options = 'wp_options';
+	public $posts   = 'wp_posts';
 	public function prepare( $q, ...$a ) {
 		if ( 1 === count( $a ) && is_array( $a[0] ) ) {
 			$a = $a[0];
