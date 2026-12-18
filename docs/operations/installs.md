@@ -395,6 +395,22 @@ Added by this build: the navigation bar's clearer current location and right-to-
 
 Not checked: the admin screens in a browser on the site.
 
+### 18 Dec 2026 (fifth copy): InsightWeb from main `a0455508` on test.wugweb.com, over SSH
+
+At the owner's word ("on test.wugwbecom aftr dev"). test.wugweb.com only; wugweb.com and every other site untouched. The InsightWeb change in this build is pull request 56 (merge `811a6948`), whose 14 CI checks passed; `a0455508` adds only an installs record on top. Before the pull request was opened the same commits passed 150 plain test files with 0 problems, the generated-CSS check (33 files) and the script syntax check. Built from `a0455508`: 222 files, sha256 `beda84e62ae8f28b`, `php -l` failures 0, version 1.7.0.
+
+Backup taken first, as its own step, and read before the copy: `~/aw-backups/test.wugweb.com-insightweb-20261218-pre-a0455508` on the server holds the plugin folder as it was (222 files) and `insightweb-tables.sql.gz` (the 28 InsightWeb tables, 1,259,014 bytes, gzip verified, 28 `CREATE TABLE` statements).
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `2a1fb4d5`), 222 files | 1.7.0 (main `a0455508`), active, 222 files | copy exit 0 and a checksum comparison with 0 differences; `insightweb_db` 9; 837 score rows and 282 recommendation items; 20 InsightWeb cron events; home 200, login 200; no `debug.log` |
+
+Added by this build: a compact navigation row for 1366 and 1280 px laptops; Skills inside Settings, as the last entry of its drop-down; the Context.dev key as a row in Other keys, with the Icons block removed (logo fetching unchanged); the Overview date field's focus ring; Trending's radios and intro; accessibility names and heading order; one primary button on Connections, the Settings pills in one row at 375 px and no inline width (design audit, batch A). No schema change and no rule set change.
+
+The one `error_log` line dated 18 Dec ("Table wp_insightweb_runs doesn't exist", through WP-CLI at 07:07 UTC) was made by a read-only query typed by hand during a check before this copy, against a table name that does not exist; no plugin code made it.
+
+Not checked: the admin screens in a browser on the site; the rule set constant was not read this time.
+
 ### 18 Dec 2026: MailWeb 3.9.0 on test.wugweb.com, over SSH
 
 At the owner's word ("use ssh to install mailweb (atest to test.wugeb.com)"). test.wugweb.com only; wugweb.com and every other site untouched. CI green on `e8568c33` (main) before the copy. Built with `tools/build/build-dist.py --target mailweb --track commercial` (853 files, sha256 `d45490b922b89d62`, every PHP file lints clean), copied with `rsync -a`; checksum dry run with `--delete` afterwards: 0 differences. Activated with `wp plugin activate mailweb`.
