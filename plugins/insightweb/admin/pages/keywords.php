@@ -154,6 +154,11 @@ function insightweb_keywords_decision_form( int $id ): void {
 
 /** The Keywords tab: views, search and the list (bulk and row priority overrides). */
 function insightweb_page_keywords(): void {
+	echo insightweb_keywords_subtabs_html( insightweb_sk_requested() ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
+	if ( insightweb_sk_requested() ) {
+		insightweb_page_sourcing_keywords();
+		return;
+	}
 	// phpcs:disable WordPress.Security.NonceVerification -- messages and the form only.
 	if ( isset( $_GET['decided'] ) ) {
 		wp_admin_notice( esc_html__( 'Decision saved: the suggestion no longer shows as open.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );

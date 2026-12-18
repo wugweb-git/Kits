@@ -272,6 +272,13 @@ jobs:
           php plugins/insightweb/tests/gsc-types-paging-test.php
           php plugins/insightweb/tests/cron-stall-test.php
           php plugins/insightweb/tests/view-alias-test.php
+          php plugins/insightweb/tests/sourcing-keywords-columns-test.php
+          php plugins/insightweb/tests/sourcing-keywords-nosourceweb-test.php
+          php plugins/insightweb/tests/sourcing-keywords-contract-test.php
+          php plugins/insightweb/tests/sourcing-keywords-join-test.php
+          php plugins/insightweb/tests/sourcing-keywords-period-test.php
+          php plugins/insightweb/tests/sourcing-keywords-notes-test.php
+          php plugins/insightweb/tests/sourcing-keywords-list-test.php
           php plugins/insightweb/tests/overview-box-empty-test.php
           php plugins/insightweb/tests/index-coverage-test.php
           php plugins/insightweb/tests/inspect-order-test.php

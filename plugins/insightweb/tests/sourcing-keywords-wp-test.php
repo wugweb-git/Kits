@@ -1,0 +1,143 @@
+<?php
+/**
+ * Keywords → Sourcing keywords on a throwaway WordPress with InsightWeb active: the sub-tab renders with SourceWeb absent (Fetched and
+ * Published say what is missing, the Search Console figures are InsightWeb's) and with SourceWeb's function present (counts, Search
+ * column, the News/Library split as a tooltip); the old address tab=sourcing lands on the sub-tab; the bar still holds ten items and no
+ * top-level sourcing item; the page prints no PHP notice. Made-up data only.
+ *
+ * RUN ON A THROWAWAY INSTALL ONLY: it deletes every keyword and observation.
+ *   wp eval-file plugins/insightweb/tests/sourcing-keywords-wp-test.php
+ *
+ * @package insightweb
+ */
+
+// phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput, WordPress.DB, PluginCheck.Security.DirectDB -- a command-line test runner.
+
+if ( ! defined( 'ABSPATH' ) || ! function_exists( 'insightweb_si_compute' ) ) {
+	fwrite( STDOUT, "FAIL setup: run with wp eval-file, on a throwaway install with InsightWeb active.\n" );
+	exit( 1 );
+}
+$fail = 0;
+$ok   = function ( $cond, $name ) use ( &$fail ) {
+	echo ( $cond ? 'ok   ' : 'FAIL ' ) . $name . "\n";
+	if ( ! $cond ) {
+		++$fail;
+	}
+};
+global $wpdb;
+insightweb_si_install();
+insightweb_kw_install();
+wp_set_current_user( 1 );
+$K = insightweb_si_table( 'keywords' );
+$O = insightweb_si_table( 'obs' );
+$wpdb->query( "DELETE FROM {$K}" );
+$wpdb->query( "DELETE FROM {$O}" );
+$now = current_time( 'mysql' );
+foreach ( array( 'Topic Word' => 40, 'Quiet Word' => 0, 'Book' => 7 ) as $label => $impr ) {
+	$wpdb->insert( $K, array( 'norm' => insightweb_si_norm( $label ), 'label' => $label, 'roles' => 1, 'impr28' => $impr, 'created' => $now, 'updated' => $now ) );
+}
+$wpdb->insert( $K, array( 'norm' => 'not sourcing', 'label' => 'Not Sourcing', 'roles' => 4, 'impr28' => 99, 'created' => $now, 'updated' => $now ) );
+require_once ABSPATH . 'wp-admin/includes/template.php';
+require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
+require_once ABSPATH . 'wp-admin/includes/screen.php';
+require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
+set_current_screen( 'toplevel_page_insightweb' );
+require_once INSIGHTWEB_DIR . 'admin/tables/class-insightweb-sourcing-table.php';
+require_once INSIGHTWEB_DIR . 'admin/tables/class-insightweb-keywords-table.php'; // loaded on admin_init in a real request
+
+$render = function ( array $get ) {
+	$_GET     = $get;
+	$_REQUEST = $get; // a real request fills both; the list table reads the search and the page number from $_REQUEST
+	ob_start();
+	insightweb_page_keywords();
+	return (string) ob_get_clean();
+};
+
+// SourceWeb absent.
+$ok( ! function_exists( 'sourceweb_sourcing_kw_report' ), 'precondition: SourceWeb is not loaded in this run' );
+$html = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing' ) );
+$ok( false !== strpos( $html, 'insightweb-subtabs' ) && false !== strpos( $html, 'Sourcing keywords' ), 'the sub-tab strip shows' );
+$ok( 3 === preg_match_all( '/<strong>(Topic Word|Quiet Word|Book)<\/strong>/', $html ), 'the three Sourcing keywords are rows; a keyword without a sourcing role is not' );
+$ok( false === strpos( $html, 'Not Sourcing' ), 'a tracked-only keyword is not listed' );
+$ok( substr_count( $html, 'Not available: needs SourceWeb' ) >= 6, 'Fetched and Published read "Not available: needs SourceWeb" on every row' );
+$ok( false !== strpos( $html, '>40<' ) && false !== strpos( $html, '>0<' ), 'the keyword impressions are InsightWeb\'s own: 40 and a measured 0' );
+$ok( false !== strpos( $html, 'Pages' ) && false !== strpos( $html, 'colgroup' ), 'two-level head: Keyword and Pages' );
+$ok( false === strpos( $html, 'Search</a>' ) && false === strpos( $html, '>Search<' ), 'no Search column without real SourceWeb records' );
+$ok( ! preg_match( '/(Notice|Warning|Deprecated|Fatal error)[^<]{0,40}:/', $html ), 'no PHP notice in the page' );
+$ok( false !== strpos( $html, 'period=3m' ) && false !== strpos( $html, 'aria-current="true"' ), 'the 28 days / 3 months switch is links with the choice in the address' );
+$h3 = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing', 'period' => '3m' ) );
+$ok( preg_match( '#<a class="insightweb-pill insightweb-pill--choice is-on"[^>]*>3 months</a>#', $h3 ) === 1, 'period=3m marks 3 months as the open choice' );
+
+// The old address lands on the sub-tab; the plain Keywords address does not.
+$old = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'sourcing' ) );
+$_GET['tab'] = 'sourcing';
+$ok( 'keywords' === insightweb_si_tab() && false !== strpos( $old, 'Topic Word' ) && false !== strpos( $old, 'Not available: needs SourceWeb' ), 'tab=sourcing: the address resolves to Keywords and shows the sourcing list' );
+$plain = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords' ) );
+$ok( false === strpos( $plain, 'Not available: needs SourceWeb' ), 'the plain Keywords address is the keyword list, not the sourcing one' );
+
+// The bar: still ten items, no top-level sourcing item.
+$tree = insightweb_si_nav_tree( insightweb_si_tab_all() );
+$ok( 10 === count( $tree ), 'the bar holds ten items (' . count( $tree ) . ')' );
+$ok( ! in_array( 'sourcing', array_column( $tree, 'key' ), true ), 'no top-level sourcing item' );
+
+// A standard list table: checkbox column with select-all, search, pagination, Screen Options (owner, 18 Dec 2026).
+$ok( 3 === preg_match_all( '/<input[^>]*name="sk\[\]"/', $html ), 'every row has a select checkbox (3)' );
+$ok( false !== strpos( $html, 'cb-select-all-1' ) && false !== strpos( $html, 'check-column' ), 'the head has the select-all checkbox' );
+$ok( 1 === preg_match( '/<input[^>]*type="search"[^>]*name="s"|<input[^>]*name="s"[^>]*type="search"/', $html ), 'there is a search box' );
+$ok( false !== strpos( $html, 'name="sub" value="sourcing"' ) && false !== strpos( $html, 'name="tab" value="keywords"' ), 'the search form keeps the sub-tab in the address' );
+$hs = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing', 's' => 'topic' ) );
+$ok( 1 === preg_match_all( '/<strong>(Topic Word|Quiet Word|Book)<\/strong>/', $hs ) && false !== strpos( $hs, '<strong>Topic Word</strong>' ), 'searching "topic" leaves Topic Word only' );
+$hn = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing', 's' => 'zzz' ) );
+$ok( 0 === preg_match_all( '/<strong>(Topic Word|Quiet Word|Book)<\/strong>/', $hn ) && false !== strpos( $hn, 'No keywords match' ), 'a search with no match says so' );
+update_user_option( 1, 'insightweb_sourcing_keywords_per_page', 2 );
+$p1 = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing' ) );
+$p2 = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing', 'paged' => '2' ) );
+$ok( 2 === preg_match_all( '/<strong>(Topic Word|Quiet Word|Book)<\/strong>/', $p1 ) && 1 === preg_match_all( '/<strong>(Topic Word|Quiet Word|Book)<\/strong>/', $p2 ), 'per page 2: page 1 has two rows, page 2 has one' );
+$ok( false !== strpos( $p1, 'tablenav-pages' ) && false !== strpos( $p1, '3 items' ), 'the pagination shows "3 items"' );
+delete_user_option( 1, 'insightweb_sourcing_keywords_per_page' );
+
+// Screen Options: rows per page and column choices belong to the sub-tab, not to the Keywords list.
+$_GET = array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing' );
+insightweb_screen_load();
+$ok( 'insightweb_sourcing_keywords_per_page' === get_current_screen()->get_option( 'per_page', 'option' ), 'Screen Options: the sub-tab has its own rows-per-page option' );
+$ok( 10 === apply_filters( 'set_screen_option_insightweb_sourcing_keywords_per_page', false, 'insightweb_sourcing_keywords_per_page', 3 ), 'rows per page is kept between 10 and 500' );
+do_action( 'current_screen', get_current_screen() );
+$cols = apply_filters( 'manage_' . get_current_screen()->id . '_columns', array() );
+$ok( isset( $cols['sourcing__fetched'] ) && isset( $cols['sourcing__clicks'] ) && ! isset( $cols['keywords__score'] ) && ! isset( $cols['sourcing__term'] ) && ! isset( $cols['sourcing__cb'] ), 'Screen Options → Columns lists this table\'s columns, not the Keywords list\'s; the keyword column always shows' );
+$hid = 'manage' . get_current_screen()->id . 'columnshidden';
+update_user_option( 1, $hid, array( 'sourcing__fetched', 'keywords__score' ) );
+$hh = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing' ) );
+$ok( 1 === preg_match( "/<th[^>]*id='fetched'[^>]*class='[^']*\\bhidden\\b/", $hh ) && 1 === preg_match( "/<th[^>]*id='published'[^>]*class='(?![^']*\\bhidden\\b)/", $hh ), 'a column hidden in Screen Options is marked hidden (WordPress\'s own class); the others stay shown' );
+preg_match_all( '/<th scope="colgroup" colspan="(\\d+)"/', $hh, $m );
+$head = substr( $hh, (int) strpos( $hh, '<thead' ), (int) strpos( $hh, '</thead>' ) - (int) strpos( $hh, '<thead' ) );
+$vis  = preg_match_all( "/<th scope=\"col\"[^>]*class='(?![^']*\\bhidden\\b)/", $head ) + substr_count( $head, "<td  id='cb'" );
+$ok( 2 === count( $m[1] ) && (int) array_sum( $m[1] ) === $vis, 'the group row spans exactly the visible columns (' . implode( '+', $m[1] ) . ' of ' . $vis . ')' );
+delete_user_option( 1, $hid );
+$_GET = array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords' );
+do_action( 'current_screen', get_current_screen() );
+$kcols = apply_filters( 'manage_' . get_current_screen()->id . '_columns', array() );
+$ok( isset( $kcols['keywords__score'] ) && ! isset( $kcols['sourcing__fetched'] ), 'the plain Keywords list keeps its own column choices' );
+
+// SourceWeb present: its function answers in the documented shape.
+if ( ! function_exists( 'sourceweb_sourcing_kw_report' ) ) {
+	function sourceweb_sourcing_kw_report( $days = 30 ) {
+		return array(
+		'records' => true,
+		'rows'    => array(
+			array( 'label' => 'TOPIC WORD', 'roles' => 1, 'is_search' => true, 'search_on' => true, 'dismissed' => false, 'estimated' => true, 'news_f' => 3, 'legal_f' => 2, 'news_p' => 1, 'legal_p' => 1, 'pub_ids' => array() ),
+			array( 'label' => 'Books', 'roles' => 1, 'is_search' => true, 'search_on' => false, 'dismissed' => true, 'estimated' => false, 'news_f' => 0, 'legal_f' => 4, 'news_p' => 0, 'legal_p' => 0, 'pub_ids' => array() ),
+		),
+	);
+	}
+}
+$html = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing' ) );
+$ok( 3 === preg_match_all( '/<strong>(Topic Word|Quiet Word|Book)<\/strong>/', $html ), 'with SourceWeb: still three rows (TOPIC WORD and Books join on the normal form)' );
+$ok( false !== strpos( $html, 'title="News 3, Library 2">5<' ), 'Topic Word: fetched 5 with News 3 and Library 2 as the tooltip' );
+$ok( false !== strpos( $html, 'title="News 0, Library 4">4<' ), 'Book joins "Books": fetched 4' );
+$ok( false !== strpos( $html, '>Search<' ) && false !== strpos( $html, '>On<' ) && false !== strpos( $html, '>Off<' ), 'the Search column shows On and Off' );
+$ok( false !== strpos( $html, 'Estimated' ) && false !== strpos( $html, 'Suggestion dismissed' ), 'the Estimated and dismissed notes show' );
+$ok( false === strpos( $html, 'Not available: needs SourceWeb' ), 'with SourceWeb present nothing reads "needs SourceWeb"' );
+$ok( ! preg_match( '/(Notice|Warning|Deprecated|Fatal error)[^<]{0,40}:/', $html ), 'no PHP notice with SourceWeb present' );
+
+$wpdb->query( "DELETE FROM {$K}" );
+echo $fail ? "FAILED: {$fail}\n" : "all ok\n";

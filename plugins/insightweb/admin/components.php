@@ -368,6 +368,16 @@ function insightweb_column_option( string $tab, string $column ): string {
 }
 
 /**
+ * The key a screen's column choices are kept under: the tab, except for the Sourcing keywords sub-tab of Keywords, which has
+ * its own table and so its own choices.
+ *
+ * @param string $tab The tab in the address.
+ */
+function insightweb_column_tab( string $tab ): string {
+	return ( 'keywords' === $tab || 'sourcing' === $tab ) && function_exists( 'insightweb_sk_requested' ) && insightweb_sk_requested() ? 'sourcing' : $tab;
+}
+
+/**
  * The columns the user hid in Screen Options → Columns, for a list table's column headers. The first column (after the
  * checkbox) always shows.
  *
@@ -376,7 +386,7 @@ function insightweb_column_option( string $tab, string $column ): string {
  */
 function insightweb_hidden_columns( array $columns ): array {
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-	$tab    = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
+	$tab    = insightweb_column_tab( isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
 	if ( ! $screen || '' === $tab ) {
 		return array();
 	}
@@ -405,7 +415,7 @@ function insightweb_table_screen_columns( array $tabs ): void {
 	add_action(
 		'current_screen',
 		function ( $screen ) use ( $tabs ) {
-			$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
+			$tab = insightweb_column_tab( isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
 			if ( ! isset( $tabs[ $tab ] ) || false === strpos( (string) $screen->id, INSIGHTWEB_SI_SLUG ) ) {
 				return;
 			}
@@ -416,7 +426,8 @@ function insightweb_table_screen_columns( array $tabs ): void {
 					if ( ! class_exists( $conf['class'] ) ) {
 						return array();
 					}
-					$cols = ( new $conf['class']( ...( $conf['args'] ?? array() ) ) )->get_columns();
+					$obj  = new $conf['class']( ...( $conf['args'] ?? array() ) );
+					$cols = method_exists( $obj, 'option_columns' ) ? $obj->option_columns() : $obj->get_columns();
 					unset( $cols['cb'] );
 					array_shift( $cols ); // the first column always shows.
 					$out = array();
@@ -445,6 +456,7 @@ insightweb_table_screen_columns(
 			'class'  => 'InsightWeb_SI_Keywords_Table',
 			'hidden' => array( 'live', 'trends', 'volume', 'ubersuggest', 'vidiq', 'openseo', 'openseo_pos' ),
 		),
+		'sourcing'  => array( 'class' => 'InsightWeb_SI_Sourcing_Table' ),
 		'pages'     => array( 'class' => 'InsightWeb_SI_Pages_Table' ),
 		'links'     => array( 'class' => 'InsightWeb_SI_Links_Table' ),
 		'clarity'   => array( 'class' => 'InsightWeb_SI_Clarity_Table' ),
