@@ -68,6 +68,7 @@ foreach ( array(
 	'includes/functions/rec-labels.php', // the recommendation type labels, read by the change log in every request (cron and WP-CLI too)
 	'includes/functions/change-log.php', // notes what changed on the site by itself (tests/change-log-test.php)
 	'includes/functions/score.php',
+	'includes/functions/score-model.php', // the Keyword Rank model core: pure, not called yet (tests/kr-model-core-test.php)
 	'includes/db/retention.php',
 	'includes/cron/cron.php',
 	'includes/core/health.php',
