@@ -220,165 +220,36 @@ jobs:
         if: ${{ needs.changes.outputs.insightweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
         run: |
           php plugins/insightweb/tests/run.php
-          php plugins/insightweb/tests/no-legacy-prefix-test.php
-          php plugins/insightweb/tests/favicon-hosts-test.php
-          php plugins/insightweb/tests/favicon-download-test.php
-          php plugins/insightweb/tests/bing-auth-message-test.php
-          php plugins/insightweb/tests/psi-repair-test.php
-          php plugins/insightweb/tests/rec-usual-missing-test.php
-          php plugins/insightweb/tests/rec-brand-test.php
-          php plugins/insightweb/tests/rec-view-links-test.php
-          php plugins/insightweb/tests/connection-actions-test.php
-          php plugins/insightweb/tests/brandfetch-settings-test.php
-          php plugins/insightweb/tests/abspath-guard-test.php
-          php plugins/insightweb/tests/index-queue-test.php
-          php plugins/insightweb/tests/svg-clean-test.php
-          php plugins/insightweb/tests/request-list-test.php
-          php plugins/insightweb/tests/screen-source-attention-test.php
-          php plugins/insightweb/tests/ai-search-test.php
-          php plugins/insightweb/tests/ai-crawl-test.php
-          php plugins/insightweb/tests/schedule-key-first-test.php
-          php plugins/insightweb/tests/keyword-decided-daily-test.php
-          php plugins/insightweb/tests/rising-source-filter-test.php
-          php plugins/insightweb/tests/gsc-paging-test.php
-          php plugins/insightweb/tests/bing-crawl-week-test.php
-          php plugins/insightweb/tests/keywords-section-new-driver-test.php
-          php plugins/insightweb/tests/rec-rule-ready-test.php
-          php plugins/insightweb/tests/no-p4-test.php
-          php plugins/insightweb/tests/header-rank-math-test.php
-          php plugins/insightweb/tests/compute-dismissed-test.php
-          php plugins/insightweb/tests/run-finished-notice-test.php
-          php plugins/insightweb/tests/links-sqlite-upsert-test.php
-          php plugins/insightweb/tests/selfcheck-script-test.php
-          php plugins/insightweb/tests/tab-icons-test.php
-          php plugins/insightweb/tests/stale-screen-text-test.php
-          php plugins/insightweb/tests/schedule-when-test.php
-          php plugins/insightweb/tests/sqlite-folder-test.php
-          php plugins/insightweb/tests/adapter-schedule-test.php
-          php plugins/insightweb/tests/sql-portable-test.php
-          php plugins/insightweb/tests/notices-toast-test.php
-          php plugins/insightweb/tests/sticky-bar-phones-test.php
-          php plugins/insightweb/tests/rising-keyword-link-test.php
-          php plugins/insightweb/tests/crawl-stop-clock-test.php
-          php plugins/insightweb/tests/striking-read-test.php
-          php plugins/insightweb/tests/run-guard-entries-test.php
-          php plugins/insightweb/tests/bing-kw-budget-test.php
-          php plugins/insightweb/tests/rec-open-cap-test.php
-          php plugins/insightweb/tests/alerts-run-result-test.php
-          php plugins/insightweb/tests/alerts-feeds-test.php
-          php plugins/insightweb/tests/table-widths-test.php
-          php plugins/insightweb/tests/crawl-check-pacing-test.php
-          php plugins/insightweb/tests/psi-repair-backup-test.php
-          php plugins/insightweb/tests/psi-timeout-test.php
-          php plugins/insightweb/tests/cron-hooks-test.php
-          php plugins/insightweb/tests/brand-logos-test.php
-          php plugins/insightweb/tests/clarity-window-test.php
-          php plugins/insightweb/tests/ai-credit-test.php
-          php plugins/insightweb/tests/ahrefs-read-test.php
-          php plugins/insightweb/tests/semrush-read-test.php
-          php plugins/insightweb/tests/adsense-read-test.php
-          php plugins/insightweb/tests/uninstall-tables-test.php
-          php plugins/insightweb/tests/uninstall-feeds-test.php
-          php plugins/insightweb/tests/uninstall-usermeta-test.php
-          php plugins/insightweb/tests/run-log-trace-test.php
-          php plugins/insightweb/tests/gsc-partial-day-test.php
-          php plugins/insightweb/tests/gsc-types-paging-test.php
-          php plugins/insightweb/tests/cron-stall-test.php
-          php plugins/insightweb/tests/view-alias-test.php
-          php plugins/insightweb/tests/sourcing-keywords-columns-test.php
-          php plugins/insightweb/tests/sourcing-keywords-nosourceweb-test.php
-          php plugins/insightweb/tests/sourcing-keywords-contract-test.php
-          php plugins/insightweb/tests/sourcing-keywords-join-test.php
-          php plugins/insightweb/tests/sourcing-keywords-period-test.php
-          php plugins/insightweb/tests/sourcing-keywords-notes-test.php
-          php plugins/insightweb/tests/sourcing-keywords-list-test.php
-          php plugins/insightweb/tests/table-export-test.php
-          php plugins/insightweb/tests/overview-box-empty-test.php
-          php plugins/insightweb/tests/index-coverage-test.php
-          php plugins/insightweb/tests/inspect-order-test.php
-          php plugins/insightweb/tests/cron-notice-test.php
-          php plugins/insightweb/tests/trends-test.php
-          php plugins/insightweb/tests/uninstall-cron-test.php
-          php plugins/insightweb/tests/no-tenant-shipped-data-test.php
-          php plugins/insightweb/tests/sourceweb-handshake-test.php
-          php plugins/insightweb/tests/more-from-kits-test.php
-          php plugins/insightweb/tests/header-nav-test.php
-          php plugins/insightweb/tests/trending-label-test.php
-          php plugins/insightweb/tests/date-field-focus-test.php
-          php plugins/insightweb/tests/trending-screen-test.php
-          php plugins/insightweb/tests/a11y-names-test.php
-          php plugins/insightweb/tests/context-dev-key-test.php
-          php plugins/insightweb/tests/batch-a-looks-test.php
-          php plugins/insightweb/tests/row-select-test.php
-          php plugins/insightweb/tests/row-select-convert-test.php
-          php plugins/insightweb/tests/semantic-tokens-test.php
-          php plugins/insightweb/tests/confirm-dialog-test.php
-          php plugins/insightweb/tests/switch-test.php
-          php plugins/insightweb/tests/subtabs-test.php
-          php plugins/insightweb/tests/no-visible-kits-core-test.php
-          php plugins/insightweb/tests/bing-cursor-test.php
-          php plugins/insightweb/tests/custom-integrations-ui-test.php
-          php plugins/insightweb/tests/psi-rollup-test.php
-          php plugins/insightweb/tests/rankmath-fallback-test.php
-          php plugins/insightweb/tests/brightdata-pause-test.php
-          php plugins/insightweb/tests/drivers-state-test.php
-          php plugins/insightweb/tests/driver-budget-per-entry-test.php
-          php plugins/insightweb/tests/cloro-remaining-test.php
-          php plugins/insightweb/tests/meta-adapter-test.php
-          php plugins/insightweb/tests/pinterest-adapter-test.php
-          php plugins/insightweb/tests/openai-ads-test.php
-          php plugins/insightweb/tests/live-source-answers-test.php
-          php plugins/insightweb/tests/bing-account-words-test.php
-          php plugins/insightweb/tests/run-words-test.php
-          php plugins/insightweb/tests/latest-run-test.php
-          php plugins/insightweb/tests/deactivate-cron-test.php
-          php plugins/insightweb/tests/rec-path-test.php
-          php plugins/insightweb/tests/bug-intended-carry-test.php
-          php plugins/insightweb/tests/rec-check-readers-test.php
-          php plugins/insightweb/tests/real-conflict-test.php
-          php plugins/insightweb/tests/real-conflict-acceptance-test.php
-          php plugins/insightweb/tests/b8-plain-permalinks-test.php
-          php plugins/insightweb/tests/plain-page-keys-test.php
-          php plugins/insightweb/tests/b10-click-curve-test.php
-          php plugins/insightweb/tests/material-reopen-test.php
-          php plugins/insightweb/tests/rec-intended-test.php
-          php plugins/insightweb/tests/rec-intended-live-test.php
-          php plugins/insightweb/tests/volume-test.php
-          php plugins/insightweb/tests/multisite-activation-test.php
-          php plugins/insightweb/tests/deactivate-network-test.php
-          php plugins/insightweb/tests/csv-guard-test.php
-          php plugins/insightweb/tests/connections-test.php
-          php plugins/insightweb/tests/card-run-keys-test.php
-          php plugins/insightweb/tests/rankmath-scores-batch-test.php
-          php plugins/insightweb/tests/runs-close-test.php
-          php plugins/insightweb/tests/links-batch-test.php
-          php plugins/insightweb/tests/keyword-columns-test.php
-          php plugins/insightweb/tests/rank-driver-run-test.php
-          php plugins/insightweb/tests/daily-run-lock-test.php
-          php plugins/insightweb/tests/multisite-test.php
-          php plugins/insightweb/tests/observations-test.php
-          php plugins/insightweb/tests/rising-borrowed-test.php
-          php plugins/insightweb/tests/kr-model-core-test.php
-          php plugins/insightweb/tests/kr-input-states-test.php
-          php plugins/insightweb/tests/kr-score-store-test.php
-          php plugins/insightweb/tests/kr-switch-test.php
-          php plugins/insightweb/tests/amplitude-tag-test.php
-          php plugins/insightweb/tests/amplitude-order-test.php
-          php plugins/insightweb/tests/kr-exact-test.php
-          php plugins/insightweb/tests/kr-eligible-test.php
-          php plugins/insightweb/tests/kr-brand-test.php
-          php plugins/insightweb/tests/kr-dropout-test.php
-          php plugins/insightweb/tests/kr-cohort-column-test.php
-          php plugins/insightweb/tests/rec-engine-test.php
-          php plugins/insightweb/tests/keyword-disposition-test.php
-          php plugins/insightweb/tests/change-log-test.php
-          php plugins/insightweb/tests/pages-join-test.php
-          php plugins/insightweb/tests/redirect-follow-test.php
-          php plugins/insightweb/tests/inspect-queue-batch-test.php
-          php plugins/insightweb/tests/missing-value-test.php
-          php plugins/insightweb/tests/missing-sites-test.php
-          php plugins/insightweb/tests/trending-growth-test.php
-          php plugins/insightweb/tests/dashboard-missing-test.php
+          # Every plain test runs. Discovery, not a list: a new plugins/insightweb/tests/*-test.php runs here without an
+          # edit. -wp-test.php files need a WordPress install and run in the ci-wp-suites job, so they are not listed.
+          # EXCLUDE: a plain test that must not run in this job (it needs WordPress, a fixture, node or the network),
+          # as "tests/<name>.php|<reason>". Each one is printed when skipped; an entry whose file is gone fails the job.
+          EXCLUDE=(
+          )
+          for x in "${EXCLUDE[@]}"; do
+            if [ ! -f "plugins/insightweb/${x%%|*}" ]; then
+              echo "EXCLUDE names a file that does not exist: ${x%%|*}"
+              exit 1
+            fi
+          done
+          for f in plugins/insightweb/tests/*-test.php; do
+            case "$f" in
+              *-wp-test.php) continue ;;
+            esac
+            name="tests/${f##*/}"
+            reason=""
+            for x in "${EXCLUDE[@]}"; do
+              if [ "${x%%|*}" = "$name" ]; then
+                reason="${x#*|}"
+              fi
+            done
+            if [ -n "$reason" ]; then
+              echo "SKIP $name: $reason"
+              continue
+            fi
+            echo "Running $name"
+            php "$f"
+          done
 
       - name: Test RankWeb
         if: ${{ needs.changes.outputs.rankweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
