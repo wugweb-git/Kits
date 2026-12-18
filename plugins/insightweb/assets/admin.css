@@ -912,6 +912,12 @@ body.pw-ui .insightweb-kpi__label > .insightweb-ico { box-sizing: content-box; w
   body.pw-ui #wpcontent:has(> .insightweb-topnav) > #wpbody { padding-top: 0; }
   /* The bar's own top margin must not collapse out of #wpcontent: that would move #wpcontent, and the absolute admin bar inside it, down by 46 px. */
   body.pw-ui #wpcontent:has(> .insightweb-topnav) { display: flow-root; }
+  /* Sticky bar: the bar stays at the top while the page scrolls. The admin bar is absolute here, so it has scrolled away before the bar
+     sticks and the bar never covers it. The open Menu scrolls inside the screen. Focus and in-page anchors clear the bar. */
+  body.pw-ui .insightweb-topnav { position: sticky; top: 0; z-index: 50; }
+  body.pw-ui .insightweb-topnav.is-js.is-open .insightweb-topnav__list { flex-wrap: nowrap; max-height: calc(100vh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
+  html:has(body.pw-ui) { scroll-padding-top: 3.6rem; }
+  body.pw-ui [id] { scroll-margin-top: 3.6rem; }
 }
 /* Tab icons 14 px, as in the mock-up. */
 body.pw-ui .insightweb-topnav__link .insightweb-ico { width: .875rem; height: .875rem; }
