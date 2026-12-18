@@ -1274,7 +1274,7 @@ body.pw-ui .insightweb-rec-insp__back a:focus-visible, body.pw-ui .insightweb-re
 body.pw-ui .insightweb-rec-insp__n { color: var(--insightweb-text-muted); font-variant-numeric: tabular-nums; }
 body.pw-ui .insightweb-rec-insp__head { display: grid; gap: var(--insightweb-space-1); padding-bottom: var(--insightweb-gap); border-bottom: var(--insightweb-bw) solid var(--insightweb-border-soft); }
 body.pw-ui .insightweb-rec-insp h3 { margin: 0; font-size: var(--insightweb-fs-4); font-weight: var(--insightweb-fw-semibold); overflow-wrap: anywhere; }
-body.pw-ui .insightweb-rec-insp h3:focus { outline: none; }
+body.pw-ui .insightweb-rec-insp h3:focus { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
 body.pw-ui .insightweb-rec-insp__title, body.pw-ui .insightweb-rec-insp__fig { margin: 0; }
 body.pw-ui .insightweb-rec-insp__fig { font-weight: var(--insightweb-fw-medium); }
 body.pw-ui .insightweb-rec-insp__flags { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); margin: 0; }
