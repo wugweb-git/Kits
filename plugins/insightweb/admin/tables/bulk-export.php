@@ -31,8 +31,7 @@ function insightweb_si_export_boot(): void {
 			$asked = true;
 		}
 	}
-	$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
-	if ( ! $asked || '' === $nonce ) {
+	if ( ! $asked || empty( $_REQUEST['_wpnonce'] ) ) {
 		return;
 	}
 	ob_start();
@@ -44,7 +43,7 @@ function insightweb_si_export_boot(): void {
 	$box    = isset( $_REQUEST['insightweb_box'] ) ? sanitize_key( wp_unslash( $_REQUEST['insightweb_box'] ) ) : '';
 	$ref    = isset( $_REQUEST['_wp_http_referer'] ) ? wp_unslash( $_REQUEST['_wp_http_referer'] ) : '';
 	// phpcs:enable
-	if ( '' === $plural || ! wp_verify_nonce( $nonce, 'bulk-' . $plural ) ) {
+	if ( ! insightweb_table_export_nonce_ok( $plural ) ) {
 		$plural = ''; // No named table, or its nonce does not match: the box is not drawn.
 	}
 	if ( is_string( $ref ) && '' !== $ref ) {

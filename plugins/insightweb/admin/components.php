@@ -368,6 +368,18 @@ function insightweb_column_option( string $tab, string $column ): string {
 }
 
 /**
+ * The request's _wpnonce is the bulk nonce of the table named by $plural ("bulk-<plural>"): the one nonce check of every export.
+ *
+ * @param string $plural The table's plural.
+ */
+function insightweb_table_export_nonce_ok( string $plural ): bool {
+	if ( '' === $plural || empty( $_REQUEST['_wpnonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- this is the check.
+		return false;
+	}
+	return (bool) wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ), 'bulk-' . $plural ); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+}
+
+/**
  * Export selected (CSV), step 1 of 2 for a list table's bulk action: who may ask, and for what. Call it before any output.
  *
  * Contract. The table's bulk form must use WordPress's own bulk nonce (WP_List_Table prints it: action "bulk-<plural>", field
@@ -397,8 +409,7 @@ function insightweb_table_export_gate( string $plural, string $field ) {
 	if ( ! current_user_can( insightweb_si_cap() ) ) {
 		return new WP_Error( 'forbidden', __( 'Not allowed.', 'insightweb' ) );
 	}
-	$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
-	if ( ! wp_verify_nonce( $nonce, 'bulk-' . $plural ) ) {
+	if ( ! insightweb_table_export_nonce_ok( $plural ) ) {
 		return new WP_Error( 'bad_nonce', __( 'The link has expired. Reload the page and try again.', 'insightweb' ) );
 	}
 	$picked = isset( $_REQUEST[ $field ] ) ? array_map( 'sanitize_text_field', array_map( 'strval', (array) wp_unslash( $_REQUEST[ $field ] ) ) ) : array();
