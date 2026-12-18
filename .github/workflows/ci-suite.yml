@@ -293,6 +293,8 @@ jobs:
           php plugins/insightweb/tests/rec-path-test.php
           php plugins/insightweb/tests/bug-intended-carry-test.php
           php plugins/insightweb/tests/rec-check-readers-test.php
+          php plugins/insightweb/tests/real-conflict-test.php
+          php plugins/insightweb/tests/real-conflict-acceptance-test.php
           php plugins/insightweb/tests/material-reopen-test.php
           php plugins/insightweb/tests/rec-intended-test.php
           php plugins/insightweb/tests/rec-intended-live-test.php
