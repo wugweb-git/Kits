@@ -1309,6 +1309,11 @@ body.pw-ui .insightweb-row__main select[name="iw_extra[amplitude][region]"] { pa
 /* Status cards (Overview): the card carries its state, so the value is coloured from the state token and nothing repeats it. */
 body.pw-ui .insightweb-kpi--error .insightweb-kpi__value { color: var(--insightweb-error-text); }
 body.pw-ui .insightweb-kpi--warning .insightweb-kpi__value { color: var(--insightweb-warning-text); }
+/* The state in words and in shape, so colour is never the only sign: the word starts the line under the value; the icon is decorative, beside the label. */
+body.pw-ui .insightweb-kpi__state { font-weight: var(--insightweb-fw-semibold); }
+body.pw-ui .insightweb-kpi__stateico { display: inline-flex; margin-inline-start: var(--insightweb-space-1); }
+body.pw-ui .insightweb-kpi--error .insightweb-kpi__stateico { color: var(--insightweb-error-text); }
+body.pw-ui .insightweb-kpi--warning .insightweb-kpi__stateico { color: var(--insightweb-warning-text); }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 body.pw-ui .insightweb-jobs { max-width: var(--insightweb-w-page); }
 

@@ -94,7 +94,8 @@ function insightweb_overview_attention_html( array $p ): string {
 	}
 		$items = '';
 		foreach ( $need as $t ) {
-			$items .= '<li>' . esc_html( trim( (string) $t['label'] . ': ' . (string) $t['value'] . '. ' . (string) $t['sub'] ) ) . '</li>';
+			$state  = (string) ( $t['state'] ?? '' ); // the same word the card says: Failed or Late
+			$items .= '<li>' . esc_html( trim( (string) $t['label'] . ': ' . ( '' !== $state ? $state . '. ' : '' ) . (string) $t['value'] . '. ' . (string) $t['sub'] ) ) . '</li>';
 		}
 		$details = add_query_arg( array( 'section' => 'schedule' ), insightweb_si_url( 'settings' ) ); // Settings → Schedule, where each source is.
 		return '<div class="insightweb-alert insightweb-alert--attention"><div class="insightweb-alert__body"><p class="insightweb-alert__title">' . insightweb_icon( 'warning' ) . ' <strong>' . esc_html__( 'Needs attention', 'insightweb' ) . '</strong></p><ul class="insightweb-alert__list">' . $items . '</ul></div>' . insightweb_btn( __( 'View details', 'insightweb' ), 'arrow-right', array( 'href' => $details, 'class' => 'insightweb-alert__action' ) ) . '</div>';
@@ -129,12 +130,13 @@ function insightweb_overview_health_html( array $p ): string {
 		$sub   = (string) ( $t['sub'] ?? '' );
 		$href  = (string) ( $t['href'] ?? '' );
 		$tone  = $tones[ (string) ( $t['tone'] ?? '' ) ] ?? '';
+		$state = (string) ( $t['state'] ?? '' ); // Failed or Late, decided with the tone (insightweb_health_shape())
 		$extra = '';
 		if ( '' !== $sub ) {
 			$extra .= '' !== $href ? '<a href="' . esc_url( $href ) . '">' . esc_html( $sub ) . '</a>' : '<span class="description">' . esc_html( $sub ) . '</span>';
 		}
 		$value = '' !== (string) ( $t['value'] ?? '' ) ? (string) $t['value'] : insightweb_missing( 'not_yet' );
-		$out  .= insightweb_kpi( (string) $t['label'], $icons[ (string) ( $t['key'] ?? '' ) ] ?? 'info', $value, $extra, $tone );
+		$out  .= insightweb_kpi( (string) $t['label'], $icons[ (string) ( $t['key'] ?? '' ) ] ?? 'info', $value, $extra, $tone, $state );
 	}
 	return $out . '</div>';
 }

@@ -228,12 +228,26 @@ function insightweb_state( string $variant, string $title, string $text = '', st
 	return $out . '</div>';
 }
 
-/** A card of one figure: label with icon, value, optional delta markup, optional tone (error or warning). */
-function insightweb_kpi( string $label, string $icon, string $value, string $delta_html = '', string $tone = '' ): string {
+/**
+ * A card of one figure: label with icon, value, optional delta markup, optional state. The state is a tone (error or warning) with the word that
+ * says it ("Failed", "Late"): the word is the first words of the line under the value, a small icon sits beside the label (decorative, the word carries
+ * the meaning), and the value takes the state's text colour. A tone without a word is not a state, so it is ignored: colour alone says nothing.
+ *
+ * @param string $label      The card's label.
+ * @param string $icon       Icon beside the label.
+ * @param string $value      The figure or words.
+ * @param string $delta_html The line under the value (built by the caller, escaped).
+ * @param string $tone       error or warning, or ''.
+ * @param string $state      The state in a word ("Failed", "Late"); needed for a tone to show.
+ */
+function insightweb_kpi( string $label, string $icon, string $value, string $delta_html = '', string $tone = '', string $state = '' ): string {
 	// A value of words ("No source has run yet") wraps in its card; a figure stays on one line.
-	$word = (bool) preg_match( '/\s/', $value );
-	$cls  = in_array( $tone, array( 'error', 'warning' ), true ) ? ' insightweb-kpi--' . $tone : ''; // the card carries its state; the value takes the state's text colour
-	return '<div class="insightweb-kpi' . $cls . '"><span class="insightweb-kpi__label">' . insightweb_icon( $icon ) . '<span>' . esc_html( $label ) . '</span></span><strong class="insightweb-kpi__value' . ( $word ? ' insightweb-kpi__value--word' : '' ) . '">' . esc_html( $value ) . '</strong><span class="insightweb-kpi__delta">' . $delta_html . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the delta is built by insightweb_delta().
+	$word  = (bool) preg_match( '/\s/', $value );
+	$tone  = in_array( $tone, array( 'error', 'warning' ), true ) && '' !== $state ? $tone : '';
+	$cls   = '' !== $tone ? ' insightweb-kpi--' . $tone : '';
+	$mark  = '' !== $tone ? '<span class="insightweb-kpi__stateico" aria-hidden="true">' . insightweb_icon( 'error' === $tone ? 'error' : 'warning' ) . '</span>' : '';
+	$delta = '' !== $tone ? '<strong class="insightweb-kpi__state">' . esc_html( $state ) . '.</strong>' . ( '' !== $delta_html ? ' ' : '' ) . $delta_html : $delta_html;
+	return '<div class="insightweb-kpi' . $cls . '"><span class="insightweb-kpi__label">' . insightweb_icon( $icon ) . '<span>' . esc_html( $label ) . '</span>' . $mark . '</span><strong class="insightweb-kpi__value' . ( $word ? ' insightweb-kpi__value--word' : '' ) . '">' . esc_html( $value ) . '</strong><span class="insightweb-kpi__delta">' . $delta . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the delta is built by insightweb_delta().
 }
 
 /* ---------- Header and tabs ---------- */
