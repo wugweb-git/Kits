@@ -57,6 +57,7 @@ function wp_delete_file( $f ) { return true; }
 class IW_Test_DB {
 	public $prefix     = 'wp_';
 	public $options    = 'wp_options';
+	public $usermeta   = 'wp_usermeta';
 	public $last_error = '';
 	public function esc_like( $s ) { return addcslashes( $s, '_%\\' ); }
 	public function prepare( $query, ...$args ) {

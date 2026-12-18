@@ -55,6 +55,7 @@ function wp_cache_flush() { $GLOBALS['log'][] = 'cache flush'; return true; }
 class WpdbStub {
 	public $prefix  = 'wp_';
 	public $options = 'wp_options';
+	public $usermeta = 'wp_usermeta';
 	public function prepare( $q, ...$a ) { return $q; }
 	public function query( $q ) {
 		if ( $GLOBALS['fail_blog'] && $GLOBALS['fail_blog'] === $GLOBALS['blog'] ) {

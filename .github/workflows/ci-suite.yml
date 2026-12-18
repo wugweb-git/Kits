@@ -271,6 +271,7 @@ jobs:
           php plugins/insightweb/tests/semrush-read-test.php
           php plugins/insightweb/tests/adsense-read-test.php
           php plugins/insightweb/tests/uninstall-tables-test.php
+          php plugins/insightweb/tests/uninstall-feeds-test.php
           php plugins/insightweb/tests/run-log-trace-test.php
           php plugins/insightweb/tests/gsc-partial-day-test.php
           php plugins/insightweb/tests/gsc-types-paging-test.php

@@ -67,7 +67,7 @@ function insightweb_uninstall_site( ?callable $backup = null ): void { // $backu
 	// site restores its own keys.
 	$insightweb_keep = array();
 	$insightweb_blog = (int) get_current_blog_id();
-	foreach ( array( 'insightweb_keys', 'insightweb_google_sa' ) as $insightweb_secret ) { // the service keys and the Google service account key
+	foreach ( array( 'insightweb_keys', 'insightweb_google_sa', 'insightweb_alerts_feeds' ) as $insightweb_secret ) { // the service keys, the Google service account key, and the Google Alerts feed addresses (each carries a feed token)
 		$insightweb_had = get_option( $insightweb_secret, null );
 		if ( null !== $insightweb_had ) {
 			$insightweb_keep[ $insightweb_secret ] = $insightweb_had;
@@ -121,4 +121,14 @@ function insightweb_uninstall_site( ?callable $backup = null ): void { // $backu
 			delete_option( $insightweb_opt_name );
 		}
 	}
+
+	// Per-user screen settings (WordPress user meta): the per-page numbers of the standard tables (insightweb_…_per_page)
+	// and the columns each user hid (manage…insightweb…columnshidden). They are InsightWeb's only.
+	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes user meta by key pattern.
+		$wpdb->prepare(
+			'DELETE FROM ' . $wpdb->usermeta . ' WHERE meta_key LIKE %s OR meta_key LIKE %s',
+			$wpdb->esc_like( 'insightweb_' ) . '%',
+			'%' . $wpdb->esc_like( 'insightweb' ) . '%columnshidden'
+		)
+	);
 }
