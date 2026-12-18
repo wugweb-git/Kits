@@ -46,28 +46,31 @@ final class SeoScoreTest extends PHPUnit\Framework\TestCase {
 		foreach ( RankWeb_Seo_Score::check_weights() as $cohort => $w ) {
 			$this->assertSame( 100, array_sum( $w ), $cohort );
 		}
+		// S5 (owner, 18 Dec 2026): SEO-C6 moved out of the score to the Governance figure, so its share (A 6, B 5) is now 0
+		// and the other cohorts' weights are used as they were; the weighted mean rescales them.
 		foreach ( RankWeb_Seo_Score::cohort_weights() as $option => $w ) {
-			$this->assertSame( 100, array_sum( $w ), $option );
+			$this->assertSame( 0, $w['C6'], $option );
+			$this->assertSame( 'A' === $option ? 94 : 95, array_sum( $w ), $option );
 		}
 	}
 
 	public function testC1WorkedExample(): void {
 		$r = $this->c1( $this->example() );
-		$this->assertSame( 78, (int) RankWeb_Seo_Score::round( $r['score'] ) ); // 65 / 83 x 100 = 78.3.
+		$this->assertSame( 74, (int) RankWeb_Seo_Score::round( $r['score'] ) ); // S3 weights: 63 / 85 x 100 = 74.1.
 		$this->assertSame( 100, (int) RankWeb_Seo_Score::round( $r['coverage'] ) );
-		$this->assertSame( 83.0, $r['applies'] ); // 100 - 12 (subheading) - 5 (length).
+		$this->assertSame( 85.0, $r['applies'] ); // 100 - 5 (subheading) - 10 (length).
 	}
 
 	public function testAnEmptyOpenGraphImageIsAFailNotMissing(): void {
 		$r = $this->c1( array( 'share' => 0 ) + $this->example() );
-		$this->assertSame( 71, (int) RankWeb_Seo_Score::round( $r['score'] ) ); // 59 / 83.
+		$this->assertSame( 62, (int) RankWeb_Seo_Score::round( $r['score'] ) ); // 53 / 85.
 		$this->assertSame( 100, (int) RankWeb_Seo_Score::round( $r['coverage'] ) );
 	}
 
 	public function testAShareSourceNotReadIsMissing(): void {
 		$r = $this->c1( array( 'share' => RankWeb_Seo_Score::MISSING ) + $this->example() );
-		$this->assertSame( 77, (int) RankWeb_Seo_Score::round( $r['score'] ) ); // 59 / 77.
-		$this->assertSame( 93, (int) RankWeb_Seo_Score::round( $r['coverage'] ) ); // 77 / 83.
+		$this->assertSame( 71, (int) RankWeb_Seo_Score::round( $r['score'] ) ); // 53 / 75.
+		$this->assertSame( 88, (int) RankWeb_Seo_Score::round( $r['coverage'] ) ); // 75 / 85.
 	}
 
 	public function testC3WorkedExample(): void {
@@ -80,11 +83,103 @@ final class SeoScoreTest extends PHPUnit\Framework\TestCase {
 		$this->assertSame( 246, $total );
 	}
 
-	public function testAPageWithOnlyC1DataIsScoredAtCoverage67(): void {
+	public function testAPageWithOnlyC1DataIsNotEnoughDataS1(): void {
+		// S1 (owner, 18 Dec 2026): SEO-C2 must have data. Before, this page was scored at 67% coverage.
 		$r = RankWeb_Seo_Score::page( array( 'checks' => array( 'C1' => $this->example() ) ) );
+		$this->assertSame( RankWeb_Seo_Score::NOT_ENOUGH, $r['status'] );
+		$this->assertSame( null, $r['score'] );
+	}
+
+	public function testOneC2CheckWithDataLetsThePageBeScored(): void {
+		$r = RankWeb_Seo_Score::page( array( 'checks' => array( 'C1' => $this->example(), 'C2' => array( 'canonical' => 100 ) ) ) );
 		$this->assertSame( RankWeb_Seo_Score::SCORED, $r['status'] );
-		$this->assertSame( 67, $r['coverage'] );
-		$this->assertSame( 78, $r['score'] );
+		// Score: C1 74.1 (weight 67) and C2 100 (weight 8): (67 x 74.1 + 8 x 100) / 75 = 76.9. Coverage also counts SEO-C4
+		// (weight 19, no data): (67 x 100 + 8 x 20 + 19 x 0) / 94 = 73.0.
+		$this->assertSame( 77, $r['score'] );
+		$this->assertSame( 73, $r['coverage'] );
+	}
+
+	public function testNotIndexedIsAFlagBesideTheScoreS2(): void {
+		$c2 = array( 'canonical' => 100, 'indexed' => 0 );
+		$r  = RankWeb_Seo_Score::page( array( 'checks' => array( 'C1' => $this->example(), 'C2' => $c2 ) ) );
+		$this->assertSame( RankWeb_Seo_Score::SCORED, $r['status'], 'still scored' );
+		$this->assertSame( array( RankWeb_Seo_Score::FLAG_NOT_INDEXED ), $r['flags'] );
+		$ok = RankWeb_Seo_Score::page( array( 'checks' => array( 'C1' => $this->example(), 'C2' => array( 'indexed' => 100 ) ) ) );
+		$this->assertSame( array(), $ok['flags'] );
+		$miss = RankWeb_Seo_Score::page( array( 'checks' => array( 'C1' => $this->example(), 'C2' => array( 'canonical' => 100, 'indexed' => RankWeb_Seo_Score::MISSING ) ) ) );
+		$this->assertSame( array(), $miss['flags'], 'not read is not a flag' );
+	}
+
+	public function testKeywordPlacementIs35Of100S3(): void {
+		$w = RankWeb_Seo_Score::check_weights()['C1'];
+		$this->assertSame( 35, $w['title'] + $w['description'] + $w['kw_early_body'] + $w['kw_subheading'] );
+	}
+
+	public function testC6IsGovernanceNotInTheScoreS5(): void {
+		$base = array( 'checks' => array( 'C1' => $this->example(), 'C2' => array( 'canonical' => 100 ) ) );
+		$bad  = $base;
+		$bad['checks']['C6'] = array_fill_keys( array_keys( RankWeb_Seo_Score::check_weights()['C6'] ), 0 );
+		$a = RankWeb_Seo_Score::page( $base );
+		$b = RankWeb_Seo_Score::page( $bad );
+		$this->assertSame( $a['score'], $b['score'], 'SEO-C6 does not move the score' );
+		$this->assertSame( $a['coverage'], $b['coverage'] );
+		$this->assertSame( null, $a['governance']['score'] );
+		$this->assertSame( 0.0, $b['governance']['score'] );
+		$this->assertSame( 100.0, $b['governance']['coverage'] );
+	}
+
+	public function testC3FromAccessibilityCheckerRules(): void {
+		$in = RankWeb_Seo_Score::c3_from_rules( array( 'img_alt_missing', 'color_contrast_failure', 'img_alt_missing', 'text_justified', 'no_such_rule' ) );
+		$this->assertSame( array( 10 => 1, 7 => 1 ), $in['failed'], 'one fail per rule; weight-0 and unknown rules left out' );
+		$this->assertSame( 93, (int) RankWeb_Seo_Score::round( RankWeb_Seo_Score::c3( $in['failed'] )['score'] ) ); // the worked example
+		$off = RankWeb_Seo_Score::c3_from_rules( array( 'link_blank' ), true );
+		$this->assertSame( array(), $off['failed'], 'link_blank is not loaded with New Window Warnings' );
+		$this->assertSame( 100.0, RankWeb_Seo_Score::c3( $off['failed'], true, $off['na'] )['score'] );
+		$counts = array_count_values( array_filter( RankWeb_Seo_Score::c3_rule_weights() ) );
+		ksort( $counts );
+		$this->assertSame( array( 3 => 8, 7 => 16, 10 => 11 ), $counts, 'matches c3_rules()' );
+		$this->assertSame( 44, count( RankWeb_Seo_Score::c3_rule_weights() ) );
+	}
+
+	public function testC5Fields(): void {
+		$this->assertSame( RankWeb_Seo_Score::MISSING, RankWeb_Seo_Score::ai_summary( null ) );
+		$this->assertSame( 0.0, RankWeb_Seo_Score::ai_summary( '  ' ) );
+		$this->assertSame( 50.0, RankWeb_Seo_Score::ai_summary( 'Explains outcome-driven product strategy.' ) );
+		$this->assertSame( 100.0, RankWeb_Seo_Score::ai_summary( trim( str_repeat( 'word ', 45 ) ) ) );
+		$this->assertSame( 50.0, RankWeb_Seo_Score::ai_summary( trim( str_repeat( 'word ', 61 ) ) ) );
+		$this->assertSame( RankWeb_Seo_Score::MISSING, RankWeb_Seo_Score::takeaways( null ) );
+		$this->assertSame( 0.0, RankWeb_Seo_Score::takeaways( array( '', ' ' ) ) );
+		$this->assertSame( 100.0, RankWeb_Seo_Score::takeaways( array( 'a', 'b' ) ) );
+		$this->assertSame( 50.0, RankWeb_Seo_Score::takeaways( array( 'a', 'b', 'c', 'd', 'e', 'f' ) ) );
+		$this->assertSame( RankWeb_Seo_Score::MISSING, RankWeb_Seo_Score::stored_percent( '' ) );
+		$this->assertSame( 64.0, RankWeb_Seo_Score::stored_percent( '64' ) );
+		$this->assertSame( 100.0, RankWeb_Seo_Score::stored_percent( 140 ) );
+	}
+
+	public function testC6FromTheAiLog(): void {
+		$keys = array_keys( RankWeb_Seo_Score::check_weights()['C6'] );
+		$this->assertSame( array_fill_keys( $keys, RankWeb_Seo_Score::MISSING ), RankWeb_Seo_Score::c6( array( 'log_available' => false ) ) );
+		$this->assertSame( array_fill_keys( $keys, RankWeb_Seo_Score::NA ), RankWeb_Seo_Score::c6( array( 'log_available' => true, 'ai_fields' => array() ) ) );
+		$r = RankWeb_Seo_Score::c6(
+			array(
+				'log_available'  => true,
+				'ai_fields'      => array( 'summary' ),
+				'reviewed'       => true,
+				'review_time'    => 100,
+				'published'      => 200,
+				'disclosure'     => 'Parts of this item were drafted with AI.',
+				'author_profile' => true,
+				'overlap'        => 30,
+				'ai_images'      => array( 'total' => 2, 'labelled' => 1 ),
+			)
+		);
+		$this->assertSame( array( 'review' => 100.0, 'overlap' => 50.0, 'disclosure' => 100.0, 'author' => 100.0, 'scale' => 100.0, 'ai_images' => 0.0 ), $r );
+		$late = RankWeb_Seo_Score::c6( array( 'log_available' => true, 'ai_fields' => array( 'title' ), 'reviewed' => true, 'review_time' => 300, 'published' => 200 ) );
+		$this->assertSame( 0.0, $late['scale'], 'reviewed after it was published' );
+		$this->assertSame( RankWeb_Seo_Score::MISSING, $late['overlap'] );
+		$none = RankWeb_Seo_Score::c6( array( 'log_available' => true, 'ai_fields' => array( 'title' ), 'reviewed' => false ) );
+		$this->assertSame( 0.0, $none['review'] );
+		$this->assertSame( 0.0, $none['scale'] );
 	}
 
 	public function testAPageWithNoC1DataIsNotEnoughData(): void {
@@ -128,7 +223,7 @@ final class SeoScoreTest extends PHPUnit\Framework\TestCase {
 
 	public function testCohortBCountsC3(): void {
 		$base = array(
-			'checks' => array( 'C1' => $this->example() ),
+			'checks' => array( 'C1' => $this->example(), 'C2' => array( 'canonical' => 100 ) ),
 			'c3'     => array( 'failed' => array( 10 => 11 ) ),
 		);
 		$a = RankWeb_Seo_Score::page( $base, 'A' );

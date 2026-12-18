@@ -13,6 +13,15 @@
  * the cohort coverages averaged with the cohort weights, over the cohorts that apply. Below the minimum coverage the page
  * shows "not enough data". Gates (noindex, robots.txt, 4xx/5xx) come first and show a label instead of a score.
  *
+ * Owner decisions of 18 Dec 2026 (S1 to S6 on the Notion page):
+ * - S1: besides the 60% page minimum, SEO-C2 must have data (REQUIRED_COHORTS), or the page shows "not enough data".
+ * - S2: "not indexed by Google" stays an SEO-C2 check and is also returned as a flag beside the score.
+ * - S3: keyword placement in SEO-C1 lowered from 57 to 35 of 100; the 22 points moved to length, readability, freshness
+ *       and share text.
+ * - S4: the weight check measures rank shift per 100 pages (a test rule; it changes no score).
+ * - S5: SEO-C6 weighs 0 in the SEO Score and is returned as a separate Governance figure beside it.
+ * - S6: Cohort A stays the default; Cohort B stays behind its setting.
+ *
  * @package rankweb
  */
 
@@ -39,11 +48,18 @@ final class RankWeb_Seo_Score {
 	/** Minimum page coverage, percent (Decision 4). */
 	const MIN_COVERAGE = 60;
 
+	/** Cohorts that must have data for a page to be scored, whatever the page coverage (S1, owner, 18 Dec 2026). */
+	const REQUIRED_COHORTS = array( 'C2' );
+
+	/** Flag beside the score: Google does not index the page (S2, owner, 18 Dec 2026). */
+	const FLAG_NOT_INDEXED = 'not_indexed';
+
 	/** The version of these weights, stored with every score so a run can be told from a later one. */
-	const WEIGHTS_VERSION = '2026-12-02';
+	const WEIGHTS_VERSION = '2026-12-18';
 
 	/**
 	 * Cohort weights. A: First Page Sage 2026 mapped (approved, Decision 1). B: judgment, kept for the weight check.
+	 * SEO-C6 weighs 0 in both (S5, owner, 18 Dec 2026): it is shown as the Governance figure beside the score.
 	 *
 	 * @return array<string,array<string,int>>
 	 */
@@ -55,7 +71,7 @@ final class RankWeb_Seo_Score {
 				'C3' => 0,
 				'C4' => 19,
 				'C5' => 0,
-				'C6' => 6,
+				'C6' => 0,
 			),
 			'B' => array(
 				'C1' => 35,
@@ -63,29 +79,32 @@ final class RankWeb_Seo_Score {
 				'C3' => 10,
 				'C4' => 15,
 				'C5' => 10,
-				'C6' => 5,
+				'C6' => 0,
 			),
 		);
 	}
 
 	/**
 	 * Check weights inside each cohort (C1: check B, approved Decision 2). A weight of 0 means "show it, do not score it".
+	 * SEO-C1 keyword placement (title, description, keyword early in the body, keyword in a subheading) was 57 of 100 and
+	 * is 35 since S3 (owner, 18 Dec 2026): title 25 to 18, description 8 to 6, early 12 to 6, subheading 12 to 5; length
+	 * 5 to 10, readability 10 to 17, freshness 10 to 16, share 6 to 10. Images and URL keep 8 and 4.
 	 *
 	 * @return array<string,array<string,int>>
 	 */
 	public static function check_weights(): array {
 		return array(
 			'C1' => array(
-				'title'         => 25,
-				'description'   => 8,
-				'kw_early_body' => 12,
-				'kw_subheading' => 12,
-				'length'        => 5,
+				'title'         => 18,
+				'description'   => 6,
+				'kw_early_body' => 6,
+				'kw_subheading' => 5,
+				'length'        => 10,
 				'images_alt'    => 8,
-				'readability'   => 10,
+				'readability'   => 17,
 				'url'           => 4,
-				'freshness'     => 10,
-				'share'         => 6,
+				'freshness'     => 16,
+				'share'         => 10,
 				'kw_density'    => 0,
 				'title_extras'  => 0,
 			),
@@ -219,15 +238,27 @@ final class RankWeb_Seo_Score {
 	 * @param array|null $cohort_weights Override (the weight check moves them).
 	 * @param array|null $check_weights  Override.
 	 * @param float|null $min_coverage   Override.
-	 * @return array{status:string,score:?int,exact:?float,coverage:?int,coverage_exact:?float,cohorts:array}
+	 * @return array{status:string,score:?int,exact:?float,coverage:?int,coverage_exact:?float,cohorts:array,flags:string[],governance:array}
+	 *         flags: shown beside the score (S2); governance: SEO-C6 on its own (S5), { score, coverage } or nulls.
 	 */
 	public static function page( array $page, string $option = 'A', ?array $cohort_weights = null, ?array $check_weights = null, ?float $min_coverage = null ): array {
+		$cw    = $check_weights ?? self::check_weights();
+		$flags = array();
+		if ( isset( $page['checks']['C2']['indexed'] ) && is_numeric( $page['checks']['C2']['indexed'] ) && (float) $page['checks']['C2']['indexed'] <= 0 ) {
+			$flags[] = self::FLAG_NOT_INDEXED;
+		}
+		$gov  = self::cohort( (array) ( $page['checks']['C6'] ?? array() ), $cw['C6'] );
 		$none = array(
 			'score'          => null,
 			'exact'          => null,
 			'coverage'       => null,
 			'coverage_exact' => null,
 			'cohorts'        => array(),
+			'flags'          => $flags,
+			'governance'     => array(
+				'score'    => $gov['score'],
+				'coverage' => $gov['coverage'],
+			),
 		);
 		$gate = (string) ( $page['gate'] ?? '' );
 		if ( in_array( $gate, array( 'noindex', 'robots', 'error' ), true ) ) {
@@ -244,7 +275,6 @@ final class RankWeb_Seo_Score {
 		}
 
 		$weights = $cohort_weights ?? self::cohort_weights()[ 'B' === $option ? 'B' : 'A' ];
-		$cw      = $check_weights ?? self::check_weights();
 		$min     = $min_coverage ?? (float) self::MIN_COVERAGE;
 
 		$out = array();
@@ -279,7 +309,13 @@ final class RankWeb_Seo_Score {
 			}
 		}
 		$coverage = $cov_den > 0 ? $cov_num / $cov_den : 0.0;
-		if ( $den <= 0 || $coverage < $min ) {
+		$required = true; // S1: a cohort that applies and weighs above 0 must have data.
+		foreach ( self::REQUIRED_COHORTS as $c ) {
+			if ( (float) ( $weights[ $c ] ?? 0 ) > 0 && null !== $out[ $c ]['coverage'] && null === $out[ $c ]['score'] ) {
+				$required = false;
+			}
+		}
+		if ( $den <= 0 || $coverage < $min || ! $required ) {
 			return array(
 				'status'         => self::NOT_ENOUGH,
 				'score'          => null,
@@ -287,6 +323,8 @@ final class RankWeb_Seo_Score {
 				'coverage'       => (int) self::round( $coverage ),
 				'coverage_exact' => $coverage,
 				'cohorts'        => $out,
+				'flags'          => $none['flags'],
+				'governance'     => $none['governance'],
 			);
 		}
 		$exact = $num / $den;
@@ -297,6 +335,8 @@ final class RankWeb_Seo_Score {
 			'coverage'       => (int) self::round( $coverage ),
 			'coverage_exact' => $coverage,
 			'cohorts'        => $out,
+			'flags'          => $none['flags'],
+			'governance'     => $none['governance'],
 		);
 	}
 
@@ -575,6 +615,153 @@ final class RankWeb_Seo_Score {
 		// External links handled right: with no external link, not applicable. The "paid or user-made" part is not
 		// applicable until a link is known to be paid or user-made; so the check is "not all links are external".
 		$out['external'] = 0 === $ext ? self::NA : ( $int > 0 ? 100.0 : 0.0 );
+		return $out;
+	}
+
+	/* ---------- SEO-C3 · Accessibility (Accessibility Checker issues) ---------- */
+
+	/**
+	 * Accessibility Checker rule slug => SEO-C3 weight (plugin severity 1 Critical 10, 2 High 7, 3 Medium 3; 4 Low and the
+	 * WCAG 0.3 manual-review rules 0), as on the Notion page "SEO Score", Accessibility: Rule weights and formula.
+	 *
+	 * @return array<string,int>
+	 */
+	public static function c3_rule_weights(): array {
+		$w = array();
+		foreach ( array( 'empty_button', 'empty_link', 'image_map_missing_alt_text', 'img_alt_missing', 'img_linked_alt_empty', 'img_linked_alt_missing', 'link_ambiguous_text', 'meta_viewport', 'missing_form_label', 'missing_table_header', 'text_blinking_scrolling' ) as $r ) {
+			$w[ $r ] = 10;
+		}
+		foreach ( array( 'broken_aria_reference', 'broken_skip_anchor_link', 'color_contrast_failure', 'empty_table_header', 'iframe_missing_title', 'img_alt_empty', 'img_animated_gif', 'incorrect_heading_order', 'link_improper', 'link_text_is_url', 'long_description_invalid', 'missing_lang_attr', 'missing_title', 'missing_transcript', 'possible_heading', 'tab_order_modified' ) as $r ) {
+			$w[ $r ] = 7;
+		}
+		foreach ( array( 'aria_hidden', 'duplicate_form_label', 'empty_heading_tag', 'img_alt_invalid', 'img_alt_redundant', 'link_blank', 'missing_headings', 'text_small' ) as $r ) {
+			$w[ $r ] = 3;
+		}
+		foreach ( array( 'empty_paragraph_tag', 'img_alt_long', 'text_justified', 'underlined_text', 'slider_present', 'video_present', 'link_pdf', 'link_ms_office_file', 'link_non_html_file' ) as $r ) {
+			$w[ $r ] = 0;
+		}
+		return $w;
+	}
+
+	/**
+	 * The input of c3() from the rules that have open (not ignored) issues on a page. A rule fails once, however many issues
+	 * it has; a rule this model does not know is left out (never a guess).
+	 *
+	 * @param string[] $open_rules     Rule slugs with at least one open issue.
+	 * @param bool     $link_blank_off The New Window Warnings plugin is active, so link_blank is not loaded.
+	 * @return array{failed:array<int,int>,na:array<int,int>}
+	 */
+	public static function c3_from_rules( array $open_rules, bool $link_blank_off = false ): array {
+		$weights = self::c3_rule_weights();
+		$failed  = array();
+		foreach ( array_unique( array_map( 'strval', $open_rules ) ) as $r ) {
+			if ( $link_blank_off && 'link_blank' === $r ) {
+				continue;
+			}
+			$w = $weights[ $r ] ?? 0;
+			if ( $w > 0 ) {
+				$failed[ $w ] = ( $failed[ $w ] ?? 0 ) + 1;
+			}
+		}
+		return array(
+			'failed' => $failed,
+			'na'     => $link_blank_off ? array( 3 => 1 ) : array(),
+		);
+	}
+
+	/* ---------- SEO-C5 · AI and answer readiness ---------- */
+
+	/**
+	 * AI summary: 40 to 60 words 100; present but out of range 50; read and empty 0; not read: MISSING.
+	 *
+	 * @param string|null $summary The summary text, or null when no summary field is read on this site.
+	 * @return float|string
+	 */
+	public static function ai_summary( ?string $summary ) {
+		if ( null === $summary ) {
+			return self::MISSING;
+		}
+		$n = self::words( trim( (string) preg_replace( '/<[^>]*>/', ' ', $summary ) ) );
+		if ( 0 === $n ) {
+			return 0.0;
+		}
+		return ( $n >= 40 && $n <= 60 ) ? 100.0 : 50.0;
+	}
+
+	/**
+	 * Key takeaways: 1 to 5 100; over 5 50; none 0; not read: MISSING.
+	 *
+	 * @param string[]|null $items The takeaways, or null when no takeaways field is read on this site.
+	 * @return float|string
+	 */
+	public static function takeaways( ?array $items ) {
+		if ( null === $items ) {
+			return self::MISSING;
+		}
+		$n = count( array_filter( array_map( 'trim', array_map( 'strval', $items ) ), 'strlen' ) );
+		return 0 === $n ? 0.0 : ( $n <= 5 ? 100.0 : 50.0 );
+	}
+
+	/**
+	 * A stored 0 to 100 result from a run outside RankWeb (the citability review, the AEO check); not stored: MISSING.
+	 *
+	 * @param mixed $value The stored value ('' or null when none).
+	 * @return float|string
+	 */
+	public static function stored_percent( $value ) {
+		if ( null === $value || '' === $value || ! is_numeric( $value ) ) {
+			return self::MISSING;
+		}
+		return max( 0.0, min( 100.0, (float) $value ) );
+	}
+
+	/* ---------- SEO-C6 · AI-made content and provenance (the Governance figure) ---------- */
+
+	/**
+	 * The SEO-C6 checks for one item from the AI log. Log not readable on the site: every check MISSING. Readable, and the
+	 * item has no AI-written field: every check not applicable. Otherwise each check from what the log and the item hold;
+	 * anything not recorded is MISSING, never a fail.
+	 *
+	 * @param array $in log_available (bool), ai_fields (string[]), reviewed (bool|null), review_time (unix|null),
+	 *                  published (unix|null), disclosure (string|null), author_profile (bool|null), overlap (percent|null),
+	 *                  ai_images (null not read, else [ 'total' => int, 'labelled' => int ]).
+	 * @return array<string,float|string>
+	 */
+	public static function c6( array $in ): array {
+		$keys = array_keys( self::check_weights()['C6'] );
+		if ( empty( $in['log_available'] ) ) {
+			return array_fill_keys( $keys, self::MISSING );
+		}
+		if ( ! array_filter( (array) ( $in['ai_fields'] ?? array() ) ) ) {
+			return array_fill_keys( $keys, self::NA );
+		}
+		$reviewed = $in['reviewed'] ?? null;
+		$out      = array(
+			'review' => null === $reviewed ? self::MISSING : ( $reviewed ? 100.0 : 0.0 ),
+		);
+		$ov             = $in['overlap'] ?? null;
+		$out['overlap'] = null === $ov || ! is_numeric( $ov ) ? self::MISSING : ( (float) $ov <= 20 ? 100.0 : ( (float) $ov <= 40 ? 50.0 : 0.0 ) );
+		$disc              = $in['disclosure'] ?? null;
+		$out['disclosure'] = null === $disc ? self::MISSING : ( '' !== trim( (string) $disc ) ? 100.0 : 0.0 );
+		$author            = $in['author_profile'] ?? null;
+		$out['author']     = null === $author ? self::MISSING : ( $author ? 100.0 : 0.0 );
+		$rt                = $in['review_time'] ?? null;
+		$pub               = $in['published'] ?? null;
+		if ( false === $reviewed ) {
+			$out['scale'] = 0.0; // never reviewed, so not reviewed before it was published.
+		} elseif ( null === $rt || null === $pub ) {
+			$out['scale'] = self::MISSING;
+		} else {
+			$out['scale'] = (int) $rt <= (int) $pub ? 100.0 : 0.0;
+		}
+		$img = $in['ai_images'] ?? null;
+		if ( ! is_array( $img ) ) {
+			$out['ai_images'] = self::MISSING;
+		} elseif ( 0 === (int) ( $img['total'] ?? 0 ) ) {
+			$out['ai_images'] = self::NA;
+		} else {
+			$out['ai_images'] = (int) ( $img['labelled'] ?? 0 ) >= (int) $img['total'] ? 100.0 : 0.0;
+		}
 		return $out;
 	}
 

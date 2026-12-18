@@ -142,6 +142,15 @@ function rankweb_seo_score_cell( int $id ): void {
 		return;
 	}
 	$cov = isset( $saved['coverage'] ) && null !== $saved['coverage'] ? sprintf( /* translators: %d: percent of the SEO Score checks that had data. */ __( 'coverage %d%%', 'rankweb' ), (int) $saved['coverage'] ) : '';
+	$side = array(); // beside the score (owner, 18 Dec 2026): Google's index state (S2) and SEO-C6 as Governance (S5).
+	if ( in_array( 'not_indexed', (array) ( $saved['flags'] ?? array() ), true ) ) {
+		$side[] = __( 'Not indexed by Google', 'rankweb' );
+	}
+	if ( isset( $saved['governance']['score'] ) && null !== $saved['governance']['score'] ) {
+		/* translators: %d: the Governance figure, 0 to 100. */
+		$side[] = sprintf( __( 'Governance %d / 100', 'rankweb' ), (int) $saved['governance']['score'] );
+	}
+	$cov = implode( ' · ', array_filter( array_merge( array( $cov ), $side ) ) );
 	echo '<div class="rankweb-seo-score" style="margin-bottom:4px"><strong>' . esc_html( $text ) . '</strong>' . ( '' !== $cov ? ' <span style="color:#50575e">' . esc_html( $cov ) . '</span>' : '' ) . '</div>';
 }
 
