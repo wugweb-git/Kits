@@ -316,7 +316,13 @@ add_action(
 		}
 		$base  = add_query_arg( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'pages' ), admin_url( 'admin.php' ) );
 		$ai_on = 'ai' === ( isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
-		echo '<p><a href="' . esc_url( $base ) . '"' . ( $ai_on ? '' : ' aria-current="page"' ) . '>' . esc_html__( 'Pages', 'insightweb' ) . '</a> | <a href="' . esc_url( add_query_arg( 'view', 'ai', $base ) ) . '"' . ( $ai_on ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'AI search', 'insightweb' ) . '</a></p>';
+		echo insightweb_subtabs_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			__( 'Pages views', 'insightweb' ),
+			array(
+				array( __( 'Pages', 'insightweb' ), $base, ! $ai_on ),
+				array( __( 'AI search', 'insightweb' ), add_query_arg( 'view', 'ai', $base ), $ai_on ),
+			)
+		);
 		if ( $ai_on ) {
 			insightweb_si_ai_search_section();
 			return;
