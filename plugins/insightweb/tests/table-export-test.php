@@ -40,4 +40,13 @@ foreach ( array( '=1+1', '+cmd|x', '-2+3', '@SUM(A1)', '-3', '+7', 'x' ) as $any
 }
 sk_ok( "K\n" === insightweb_table_csv( array( 'term' => 'K' ), array(), $cell ), 'no rows: just the titles' );
 sk_ok( 'insightweb-sourcing-keywords-2026-12-18.csv' === insightweb_table_csv_name( 'sourcing-keywords', '2026-12-18' ), 'the file name carries the date' );
+// The table state read back from the form's referer: only the keys a table reads, and plain text values.
+if ( ! function_exists( 'sanitize_text_field' ) ) {
+	function sanitize_text_field( $s ) {
+		return trim( strip_tags( (string) $s ) );
+	}
+}
+$st = insightweb_table_export_state_args( array( 'orderby' => 'a-b', 'order' => 'desc', 'paged' => '3', 's' => 'x<b>y</b>', 'view' => 'all', 'period' => '3m', 'sub' => 'sourcing', 'server_s' => 'q', 'action' => 'delete', '_wpnonce' => 'n', 'insightweb_export' => 'x', 'evil' => 'y', 'a[]' => '1', 'tab' => array( 'x' ) ) );
+sk_ok( array( 'orderby' => 'a-b', 'order' => 'desc', 'paged' => '3', 's' => 'xy', 'view' => 'all', 'period' => '3m', 'sub' => 'sourcing', 'server_s' => 'q' ) === $st, 'referer args: only table-state keys kept, values sanitised: ' . json_encode( $st ) );
+sk_ok( array() === insightweb_table_export_state_args( array( 'action' => 'export_csv', 'page' => 'x', 'insightweb_box' => 'b' ) ), 'referer args: action, nonce, page and box are never copied' );
 sk_done( 'table-export' );
