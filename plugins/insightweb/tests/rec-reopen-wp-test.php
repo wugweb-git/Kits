@@ -81,6 +81,16 @@ $ok( 'open' === $h['state'], 'held + material: the issue is open again' );
 $ok( 'hold' === $h['decision'], 'held + material: the owner decision hold is kept' );
 $ok( 'waiting for copy' === (string) $h['hold_reason'], 'held + material: the hold reason is kept' );
 
+// 4. Each material reopen says what changed, with the figures before and after, and the summary counts it (bug 14).
+$r_det = (array) $wpdb->get_row( $wpdb->prepare( "SELECT what_changed, before_json, after_json FROM %i WHERE issue_id = %s AND kind = 'state' AND reason = 'material' ORDER BY id DESC LIMIT 1", insightweb_si_table( 'rec_history' ), $R ), ARRAY_A );
+$ok( 'impact' === (string) ( $r_det['what_changed'] ?? '' ), 'material reopen: what_changed names the figure that moved' );
+$r_before = json_decode( (string) ( $r_det['before_json'] ?? '' ), true );
+$r_after  = json_decode( (string) ( $r_det['after_json'] ?? '' ), true );
+$ok( is_array( $r_before ) && 10.0 === (float) ( $r_before['impact'] ?? 0 ), 'material reopen: before_json holds the impact at the decision' );
+$ok( is_array( $r_after ) && 20.0 === (float) ( $r_after['impact'] ?? 0 ), 'material reopen: after_json holds the impact now' );
+$ok( function_exists( 'insightweb_rec_count_material_reopens' ) && 2 === insightweb_rec_count_material_reopens( time() - 150 ), 'summary: the two material reopens of the later run are counted' );
+$ok( function_exists( 'insightweb_rec_count_material_reopens' ) && 0 === insightweb_rec_count_material_reopens( time() - 10 ), 'summary: no material reopen is counted for a later time' );
+
 // Clean up this test's records only.
 $clean();
 delete_option( INSIGHTWEB_REC_LOG );

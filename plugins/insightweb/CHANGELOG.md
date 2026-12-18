@@ -146,6 +146,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Fixed: a recommendation on a plain-permalink page keeps its ?p= or ?page_id= (tracking and search parameters are still dropped), so two such pages are two targets (`tests/rec-path-test.php`).
 - Fixed: a rejected recommendation comes back to open on a material change, with its decision reset to none, as the spec says; before, it stayed rejected and only a history line was written (`tests/material-reopen-test.php`).
 - Added: a Recommendations rule for two of this site's addresses that share one query's clicks while the leading address keeps changing and the titles share the head term (REC-C3, rule set 2; 20 clicks or more, no address over 65% of them, the lead changed twice in 28 days; `tests/real-conflict-test.php`, `tests/rec-engine-test.php`).
+- Fixed: a decided recommendation that a material change reopens says what changed, with the figures before and after, and the daily summary counts it in the reopened total (bug 14).
 
 ## 1.5.0 (29 Nov 2026)
 

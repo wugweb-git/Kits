@@ -75,7 +75,8 @@ function insightweb_rec_daily_unguarded( bool $by_hand = false ): array {
 			$out['cut']     = $cut;
 			$out['attempt'] = insightweb_rec_store_attempt( $run, $items, $status, $rv, $now, $rule_eval, $cut, $extra, $list['cut_ids'] );
 		}
-		$out['reopened'] = insightweb_rec_run_reviews( $now );
+		// Every reopen of the run: the held issues whose review date came, and the decided ones a material change reopened (bug 14).
+		$out['reopened'] = insightweb_rec_run_reviews( $now ) + insightweb_rec_count_material_reopens( $now );
 		$out['checked']  = insightweb_rec_run_checks( $now, insightweb_rec_check_wait_days() );
 		insightweb_si_run_ok( 'recs', $out );
 	} catch ( Throwable $e ) {

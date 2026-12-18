@@ -423,7 +423,20 @@ function insightweb_rec_accept( string $aid, string $run_id, int $time, array $p
 			// A material change brings a held or rejected issue back to open (spec: "Material change"). A held issue keeps the
 			// owner's hold, in history and on the row; a rejected one is reset to no decision, so the owner decides again.
 			$held = 'deferred' === $state;
-			insightweb_rec_set_state( (string) $id, 'open', array( 'reason' => 'material', 'note' => implode( ', ', $why ), 'at' => $time, 'keep_owner' => $held, 'reset_decision' => ! $held ) );
+			insightweb_rec_set_state(
+				(string) $id,
+				'open',
+				array(
+					'reason'         => 'material',
+					'note'           => implode( ', ', $why ),
+					'what'           => implode( ', ', $why ),
+					'before'         => insightweb_rec_snapshot( $row ),
+					'after'          => insightweb_rec_snapshot( $fresh ),
+					'at'             => $time,
+					'keep_owner'     => $held,
+					'reset_decision' => ! $held,
+				)
+			);
 		} elseif ( 'open' === $state && 'monitor' === $row['decision'] && $why ) {
 			insightweb_rec_history_add( array( 'issue_id' => (string) $id, 'kind' => 'flag', 'at' => $time, 'run_id' => $run_id, 'reason' => 'material', 'note' => 'monitored issue changed: ' . implode( ', ', $why ) ) );
 		} elseif ( 'no-longer-applies' === $state || ( 'checked' === $state && $checked > 0 && $time > $checked ) ) {
@@ -544,15 +557,19 @@ function insightweb_rec_set_state( string $id, string $to, array $opts = array()
 		$set['checked_at'] = $now;
 	}
 	$wpdb->update( insightweb_rec_table( 'issues' ), $set, array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	// A material reopen says what changed and carries the figures before and after (bug 14); other state lines leave them empty.
 	insightweb_rec_history_add(
 		array(
-			'issue_id'   => $id,
-			'kind'       => 'state',
-			'at'         => $at,
-			'from_value' => $from,
-			'to_value'   => $to,
-			'reason'     => $reason,
-			'note'       => (string) ( $opts['note'] ?? '' ),
+			'issue_id'     => $id,
+			'kind'         => 'state',
+			'at'           => $at,
+			'from_value'   => $from,
+			'to_value'     => $to,
+			'reason'       => $reason,
+			'note'         => (string) ( $opts['note'] ?? '' ),
+			'what_changed' => (string) ( $opts['what'] ?? '' ),
+			'before'       => $opts['before'] ?? null,
+			'after'        => $opts['after'] ?? null,
 		)
 	);
 	return true;
@@ -581,6 +598,17 @@ function insightweb_rec_run_reviews( int $now = 0 ): int {
 		}
 	}
 	return $n;
+}
+
+/**
+ * How many decided issues a material change reopened at or after a time (bug 14): the state lines the store writes with
+ * reason material. The daily job adds this to its reopened count, so the summary shows every reopen of the run.
+ *
+ * @param int $since Unix time; the lines at or after it count.
+ */
+function insightweb_rec_count_material_reopens( int $since ): int {
+	global $wpdb;
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE kind = 'state' AND reason = 'material' AND at >= %s", insightweb_rec_table( 'history' ), insightweb_rec_mysql( $since ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 }
 
 /** Put an issue back to open: the entry stays, the change is in its history. False when it was open already. */
