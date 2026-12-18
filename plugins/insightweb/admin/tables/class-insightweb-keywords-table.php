@@ -471,7 +471,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( ! empty( $item->aggregate ) ) {
 			return '';
 		}
-		return '<input type="checkbox" name="kw[]" value="' . (int) $item->id . '">';
+		return '<label class="screen-reader-text" for="cb-select-kw-' . (int) $item->id . '">' . esc_html( sprintf( /* translators: %s: the row's name. */ __( 'Select %s', 'insightweb' ), (string) $item->label ) ) . '</label><input type="checkbox" id="cb-select-kw-' . (int) $item->id . '" name="kw[]" value="' . (int) $item->id . '">';
 	}
 
 	/**

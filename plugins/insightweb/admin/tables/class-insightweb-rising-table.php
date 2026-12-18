@@ -241,7 +241,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 	 * @param object $item Row.
 	 */
 	protected function column_cb( $item ) {
-		return '<input type="checkbox" name="rising_id[]" value="' . esc_attr( (string) $item->id ) . '">';
+		return '<label class="screen-reader-text" for="cb-select-rising-' . esc_attr( (string) $item->id ) . '">' . esc_html( sprintf( /* translators: %s: the row's name. */ __( 'Select %s', 'insightweb' ), (string) $item->term ) ) . '</label><input type="checkbox" id="cb-select-rising-' . esc_attr( (string) $item->id ) . '" name="rising_id[]" value="' . esc_attr( (string) $item->id ) . '">';
 	}
 
 	/**
