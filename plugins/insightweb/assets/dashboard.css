@@ -1029,6 +1029,19 @@
 	#insightweb_dashboard .insightweb-manage > summary { min-height: 2.75rem; }
 	#insightweb_dashboard .insightweb-menu__item { min-height: 2.75rem; }
 }
+ 
+ /* Messages (notices and the success toast): compact, the way Material's snackbar is. A notice is one line with 8 px spacing, not a
+    paragraph with margins. A success message is a single line at the bottom right, over the content and never over the navigation bar;
+    it leaves by itself after 4 seconds. Errors and warnings stay as notices until they are dismissed. */
+ #insightweb_dashboard .notice { margin: 0 0 var(--insightweb-gap-tight); padding: var(--insightweb-gap-tight) var(--insightweb-gap); }
+ #insightweb_dashboard .notice p { margin: 0; }
+ #insightweb_dashboard .notice ul { margin: var(--insightweb-gap-tight) 0 0; padding-left: var(--insightweb-gap-loose); }
+ #insightweb_dashboard .notice li + li { margin-top: var(--insightweb-gap-icon); }
+ #insightweb_dashboard .insightweb-toasts { top: auto; right: var(--insightweb-space-4); bottom: var(--insightweb-space-4); width: max-content; max-width: min(22rem, calc(100vw - var(--insightweb-space-6))); }
+ #insightweb_dashboard .insightweb-toast { align-items: center; gap: 0 var(--insightweb-gap-tight); min-height: 2.5rem; padding: var(--insightweb-gap-tight) var(--insightweb-gap); box-shadow: var(--insightweb-shadow-overlay); animation: insightweb-toast-rise var(--insightweb-dur-slow) ease-out; }
+ @keyframes insightweb-toast-rise { from { opacity: 0; transform: translateY(var(--insightweb-space-2)); } to { opacity: 1; transform: none; } }
+/* Toast motion: a short rise, off for a reader who asks for reduced motion (the toast still appears and leaves). */
+@media (prefers-reduced-motion: reduce) { #insightweb_dashboard .insightweb-toast { animation: none; } }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 #insightweb_dashboard .insightweb-jobs { max-width: var(--insightweb-w-page); }
 
