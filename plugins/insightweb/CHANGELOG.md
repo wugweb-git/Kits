@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Changed: the keyword score in the Keywords table sits in the centre of its ring, in the body text colour (12 px, tabular figures, 0 to 100 shown whole); the ring keeps its band colours (green, amber, grey). The ring is one image with one name, so the number is not read twice; the hover text is unchanged and a missing score still reads Not yet.
 - Changed: the Last Search Console import tile and the Overview alert say Not yet, not Never, when no import is recorded; the line under it reads No successful import recorded. It runs daily at 07:10. The Check list and per-source last read use the same word.
 - Changed: the REST payloads, the report email, the Check list, the links import table, the rising-drops report and the Connections screen print words for a missing value; Connections says Not checked yet, and the Schedule screen no longer prints Last run beside Not run yet.
 - Changed: the Overview, Pages and Overview sections (campaigns, Clarity, referrers, indexing, trending week) print words for a missing value too; the Overview tiles read Not yet until the first count.
