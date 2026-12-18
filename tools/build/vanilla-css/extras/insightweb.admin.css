@@ -716,3 +716,66 @@ body.pw-ui .insightweb-switch input:focus-visible + .insightweb-switch__track { 
 body.pw-ui .insightweb-switch input:disabled + .insightweb-switch__track, body.pw-ui .insightweb-switch input:disabled ~ .insightweb-switch__label { opacity: 0.5; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { body.pw-ui .insightweb-switch__track, body.pw-ui .insightweb-switch__track::after { transition: none; } }
 @media (forced-colors: active) { body.pw-ui .insightweb-switch__track { border: 1px solid ButtonText; } body.pw-ui .insightweb-switch input:checked + .insightweb-switch__track { background: Highlight; } body.pw-ui .insightweb-switch__track::after { background: ButtonText; } }
+/* Recommendations, phase 2 (commit 1): the view pills, the group selector, the pager and the status lines. Tokens only. */
+body.pw-ui .insightweb-rec__pills ul { list-style: none; margin: 0 0 var(--insightweb-gap-loose); padding: 0; display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); }
+body.pw-ui .insightweb-rec__pill, body.pw-ui .insightweb-rec__groups a { display: inline-flex; align-items: center; gap: var(--insightweb-space-1); min-height: var(--insightweb-h-control-sm); padding: 0 var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-pill); background: var(--insightweb-surface); color: var(--insightweb-text); font: var(--insightweb-text-meta); text-decoration: none; touch-action: manipulation; }
+body.pw-ui .insightweb-rec__pill:hover, body.pw-ui .insightweb-rec__groups a:hover { background: var(--insightweb-surface-hover); }
+body.pw-ui .insightweb-rec__pill[aria-current="page"], body.pw-ui .insightweb-rec__groups a[aria-current="true"] { border-color: var(--insightweb-border-strong); font-weight: var(--insightweb-fw-semibold); }
+body.pw-ui .insightweb-rec__pill:focus-visible, body.pw-ui .insightweb-rec__groups a:focus-visible, body.pw-ui .insightweb-rec__pagelinks a:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
+body.pw-ui .insightweb-rec__count { color: var(--insightweb-text-muted); font-variant-numeric: tabular-nums; }
+body.pw-ui .insightweb-rec__groups ul { list-style: none; margin: 0 0 var(--insightweb-gap); padding: 0; display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); }
+body.pw-ui .insightweb-rec__pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--insightweb-gap-tight); margin: var(--insightweb-gap) 0 0; }
+body.pw-ui .insightweb-rec__pager > p { margin: 0; }
+body.pw-ui .insightweb-rec__pagelinks { display: flex; gap: var(--insightweb-gap-tight); margin: 0; }
+body.pw-ui .insightweb-rec__pagelinks a, body.pw-ui .insightweb-rec__pagelinks span { display: inline-flex; align-items: center; min-height: var(--insightweb-h-control-sm); padding: 0 var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-chip); background: var(--insightweb-surface); color: var(--insightweb-text); font: var(--insightweb-text-meta); text-decoration: none; }
+body.pw-ui .insightweb-rec__pagelinks span[aria-disabled="true"] { color: var(--insightweb-text-muted); }
+body.pw-ui .insightweb-rec__status { font: var(--insightweb-text-meta); margin: var(--insightweb-space-1) 0; }
+body.pw-ui .insightweb-rec__run { margin: var(--insightweb-gap) 0; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+body.pw-ui .insightweb-rec-place > h2 { margin: var(--insightweb-gap-loose) 0 var(--insightweb-space-1); }
+/* Recommendations, phase 2 (commit 2): the row. The page leads; the figure and the rule's sentence follow; one chip at most. */
+body.pw-ui .insightweb-rec-row { margin: 0; }
+body.pw-ui .insightweb-rec-row__link { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--insightweb-gap-tight); row-gap: var(--insightweb-space-half); padding: var(--insightweb-space-2) var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); color: var(--insightweb-text); text-decoration: none; touch-action: manipulation; }
+body.pw-ui .insightweb-rec-row__link:hover { background: var(--insightweb-surface-hover); }
+body.pw-ui .insightweb-rec-row__link:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
+body.pw-ui .insightweb-rec-row__link[aria-current="true"] { border-color: var(--insightweb-border-strong); box-shadow: inset 3px 0 0 var(--insightweb-accent); }
+body.pw-ui .insightweb-rec-row__ic, body.pw-ui .insightweb-rec-row__state { display: inline-flex; color: var(--insightweb-text-muted); }
+body.pw-ui .insightweb-rec-row__t { font-weight: var(--insightweb-fw-semibold); overflow-wrap: anywhere; min-width: 0; }
+body.pw-ui .insightweb-rec-row__fig { font: var(--insightweb-text-meta); color: var(--insightweb-text); white-space: nowrap; }
+body.pw-ui .insightweb-rec-row__why { flex-basis: 100%; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+body.pw-ui .insightweb-rec-row__chip { display: inline-flex; }
+body.pw-ui .insightweb-rec-row__chip:empty { display: none; }
+/* Recommendations, phase 2 (commit 3): the inspector at its own address. Beside the list from 1024 px; below that the
+   list steps aside and the inspector is the sheet, with Back to the list. No script needed. */
+body.pw-ui .insightweb-rec-screen { display: grid; gap: var(--insightweb-gap-loose); min-width: 0; }
+body.pw-ui .insightweb-rec-screen__list { min-width: 0; }
+@media (min-width: 1024px) {
+	body.pw-ui .insightweb-rec-screen.has-insp { grid-template-columns: minmax(0, 1fr) minmax(22rem, 28rem); align-items: start; }
+	body.pw-ui .insightweb-rec-screen.has-insp .insightweb-rec-insp { position: sticky; top: var(--insightweb-gap); max-height: calc(100vh - 2 * var(--insightweb-gap)); overflow: auto; }
+}
+@media (max-width: 1023px) {
+	body.pw-ui .insightweb-rec-screen.has-insp .insightweb-rec-screen__list { display: none; }
+}
+body.pw-ui .insightweb-rec-insp { min-width: 0; padding: var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); }
+body.pw-ui .insightweb-rec-insp__back { margin: 0 0 var(--insightweb-gap-tight); font: var(--insightweb-text-meta); display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); align-items: center; }
+body.pw-ui .insightweb-rec-insp__back a { display: inline-flex; align-items: center; min-height: var(--insightweb-h-control-sm); padding: 0 var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-pill); background: var(--insightweb-surface); color: var(--insightweb-text); text-decoration: none; }
+body.pw-ui .insightweb-rec-insp__back a:hover { background: var(--insightweb-surface-hover); }
+body.pw-ui .insightweb-rec-insp__back a:focus-visible, body.pw-ui .insightweb-rec-insp h3:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
+body.pw-ui .insightweb-rec-insp__n { color: var(--insightweb-text-muted); font-variant-numeric: tabular-nums; }
+body.pw-ui .insightweb-rec-insp__head { display: grid; gap: var(--insightweb-space-1); padding-bottom: var(--insightweb-gap); border-bottom: var(--insightweb-bw) solid var(--insightweb-border-soft); }
+body.pw-ui .insightweb-rec-insp h3 { margin: 0; font-size: var(--insightweb-fs-4); font-weight: var(--insightweb-fw-semibold); overflow-wrap: anywhere; }
+body.pw-ui .insightweb-rec-insp h3:focus { outline: none; }
+body.pw-ui .insightweb-rec-insp__title, body.pw-ui .insightweb-rec-insp__fig { margin: 0; }
+body.pw-ui .insightweb-rec-insp__fig { font-weight: var(--insightweb-fw-medium); }
+body.pw-ui .insightweb-rec-insp__flags { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); margin: 0; }
+body.pw-ui .insightweb-rec-insp__body { display: grid; gap: var(--insightweb-gap); padding-top: var(--insightweb-gap); }
+/* Recommendations, phase 2 (commit 4): the four decisions as one segmented control. Buttons post the same decision field. */
+body.pw-ui .insightweb-rec__seg { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); margin: 0; }
+body.pw-ui .insightweb-rec__seg-btn { min-height: var(--insightweb-h-control-sm); padding: 0 var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border-strong); border-radius: var(--insightweb-radius-pill); background: var(--insightweb-surface); color: var(--insightweb-text); font: inherit; cursor: pointer; }
+body.pw-ui .insightweb-rec__seg-btn:hover { background: var(--insightweb-surface-hover); }
+body.pw-ui .insightweb-rec__seg-btn[aria-pressed="true"] { font-weight: var(--insightweb-fw-semibold); border-color: var(--insightweb-accent); }
+body.pw-ui .insightweb-rec__seg-btn:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
+body.pw-ui .insightweb-rec__seg-clear { border-style: dashed; color: var(--insightweb-text-muted); }
+/* Recommendations, phase 2 (commit 5): the undo toast for a decision. One at a time, bottom right, above the page. */
+body.pw-ui .insightweb-rec-toast { position: fixed; right: var(--insightweb-gap); bottom: var(--insightweb-gap); z-index: 100000; max-width: min(28rem, calc(100vw - 2 * var(--insightweb-gap))); display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); align-items: center; padding: var(--insightweb-gap) var(--insightweb-gap-loose); border: var(--insightweb-bw) solid var(--insightweb-border-strong); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); color: var(--insightweb-text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+body.pw-ui .insightweb-rec-toast p { margin: 0; flex: 1 1 12rem; }
+body.pw-ui .insightweb-rec-toast button:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
