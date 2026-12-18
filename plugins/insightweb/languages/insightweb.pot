@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T07:25:52+00:00\n"
+"POT-Creation-Date: 2026-12-18T08:04:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
@@ -321,7 +321,7 @@ msgstr ""
 msgid "Delete Search Insights data"
 msgstr ""
 
-#: admin/components.php:791
+#: admin/components.php:812
 msgid "Settings groups"
 msgstr ""
 
@@ -534,7 +534,7 @@ msgid "Pages per page"
 msgstr ""
 
 #: admin/pages/clarity.php:70
-#: admin/pages/pages.php:297
+#: admin/pages/pages.php:303
 msgid "Search pages"
 msgstr ""
 
@@ -737,7 +737,7 @@ msgid "Keyword"
 msgstr ""
 
 #: admin/pages/pages.php:17
-#: admin/pages/pages.php:278
+#: admin/pages/pages.php:281
 #: admin/pages/recommendations.php:439
 #: admin/sections/overview/index-status.php:75
 #: admin/sections/overview/index-status.php:82
@@ -889,23 +889,27 @@ msgstr ""
 msgid "Save note"
 msgstr ""
 
-#: admin/pages/pages.php:278
+#: admin/pages/pages.php:279
+msgid "Pages views"
+msgstr ""
+
+#: admin/pages/pages.php:282
 msgid "AI search"
 msgstr ""
 
-#: admin/pages/pages.php:287
+#: admin/pages/pages.php:293
 msgid "Pages whose latest URL Inspection result is not indexed: the same rule, and the same count, as the Overview's \"pages we inspected, latest result\" figure. Pages with no search figures in 28 days are listed too. Search Console's own Page indexing total counts the whole site, so it differs."
 msgstr ""
 
 #. translators: 1: checked pages that are indexed, 2: pages checked, 3: published pages not checked yet, 4: age of the checks, e.g. "3 days".
-#: admin/pages/pages.php:291
+#: admin/pages/pages.php:297
 #: admin/sections/overview/index-status.php:52
 #, php-format
 msgid "%1$s of %2$s checked pages are indexed (%3$s published pages not checked yet; checks are up to %4$s old)"
 msgstr ""
 
 #. translators: %d: number of days.
-#: admin/pages/pages.php:293
+#: admin/pages/pages.php:299
 #: admin/sections/overview/index-status.php:54
 #: admin/sections/overview/top.php:48
 #, php-format
@@ -915,7 +919,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of days.
-#: admin/pages/pages.php:293
+#: admin/pages/pages.php:299
 #: admin/sections/overview/index-status.php:54
 #: admin/widgets/dashboard.php:236
 #, php-format
@@ -5225,12 +5229,12 @@ msgid "All focus health"
 msgstr ""
 
 #: admin/tables/class-insightweb-keywords-table.php:284
-#: includes/functions/score.php:523
+#: includes/functions/score.php:555
 msgid "Focus keyphrase, poor rank"
 msgstr ""
 
 #: admin/tables/class-insightweb-keywords-table.php:285
-#: includes/functions/score.php:524
+#: includes/functions/score.php:556
 msgid "Should be a focus keyphrase"
 msgstr ""
 
@@ -5239,12 +5243,12 @@ msgid "All ownership"
 msgstr ""
 
 #: admin/tables/class-insightweb-keywords-table.php:292
-#: includes/functions/score.php:525
+#: includes/functions/score.php:557
 msgid "Owned by a news page, should be an evergreen page"
 msgstr ""
 
 #: admin/tables/class-insightweb-keywords-table.php:293
-#: includes/functions/score.php:526
+#: includes/functions/score.php:558
 msgid "No canonical owner"
 msgstr ""
 
@@ -5346,79 +5350,91 @@ msgstr ""
 msgid "Was: %s"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:670
+#: admin/tables/class-insightweb-keywords-table.php:667
+msgid "Not enough data to score this keyword yet."
+msgstr ""
+
+#: admin/tables/class-insightweb-keywords-table.php:667
+msgid "Not enough data"
+msgstr ""
+
+#: admin/tables/class-insightweb-keywords-table.php:673
 msgid "Worth acting on"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:671
+#: admin/tables/class-insightweb-keywords-table.php:674
 msgid "Some potential"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:672
+#: admin/tables/class-insightweb-keywords-table.php:675
 msgid "Low"
 msgstr ""
 
 #. translators: 1: score 0-100, 2: what that band means, 3: the score at which a keyword is worth acting on.
-#: admin/tables/class-insightweb-keywords-table.php:675
+#: admin/tables/class-insightweb-keywords-table.php:678
 #, php-format
 msgid "Score %1$d of 100: %2$s (worth acting on from %3$d)."
 msgstr ""
 
+#: admin/tables/class-insightweb-keywords-table.php:680
+msgid "Scored by the earlier method; the next daily update re-scores it."
+msgstr ""
+
 #. translators: %s: the page path that should own the keyword.
-#: admin/tables/class-insightweb-keywords-table.php:705
+#: admin/tables/class-insightweb-keywords-table.php:711
 #, php-format
 msgid "Owner: %s"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:727
+#: admin/tables/class-insightweb-keywords-table.php:733
 msgid "Fewer impressions than the quick-win minimum: this position says little."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:727
+#: admin/tables/class-insightweb-keywords-table.php:733
 msgid "too few impressions"
 msgstr ""
 
 #. translators: %s: searches a month.
-#: admin/tables/class-insightweb-keywords-table.php:739
+#: admin/tables/class-insightweb-keywords-table.php:745
 #, php-format
 msgid "%s a month"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:757
+#: admin/tables/class-insightweb-keywords-table.php:763
 msgid "Bing off"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:757
+#: admin/tables/class-insightweb-keywords-table.php:763
 msgid "Bing Webmaster is not connected: connect it under Settings → Connections."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:758
+#: admin/tables/class-insightweb-keywords-table.php:764
 msgid "Bing refused"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:758
+#: admin/tables/class-insightweb-keywords-table.php:764
 msgid "Bing refused the last request (HTTP 429 or 403), so there is no figure."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:759
+#: admin/tables/class-insightweb-keywords-table.php:765
 msgid "Bing run failed"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:760
+#: admin/tables/class-insightweb-keywords-table.php:766
 msgid "No Bing data"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:760
+#: admin/tables/class-insightweb-keywords-table.php:766
 msgid "Bing has no figure for this keyword in the last 90 days."
 msgstr ""
 
 #. translators: %s: searches a week.
-#: admin/tables/class-insightweb-keywords-table.php:773
+#: admin/tables/class-insightweb-keywords-table.php:779
 #, php-format
 msgid "%s a week (Bing)"
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:776
+#: admin/tables/class-insightweb-keywords-table.php:782
 msgid "No volume figure"
 msgstr ""
 
@@ -6100,7 +6116,7 @@ msgid "Include"
 msgstr ""
 
 #: includes/db/keyword-table.php:50
-#: includes/functions/score.php:512
+#: includes/functions/score.php:544
 msgid "Exclude"
 msgstr ""
 
@@ -6395,7 +6411,7 @@ msgstr ""
 msgid "Check page quality"
 msgstr ""
 
-#: includes/functions/compute.php:734
+#: includes/functions/compute.php:755
 msgid "Some keyword records could not be updated: "
 msgstr ""
 
@@ -8096,27 +8112,27 @@ msgstr ""
 msgid "Asked; no term passed the filters."
 msgstr ""
 
-#: includes/functions/score.php:506
+#: includes/functions/score.php:538
 msgid "Focus keyphrase → page"
 msgstr ""
 
-#: includes/functions/score.php:507
+#: includes/functions/score.php:539
 msgid "Write a new page"
 msgstr ""
 
-#: includes/functions/score.php:508
+#: includes/functions/score.php:540
 msgid "Secondary keyphrase"
 msgstr ""
 
-#: includes/functions/score.php:509
+#: includes/functions/score.php:541
 msgid "Candidate: news"
 msgstr ""
 
-#: includes/functions/score.php:510
+#: includes/functions/score.php:542
 msgid "Candidate: library"
 msgstr ""
 
-#: includes/functions/score.php:511
+#: includes/functions/score.php:543
 msgid "Candidate: campaign"
 msgstr ""
 
