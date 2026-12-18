@@ -10,7 +10,10 @@
  * case-insensitive and Unicode-safe (letters, combining marks and digits of any script, as in Hindi).
  *
  * Never linked inside: h1-h6, a, code, pre, script, style, button, figcaption, and also textarea, svg, noscript,
- * template, select and option (their text is not running prose).
+ * template, select, option, label and legend (their text is not running prose). Nor inside an element that carries
+ * a data-rankweb-skip attribute, or one of the classes in SKIP_CLASSES (stat-label, team-role, is-style-chip, tag,
+ * chip; filter rankweb_linker_skip_classes, when WordPress is loaded). A class is matched as a whole token: chip
+ * skips class="chip big" but not class="chipboard". A skipped element's descendants are skipped too.
  *
  * @package rankweb
  */
@@ -25,7 +28,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class RankWeb_Linker {
 
 	/** Elements whose text is never linked. */
-	const SKIP = array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'a', 'code', 'pre', 'script', 'style', 'button', 'figcaption', 'textarea', 'svg', 'noscript', 'template', 'select', 'option' );
+	const SKIP = array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'a', 'code', 'pre', 'script', 'style', 'button', 'figcaption', 'textarea', 'svg', 'noscript', 'template', 'select', 'option', 'label', 'legend' );
+
+	/** Classes whose element's text is never linked (labels, roles, chips): the default of rankweb_linker_skip_classes. */
+	const SKIP_CLASSES = array( 'stat-label', 'team-role', 'is-style-chip', 'tag', 'chip' );
+
+	/** An element with this attribute (any value) is never linked inside. */
+	const SKIP_ATTR = 'data-rankweb-skip';
 
 	/** One word: letters, combining marks and digits, joined by an apostrophe or hyphen inside the word. */
 	const WORD = '/[\p{L}\p{M}\p{N}]+(?:[\'’\-][\p{L}\p{M}\p{N}]+)*/u';
@@ -201,7 +210,7 @@ final class RankWeb_Linker {
 			return null;
 		};
 
-		foreach ( self::text_nodes( $root ) as $node ) {
+		foreach ( self::text_nodes( $root, self::skip_classes() ) as $node ) {
 			if ( $added >= $max_links ) {
 				break;
 			}
@@ -320,12 +329,54 @@ final class RankWeb_Linker {
 	}
 
 	/**
-	 * The text nodes that may be linked, in document order.
+	 * The classes whose elements are never linked inside: SKIP_CLASSES, through the filter rankweb_linker_skip_classes
+	 * when WordPress is loaded. Each a class name as written (class names are case-sensitive).
 	 *
-	 * @param DOMNode $root Root element.
+	 * @return array Class name => true.
+	 */
+	private static function skip_classes(): array {
+		$list = function_exists( 'apply_filters' ) ? apply_filters( 'rankweb_linker_skip_classes', self::SKIP_CLASSES ) : self::SKIP_CLASSES;
+		$out  = array();
+		foreach ( (array) $list as $class ) {
+			if ( is_string( $class ) && '' !== trim( $class ) ) {
+				$out[ trim( $class ) ] = true;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Whether an element's text is never linked: a SKIP tag, the SKIP_ATTR attribute, or one of the skip classes as a
+	 * whole class token.
+	 *
+	 * @param DOMElement $el           Element.
+	 * @param array      $skip_classes Class name => true.
+	 */
+	private static function skipped( DOMElement $el, array $skip_classes ): bool {
+		if ( in_array( strtolower( $el->nodeName ), self::SKIP, true ) || $el->hasAttribute( self::SKIP_ATTR ) ) {
+			return true;
+		}
+		if ( ! $skip_classes || ! $el->hasAttribute( 'class' ) ) {
+			return false;
+		}
+		// The class attribute is a list of tokens separated by ASCII white space (HTML spec).
+		foreach ( preg_split( '/[ \t\n\f\r]+/', (string) $el->getAttribute( 'class' ), -1, PREG_SPLIT_NO_EMPTY ) as $token ) {
+			if ( isset( $skip_classes[ $token ] ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The text nodes that may be linked, in document order. A skipped element is not entered, so nothing inside it is
+	 * linked.
+	 *
+	 * @param DOMNode $root         Root element.
+	 * @param array   $skip_classes Class name => true (see skip_classes()).
 	 * @return DOMText[]
 	 */
-	private static function text_nodes( DOMNode $root ): array {
+	private static function text_nodes( DOMNode $root, array $skip_classes = array() ): array {
 		$out   = array();
 		$stack = array( $root );
 		while ( $stack ) {
@@ -336,7 +387,7 @@ final class RankWeb_Linker {
 				}
 				continue;
 			}
-			if ( ! $node instanceof DOMElement || ( $node !== $root && in_array( strtolower( $node->nodeName ), self::SKIP, true ) ) ) {
+			if ( ! $node instanceof DOMElement || ( $node !== $root && self::skipped( $node, $skip_classes ) ) ) {
 				continue;
 			}
 			for ( $c = $node->lastChild; $c; $c = $c->previousSibling ) {
