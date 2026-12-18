@@ -2,24 +2,36 @@
 
 ## Status, 18 Dec 2026
 
-- On test.wugweb.com: main `a8a35ed2`, one commercial build (214 files). CI was green before the copy; a backup was taken first. wugweb.com and the other sites were not touched. Details: `docs/operations/installs.md` (18 Dec entry).
-- Reached main since 11 Dec 2026 (from `git log origin/main -- plugins/insightweb`, grouped):
-  - Settings: Connections shows Test and Manage per row, with a Manage menu. Add integration is three steps. Schedule gives a reason for each job, and says Needs a key or Not connected where that applies. Settings says which sources failed or are late (`e6186c69`, `25939760`, `f5a89aa8`, `c4ec46a9`, `b6a57d69`).
+- Sites: test.wugweb.com and wugweb.com run InsightWeb 1.7.0 from main `1e7c34ca` (one build, 227 files), copied over SSH after a backup on each site (`docs/operations/installs.md`, 18 Dec, `1e7c34ca`). staging.animalwrites.in was not copied and stays on main `048570c3`.
+- Merged to main since 11 Dec 2026 (from `git log origin/main -- plugins/insightweb`, grouped):
+  - Admin bar: Search, Site Health and Settings drop-downs, opening on hover with a mouse (`14c39b4e`, `c95eb311`). The bar is on main, not on a branch.
+  - Recommendations: a zero expected click rate is Missing, not a benchmark (F11, `9bb1d66d`); branded terms are left out of the ranked list, REC-C1 and REC-C3 (F8, `b42f1fea`).
+  - Docs and changelog: the Unreleased lines for the 18 Dec work (`20ff1ffa`, `0b8141c8`); the drop-down bar note (`5787ddb7`); CI runs the new InsightWeb tests (`b451f945`).
+  - Settings: Connections shows Test and Manage per row, with a Manage menu. Add integration is three steps. Schedule gives a reason for each job. Settings says which sources failed or are late (`e6186c69`, `25939760`, `f5a89aa8`, `c4ec46a9`, `b6a57d69`).
   - Add integration: a tile without its own icon takes a connected favicon; the guidance column fills for every service (`25357c82`, `ea0fb581`).
-  - Recommendations, rule set 2: a real-conflict rule for two pages that share one query's clicks (`7adefe28`); a duplicate is Fix first only when confirmed, otherwise Investigate (`251132c1`); a material change reopens a rejected item, and the daily summary counts it (`95c3582a`, `7642ac1d`); the daily run reads the decision columns of a decided keyword (`0d45f3f3`); the view links are one pill group (`3ecf1ec1`). The Indexing view is on the tab's code (`admin/pages/recommendations.php`).
+  - Recommendations, rule set 2: a real-conflict rule for two pages that share one query's clicks (`7adefe28`); a duplicate is Fix first only when confirmed, otherwise Investigate (`251132c1`); a material change reopens a rejected item, and the daily summary counts it (`95c3582a`, `7642ac1d`); the daily run reads the decision columns of a decided keyword (`0d45f3f3`); the view links are one pill group (`3ecf1ec1`).
   - Not-indexed pages: a queue in value order, and a Requested button on the Request indexing list (`4a9729f6`, `dbe2fc9a`).
   - Pages: an AI search section, with AI referrals, citations and crawler visits per page (`68d3b4fe`, `cc6c296a`, `00874dd0`).
-  - Layout: one navigation bar under the admin bar, with the tabs on one row from 1431 px and a Menu button below that (`1213cf68`, `ef77aa28`, `0dac685c`, `83ba16bb`, `5bc60982`, `b45f2e1c`). Tables keep every column and scroll inside their own box at 768 and 375 px (`a4fd8b05`, `6ec0fcbc`, `5afbdca1`, `10aabc2f`, `e3e18de4`).
+  - Layout: one navigation bar under the admin bar, with the tabs on one row from 1431 px and a Menu button below that. Tables keep every column and scroll inside their own box at 768 and 375 px (`a4fd8b05`, `6ec0fcbc`, `5afbdca1`, `10aabc2f`, `e3e18de4`).
   - Plugin Check follow-up: escaping, translator comments, direct-access guards and the readme (`3c84fd79`, `fc4ae3d5`, `286514a1`, `6b4ba976`, `49bd4355`).
   - Smaller items: row checkboxes and the AI table have accessible names (`15b2d156`, `224011dd`); crawler access reads the inside and outside checks together (`f6c39897`); the SVG logo cleaner rebuilds from an allow-list (`8e22ce14`); the term click curve leaves out brand terms (`64e2df0d`); deactivation clears only the scheduled events (`e83ac05d`); multisite set-up and clean-up per site (`efeb45aa`); SQLite fixes on the Keywords, Rising, Server and link screens.
+  - Keyword Rank steps 1 to 6 on main: the pure model core (`abb00754`); one volume rule for gaps and scores (`de309e28`); input states, availability and the unrounded position (`1a71f1b7`); the scoring switch, so the score row calls the model (`3534ab37`); the score store with the `kr_*` columns (`2999a087`); one eligibility rule, F3 (`bcc4aa5f`, `749ee2ca`; PR 75, merged 18 Dec).
+  - Sourcing keywords is back as a sub-tab of Keywords (`54b5ee24`); its rows are SourceWeb's report only (`e170721f`, `4c68a5fe`); bulk Export selected (CSV) (`fe7625ce`).
+  - Standard tables: every plain data table and every Overview box is the standard list table (`92378ba7`, `1b1cf5bb`; PR 72, `1e7c34ca`).
+  - Google Alerts takes more feeds: a third key feed, and feeds added on Settings → Connections (`c3abe1e7`; PR 77).
+- Built and held, not on main:
+  - Keyword Rank steps 7 to 10 (brand terms leave the lists, the drop-out record, the cohort and coverage columns, the floor comment): on `iw-research/kr-g7` to `iw-research/kr-g10` (heads `289eea5e`, `d4832173`, `c3e67442`, `615d6e3e`). One branch, to go once the owner says so.
+  - Uninstall: the Alerts feed list is kept aside during the backup, and the per-user screen settings are deleted with the data (`iw-research/uninstall-fixes-2`, tip `c8596aa8`, based on `0f43958b`).
+  - B12 (confidence from track record) is on `iw-research/b12`. It waits for the owner to confirm 30, 0.8 and 1.2 before merge.
+  - B9 (content decay, REC-C5) is being reworked to its plan on `iw-dev/b9`. It is not ready to merge.
+- Closed by the owner:
+  - F10 is not a plugin rule. It was a note to the spec writer, and it is met on main. Not a gap.
+  - Duplicates: the spec and main agree, so nothing is left to change.
 - Checked: `combined-ui-validation/REPORT.md` in the side-session notes folder covers origin/main `b448a3b7` (not `efeb45aa`): 19 pages at 1440, 1280, 1024, 768 and 375 px (95 cells), keyboard runs, scripts off, 200% and 400% zoom in CSS pixels, console and network. No defects found. The test pass for test.wugweb.com is `test-pass-checklist.md` in the same folder, written 18 Dec; it has not been run against the site.
 - Not checked: phone and tablet widths on the real site; signed-in browser checks of the new screens; screen readers; real browser zoom; data beyond the seed.
 - Open:
-  - Keyword Rank: the five-cohort model is not built. Step 1 is with the test session. The gaps are in `keyword-rank-gap-report.md` in the side-session notes folder.
+  - Keyword Rank: steps 1 to 6 are on main, including the scoring switch. Steps 7 to 10 are on the branches above. The gaps are in `keyword-rank-gap-report.md` in the side-session notes folder.
   - Recommendations: the gaps against the REC Engine spec are in `rec-spec-gap-report.md` (same folder). No code until the owner decides each item.
-  - B9 (content decay, REC-C5) is on `iw-dev/b9`. B12 (confidence from track record) is on `iw-research/b12`; the owner confirms 30, 0.8 and 1.2 before merge.
-  - The drop-down nav bar is on `iw/nav-dropdowns`, not on main.
-  - Phone and tablet widths are unchecked on the real site (see above).
   - The Bing account does not include test.wugweb.com.
   - The Clarity export has one later try: a failed run (a timed-out call, a refusal) books one retry 3 hours later, once a day (`includes/integrations/clarity.php`; owner, 31 Oct 2026; proved by `tests/clarity-retry-wp-test.php`). A single call that times out inside a run is not repeated inside that run.
 
