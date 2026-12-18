@@ -31,14 +31,16 @@ function insightweb_vol_date( string $d ): ?string {
 }
 
 /**
- * The volume of one keyword from its stored observations (pure, F5).
+ * The volume of one keyword from its stored observations, and what was left out (pure, F5).
  *
  * @param array $observations The keyword's rows: array( 'src' => 'kp'|'glimpse'|…, 'd' => 'Y-m-d' or '', 'value' => float|null ).
- * @return array|null Null when no figure qualifies. Else array( 'volume_28d' => float (not rounded), 'monthly' => float (the
- *                    stored monthly figure), 'source' => 'kp'|'glimpse', 'date' => 'Y-m-d' (the month the figure is for) ).
+ * @return array{pick: array|null, excluded: array<int, array{src: string, reason: string, value: float}>}
+ *         pick as insightweb_si_volume_28d(). excluded lists every Keyword Planner or Glimpse figure left out because it has no
+ *         valid date (reason volume_undated), with its source, so the audit trail keeps what was dropped (F5).
  */
-function insightweb_si_volume_28d( array $observations ): ?array {
-	$pick = null;
+function insightweb_si_volume_pick( array $observations ): array {
+	$pick     = null;
+	$excluded = array();
 	foreach ( $observations as $o ) {
 		$src = (string) ( $o['src'] ?? '' );
 		if ( ! in_array( $src, array( 'kp', 'glimpse' ), true ) || ! isset( $o['value'] ) ) {
@@ -46,7 +48,13 @@ function insightweb_si_volume_28d( array $observations ): ?array {
 		}
 		$date = insightweb_vol_date( (string) ( $o['d'] ?? '' ) );
 		if ( null === $date ) {
-			continue; // Undated figures are left out.
+			// Undated figures are left out of the score, and the record and its source are kept for audit.
+			$excluded[] = array(
+				'src'    => $src,
+				'reason' => 'volume_undated',
+				'value'  => (float) $o['value'],
+			);
+			continue;
 		}
 		// The newest date wins; on the same date Keyword Planner wins.
 		if ( null === $pick || $date > $pick['date'] || ( $date === $pick['date'] && 'kp' === $src && 'kp' !== $pick['source'] ) ) {
@@ -57,14 +65,28 @@ function insightweb_si_volume_28d( array $observations ): ?array {
 			);
 		}
 	}
-	if ( null === $pick ) {
-		return null;
+	if ( null !== $pick ) {
+		$days = (int) ( new DateTimeImmutable( $pick['date'] ) )->format( 't' );
+		$pick = array(
+			'volume_28d' => $pick['monthly'] * 28 / $days,
+			'monthly'    => $pick['monthly'],
+			'source'     => $pick['source'],
+			'date'       => $pick['date'],
+		);
 	}
-	$days = (int) ( new DateTimeImmutable( $pick['date'] ) )->format( 't' );
 	return array(
-		'volume_28d' => $pick['monthly'] * 28 / $days,
-		'monthly'    => $pick['monthly'],
-		'source'     => $pick['source'],
-		'date'       => $pick['date'],
+		'pick'     => $pick,
+		'excluded' => $excluded,
 	);
+}
+
+/**
+ * The volume of one keyword from its stored observations (pure, F5).
+ *
+ * @param array $observations The keyword's rows: array( 'src' => 'kp'|'glimpse'|…, 'd' => 'Y-m-d' or '', 'value' => float|null ).
+ * @return array|null Null when no figure qualifies. Else array( 'volume_28d' => float (not rounded), 'monthly' => float (the
+ *                    stored monthly figure), 'source' => 'kp'|'glimpse', 'date' => 'Y-m-d' (the month the figure is for) ).
+ */
+function insightweb_si_volume_28d( array $observations ): ?array {
+	return insightweb_si_volume_pick( $observations )['pick'];
 }

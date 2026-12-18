@@ -24,7 +24,7 @@ function insightweb_section_overview_rising_week(): void {
 			$src[] = (string) ( $all[ $s ]['label'] ?? $s );
 		}
 		/* translators: %s: times the usual level, such as 2.6. */
-		$growth = null === $r['growth'] ? '–' : sprintf( __( '×%s', 'insightweb' ), number_format_i18n( (float) $r['growth'], 1 ) );
+		$growth = null === $r['growth'] || (float) $r['growth'] <= 0 ? '–' : sprintf( __( '×%s', 'insightweb' ), number_format_i18n( (float) $r['growth'], 1 ) );
 		// The page and the action belong to the linked keyword when there is one; the note says which (observations, item 1).
 		$v    = insightweb_si_rising_keyword_view( $r, (string) ( $r['kw_label'] ?? '' ) );
 		$page = (string) $v['page'];

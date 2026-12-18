@@ -69,9 +69,9 @@ foreach ( array(
 	'includes/functions/change-log.php', // notes what changed on the site by itself (tests/change-log-test.php)
 	'includes/functions/volume.php', // the one monthly volume rule for gaps and scores: Keyword Planner or Glimpse only (tests/volume-test.php)
 	'includes/functions/score.php',
-	'includes/functions/score-model.php', // the Keyword Rank model core: pure, not called yet (tests/kr-model-core-test.php)
-	'includes/functions/score-inputs.php', // the Keyword Rank input states and availability map: pure, not called yet (tests/kr-input-states-test.php)
-	'includes/functions/score-store.php', // the Keyword Rank score store columns: pure, not called yet (tests/kr-score-store-test.php)
+	'includes/functions/score-model.php', // the Keyword Rank model core: pure (tests/kr-model-core-test.php)
+	'includes/functions/score-inputs.php', // the Keyword Rank input states and availability map (tests/kr-input-states-test.php)
+	'includes/functions/score-store.php', // the Keyword Rank score store columns and the model run (tests/kr-score-store-test.php)
 	'includes/db/retention.php',
 	'includes/cron/cron.php',
 	'includes/core/health.php',

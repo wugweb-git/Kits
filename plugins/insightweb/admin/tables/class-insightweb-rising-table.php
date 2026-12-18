@@ -310,7 +310,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 	 */
 	protected function column_growth( $item ) {
 		/* translators: %s: times the usual level, such as 2.6. */
-		return null === $item->growth ? '–' : esc_html( sprintf( __( '×%s', 'insightweb' ), number_format_i18n( (float) $item->growth, 1 ) ) );
+		return null === $item->growth || (float) $item->growth <= 0 ? '–' : esc_html( sprintf( __( '×%s', 'insightweb' ), number_format_i18n( (float) $item->growth, 1 ) ) );
 	}
 
 	/**

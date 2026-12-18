@@ -371,10 +371,10 @@ function insightweb_si_rising_put( string $term, string $source, ?float $growth,
 	}
 	$t   = insightweb_si_table( 'rising' );
 	$old = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE norm = %s', $t, $norm ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	if ( null !== $growth && ( ! is_finite( $growth ) || $growth <= 0 ) ) {
+	if ( null !== $growth && ! is_finite( $growth ) ) { // 0 or less is stored: a measured fall is the momentum Fail case, not a missing figure (Keyword Rank).
 		$growth = null;
 	}
-	$growth = null === $growth ? null : round( min( $growth, 1e6 ), 2 );
+	$growth = null === $growth ? null : round( max( -1e6, min( $growth, 1e6 ) ), 2 );
 	$srcs   = $old ? array_values( array_filter( explode( ',', (string) $old->sources ) ) ) : array();
 	if ( ! in_array( $source, $srcs, true ) ) {
 		$srcs[] = $source;

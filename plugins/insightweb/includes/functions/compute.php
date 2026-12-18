@@ -570,19 +570,27 @@ function insightweb_si_compute(): array {
 	$links = $wpdb->get_results( $wpdb->prepare( 'SELECT kw_id, obj_type, obj_id, path, role, src FROM %i', $p ) );
 	$qw    = function_exists( 'insightweb_kw_ready' ) && insightweb_kw_ready(); // the quick_win column (keyword table version 3)
 	$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT id, label, topic, roles, priority, priority_override, status, action, page, impr28, clicks28, pos28, pos_prev, live_pos, live_txt, live_date, trends' . ( $qw ? ', quick_win, dismissed, disposition_fig' : '' ) . ' FROM %i', $k ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- a fixed column name, no input
-	// Score inputs: the monthly volume per keyword (Keyword Planner import or Glimpse, glimpse.php), picked by the one volume rule
-	// (volume.php, F5: the newest dated month, Keyword Planner wins a same-date tie, undated left out), and the rising growth, for the score store.
+	// Score inputs: the volume per keyword (Keyword Planner import or Glimpse, glimpse.php), picked by the one volume rule
+	// (volume.php, F5: the newest dated month, Keyword Planner wins a same-date tie, undated left out; the score takes its 28-day figure),
+	// and the rising growth, for the score store.
 	$vol_rows = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, src, d, value FROM %i WHERE src IN ('kp', 'glimpse') AND metric = 'volume'", $o ) ) as $v ) {
 		$vol_rows[ (int) $v->kw_id ][] = array( 'src' => (string) $v->src, 'd' => (string) $v->d, 'value' => null === $v->value ? null : (float) $v->value );
 	}
-	$vol = array();
+	$vol_excluded = array(); // kw_id => the figures volume.php left out (volume_undated).
+	$vol = array(); // kw_id => the pick (volume_28d, monthly, source, date) of insightweb_si_volume_28d().
 	foreach ( $vol_rows as $kw => $list ) {
-		$pick = insightweb_si_volume_28d( $list );
-		if ( null !== $pick ) {
-			$vol[ $kw ] = (int) $pick['monthly']; // The score keeps the monthly unit it always had.
+		$res = insightweb_si_volume_pick( $list );
+		if ( null !== $res['pick'] ) {
+			$vol[ $kw ] = $res['pick'];
+		}
+		if ( $res['excluded'] ) {
+			$vol_excluded[ $kw ] = $res['excluded']; // undated figures: left out of the score, kept for the audit column
 		}
 	}
+	// The model's run-wide inputs (Keyword Rank): which sources worked this run, and the site's click-rate curve.
+	$kr_avail = insightweb_si_kr_availability_now();
+	$kr_curve = insightweb_si_ctr_curve();
 	$growth = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT kw_id, MAX(growth) g FROM %i WHERE kw_id > 0 GROUP BY kw_id', insightweb_si_table( 'rising' ) ) ) as $g ) {
 		$growth[ (int) $g->kw_id ] = null === $g->g ? null : (float) $g->g;
@@ -689,12 +697,25 @@ function insightweb_si_compute(): array {
 			$srow = insightweb_si_score_row(
 				array(
 					'impr'     => $impr,
-					'volume'   => $vol[ $id ] ?? 0,
-					'clicks'   => $clicks,
 					'pos'      => $d['pos'],
-					'pos_raw'  => null !== ( $now28[ $id ]->p ?? null ) ? (float) $now28[ $id ]->p : ( $lv && null !== $lv->value ? (float) $lv->value : null ), // the position before the one-decimal rounding, for the Keyword Rank bands later (nothing reads it yet)
-					'growth'   => $growth[ $id ] ?? null,
-					'trends'   => $trends,
+					// The Keyword Rank model's inputs (G4). A keyword with no Search Console row has no impressions or clicks figure (null, not 0).
+					'kr'       => array(
+						'pos'      => null !== ( $now28[ $id ]->p ?? null ) ? (float) $now28[ $id ]->p : ( $lv && null !== $lv->value ? (float) $lv->value : null ), // before the one-decimal rounding
+						'pos_from' => null !== ( $now28[ $id ]->p ?? null ) ? 'search_console' : ( $lv && null !== $lv->value ? 'live' : null ),
+						'impr'     => isset( $now28[ $id ] ) ? $impr : null,
+						'clicks'   => isset( $now28[ $id ] ) ? $clicks : null,
+						'growth'   => $growth[ $id ] ?? null,
+						'trends'   => $trends,
+						'volume'   => isset( $vol[ $id ] ) ? (float) $vol[ $id ]['volume_28d'] : null,
+						'curve'    => $kr_curve,
+						'avail'    => $kr_avail,
+						'ctx'      => array(
+							'input_from'    => $s28,
+							'input_to'      => $e28,
+							'volume_source'   => isset( $vol[ $id ] ) ? $vol[ $id ]['source'] : null,
+							'volume_excluded' => $vol_excluded[ $id ] ?? array(),
+						),
+					),
 					'has_page' => ! empty( $fits[ $id ] ),
 					'roles'    => (int) $r->roles,
 					'topic'    => (string) $r->topic,
