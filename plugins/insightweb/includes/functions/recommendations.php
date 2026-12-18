@@ -833,7 +833,8 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 			)['score'];
 			// Keyword Rank (G6, F3): a row that carries the model's stored result is decided by the one eligibility rule. Below the
 			// floor it is left out; with no valid score, or coverage under 50%, it is listed under Investigate with no impact; an
-			// eligible term keeps its place and shows the model score. A row with no model result is as it always was.
+			// eligible term keeps its place and shows the model score. A keyword with no stored model result has no valid score, so it is listed under
+			// Investigate (the spec); only a row built without a 'kr' key at all (a caller that does not go through keyword_rows) is left as it was.
 			$kr_investigate = false;
 			if ( isset( $k['kr'] ) && is_array( $k['kr'] ) && function_exists( 'insightweb_si_kr_decision' ) ) {
 				$decision = insightweb_si_kr_decision( $k['kr'] );
