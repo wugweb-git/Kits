@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param mixed $v Per cent.
  */
 function insightweb_overview_clarity_pct( $v ): string {
-	return is_numeric( $v ) ? number_format_i18n( (float) $v, 1 ) . '%' : '–';
+	return is_numeric( $v ) ? number_format_i18n( (float) $v, 1 ) . '%' : insightweb_missing( 'not_yet' );
 }
 
 /**
@@ -25,7 +25,7 @@ function insightweb_overview_clarity_pct( $v ): string {
  */
 function insightweb_overview_clarity_secs( $v ): string {
 	/* translators: %s: seconds. */
-	return is_numeric( $v ) ? sprintf( __( '%s s', 'insightweb' ), number_format_i18n( round( (float) $v ) ) ) : '–';
+	return is_numeric( $v ) ? sprintf( __( '%s s', 'insightweb' ), number_format_i18n( round( (float) $v ) ) ) : insightweb_missing( 'not_yet' );
 }
 
 /**
@@ -34,7 +34,7 @@ function insightweb_overview_clarity_secs( $v ): string {
  * @param mixed $v Pages per session.
  */
 function insightweb_overview_clarity_num( $v ): string {
-	return is_numeric( $v ) ? number_format_i18n( (float) $v, 1 ) : '–';
+	return is_numeric( $v ) ? number_format_i18n( (float) $v, 1 ) : insightweb_missing( 'not_yet' );
 }
 
 /**

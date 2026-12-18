@@ -32,6 +32,7 @@ define( 'INSIGHTWEB_RANKMATH_ACTIVE', ( defined( 'RANK_MATH_VERSION' ) && class_
 if ( ! function_exists( 'insightweb_caps_grant' ) ) { // Loaded by insightweb.php; here for RankWeb's bridge.
 	require_once INSIGHTWEB_DIR . 'includes/core/caps.php';
 }
+require_once INSIGHTWEB_DIR . 'includes/core/missing.php'; // the words for a missing value (REST, email and screens print them)
 require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php'; // the icon set and brand marks; once only, whoever loads first
 require_once INSIGHTWEB_DIR . 'admin/components.php'; // the screen components: header, labels, buttons, pills, states, charts, brand chips
 require_once INSIGHTWEB_DIR . 'includes/settings/settings.php'; // the seven numbers (constants) and the API rule, first

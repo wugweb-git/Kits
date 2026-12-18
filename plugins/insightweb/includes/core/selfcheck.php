@@ -270,7 +270,7 @@ function insightweb_si_chk_section(): void {
 		echo '<p>' . esc_html__( 'The first check runs tomorrow morning.', 'insightweb' ) . '</p>';
 		return;
 	}
-	$cell  = fn( $v ) => null === $v || '' === $v ? '—' : number_format_i18n( (int) $v );
+	$cell  = fn( $v ) => null === $v || '' === $v ? insightweb_missing( 'not_yet' ) : number_format_i18n( (int) $v );
 	$raw   = fn( $v ) => null === $v || '' === $v ? -1 : (int) $v;
 	$cells = array();
 	foreach ( array_slice( $all, 0, 7, true ) as $ymd => $d ) {

@@ -11,6 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/includes/core/missing.php'; // the words for a missing value, shared with the REST, email and cron code
+
 /** Icon and text for a button, link or heading. The text is escaped here. */
 function insightweb_label( string $icon, string $text ): string {
 	return insightweb_icon( $icon ) . ' ' . esc_html( $text );

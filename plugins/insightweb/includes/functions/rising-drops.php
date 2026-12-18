@@ -115,8 +115,8 @@ function insightweb_si_rising_drops_section(): void {
 		$cells[] = array(
 			'source'  => esc_html( $label ),
 			'run'     => esc_html( wp_date( 'j M, H:i', $at ) ),
-			'seen'    => esc_html( null === $c['seen'] ? '–' : number_format_i18n( $c['seen'] ) ),
-			'dropped' => esc_html( $why ? implode( '; ', $why ) : '–' ),
+			'seen'    => esc_html( null === $c['seen'] ? insightweb_missing( 'not_yet' ) : number_format_i18n( $c['seen'] ) ),
+			'dropped' => esc_html( $why ? implode( '; ', $why ) : insightweb_missing( 'none' ) ),
 			'sent'    => esc_html( $sent ),
 			'_sort'   => array(
 				'run'  => $at,
@@ -152,7 +152,7 @@ function insightweb_si_rising_drops_section(): void {
 		foreach ( $terms as $t ) {
 			$cells[] = array(
 				'source' => esc_html( $t[0] ),
-				'term'   => esc_html( '' !== $t[1] ? $t[1] : '–' ),
+				'term'   => esc_html( '' !== $t[1] ? $t[1] : insightweb_missing( 'none' ) ),
 				'filter' => esc_html( $t[2] ),
 			);
 		}

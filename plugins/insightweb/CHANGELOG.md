@@ -4,6 +4,12 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Changed: the Last Search Console import tile and the Overview alert say Not yet, not Never, when no import is recorded; the line under it reads No successful import recorded. It runs daily at 07:10. The Check list and per-source last read use the same word.
+- Changed: the REST payloads, the report email, the Check list, the links import table, the rising-drops report and the Connections screen print words for a missing value; Connections says Not checked yet, and the Schedule screen no longer prints Last run beside Not run yet.
+- Changed: the Overview, Pages and Overview sections (campaigns, Clarity, referrers, indexing, trending week) print words for a missing value too; the Overview tiles read Not yet until the first count.
+- Changed: Trending: growth of zero or less is a dash said as "no rise" to screen readers (the one dash kept); no figure yet reads Not yet; a row with no action reads Not applicable.
+- Changed: the same for the Pages, Links, Clarity and Check list tables.
+- Changed: a missing value prints words, not a dash: Not yet (no figure stored yet), Not applicable, None (empty), by one helper, `insightweb_missing()`. Done table by table; Keywords first.
 - Fixed: the Recommendations inspector heading keeps a visible focus ring when a row opens it (the shared focus colour, 2 px, offset 2 px). The outline removal on that heading is gone, so the Package Distribution check passes again.
 - Changed: on the Keywords table, Coverage is hidden by default (Screen Options → Columns shows it, and it still sorts), and below 1440 px the Keyword label column is 10 rem, the Cohort name, Recommended use and Suggested action wrap at their spaces, so the default columns fit at 1280 px with no sideways scroll. A saved Screen Options choice is kept.
 - Fixed: a Search Console query-page row for a `?p=N` address on a site with pretty permalinks is stored under its own page (`/?p=N`) again, not as the home page. The writer used the page key, which drops the query on a pretty-permalink site, so those clicks and impressions were added to the home page's row. It now uses `insightweb_si_qp_page()`, which the earlier fix wrote for this and the writer never called; `qp-page-wp-test.php` runs the real writer and fails on the old call. Rows already stored are not changed or migrated.

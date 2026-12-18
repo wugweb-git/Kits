@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T17:55:11+00:00\n"
+"POT-Creation-Date: 2026-12-18T18:35:45+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: insightweb.php
 #: admin/tab-nav.php:174
-#: admin/widgets/dashboard.php:351
+#: admin/widgets/dashboard.php:352
 msgid "InsightWeb"
 msgstr ""
 
@@ -49,7 +49,7 @@ msgstr ""
 #: admin/ajax/settings.php:16
 #: admin/ajax/settings.php:43
 #: admin/ajax/settings.php:55
-#: admin/components.php:427
+#: admin/components.php:429
 #: admin/pages/checklist.php:299
 #: admin/pages/keywords.php:36
 #: admin/pages/keywords.php:78
@@ -58,7 +58,7 @@ msgstr ""
 #: admin/pages/rising.php:73
 #: admin/pages/skills.php:541
 #: admin/sections/overview/request-indexing.php:50
-#: admin/sections/overview/top.php:264
+#: admin/sections/overview/top.php:267
 #: admin/sections/settings/content-types.php:41
 #: admin/sections/settings/icons.php:604
 #: admin/sections/settings/import.php:471
@@ -106,43 +106,43 @@ msgstr ""
 msgid "Confirm"
 msgstr ""
 
-#: admin/components.php:67
+#: admin/components.php:69
 #: includes/functions/score-model.php:55
 msgid "Top 3"
 msgstr ""
 
-#: admin/components.php:69
+#: admin/components.php:71
 #: includes/functions/score-model.php:56
 msgid "Page 1"
 msgstr ""
 
-#: admin/components.php:71
+#: admin/components.php:73
 msgid "Page 2"
 msgstr ""
 
-#: admin/components.php:73
+#: admin/components.php:75
 msgid "Beyond page 2"
 msgstr ""
 
-#: admin/components.php:194
+#: admin/components.php:196
 msgid "Actions"
 msgstr ""
 
-#: admin/components.php:216
+#: admin/components.php:218
 msgid "Stale"
 msgstr ""
 
 #. translators: 1: connected services, 2: all services.
-#: admin/components.php:268
+#: admin/components.php:270
 #, php-format
 msgid "%1$d of %2$d connected"
 msgstr ""
 
-#: admin/components.php:296
+#: admin/components.php:298
 msgid "Table"
 msgstr ""
 
-#: admin/components.php:298
+#: admin/components.php:300
 #: admin/help-tab.php:33
 #: admin/menu.php:27
 #: admin/menu.php:75
@@ -150,7 +150,7 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: admin/components.php:298
+#: admin/components.php:300
 #: admin/help-tab.php:36
 #: admin/menu.php:35
 #: admin/tab-nav.php:86
@@ -158,36 +158,36 @@ msgid "Settings"
 msgstr ""
 
 #. translators: 1: the table's name (a heading or a tab), 2: its number under that name.
-#: admin/components.php:317
+#: admin/components.php:319
 #, php-format
 msgid "%1$s, table %2$d"
 msgstr ""
 
-#: admin/components.php:430
+#: admin/components.php:432
 msgid "The link has expired. Reload the page and try again."
 msgstr ""
 
-#: admin/components.php:434
+#: admin/components.php:436
 #: admin/pages/sourcing-keywords.php:146
 msgid "Select at least one keyword to export."
 msgstr ""
 
-#: admin/components.php:571
+#: admin/components.php:573
 msgid "Filters"
 msgstr ""
 
-#: admin/components.php:576
-#: admin/components.php:608
+#: admin/components.php:578
+#: admin/components.php:610
 msgid "Apply"
 msgstr ""
 
-#: admin/components.php:604
+#: admin/components.php:606
 #: includes/imports/links-import.php:439
 msgid "Rows"
 msgstr ""
 
 #. translators: %d: number of filters in use.
-#: admin/components.php:613
+#: admin/components.php:615
 #, php-format
 msgid "%d filter active"
 msgid_plural "%d filters active"
@@ -195,12 +195,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of filters in use.
-#: admin/components.php:613
+#: admin/components.php:615
 #: admin/tables/class-insightweb-keywords-table.php:473
 msgid "Clear filters"
 msgstr ""
 
-#: admin/components.php:644
+#: admin/components.php:646
 #: admin/sections/overview/campaigns.php:106
 #: admin/sections/overview/site-notes.php:35
 #: admin/tables/class-insightweb-server-table.php:69
@@ -212,132 +212,132 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
-#: admin/components.php:660
+#: admin/components.php:662
 msgid "Not enough days yet to draw a chart."
 msgstr ""
 
 #. translators: 1: chart name, 2: first day, 3: last day, 4: highest value.
-#: admin/components.php:671
+#: admin/components.php:673
 #, php-format
 msgid "%1$s, %2$s to %3$s, highest %4$s."
 msgstr ""
 
-#: admin/components.php:703
+#: admin/components.php:705
 msgid "Dashed line: a site note"
 msgstr ""
 
-#: admin/components.php:821
+#: admin/components.php:823
 #: admin/sections/settings/connections.php:1159
 msgid "Connections"
 msgstr ""
 
-#: admin/components.php:821
+#: admin/components.php:823
 #: admin/sections/settings/keys.php:767
 msgid "Other keys"
 msgstr ""
 
-#: admin/components.php:822
+#: admin/components.php:824
 msgid "Schedule"
 msgstr ""
 
-#: admin/components.php:822
+#: admin/components.php:824
 #: admin/sections/settings/schedule-and-data.php:21
 msgid "Schedule and run now"
 msgstr ""
 
-#: admin/components.php:822
+#: admin/components.php:824
 #: admin/sections/settings/schedule-and-data.php:22
 msgid "Keyword map seed"
 msgstr ""
 
-#: admin/components.php:823
+#: admin/components.php:825
 #: admin/sections/settings/numbers.php:22
 msgid "Numbers"
 msgstr ""
 
-#: admin/components.php:823
+#: admin/components.php:825
 #: includes/functions/rising.php:54
 #: includes/functions/rising.php:947
 msgid "News (GDELT)"
 msgstr ""
 
-#: admin/components.php:823
+#: admin/components.php:825
 #: includes/integrations/bing.php:604
 msgid "Bing searches"
 msgstr ""
 
-#: admin/components.php:823
+#: admin/components.php:825
 #: includes/integrations/search-console-types.php:668
 msgid "Search Console Page indexing"
 msgstr ""
 
-#: admin/components.php:824
+#: admin/components.php:826
 #: admin/sections/settings/import.php:283
 msgid "Import"
 msgstr ""
 
-#: admin/components.php:824
+#: admin/components.php:826
 #: includes/imports/tool-imports.php:246
 msgid "Seeds for keyword tools"
 msgstr ""
 
-#: admin/components.php:825
+#: admin/components.php:827
 msgid "Reports and counting"
 msgstr ""
 
-#: admin/components.php:825
+#: admin/components.php:827
 #: includes/cron/snapshot.php:242
 msgid "Monthly snapshot"
 msgstr ""
 
-#: admin/components.php:825
+#: admin/components.php:827
 #: admin/pages/skills.php:358
 #: includes/cron/report-email.php:149
 msgid "Search report by email"
 msgstr ""
 
-#: admin/components.php:825
+#: admin/components.php:827
 #: admin/pages/skills.php:454
 #: public/visitors.php:391
 msgid "Visitor counting"
 msgstr ""
 
-#: admin/components.php:825
+#: admin/components.php:827
 #: admin/pages/skills.php:442
 #: public/telemetry-404.php:236
 msgid "404 and search log"
 msgstr ""
 
-#: admin/components.php:825
+#: admin/components.php:827
 #: admin/pages/skills.php:370
 #: includes/functions/change-log.php:441
 msgid "Record site changes"
 msgstr ""
 
-#: admin/components.php:826
+#: admin/components.php:828
 #: admin/sections/settings/content-types.php:69
 msgid "Content types"
 msgstr ""
 
-#: admin/components.php:827
+#: admin/components.php:829
 msgid "Data"
 msgstr ""
 
-#: admin/components.php:827
+#: admin/components.php:829
 #: admin/sections/settings/schedule-and-data.php:29
 msgid "Keeping data"
 msgstr ""
 
-#: admin/components.php:827
+#: admin/components.php:829
 #: admin/sections/settings/schedule-and-data.php:34
 msgid "Delete Search Insights data"
 msgstr ""
 
-#: admin/components.php:893
+#: admin/components.php:895
 msgid "Settings groups"
 msgstr ""
 
-#: admin/components.php:1055
+#: admin/components.php:1057
 msgid "Dismiss this message"
 msgstr ""
 
@@ -838,8 +838,8 @@ msgstr ""
 #: admin/sections/overview/quick-wins.php:26
 #: admin/sections/overview/request-indexing.php:26
 #: admin/sections/overview/request-indexing.php:29
-#: admin/sections/overview/top.php:211
-#: admin/sections/overview/top.php:242
+#: admin/sections/overview/top.php:214
+#: admin/sections/overview/top.php:245
 #: admin/tables/class-insightweb-clarity-table.php:92
 #: admin/tables/class-insightweb-keywords-table.php:106
 #: admin/tables/class-insightweb-pages-table.php:83
@@ -2887,9 +2887,9 @@ msgstr ""
 
 #: admin/sections/overview/brand.php:17
 #: admin/sections/overview/quick-wins.php:23
-#: admin/sections/overview/top.php:172
-#: admin/sections/overview/top.php:210
-#: admin/sections/overview/top.php:241
+#: admin/sections/overview/top.php:175
+#: admin/sections/overview/top.php:213
+#: admin/sections/overview/top.php:244
 #: admin/tables/class-insightweb-keywords-table.php:109
 #: admin/tables/class-insightweb-pages-table.php:86
 #: includes/imports/ai-imports.php:160
@@ -2901,10 +2901,10 @@ msgstr ""
 #: admin/sections/overview/brand.php:18
 #: admin/sections/overview/movers.php:19
 #: admin/sections/overview/quick-wins.php:24
-#: admin/sections/overview/top.php:172
-#: admin/sections/overview/top.php:210
-#: admin/sections/overview/top.php:226
-#: admin/sections/overview/top.php:241
+#: admin/sections/overview/top.php:175
+#: admin/sections/overview/top.php:213
+#: admin/sections/overview/top.php:229
+#: admin/sections/overview/top.php:244
 #: includes/cron/report-email.php:64
 #: includes/functions/rec-patterns.php:962
 #: includes/functions/rec-patterns.php:963
@@ -2916,10 +2916,10 @@ msgid "Impressions"
 msgstr ""
 
 #: admin/sections/overview/brand.php:19
-#: admin/sections/overview/top.php:172
-#: admin/sections/overview/top.php:210
-#: admin/sections/overview/top.php:226
-#: admin/sections/overview/top.php:241
+#: admin/sections/overview/top.php:175
+#: admin/sections/overview/top.php:213
+#: admin/sections/overview/top.php:229
+#: admin/sections/overview/top.php:244
 #: admin/tables/class-insightweb-keywords-table.php:108
 #: admin/tables/class-insightweb-pages-table.php:85
 #: includes/cron/report-email.php:63
@@ -3109,7 +3109,7 @@ msgstr ""
 
 #: admin/sections/overview/content-gaps.php:19
 #: admin/sections/overview/site-search.php:26
-#: admin/sections/overview/top.php:226
+#: admin/sections/overview/top.php:229
 #: includes/cron/report-email.php:68
 #: includes/rest/routes.php:121
 msgid "Searches"
@@ -3409,7 +3409,7 @@ msgid "low for this position"
 msgstr ""
 
 #: admin/sections/overview/quick-wins.php:25
-#: admin/sections/overview/top.php:226
+#: admin/sections/overview/top.php:229
 #: includes/cron/report-email.php:65
 #: includes/functions/rec-patterns.php:970
 #: includes/functions/rec-patterns.php:971
@@ -3540,13 +3540,13 @@ msgid "Our page"
 msgstr ""
 
 #. translators: %s: times the usual level, such as 2.6.
-#: admin/sections/overview/rising-week.php:27
-#: admin/tables/class-insightweb-rising-table.php:315
+#: admin/sections/overview/rising-week.php:32
+#: admin/tables/class-insightweb-rising-table.php:321
 #, php-format
 msgid "×%s"
 msgstr ""
 
-#: admin/sections/overview/rising-week.php:36
+#: admin/sections/overview/rising-week.php:42
 msgid "All trending terms"
 msgstr ""
 
@@ -3609,73 +3609,79 @@ msgid "Time range"
 msgstr ""
 
 #. translators: 1: date of the newest figures, 2: date and time of the count.
-#: admin/sections/overview/top.php:72
+#: admin/sections/overview/top.php:73
 #, php-format
 msgid "Figures up to %1$s, counted %2$s."
 msgstr ""
 
-#: admin/sections/overview/top.php:73
+#. translators: %s: date and time of the count.
+#: admin/sections/overview/top.php:75
+#, php-format
+msgid "Counted %s."
+msgstr ""
+
+#: admin/sections/overview/top.php:76
 msgid "Counting for the first time…"
 msgstr ""
 
 #. translators: %d: number of days.
-#: admin/sections/overview/top.php:76
+#: admin/sections/overview/top.php:79
 #, php-format
 msgid "The %d days before are not all stored, so no change is shown."
 msgstr ""
 
-#: admin/sections/overview/top.php:97
+#: admin/sections/overview/top.php:100
 #: admin/widgets/dashboard-cards.php:40
 msgid "Needs attention"
 msgstr ""
 
-#: admin/sections/overview/top.php:97
+#: admin/sections/overview/top.php:100
 msgid "View details"
 msgstr ""
 
-#: admin/sections/overview/top.php:168
-#: admin/sections/overview/top.php:240
+#: admin/sections/overview/top.php:171
+#: admin/sections/overview/top.php:243
 msgid "Clicks per day"
 msgstr ""
 
-#: admin/sections/overview/top.php:168
+#: admin/sections/overview/top.php:171
 msgid "Impressions per day"
 msgstr ""
 
-#: admin/sections/overview/top.php:168
+#: admin/sections/overview/top.php:171
 msgid "Average position per day"
 msgstr ""
 
-#: admin/sections/overview/top.php:171
+#: admin/sections/overview/top.php:174
 msgid "Chart figure"
 msgstr ""
 
-#: admin/sections/overview/top.php:193
+#: admin/sections/overview/top.php:196
 msgid "Not enough days yet"
 msgstr ""
 
-#: admin/sections/overview/top.php:193
+#: admin/sections/overview/top.php:196
 msgid "The chart draws once two days of Search Console figures are stored."
 msgstr ""
 
-#: admin/sections/overview/top.php:211
-#: admin/sections/overview/top.php:242
+#: admin/sections/overview/top.php:214
+#: admin/sections/overview/top.php:245
 #: includes/cron/report-email.php:70
 msgid "Top pages"
 msgstr ""
 
-#: admin/sections/overview/top.php:211
+#: admin/sections/overview/top.php:214
 msgid "View all pages"
 msgstr ""
 
-#: admin/sections/overview/top.php:212
-#: admin/sections/overview/top.php:242
+#: admin/sections/overview/top.php:215
+#: admin/sections/overview/top.php:245
 #: includes/cron/report-email.php:71
 msgid "Top searches"
 msgstr ""
 
-#: admin/sections/overview/top.php:212
-#: admin/sections/overview/top.php:242
+#: admin/sections/overview/top.php:215
+#: admin/sections/overview/top.php:245
 #: admin/tables/class-insightweb-simple-table.php:169
 #: includes/db/keyword-table.php:51
 #: includes/functions/sourcing-keywords.php:29
@@ -3683,11 +3689,11 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: admin/sections/overview/top.php:212
+#: admin/sections/overview/top.php:215
 msgid "View all keywords"
 msgstr ""
 
-#: admin/sections/overview/top.php:226
+#: admin/sections/overview/top.php:229
 #: includes/cron/report-email.php:66
 #: includes/functions/rec-patterns.php:966
 #: includes/functions/rec-patterns.php:967
@@ -3695,58 +3701,58 @@ msgstr ""
 msgid "Average position"
 msgstr ""
 
-#: admin/sections/overview/top.php:226
+#: admin/sections/overview/top.php:229
 #: includes/cron/report-email.php:67
 #: includes/rest/routes.php:110
 msgid "Pages in search"
 msgstr ""
 
-#: admin/sections/overview/top.php:233
+#: admin/sections/overview/top.php:236
 msgid "Counting the stored figures"
 msgstr ""
 
-#: admin/sections/overview/top.php:233
+#: admin/sections/overview/top.php:236
 msgid "The first count runs in the background and takes a minute. Reload this page to see the figures."
 msgstr ""
 
-#: admin/sections/overview/top.php:235
+#: admin/sections/overview/top.php:238
 msgid "No Search Console rows stored yet"
 msgstr ""
 
-#: admin/sections/overview/top.php:235
+#: admin/sections/overview/top.php:238
 msgid "Search Console is connected. The chart fills in after the next daily import."
 msgstr ""
 
-#: admin/sections/overview/top.php:237
+#: admin/sections/overview/top.php:240
 #: admin/tables/class-insightweb-clarity-table.php:191
 #: admin/tables/class-insightweb-pages-table.php:199
 msgid "Open Connections"
 msgstr ""
 
-#: admin/sections/overview/top.php:238
+#: admin/sections/overview/top.php:241
 #: admin/widgets/dashboard.php:219
 msgid "No figures yet"
 msgstr ""
 
-#: admin/sections/overview/top.php:238
+#: admin/sections/overview/top.php:241
 msgid "The chart fills in after the first Search Console import. Connect Search Console to start it."
 msgstr ""
 
-#: admin/sections/overview/top.php:247
+#: admin/sections/overview/top.php:250
 #: admin/tables/class-insightweb-keywords-table.php:470
 #: admin/tables/class-insightweb-simple-table.php:324
 msgid "Nothing here yet"
 msgstr ""
 
-#: admin/sections/overview/top.php:247
+#: admin/sections/overview/top.php:250
 msgid "Rows appear after the first Search Console import."
 msgstr ""
 
-#: admin/sections/overview/top.php:256
+#: admin/sections/overview/top.php:259
 msgid "A count is running in the background. The numbers change when it is done."
 msgstr ""
 
-#: admin/sections/overview/top.php:257
+#: admin/sections/overview/top.php:260
 msgid "Count now"
 msgstr ""
 
@@ -4119,7 +4125,8 @@ msgstr ""
 
 #. translators: %s: how long ago.
 #: admin/sections/settings/connections.php:1040
-msgid "Last checked: —"
+#: admin/tables/class-insightweb-pages-table.php:371
+msgid "Not checked yet"
 msgstr ""
 
 #: admin/sections/settings/connections.php:1046
@@ -4184,8 +4191,9 @@ msgid "default"
 msgstr ""
 
 #: admin/sections/settings/content-types.php:79
-#: admin/tables/class-insightweb-rising-table.php:336
-#: admin/tables/class-insightweb-rising-table.php:347
+#: admin/tables/class-insightweb-rising-table.php:342
+#: admin/tables/class-insightweb-rising-table.php:353
+#: includes/core/missing.php:26
 #: includes/integrations/meta.php:683
 msgid "None"
 msgstr ""
@@ -5054,6 +5062,7 @@ msgid "Waiting for first run"
 msgstr ""
 
 #: admin/sections/settings/schedule.php:263
+#: admin/sections/settings/schedule.php:357
 #: includes/rest/routes.php:296
 msgid "Not run yet"
 msgstr ""
@@ -5547,12 +5556,6 @@ msgstr ""
 msgid "Scored by the earlier method; the next daily update re-scores it."
 msgstr ""
 
-#: admin/tables/class-insightweb-keywords-table.php:725
-#: admin/tables/class-insightweb-keywords-table.php:741
-#: includes/functions/score-model.php:72
-msgid "Not yet"
-msgstr ""
-
 #: admin/tables/class-insightweb-keywords-table.php:743
 msgid "Share of the weight of the signals that apply to this cohort that has data. A Gap keyword is scored on demand and momentum only, so 100% means both have data."
 msgstr ""
@@ -5831,10 +5834,6 @@ msgstr ""
 msgid "%1$s impressions, %2$s clicks"
 msgstr ""
 
-#: admin/tables/class-insightweb-pages-table.php:371
-msgid "Not checked yet"
-msgstr ""
-
 #: admin/tables/class-insightweb-rising-table.php:69
 msgid "Linked keyword"
 msgstr ""
@@ -6013,12 +6012,12 @@ msgid "on the %d days before"
 msgstr ""
 
 #: admin/widgets/dashboard.php:215
-#: admin/widgets/dashboard.php:252
+#: admin/widgets/dashboard.php:253
 msgid "404s still open"
 msgstr ""
 
 #: admin/widgets/dashboard.php:216
-#: admin/widgets/dashboard.php:256
+#: admin/widgets/dashboard.php:257
 msgid "Sources with a problem"
 msgstr ""
 
@@ -6040,13 +6039,13 @@ msgid "1 day"
 msgstr ""
 
 #. translators: %s: date.
-#: admin/widgets/dashboard.php:275
+#: admin/widgets/dashboard.php:276
 #, php-format
 msgid "Search Console, to %s."
 msgstr ""
 
 #. translators: %d: number of days charted.
-#: admin/widgets/dashboard.php:281
+#: admin/widgets/dashboard.php:282
 #, php-format
 msgid "Clicks per day, last %d days"
 msgstr ""
@@ -6112,6 +6111,23 @@ msgstr ""
 
 #: includes/core/health.php:65
 msgid "Search Insights sources fresh"
+msgstr ""
+
+#: includes/core/missing.php:24
+msgid "Not applicable"
+msgstr ""
+
+#: includes/core/missing.php:28
+msgid "Could not be read"
+msgstr ""
+
+#: includes/core/missing.php:30
+msgid "no rise"
+msgstr ""
+
+#: includes/core/missing.php:32
+#: includes/functions/score-model.php:72
+msgid "Not yet"
 msgstr ""
 
 #: includes/core/selfcheck.php:253
@@ -11376,13 +11392,8 @@ msgstr ""
 msgid "The time of the import is not stored."
 msgstr ""
 
-#: includes/rest/routes.php:275
-#: includes/rest/routes.php:336
-msgid "Never"
-msgstr ""
-
 #: includes/rest/routes.php:276
-msgid "No import is logged yet. It runs daily at 07:10."
+msgid "No successful import recorded. It runs daily at 07:10."
 msgstr ""
 
 #: includes/rest/routes.php:295

@@ -221,7 +221,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 	 * @param object $item Row.
 	 */
 	protected function column_anchor( $item ) {
-		return '' === (string) $item->anchor ? '–' : esc_html( (string) $item->anchor );
+		return '' === (string) $item->anchor ? insightweb_missing( 'none' ) : esc_html( (string) $item->anchor );
 	}
 
 	/**
@@ -241,7 +241,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 	protected function column_dr( $item ) {
 		$dr = function_exists( 'insightweb_si_link_dr' ) ? insightweb_si_link_dr( (string) $item->domain ) : null;
 		if ( ! $dr ) {
-			return '–';
+			return insightweb_missing( 'not_yet' );
 		}
 		return esc_html( number_format_i18n( (int) $dr[0] ) ) . '<br><span class="description">' . esc_html( mysql2date( 'j M Y', (string) ( $dr[1] ?? '' ) ) ) . '</span>';
 	}
@@ -268,7 +268,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 	protected function column_default( $item, $column_name ) {
 		$v = (string) ( $item->$column_name ?? '' );
 		if ( '' === $v ) {
-			return '–';
+			return insightweb_missing( 'not_yet' );
 		}
 		return 'source' === $column_name ? esc_html( $v ) : esc_html( mysql2date( 'j M Y', $v ) );
 	}

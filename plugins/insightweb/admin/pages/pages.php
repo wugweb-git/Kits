@@ -182,7 +182,7 @@ function insightweb_si_ai_search_section(): void {
 	$rows     = insightweb_ai_search_rows( $in['refs'], $in['cites'], $in['crawls'], $in['have_cites'], $cited_on );
 	$when = function ( string $ymd ): string {
 		$d = DateTimeImmutable::createFromFormat( 'Ymd', $ymd, wp_timezone() );
-		return $d ? wp_date( 'j M Y', $d->getTimestamp() ) : '—';
+		return $d ? wp_date( 'j M Y', $d->getTimestamp() ) : insightweb_missing( 'not_yet' );
 	};
 	$since_line = array();
 	foreach ( array( 'ga4' => __( 'AI referrals', 'insightweb' ), 'cite' => __( 'citations', 'insightweb' ), 'crawl' => __( 'crawler visits', 'insightweb' ) ) as $sig => $label ) {
@@ -230,11 +230,11 @@ function insightweb_si_ai_search_section(): void {
 			'path'     => esc_html( $r['path'] ),
 			'sessions' => esc_html( number_format_i18n( $r['sessions'] ) ),
 			'cites'    => esc_html( number_format_i18n( $r['cites'] ) ),
-			'engines'  => $r['engines'] ? $eng_html : esc_html( '—' ), // each name escaped above.
+			'engines'  => $r['engines'] ? $eng_html : esc_html( insightweb_missing( 'none' ) ), // each name escaped above.
 			'training' => esc_html( number_format_i18n( $r['training'] ) ),
 			'search'   => esc_html( number_format_i18n( $r['search'] ) ),
 			'user'     => esc_html( number_format_i18n( $r['user'] ) ),
-			'last'     => esc_html( '' !== $r['last'] ? $when( $r['last'] ) : '—' ),
+			'last'     => esc_html( '' !== $r['last'] ? $when( $r['last'] ) : insightweb_missing( 'not_yet' ) ),
 			'flag'     => esc_html( $flags[ $r['flag'] ] ),
 			'_sort'    => array(
 				'path'     => $r['path'],

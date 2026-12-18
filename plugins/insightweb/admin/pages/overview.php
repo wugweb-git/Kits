@@ -120,7 +120,7 @@ function insightweb_overview_mini_table( array $rows, array $cols ): void {
 			} elseif ( is_numeric( $v ) ) {
 				echo '<td>' . esc_html( number_format_i18n( (float) $v, floor( (float) $v ) === (float) $v ? 0 : 1 ) ) . '</td>';
 			} else {
-				echo '<td>' . esc_html( null === $v || '' === $v ? '–' : (string) $v ) . '</td>';
+				echo '<td>' . esc_html( null === $v || '' === $v ? insightweb_missing( 'not_yet' ) : (string) $v ) . '</td>';
 			}
 		}
 		echo '</tr>';

@@ -86,7 +86,7 @@ function insightweb_dash_shape( array $r, array $links ): array {
 		array(
 			'key'     => 'ctr',
 			'label'   => __( 'Click rate', 'insightweb' ),
-			'value'   => null === $now_r ? '–' : number_format_i18n( $now_r, 1 ) . '%',
+			'value'   => null === $now_r ? insightweb_missing( 'not_yet' ) : number_format_i18n( $now_r, 1 ) . '%',
 			'delta'   => $full ? insightweb_delta( $now_r, $was_r, $n, 'points' ) : '',
 			'sub'     => __( 'Clicks for every 100 impressions', 'insightweb' ),
 			'href'    => '',
@@ -97,7 +97,7 @@ function insightweb_dash_shape( array $r, array $links ): array {
 		array(
 			'key'     => 'pos',
 			'label'   => __( 'Average position', 'insightweb' ),
-			'value'   => null === $pos ? '–' : number_format_i18n( $pos, 1 ),
+			'value'   => null === $pos ? insightweb_missing( 'not_yet' ) : number_format_i18n( $pos, 1 ),
 			'delta'   => $full ? insightweb_delta( $pos, $ppos, $n, 'diff' ) : '',
 			'sub'     => __( '1 is the top of Google; lower is better', 'insightweb' ),
 			'href'    => $links['keywords'] ?? '',
@@ -156,7 +156,7 @@ function insightweb_dash_shape( array $r, array $links ): array {
 		'title'  => (string) $x[0],
 		'clicks' => $num( $x[1] ),
 		'impr'   => $num( $x[2] ),
-		'pos'    => null === $x[3] ? '–' : number_format_i18n( (float) $x[3], 1 ),
+		'pos'    => null === $x[3] ? insightweb_missing( 'not_yet' ) : number_format_i18n( (float) $x[3], 1 ),
 	);
 	$pages = array();
 	foreach ( (array) $r['topPages'] as $i => $x ) {
@@ -237,7 +237,7 @@ function insightweb_health_verdict( array $sources ): array {
 
 /**
  * The value and line of the Last Search Console import tile when no import time is stored (with a time the tile shows
- * the time). "Never" only stands where nothing else on the screen contradicts it: beside stored figures the tile says
+ * the time). "Not yet" only stands where nothing else on the screen contradicts it: beside stored figures the tile says
  * the time was not recorded and names the date the figures run to.
  *
  * @param int    $ok          Time of the last good import, 0 when none is logged.
@@ -272,8 +272,8 @@ function insightweb_import_tile_text( int $ok, string $upto, bool $figures, stri
 		);
 	}
 	return array(
-		'value' => __( 'Never', 'insightweb' ),
-		'sub'   => __( 'No import is logged yet. It runs daily at 07:10.', 'insightweb' ),
+		'value' => insightweb_missing( 'not_yet' ),
+		'sub'   => __( 'No successful import recorded. It runs daily at 07:10.', 'insightweb' ),
 	);
 }
 
@@ -285,7 +285,7 @@ function insightweb_import_tile_text( int $ok, string $upto, bool $figures, stri
  * @param string $state   The Search Console source's status (failed, late, refused, notrun, ok).
  * @param array  $links   overview, settings: addresses of the current tabs.
  * @param bool   $figures True when the Dashboard shows stored figures; with no import time stored the tile then says so
- *                        instead of "Never" beside figures.
+ *                        instead of "Not yet" beside figures.
  * @param string $figures_end Date (Y-m-d) of the newest stored figures, or ''.
  */
 function insightweb_health_shape( array $sources, array $gsc, string $state, array $links, bool $figures = false, string $figures_end = '' ): array {
@@ -333,7 +333,7 @@ function insightweb_health_shape( array $sources, array $gsc, string $state, arr
 		$rows[] = array(
 			'id'     => (int) $i,
 			'title'  => (string) $s['name'],
-			'last'   => ! empty( $s['last'] ) ? wp_date( 'j M Y, H:i', (int) $s['last'] ) : __( 'Never', 'insightweb' ),
+			'last'   => ! empty( $s['last'] ) ? wp_date( 'j M Y, H:i', (int) $s['last'] ) : insightweb_missing( 'not_yet' ),
 			'status' => $words[ $s['status'] ] ?? (string) $s['status'],
 			'tone'   => $tones[ $s['status'] ] ?? '',
 			'why'    => (string) ( $s['why'] ?? '' ), // The failed run's own message.

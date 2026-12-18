@@ -245,7 +245,7 @@ $GLOBALS['kr_t_avail'] = array( 'gsc' => 'connected', 'live' => 'ok', 'trends' =
 insightweb_si_compute();
 $r_cc = $stored_row( $id_cc );
 $ok( 'KR-C2' === $r_cc['kr_cohort'], 'control: Search Console connected, same rows and the same live 15.0: Search Console first (KR-C2): ' . $r_cc['kr_cohort'] );
-// Rising: a growth of 0 or less is stored for the score, and both displays still show the dash.
+// Rising: a growth of 0 or less is stored for the score, and the table shows the dash (said as "no rise") for them and Not yet for no figure.
 $wipe();
 foreach ( array( 'rise zero' => 0.0, 'rise negative' => -0.4, 'rise up' => 2.6 ) as $term => $g ) {
 	insightweb_si_rising_put( $term, 'trends_related', $g, $yd, 'test' );
@@ -265,7 +265,9 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 require_once INSIGHTWEB_DIR . 'admin/tables/class-insightweb-rising-table.php';
 $rt = new InsightWeb_SI_Rising_Table();
 $cg = new ReflectionMethod( $rt, 'column_growth' );
-$ok( '–' === $cg->invoke( $rt, (object) array( 'growth' => '0' ) ) && '–' === $cg->invoke( $rt, (object) array( 'growth' => '-0.4' ) ) && '–' === $cg->invoke( $rt, (object) array( 'growth' => null ) ) && false !== strpos( $cg->invoke( $rt, (object) array( 'growth' => '2.6' ) ), '2.6' ), 'rising table: a growth of 0, -0.4 or none shows the dash; 2.6 shows ×2.6' );
+$no_rise = insightweb_missing( 'no_rise' );
+$ok( $no_rise === $cg->invoke( $rt, (object) array( 'growth' => '0' ) ) && $no_rise === $cg->invoke( $rt, (object) array( 'growth' => '-0.4' ) ) && 0 === strpos( $no_rise, '–' ) && false !== strpos( $cg->invoke( $rt, (object) array( 'growth' => '2.6' ) ), '2.6' ), 'rising table: a growth of 0 or -0.4 shows the one dash kept (said as "no rise"); 2.6 shows ×2.6' );
+$ok( insightweb_missing( 'not_yet' ) === $cg->invoke( $rt, (object) array( 'growth' => null ) ), 'rising table: no growth figure at all reads Not yet' );
 require_once INSIGHTWEB_DIR . 'admin/sections/overview/rising-week.php';
 ob_start();
 insightweb_section_overview_rising_week();

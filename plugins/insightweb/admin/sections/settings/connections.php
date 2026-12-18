@@ -1035,9 +1035,9 @@ function insightweb_conn_usage_html( array $r ): string {
 		$at     = is_array( $checks ) ? (int) ( $checks[ $r['id'] ]['at'] ?? 0 ) : 0;
 	}
 	$u    = insightweb_conn_usage( $left, $total );
-	$text = $u['known'] && null !== $total ? sprintf( /* translators: 1: credits left, 2: credits in the free tier. */ __( '%1$s / %2$s left', 'insightweb' ), number_format_i18n( (float) $left ), number_format_i18n( (float) $total ) ) : '—';
+	$text = $u['known'] && null !== $total ? sprintf( /* translators: 1: credits left, 2: credits in the free tier. */ __( '%1$s / %2$s left', 'insightweb' ), number_format_i18n( (float) $left ), number_format_i18n( (float) $total ) ) : insightweb_missing( 'not_yet' );
 	$bar  = null !== $u['pct'] ? '<progress class="insightweb-usage__bar" max="100" value="' . (int) $u['pct'] . '" aria-label="' . esc_attr( $text ) . '"></progress>' : '';
-	$when = $at ? sprintf( /* translators: %s: how long ago. */ __( 'Last checked %s ago', 'insightweb' ), human_time_diff( $at, time() ) ) : __( 'Last checked: —', 'insightweb' );
+	$when = $at ? sprintf( /* translators: %s: how long ago. */ __( 'Last checked %s ago', 'insightweb' ), human_time_diff( $at, time() ) ) : __( 'Not checked yet', 'insightweb' );
 	return '<div class="insightweb-row__usage"><p class="insightweb-usage__text">' . esc_html( $text ) . '</p>' . $bar . '<p class="insightweb-usage__checked">' . esc_html( $when ) . '</p></div>';
 }
 

@@ -93,6 +93,14 @@ function wp_list_pluck( $items, $key ) {
 	return array_map( fn( $x ) => $x[ $key ], $items );
 }
 
+// The words for a missing value: the REST and email code print them (includes/core/missing.php, loaded by the bootstrap).
+if ( ! function_exists( 'esc_html__' ) ) {
+	function esc_html__( $s ) {
+		return htmlspecialchars( (string) $s, ENT_QUOTES );
+	}
+}
+require_once dirname( __DIR__ ) . '/includes/core/missing.php';
+
 require dirname( __DIR__ ) . '/includes/models/post-type-roles.php';
 $GLOBALS['iw_filters']['insightweb_post_type_roles'] = array( 'news' => 'site_news', 'library' => 'site_legal', 'campaign' => 'site_campaign', 'opportunity' => 'site_opportunity', 'listing' => 'site_listing' ); // what the site layer feeds
 require dirname( __DIR__ ) . '/includes/settings/settings.php';
@@ -194,7 +202,7 @@ iw_check( array( 'clicks', 'impr', 'ctr', 'pos', 'pages', 'queries' ) === array_
 iw_check( '+10% on the 7 days before' === $t['clicks']['delta'] && '0% on the 7 days before' === $t['impr']['delta'], 'changes against the 7 days before' );
 iw_check( '5.5%' === $t['ctr']['value'], 'click rate from the sums' );
 iw_check( '-0.6 on the 7 days before' === $t['pos']['delta'], 'position change as a difference' );
-iw_check( 'https://example.invalid/news/x/' === $s['topPages'][0]['url'] && '' === $s['topPages'][1]['url'] && '–' === $s['topPages'][1]['pos'], 'page addresses only for site paths' );
+iw_check( 'https://example.invalid/news/x/' === $s['topPages'][0]['url'] && '' === $s['topPages'][1]['url'] && 'Not yet' === $s['topPages'][1]['pos'], 'page addresses only for site paths' );
 iw_check( 2 === count( $s['chart'] ) && 20 === $s['chart'][1]['value'], 'clicks per day' );
 $range['prevStored'] = 3;
 $s2                  = insightweb_dash_shape( $range, array() );
@@ -228,7 +236,7 @@ $h = insightweb_health_shape(
 );
 iw_check( 'Figures up to 8 Nov 2026' === $h['tiles'][0]['sub'] && '' === $h['tiles'][0]['tone'], 'import tile: date of the figures, no tone when working' );
 iw_check( 'error' === $h['tiles'][1]['tone'] && '1 needs attention' === $h['tiles'][1]['value'] && '1 of 2 have run, 1 failing: GA4' === $h['tiles'][1]['sub'], 'jobs tile names the failed source' );
-iw_check( 'Failed' === $h['sources'][0]['status'] && 'Never' === $h['sources'][0]['last'], 'sources list in plain words' );
+iw_check( 'Failed' === $h['sources'][0]['status'] && 'Not yet' === $h['sources'][0]['last'], 'sources list in plain words' );
 iw_check( 'HTTP 403' === $h['sources'][0]['why'] && '' === $h['sources'][1]['why'], 'a failed source says why' );
 
 // The verdict over sources that have never run, and the import tile beside figures with no timestamp.
@@ -243,16 +251,16 @@ $none = array_map(
 );
 $h0   = insightweb_health_shape( $none, array(), 'notrun', array() );
 iw_check( 'No source has run yet' === $h0['tiles'][1]['value'] && false === strpos( $h0['tiles'][1]['sub'], 'checked' ) && 'All working' !== $h0['tiles'][1]['value'], 'jobs tile: nine never-run sources are not "All working"' );
-iw_check( 'Never' === $h0['tiles'][0]['value'], 'import tile: no figures and no import says Never' );
+iw_check( 'Not yet' === $h0['tiles'][0]['value'] && 'No successful import recorded. It runs daily at 07:10.' === $h0['tiles'][0]['sub'], 'import tile: no figures and no import says Not yet, and what runs when' );
 $h1 = insightweb_health_shape( $none, array(), 'notrun', array(), true );
 iw_check( 'Not recorded' === $h1['tiles'][0]['value'] && false === strpos( $h1['tiles'][0]['sub'], 'No import is logged' ), 'import tile: figures on screen and no timestamp stored: no "Never"' );
 $h2 = insightweb_health_shape( $none, array(), 'notrun', array(), true, '2026-11-20' );
 iw_check( 'Not recorded' === $h2['tiles'][0]['value'] && false !== strpos( $h2['tiles'][0]['sub'], '20 Nov 2026' ), 'import tile: beside figures it names the date the figures run to' );
 $h3 = insightweb_health_shape( $none, array( 'info' => array( 'up_to' => '2026-11-08' ) ), 'notrun', array() );
-iw_check( 'Never' !== $h3['tiles'][0]['value'] && 'Figures up to 8 Nov 2026' === $h3['tiles'][0]['sub'], 'import tile: a figures date and no timestamp is not "Never"' );
+iw_check( 'Not yet' !== $h3['tiles'][0]['value'] && 'Figures up to 8 Nov 2026' === $h3['tiles'][0]['sub'], 'import tile: a figures date and no timestamp is not "Never"' );
 $h4 = insightweb_health_shape( $none, array( 'ok' => 1762800000 ), 'ok', array() );
 iw_check( '10 Nov, 18:40' === $h4['tiles'][0]['value'], 'import tile: a stored time is shown as it is' );
-iw_check( 'Never' === insightweb_import_tile_text( 0, '', false )['value'] && 'Not recorded' === insightweb_import_tile_text( 0, '', true )['value'], 'import text: Never only without figures' );
+iw_check( 'Not yet' === insightweb_import_tile_text( 0, '', false )['value'] && 'Not recorded' === insightweb_import_tile_text( 0, '', true )['value'] && '' === insightweb_import_tile_text( 1762800000, '', false )['value'], 'import text: Not yet only without figures; with an import the value stays empty (the tile shows the date)' );
 
 // One verdict for the jobs headline: never-run, partial, all ok, failing, none.
 $mk = fn( array $states ) => array_map( fn( $st, $i ) => array( 'name' => 'S' . $i, 'last' => 'ok' === $st ? 1762800000 : 0, 'status' => $st, 'problem' => in_array( $st, array( 'failed', 'late' ), true ) ), $states, array_keys( $states ) );
@@ -845,7 +853,7 @@ $r = (array) $f['ranges'];
 $r = array_map( fn( $x ) => (array) $x, $r );
 iw_check( null !== $f && array( 'clicks', 'impr', 'ctr', 'pos' ) === array_column( $r['28']['tiles'], 'key' ), 'country payload: four tiles, no page or search counts' );
 iw_check( 1 === count( $r['28']['topPages'] ) && '/news/a/' === $r['28']['topPages'][0]['title'] && '30' === $r['28']['topPages'][0]['clicks'] && '4.0' === $r['28']['topPages'][0]['pos'] && 'https://example.invalid/news/a/' === $r['28']['topPages'][0]['url'], 'country payload: top pages of the country from the cp rows' );
-iw_check( 1 === count( $r['28']['topQueries'] ) && 'tool kit' === $r['28']['topQueries'][0]['title'] && '12' === $r['28']['topQueries'][0]['clicks'] && '–' === $r['28']['topQueries'][0]['pos'], 'country payload: top searches of the country from the cq rows' );
+iw_check( 1 === count( $r['28']['topQueries'] ) && 'tool kit' === $r['28']['topQueries'][0]['title'] && '12' === $r['28']['topQueries'][0]['clicks'] && 'Not yet' === $r['28']['topQueries'][0]['pos'], 'country payload: top searches of the country from the cq rows' );
 $g = insightweb_country_figures( 'usa' );
 $g7 = (array) $g['ranges']->{'7'};
 iw_check( array() === $g7['topPages'] && array() === $g7['topQueries'], 'country payload: a country with no detail rows has empty lists, its totals still show' );

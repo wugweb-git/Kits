@@ -184,7 +184,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 	 */
 	protected function column_last( $item ) {
 		$p = $item->live['position'] ?? null;
-		return $p ? esc_html( (string) $p->txt ) . '<br><span class="description">' . esc_html( mysql2date( 'M Y', $p->d ) ) . '</span>' : '–';
+		return $p ? esc_html( (string) $p->txt ) . '<br><span class="description">' . esc_html( mysql2date( 'M Y', $p->d ) ) . '</span>' : insightweb_missing( 'not_yet' );
 	}
 
 	/**
@@ -194,7 +194,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 	 */
 	protected function column_top3( $item ) {
 		$t = $item->live['top3'] ?? null;
-		return $t && '' !== $t->txt ? esc_html( (string) $t->txt ) : '–';
+		return $t && '' !== $t->txt ? esc_html( (string) $t->txt ) : insightweb_missing( 'none' );
 	}
 
 	/**
@@ -204,7 +204,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 	 */
 	protected function column_paa( $item ) {
 		$t = $item->live['paa'] ?? null;
-		return $t && '' !== $t->txt ? esc_html( (string) $t->txt ) : '–';
+		return $t && '' !== $t->txt ? esc_html( (string) $t->txt ) : insightweb_missing( 'none' );
 	}
 
 	/**
@@ -215,7 +215,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 	 */
 	protected function column_default( $item, $col ) {
 		if ( 'pos28' === $col ) {
-			return null === $item->pos28 ? '–' : esc_html( number_format_i18n( (float) $item->pos28, 1 ) );
+			return null === $item->pos28 ? insightweb_missing( 'not_yet' ) : esc_html( number_format_i18n( (float) $item->pos28, 1 ) );
 		}
 		if ( 'impr28' === $col ) {
 			return esc_html( number_format_i18n( (int) $item->impr28 ) );

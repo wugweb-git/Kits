@@ -197,17 +197,17 @@ function insightweb_section_overview_campaigns(): void {
 		'social' => __( 'All social', 'insightweb' ),
 		'all'    => __( 'All sources', 'insightweb' ),
 	);
-	$num  = fn( $v ) => null === $v ? '–' : number_format_i18n( (int) round( (float) $v ) );
+	$num  = fn( $v ) => null === $v ? insightweb_missing( 'not_yet' ) : number_format_i18n( (int) round( (float) $v ) );
 	$rates = isset( $cr['sent'], $cr['confirmed'] );
 	echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Campaign', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'From', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Sessions (landed)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Key events', 'insightweb' ) . '</th>' . insightweb_overview_campaign_th( $cr, array( 'view', 'sent', 'confirmed' ) ) . ( $rates ? '<th scope="col">' . esc_html( $cfg['rate_label'] ) . '</th>' : '' ) . '</tr></thead><tbody>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each part is escaped where it is built.
-	$rate = fn( $sent, $conf ) => $sent > 0 ? number_format_i18n( 100 * $conf / $sent, 0 ) . '%' : '–';
+	$rate = fn( $sent, $conf ) => $sent > 0 ? number_format_i18n( 100 * $conf / $sent, 0 ) . '%' : insightweb_missing( 'not_applicable' );
 	foreach ( $t as $slug => $b ) {
 		$first = true;
 		foreach ( $rows as $key => $label ) {
 			$v    = $b[ $key ] ?? array();
 			$cell = $first ? '<a href="' . esc_url( home_url( $cfg['path_prefix'] . $slug . '/' ) ) . '" target="_blank" rel="noopener">' . esc_html( $slugs[ $slug ] ) . '</a>' : '';
 			$all  = 'all' === $key; // Landed sessions and key events are stored for referral and social sources only.
-			echo '<tr><td>' . $cell . '</td><td>' . esc_html( $label ) . '</td><td>' . esc_html( $all ? '–' : $num( $v['landed'] ?? 0 ) ) . '</td><td>' . esc_html( $all ? '–' : $num( $v['key'] ?? 0 ) ) . '</td>' . ( isset( $cr['view'] ) ? '<td>' . esc_html( $camp ? $num( $v['viewed'] ?? 0 ) : '–' ) . '</td>' : '' ) . ( isset( $cr['sent'] ) ? '<td>' . esc_html( $camp ? $num( $v['sent'] ?? 0 ) : '–' ) . '</td>' : '' ) . ( isset( $cr['confirmed'] ) ? '<td>' . esc_html( $camp ? $num( $v['conf'] ?? 0 ) : '–' ) . '</td>' : '' ) . ( $rates ? '<td>' . esc_html( $camp ? $rate( (float) ( $v['sent'] ?? 0 ), (float) ( $v['conf'] ?? 0 ) ) : '–' ) . '</td>' : '' ) . '</tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $cell is escaped above.
+			echo '<tr><td>' . $cell . '</td><td>' . esc_html( $label ) . '</td><td>' . esc_html( $all ? insightweb_missing( 'not_applicable' ) : $num( $v['landed'] ?? 0 ) ) . '</td><td>' . esc_html( $all ? insightweb_missing( 'not_applicable' ) : $num( $v['key'] ?? 0 ) ) . '</td>' . ( isset( $cr['view'] ) ? '<td>' . esc_html( $camp ? $num( $v['viewed'] ?? 0 ) : insightweb_missing( 'not_applicable' ) ) . '</td>' : '' ) . ( isset( $cr['sent'] ) ? '<td>' . esc_html( $camp ? $num( $v['sent'] ?? 0 ) : insightweb_missing( 'not_applicable' ) ) . '</td>' : '' ) . ( isset( $cr['confirmed'] ) ? '<td>' . esc_html( $camp ? $num( $v['conf'] ?? 0 ) : insightweb_missing( 'not_applicable' ) ) . '</td>' : '' ) . ( $rates ? '<td>' . esc_html( $camp ? $rate( (float) ( $v['sent'] ?? 0 ), (float) ( $v['conf'] ?? 0 ) ) : insightweb_missing( 'not_applicable' ) ) . '</td>' : '' ) . '</tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $cell is escaped above.
 			$first = false;
 		}
 	}
