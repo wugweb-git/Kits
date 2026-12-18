@@ -367,6 +367,20 @@ Added by this build: the multisite set-up and clean-up, Add integration polish, 
 
 Not checked: the admin screens in a browser on the site (the new bar, phone widths); row counts before the copy were not taken (the dump holds them).
 
+### 18 Dec 2026 (later still): main `b451f945` on test.wugweb.com, over SSH
+
+At the owner's word ("test.wugweb.com only for now . ssh it"; this copy carries Recommendations F11 and F8, merged after the `342bb3ed` copy). test.wugweb.com only; wugweb.com and every other site untouched. CI green on `b451f945` (all jobs) before the copy. One commercial build (222 files, sha256 `e09bf7945e9f54e0`, `php -l` clean on every file) copied with `rsync --delete`; a second pass with `--checksum --dry-run --itemize-changes` listed no difference.
+
+**No backup was taken before this copy. This broke the rule.** The backup step failed on a quoting error in the script (the SSH command held in a shell variable, which zsh does not split), the guard that should have stopped the script did not catch the failure, and the copy ran. What exists instead, in `~/aw-backups/test.wugweb.com-insightweb-20261218-pre-b451f945` on the server: the `342bb3ed` build (222 files, sha256 `04197582c35c9d74`, the exact files this copy overwrote) uploaded from the build machine after the copy; `insightweb-tables.sql.gz`, a dump of the 28 InsightWeb tables taken after the copy (gzip verified, 28 `CREATE TABLE` statements); and a `README.txt` saying so. The dump taken before the `342bb3ed` copy an hour earlier is still in its own folder. This copy changes no schema and no rule set.
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `342bb3ed`), 222 files | 1.7.0 (main `b451f945`), active, 222 files | rule set 3; `insightweb_db` 9; 513 score rows and 269 recommendation items, the same counts as after the `342bb3ed` copy; 20 InsightWeb cron events; home 200, login 200; `admin_init` runs under WP-CLI with no error; no `debug.log`; newest `error_log` line is from 17 Dec |
+
+Added by this build: Recommendations F11 (an expected click rate of exactly zero is Missing) and F8 (branded terms left out of the striking-distance and content-gap lists), and changelog corrections.
+
+Not checked: the admin screens in a browser on the site.
+
 ### 18 Dec 2026: MailWeb 3.9.0 on test.wugweb.com, over SSH
 
 At the owner's word ("use ssh to install mailweb (atest to test.wugeb.com)"). test.wugweb.com only; wugweb.com and every other site untouched. CI green on `e8568c33` (main) before the copy. Built with `tools/build/build-dist.py --target mailweb --track commercial` (853 files, sha256 `d45490b922b89d62`, every PHP file lints clean), copied with `rsync -a`; checksum dry run with `--delete` afterwards: 0 differences. Activated with `wp plugin activate mailweb`.
