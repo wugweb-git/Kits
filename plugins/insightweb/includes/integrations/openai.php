@@ -651,6 +651,7 @@ function insightweb_openai_labels_html( string $slug ): string {
 		/* translators: %s: date and time of the read. */
 		$when = wp_date( 'j M Y, H:i', (int) $last['at'] );
 		if ( ! empty( $last['ok'] ) && 0 === (int) $last['rows'] ) {
+			/* translators: %s: date and time of the last read. */
 			$out .= $pill( 'neutral', __( 'Last read: no ad activity', 'insightweb' ), sprintf( __( 'Read %s', 'insightweb' ), $when ) );
 		} elseif ( ! empty( $last['ok'] ) ) {
 			$out .= $pill( 'success', sprintf( /* translators: %d: days read. */ __( 'Last read: %d days', 'insightweb' ), (int) $last['rows'] ), sprintf( __( 'Read %s', 'insightweb' ), $when ) );

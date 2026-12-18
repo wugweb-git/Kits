@@ -321,7 +321,7 @@ function insightweb_reader_validate( array $in, string $secret = '' ): array {
 	$method = 'POST' === strtoupper( (string) ( $in['method'] ?? 'GET' ) ) ? 'POST' : 'GET';
 	$body   = trim( (string) ( $in['body'] ?? '' ) );
 	$path   = (string) preg_replace( '/[^A-Za-z0-9_.\-]/', '', (string) ( $in['path'] ?? '' ) );
-	if ( ! preg_match( '#^https://[^\s/]+[^\s]*$#i', $url ) || '' === (string) parse_url( $url, PHP_URL_HOST ) ) {
+	if ( ! preg_match( '#^https://[^\s/]+[^\s]*$#i', $url ) || '' === (string) wp_parse_url( $url, PHP_URL_HOST ) ) {
 		$err[] = __( 'Give the address to read, starting with https://.', 'insightweb' );
 	}
 	$vars        = array();
@@ -382,8 +382,8 @@ function insightweb_reader_validate( array $in, string $secret = '' ): array {
 function insightweb_reader_warnings( array $setup ): array {
 	$out  = array();
 	$url  = (string) ( $setup['url'] ?? '' );
-	$host = (string) parse_url( $url, PHP_URL_HOST );
-	$path = (string) parse_url( $url, PHP_URL_PATH );
+	$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+	$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 	if ( 'bzr.openai.com' === $host || preg_match( '#/events?(/|$)#', $path ) ) {
 		$out[] = __( 'This address looks like the one that sends events. This screen reads data: check that the address lists results.', 'insightweb' );
 	}

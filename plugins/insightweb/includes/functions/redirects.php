@@ -7,6 +7,10 @@
  * address for the post at the path is used. Each address is resolved once per request.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * The site's redirect rules as join key => join key of the target.
  *

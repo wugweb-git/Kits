@@ -152,8 +152,8 @@ function insightweb_rec_view_failed_line( array $why, string $run_date, string $
 	foreach ( $why as $src => $state ) {
 		$parts[] = insightweb_rec_view_source_label( (string) $src ) . ', ' . insightweb_rec_view_source_why( (string) $state );
 	}
-	/* translators: 1: date of the failed run, 2: why each source stopped it, 3: date of the list still shown. */
 	return $parts
+		/* translators: 1: date of the failed run, 2: why each source stopped it, 3: date of the list still shown. */
 		? sprintf( __( 'Nothing was judged in the run on %1$s: %2$s. The list is from the last accepted run on %3$s.', 'insightweb' ), $run_date, implode( '; ', $parts ), $accepted_date )
 		/* translators: 1: date of the failed run, 2: date of the list still shown. */
 		: sprintf( __( 'Nothing was judged in the run on %1$s. The list is from the last accepted run on %2$s.', 'insightweb' ), $run_date, $accepted_date );

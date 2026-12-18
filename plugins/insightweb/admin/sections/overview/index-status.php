@@ -50,6 +50,7 @@ function insightweb_section_overview_index_status(): void {
 			$cov = insightweb_index_coverage_site( $states );
 			/* translators: 1: checked pages that are indexed, 2: pages checked, 3: published pages not checked yet, 4: age of the checks, e.g. "3 days". */
 			$line = __( '%1$s of %2$s checked pages are indexed (%3$s published pages not checked yet; checks are up to %4$s old)', 'insightweb' );
+			/* translators: %d: number of days. */
 			echo '<p class="description">' . esc_html( insightweb_index_coverage_line( $cov, $line, __( '%d day', 'insightweb' ), __( '%d days', 'insightweb' ), 'number_format_i18n' ) ) . '</p>';
 		}
 	}
@@ -67,7 +68,7 @@ function insightweb_section_overview_index_status(): void {
 	arsort( $sec );
 	$unindexed = add_query_arg( 'view', 'unindexed', insightweb_si_url( 'pages' ) ); // The Pages tab's Not indexed list.
 	if ( $by || $sec ) {
-		echo '<details class="iw-details"><summary class="insightweb-btn">' . insightweb_label( 'chevron-down', __( 'Details', 'insightweb' ) ) . '</summary>';
+		echo '<details class="iw-details"><summary class="insightweb-btn">' . insightweb_label( 'chevron-down', __( 'Details', 'insightweb' ) ) . '</summary>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup is filtered where built, the text is escaped in insightweb_label().
 		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Open the not indexed pages', 'insightweb' ), 'list', array( 'href' => $unindexed, 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	if ( $by ) {

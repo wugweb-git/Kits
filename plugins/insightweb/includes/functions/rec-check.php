@@ -10,6 +10,10 @@
  * @package insightweb
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Days from marking done to the check: the window before, the lag, the window after, and the lag again.
  *

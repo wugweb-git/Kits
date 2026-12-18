@@ -1135,6 +1135,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 					'target'      => $target,
 					/* translators: %s: a crawler name. */
 					'title'       => $home
+						/* translators: %s: name of the crawler. */
 						? sprintf( __( '%s cannot reach the home page', 'insightweb' ), $crawler )
 						/* translators: 1: a crawler name, 2: a page address. */
 						: sprintf( __( '%1$s cannot reach %2$s', 'insightweb' ), $crawler, $target ),

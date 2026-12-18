@@ -267,8 +267,8 @@ function insightweb_favicon_registrable( string $host ): string {
  * @return bool
  */
 function insightweb_favicon_same_site( string $url, string $site ): bool {
-	$scheme = strtolower( (string) parse_url( $url, PHP_URL_SCHEME ) );
-	$h      = strtolower( (string) parse_url( $url, PHP_URL_HOST ) );
+	$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+	$h      = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 	if ( ! in_array( $scheme, array( 'http', 'https' ), true ) || '' === $h ) {
 		return false;
 	}
@@ -291,7 +291,7 @@ function insightweb_favicon_abs( string $location, string $base ): string {
 	if ( preg_match( '#^https?://#i', $location ) ) {
 		return $location;
 	}
-	$b = parse_url( $base );
+	$b = wp_parse_url( $base );
 	if ( empty( $b['scheme'] ) || empty( $b['host'] ) ) {
 		return '';
 	}

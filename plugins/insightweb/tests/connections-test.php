@@ -16,6 +16,10 @@
  * @package insightweb
  */
 
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	function wp_parse_url( $u, $c = -1 ) { return parse_url( (string) $u, $c ); } // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- stands in for WordPress's own.
+}
+
 // phpcs:disable -- a command-line test with stand-ins for WordPress.
 define( 'ABSPATH', '/' );
 define( 'INSIGHTWEB_DIR', dirname( __DIR__ ) . '/' );

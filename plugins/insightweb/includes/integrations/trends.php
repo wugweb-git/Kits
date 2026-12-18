@@ -192,6 +192,7 @@ function insightweb_si_trends_plan( string $source, array $terms, int $now = 0, 
 		/* translators: %s: when the next try is. */
 		return array(
 			'terms'   => array(),
+			/* translators: %s: date and time of the next allowed try. */
 			'refused' => sprintf( __( 'Retry held: the run is partial and no further retry is allowed today. Next try: %s.', 'insightweb' ), insightweb_si_trends_next_try( $source, $now, $every ) ),
 		);
 	}

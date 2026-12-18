@@ -8,6 +8,10 @@
  * @package insightweb
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * The role weights of the queue: hub 3, article 2, listing 1, other 1 (filter insightweb_index_role_weights).
  *

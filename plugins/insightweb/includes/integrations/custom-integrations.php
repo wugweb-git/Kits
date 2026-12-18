@@ -218,7 +218,7 @@ function insightweb_custom_test( array $def, string $value ) {
 	$body = (string) wp_remote_retrieve_body( $res );
 	// OpenAI: a 403 whose error names a missing scope means the key authenticated (a restricted key). Only
 	// OpenAI's own hosts, and only when the body says so: a bare 403 is still a failure.
-	if ( 403 === $code && preg_match( '/(^|\.)openai\.com$/i', (string) parse_url( $url, PHP_URL_HOST ) ) ) {
+	if ( 403 === $code && preg_match( '/(^|\.)openai\.com$/i', (string) wp_parse_url( $url, PHP_URL_HOST ) ) ) {
 		$json = json_decode( $body, true );
 		$e    = is_array( $json ) && is_array( $json['error'] ?? null ) ? $json['error'] : array();
 		$text = strtolower( (string) ( $e['message'] ?? '' ) . ' ' . (string) ( $e['code'] ?? '' ) );
@@ -232,7 +232,7 @@ function insightweb_custom_test( array $def, string $value ) {
 		return new WP_Error( 'insightweb_key_test', __( 'OpenAI refused the key (HTTP 403). Check the key\'s project and its permissions in the OpenAI dashboard, then save the key again.', 'insightweb' ) );
 	}
 	// Pinterest's 401 carries its own code: 2 is an expired or invalid access token, 3 is an app still on trial access.
-	if ( 401 === $code && preg_match( '/(^|\.)pinterest\.com$/i', (string) parse_url( $url, PHP_URL_HOST ) ) ) {
+	if ( 401 === $code && preg_match( '/(^|\.)pinterest\.com$/i', (string) wp_parse_url( $url, PHP_URL_HOST ) ) ) {
 		$json  = json_decode( $body, true );
 		$pcode = is_array( $json ) ? (string) ( $json['code'] ?? '' ) : '';
 		if ( '2' === $pcode ) {

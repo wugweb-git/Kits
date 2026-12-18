@@ -10,6 +10,10 @@
  * Two stored rows that land on one page on one day are two landing addresses in GA4: their sessions add up, once.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Rekey one batch of GA4 day rows with an id above $after. Each row whose page or key is not in the writer's form is
  * moved to it; a row whose target already exists (the same metric, day and key) adds its sessions to that row and goes.

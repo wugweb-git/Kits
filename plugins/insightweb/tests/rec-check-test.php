@@ -8,6 +8,9 @@
  * @package insightweb
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', '/' ); // The file refuses a direct request without it.
+}
 require_once __DIR__ . '/../includes/functions/rec-check.php';
 
 $GLOBALS['iw_fail'] = $GLOBALS['iw_fail'] ?? 0;

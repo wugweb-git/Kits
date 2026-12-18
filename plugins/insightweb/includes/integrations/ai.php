@@ -119,7 +119,7 @@ function insightweb_ai_generate_text( string $prompt ) {
 	$json = json_decode( (string) wp_remote_retrieve_body( $res ), true );
 	$text = is_array( $json ) ? ( $json['choices'][0]['message']['content'] ?? null ) : null;
 	if ( 402 === $code ) { // A 402 says the account has no credit; it does not show the key's state, so the message does not say the key is fine.
-		return new WP_Error( 'insightweb_ai_failed', preg_match( '/(^|\.)openrouter\.ai$/i', (string) parse_url( $c['url'], PHP_URL_HOST ) )
+		return new WP_Error( 'insightweb_ai_failed', preg_match( '/(^|\.)openrouter\.ai$/i', (string) wp_parse_url( $c['url'], PHP_URL_HOST ) )
 			? __( 'No credit on this account (HTTP 402). Add credit to the OpenRouter account at openrouter.ai (Credits), then try again.', 'insightweb' )
 			: __( 'No credit on this account (HTTP 402). Add credit to the account that owns the key, then try again.', 'insightweb' ) );
 	}
