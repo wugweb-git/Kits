@@ -113,11 +113,11 @@ function insightweb_rec_view_baseline( $baseline, string $type = '' ): string {
 function insightweb_rec_view_evidence( string $state ): string {
 	switch ( $state ) {
 		case 'supported':
-			return __( 'Supported: nothing challenges the trigger', 'insightweb' );
+			return __( 'Supported: nothing challenges the basis', 'insightweb' );
 		case 'mixed':
-			return __( 'Mixed: one signal challenges the trigger', 'insightweb' );
+			return __( 'Mixed: one signal challenges the basis', 'insightweb' );
 		case 'contradicted':
-			return __( 'Contradicted: several signals challenge the trigger', 'insightweb' );
+			return __( 'Contradicted: several signals challenge the basis', 'insightweb' );
 		case 'inconclusive':
 			return __( 'Inconclusive: some inputs are missing', 'insightweb' );
 	}
@@ -902,7 +902,7 @@ function insightweb_rec_view_bundles( string $id, array $edges, array $states, a
 function insightweb_rec_view_figures( array $f ): string {
 	if ( isset( $f['addresses'] ) ) {
 		/* translators: %d: number of addresses. */
-		return sprintf( _n( '%d address', '%d addresses', (int) $f['addresses'], 'insightweb' ), (int) $f['addresses'] );
+		return sprintf( _n( '%s address', '%s addresses', (int) $f['addresses'], 'insightweb' ), number_format_i18n( (int) $f['addresses'] ) );
 	}
 	if ( ! $f ) {
 		return __( 'no figures', 'insightweb' );
