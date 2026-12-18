@@ -6,7 +6,7 @@ name: Product pages and registry
 
 on:
   push:
-    branches: [kits-suite]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

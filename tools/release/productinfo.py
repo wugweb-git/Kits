@@ -82,7 +82,7 @@ def info(slug: str) -> dict:
         "has_update_uri": bool(re.search(r"^[ \t/*#]*Update URI:", main[:8000], re.M | re.I)),
         "plugin_uri": header(main, "Plugin URI") or header(main, "Theme URI"),
         "page": f"{PAGES}/{'themes' if slug == THEME else 'plugins'}/{slug}/",
-        "source": f"https://github.com/{GITHUB}/tree/kits-suite/{'themes' if slug == THEME else 'plugins'}/{slug}",
+        "source": f"https://github.com/{GITHUB}/tree/main/{'themes' if slug == THEME else 'plugins'}/{slug}",
         "description_long": sec.get("description", ""),
         "external_services": sec.get("external services", ""),
         "installation": sec.get("installation", ""),
