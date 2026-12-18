@@ -82,9 +82,27 @@ function rankweb_score_checks_sentence( array $checks ): string {
 		} else {
 			$val = number_format_i18n( (float) $v );
 		}
-		$parts[] = $name . ' ' . $val;
+		/* translators: 1: check name, 2: its value (a number, "no data" or "does not apply"). */
+		$parts[] = sprintf( __( '%1$s %2$s', 'rankweb' ), $name, $val );
 	}
 	return implode( ' · ', $parts );
+}
+
+/**
+ * A part's tooltip for one page: its checks, or for Accessibility (stored as one figure, no separate checks) where it comes from.
+ *
+ * @param array  $res Stored result.
+ * @param string $c   Part key.
+ */
+function rankweb_score_part_sentence( array $res, string $c ): string {
+	$checks = (array) ( $res['checks'][ $c ] ?? array() );
+	if ( $checks ) {
+		return rankweb_score_checks_sentence( $checks );
+	}
+	if ( 'C3' === $c && isset( $res['cohorts']['C3']['score'] ) && null !== $res['cohorts']['C3']['score'] ) {
+		return __( 'From the Accessibility Checker plugin\'s open issues on this page, weighted by how serious each is.', 'rankweb' );
+	}
+	return __( 'No data for this part yet.', 'rankweb' );
 }
 
 /** What a page that has no number shows instead, by its stored status. */
@@ -180,9 +198,8 @@ function rankweb_score_page_link( array $r ): string {
 function rankweb_score_part_cell( array $res, string $c ): string {
 	$co     = $res['cohorts'][ $c ] ?? array();
 	$score  = isset( $co['score'] ) && null !== $co['score'] ? (int) $co['score'] : null;
-	$checks = (array) ( $res['checks'][ $c ] ?? array() );
 	$value  = null === $score ? '<span class="rankweb-meta">–</span>' : esc_html( number_format_i18n( $score ) );
-	$text   = $checks ? rankweb_score_checks_sentence( $checks ) : __( 'No data for this part yet.', 'rankweb' );
+	$text   = rankweb_score_part_sentence( $res, $c );
 	if ( isset( $co['coverage'] ) && null !== $co['coverage'] ) {
 		/* translators: %d: percent of this part's checks that had data. */
 		$text .= ' · ' . sprintf( __( 'coverage %d%%', 'rankweb' ), (int) $co['coverage'] );
@@ -211,6 +228,11 @@ function rankweb_page_score(): void {
 	// The site.
 	echo rankweb_h( 2, __( 'Site score', 'rankweb' ), 'gauge' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	$n = count( $sum['scored'] );
+	if ( function_exists( 'rankweb_seo_score_site' ) ) { // the same figure as the Dashboard and the navigation bar
+		$site       = rankweb_seo_score_site();
+		$sum['avg'] = isset( $site['score'] ) && null !== $site['score'] ? (int) $site['score'] : $sum['avg'];
+		$n          = isset( $site['count'] ) && (int) $site['count'] > 0 ? (int) $site['count'] : $n;
+	}
 	echo '<div class="rankweb-cards">';
 	/* translators: 1: the site score, 2: pages averaged. */
 	$ring = null === $sum['avg'] ? '' : rankweb_ring( (float) $sum['avg'], sprintf( _n( 'SEO Score %1$d out of 100, the average of %2$d page', 'SEO Score %1$d out of 100, the average of %2$d pages', $n, 'rankweb' ), $sum['avg'], $n ), rankweb_ring_band( $sum['avg'] ) );
@@ -254,7 +276,7 @@ function rankweb_page_score(): void {
 					$weak = $c;
 				}
 			}
-			$weak_html = '' === $weak ? '–' : rankweb_why( esc_html( $parts[ $weak ][0] . ' ' . $low ), rankweb_score_checks_sentence( (array) ( $res['checks'][ $weak ] ?? array() ) ) );
+			$weak_html = '' === $weak ? '–' : rankweb_why( esc_html( sprintf( /* translators: 1: part name, 2: its score. */ __( '%1$s %2$d', 'rankweb' ), $parts[ $weak ][0], $low ) ), rankweb_score_part_sentence( $res, $weak ) );
 			/* translators: 1: page title, 2: score. */
 			echo '<tr><th scope="row">' . rankweb_score_page_link( $r ) . '</th><td>' . rankweb_score_figure( (int) $res['score'], sprintf( __( '%1$s: %2$d out of 100', 'rankweb' ), $r['title'], (int) $res['score'] ) ) . '</td><td>' . $weak_html . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}

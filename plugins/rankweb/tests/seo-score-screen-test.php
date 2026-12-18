@@ -76,6 +76,11 @@ t( 55 === $sum['parts']['C1']['avg'] && 2 === $sum['parts']['C1']['n'] && null =
 $s = rankweb_score_checks_sentence( array( 'title' => 0, 'description' => 'missing', 'cwv' => 'na', 'length' => 100 ) );
 t( 'Title 0 · Description no data · Core Web Vitals does not apply · Length 100' === $s, 'a part\'s tooltip names each check with its value, no data, or does not apply' );
 
+// Accessibility is stored as one figure with no separate checks: its tooltip says where it comes from, not "no data".
+$c3 = score_res( 70 );
+$c3['cohorts']['C3'] = array( 'score' => 92, 'coverage' => 100 );
+t( false !== strpos( rankweb_score_part_sentence( $c3, 'C3' ), 'Accessibility Checker' ) && 'No data for this part yet.' === rankweb_score_part_sentence( $c3, 'C4' ), 'the Accessibility tooltip names its source; a part with nothing says no data' );
+
 // The page.
 ob_start();
 rankweb_page_score();
