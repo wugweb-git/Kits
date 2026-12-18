@@ -707,7 +707,7 @@ function insightweb_reader_form( string $slug ): string {
 			? '<div class="notice notice-error inline insightweb-readform__note"><p>' . esc_html( (string) $sample['message'] ) . '</p></div>'
 			: '<p class="description insightweb-readform__note">' . esc_html( (string) $sample['message'] ) . '</p>';
 	}
-	$out .= '<label class="insightweb-check"><input type="checkbox" name="reader[on]" value="1"' . checked( ! empty( $cur['on'] ), true, false ) . '> ' . esc_html__( 'Read every day', 'insightweb' ) . '</label>';
+	$out .= insightweb_switch( 'reader[on]', __( 'Read every day', 'insightweb' ), ! empty( $cur['on'] ), array( 'class' => 'insightweb-check' ) );
 	$out .= '<div class="insightweb-readform__actions">' . insightweb_btn( __( 'Fetch sample', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'do', 'value' => 'sample', 'size' => 'sm' ) )
 		. insightweb_btn( __( 'Save', 'insightweb' ), 'save', array( 'type' => 'submit', 'name' => 'do', 'value' => 'save', 'variant' => 'primary', 'size' => 'sm' ) )
 		. ( $saved ? insightweb_btn( __( 'Read now', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'do', 'value' => 'run', 'size' => 'sm' ) ) : '' ) . '</div>';

@@ -141,7 +141,9 @@ function insightweb_skill_own_tools( array $s ): string {
 	if ( ! insightweb_skill_is_own( $s ) || ! current_user_can( insightweb_skills_cap() ) ) {
 		return '';
 	}
-	return '<form class="insightweb-skill__remove" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
+	/* translators: %s: skill name. */
+	$ask = sprintf( __( 'Remove the skill %s? This cannot be undone.', 'insightweb' ), $s['name'] );
+	return '<form class="insightweb-skill__remove" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-insightweb-confirm="' . esc_attr( $ask ) . '">'
 		. wp_nonce_field( 'insightweb_skill_remove', '_wpnonce', true, false )
 		. '<input type="hidden" name="action" value="insightweb_skill_remove"><input type="hidden" name="skill_id" value="' . esc_attr( $s['id'] ) . '">'
 		. insightweb_btn( __( 'Remove', 'insightweb' ), 'trash', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'danger', 'aria_label' => sprintf( /* translators: %s: skill name. */ __( 'Remove %s', 'insightweb' ), $s['name'] ) ) )

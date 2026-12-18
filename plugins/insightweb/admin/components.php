@@ -128,6 +128,23 @@ function insightweb_first_primary( bool &$taken ): string {
 	return 'primary';
 }
 
+/**
+ * An on/off setting as a switch: the native checkbox (it submits and toggles with Space as before) with role="switch", drawn as a track and a thumb.
+ * One label holds the box, the track (decoration) and the text, so the text is its name and the whole row is the touch target.
+ *
+ * @param string $name  Field name.
+ * @param string $label Visible text, plain (escaped here).
+ * @param bool   $on    Whether it is on.
+ * @param array  $a     id, disabled (bool), class (extra on the label).
+ */
+function insightweb_switch( string $name, string $label, bool $on, array $a = array() ): string {
+	$id  = isset( $a['id'] ) ? ' id="' . esc_attr( (string) $a['id'] ) . '"' : '';
+	$dis = ! empty( $a['disabled'] ) ? ' disabled' : '';
+	$cls = 'insightweb-switch' . ( isset( $a['class'] ) ? ' ' . esc_attr( (string) $a['class'] ) : '' );
+	return '<label class="' . $cls . '"><input type="checkbox" role="switch"' . $id . ' name="' . esc_attr( $name ) . '" value="1"' . checked( $on, true, false ) . $dis . '>'
+		. '<span class="insightweb-switch__track" aria-hidden="true"></span><span class="insightweb-switch__label">' . esc_html( $label ) . '</span></label>';
+}
+
 /** A submit button with an icon (replaces submit_button() on InsightWeb's screens). */
 function insightweb_submit( string $label, string $icon, string $variant = '', string $name = 'submit', string $attrs = '' ): string {
 	return insightweb_btn(
@@ -849,14 +866,30 @@ function insightweb_settings_section(): string {
 	return 'connections';
 }
 
-/** The Settings group tabs as pills (links). */
-function insightweb_settings_tabs_html( string $current ): string {
-	$out = '<div class="insightweb-pills insightweb-subtabs" role="group" aria-label="' . esc_attr__( 'Settings groups', 'insightweb' ) . '">';
-	foreach ( insightweb_settings_groups() as $slug => $g ) {
-		$on   = (string) $slug === $current;
-		$out .= '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" href="' . esc_url( add_query_arg( 'section', $slug, insightweb_si_url( 'settings' ) ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( $g[0] ) . '</a>';
+/**
+ * The sub-tabs of a screen: the views of one tab (Settings groups, Pages and AI search). One component, one look, so a view switch is never a plain
+ * link with a bar beside it. Each item is a real link (it changes the address, so it works without script and can be bookmarked); the open one carries
+ * aria-current. The row sits a level above the filter pills (which rows) that may follow it: a rule under it and room before the next level.
+ * The script scrolls the open one into view at phone width (insightweb-screen.js).
+ *
+ * @param string $label Names the group for assistive technology, such as "Settings groups".
+ * @param array  $items Each: array( text, address, open ). Text is escaped here; the address is escaped here.
+ */
+function insightweb_subtabs_html( string $label, array $items ): string {
+	$out = '<div class="insightweb-pills insightweb-subtabs" role="group" aria-label="' . esc_attr( $label ) . '">';
+	foreach ( $items as $it ) {
+		$out .= '<a class="insightweb-pill insightweb-pill--choice' . ( $it[2] ? ' is-on' : '' ) . '" href="' . esc_url( $it[1] ) . '"' . ( $it[2] ? ' aria-current="true"' : '' ) . '>' . esc_html( $it[0] ) . '</a>';
 	}
 	return $out . '</div>';
+}
+
+/** The Settings group tabs as sub-tabs (links). */
+function insightweb_settings_tabs_html( string $current ): string {
+	$items = array();
+	foreach ( insightweb_settings_groups() as $slug => $g ) {
+		$items[] = array( $g[0], add_query_arg( 'section', $slug, insightweb_si_url( 'settings' ) ), (string) $slug === $current );
+	}
+	return insightweb_subtabs_html( __( 'Settings groups', 'insightweb' ), $items );
 }
 
 /**
