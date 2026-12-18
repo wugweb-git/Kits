@@ -871,6 +871,10 @@ body.pw-ui .insightweb-rec__seg-btn:hover { background: var(--insightweb-surface
 body.pw-ui .insightweb-rec__seg-btn[aria-pressed="true"] { font-weight: var(--insightweb-fw-semibold); border-color: var(--insightweb-accent); }
 body.pw-ui .insightweb-rec__seg-btn:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
 body.pw-ui .insightweb-rec__seg-clear { border-style: dashed; color: var(--insightweb-text-muted); }
+/* Recommendations, phase 2 (commit 5): the undo toast for a decision. One at a time, bottom right, above the page. */
+body.pw-ui .insightweb-rec-toast { position: fixed; right: var(--insightweb-gap); bottom: var(--insightweb-gap); z-index: 100000; max-width: min(28rem, calc(100vw - 2 * var(--insightweb-gap))); display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); align-items: center; padding: var(--insightweb-gap) var(--insightweb-gap-loose); border: var(--insightweb-bw) solid var(--insightweb-border-strong); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); color: var(--insightweb-text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+body.pw-ui .insightweb-rec-toast p { margin: 0; flex: 1 1 12rem; }
+body.pw-ui .insightweb-rec-toast button:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
 /* AI search by page (Pages tab): table width; each engine on its own line, never broken inside its name. */
 body.pw-ui .insightweb-table-wrap table.ai-search-pages { min-width: 56rem; }
 body.pw-ui .insightweb-table-wrap table.ai-search-pages .column-path { min-width: 13rem; }

@@ -457,6 +457,8 @@ function insightweb_rec_inspector( array $v, array $ctx ): string {
 		$out .= '<div class="insightweb-rec__acts">';
 		if ( in_array( $state, array( 'open', 'deferred' ), true ) ) {
 			$out .= insightweb_rec_act_open( $id, 'decide', $view );
+			// Enter in a field submits the current decision, as the select did. Hidden, so it is the form's default button.
+			$out .= '<button type="submit" name="decision" value="' . esc_attr( $v['decision'] ) . '" hidden></button>';
 			$out .= '<label><span>' . esc_html__( 'Review date (monitor or hold; empty is 28 days from today)', 'insightweb' ) . '</span><input type="date" name="review" value="' . esc_attr( $v['review_date'] ) . '"></label>';
 			$out .= '<label><span>' . esc_html__( 'Reason (needed for a hold)', 'insightweb' ) . '</span><input type="text" name="hold_reason" maxlength="255" value="' . esc_attr( $v['hold_reason'] ) . '"></label>';
 			// The four decisions post the same field, decision, with the same handler and nonce as the select they replace.
