@@ -2,7 +2,7 @@
 Contributors: wugweb
 Tags: seo, schema, sitemap, faq, breadcrumbs
 Requires at least: 7.1
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 2.7.0
 License: GPLv3 or later
