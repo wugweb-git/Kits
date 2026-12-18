@@ -608,7 +608,17 @@ function insightweb_custom_service_icon( string $id ): string {
  */
 function insightweb_custom_service_brand( string $id ): string {
 	$slug = (string) substr( $id, (int) strpos( $id, ':' ) + 1 );
-	return function_exists( 'insightweb_service_canon' ) ? insightweb_service_canon( $slug ) : $slug;
+	$own  = function_exists( 'insightweb_service_canon' ) ? insightweb_service_canon( $slug ) : $slug;
+	// A kind with no logo of its own: a connected integration of that kind lends its stored favicon, as its row shows it. The generic key lends none.
+	$logos = function_exists( 'insightweb_logo_ids' ) ? insightweb_logo_ids() : array();
+	if ( 0 === strpos( $id, 'kind:' ) && 'generic' !== $slug && empty( $logos[ $own ] ) ) {
+		foreach ( insightweb_custom_all() as $cslug => $d ) {
+			if ( (string) $d['kind'] === $slug && ! empty( $logos[ 'custom-' . $cslug ] ) ) {
+				return 'custom-' . $cslug;
+			}
+		}
+	}
+	return $own;
 }
 
 /** The fields a grid choice stands for (kind, type, preset, module), or null for a choice that is not in the grid. Pure. */

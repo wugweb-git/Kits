@@ -264,5 +264,19 @@ foreach ( $real_ids as $rid ) {
 $cust_src = (string) file_get_contents( INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php' );
 t( false !== strpos( $cust_src, "if ( '' === trim( (string) \$o['guide'] ) ) {" ), 'guide: a service with no text prints no card' );
 
+// Tiles without an icon of their own take the stored favicon of a connected integration of the same kind (the row's own logo),
+// and the generic key keeps its key icon.
+$GLOBALS['O']['insightweb_custom_integrations'] = array();
+$GLOBALS['O']['insightweb_brand_logos']         = array();
+insightweb_custom_handle( 'add', '', array( 'label' => 'OpenSEO Demo', 'kind' => 'openseo', 'type' => 'key', 'value' => 'demo-key-openseo-0001', 'icon' => 'key' ) );
+t( 'openseo' === insightweb_custom_service_brand( 'kind:openseo' ), 'tiles: with no stored favicon the OpenSEO tile keeps its own id (letter badge)' );
+$GLOBALS['O']['insightweb_brand_logos'] = array( 'custom-openseo-demo' => 7 );
+t( 'custom-openseo-demo' === insightweb_custom_service_brand( 'kind:openseo' ), 'tiles: a connected OpenSEO integration with a stored favicon lends it to the OpenSEO tile' );
+t( 'gsc' === insightweb_custom_service_brand( 'sitekit:search-console' ), 'tiles: a Site Kit tile with a shipped icon is unchanged' );
+insightweb_custom_handle( 'add', '', array( 'label' => 'Generic Demo', 'kind' => 'generic', 'type' => 'key', 'value' => 'demo-key-generic-0001', 'icon' => 'key' ) );
+$GLOBALS['O']['insightweb_brand_logos']['custom-generic-demo'] = 8;
+t( 'generic' === insightweb_custom_service_brand( 'kind:generic' ), 'tiles: the generic key never borrows another integration\'s favicon' );
+t( false !== strpos( $cust_src, "'generic' !== \$slug" ), 'tiles: the generic key is excluded from lending a favicon' );
+
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );
