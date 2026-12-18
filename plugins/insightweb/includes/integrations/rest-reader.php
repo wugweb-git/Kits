@@ -173,7 +173,7 @@ function insightweb_service_message( int $code, string $body, string $secret = '
 			$msg = is_string( $json['message'] ?? null ) ? (string) $json['message'] : '';
 		}
 	}
-	$msg  = mb_substr( trim( (string) preg_replace( '/\s+/', ' ', strip_tags( $msg ) ) ), 0, 160 );
+	$msg  = mb_substr( trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( $msg ) ) ), 0, 160 );
 	$text = sprintf( /* translators: %d: HTTP status. */ __( 'The service answered %d.', 'insightweb' ), $code );
 	if ( '' !== $msg ) {
 		$text .= ' ' . $msg;

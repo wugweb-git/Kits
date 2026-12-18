@@ -116,7 +116,7 @@ function insightweb_openai_insights_query( string $level, int $start, int $end )
  * @param int    $code   HTTP status, or 0 when there was no reply.
  */
 function insightweb_openai_reason( array $err, string $secret, int $code ): string {
-	$msg = trim( str_replace( $secret, '[key]', strip_tags( (string) ( $err['error']['message'] ?? $err['message'] ?? '' ) ) ) );
+	$msg = trim( str_replace( $secret, '[key]', wp_strip_all_tags( (string) ( $err['error']['message'] ?? $err['message'] ?? '' ) ) ) );
 	$said = '' !== $msg ? ' ' . $msg : '';
 	if ( 429 === $code ) {
 		return __( "OpenAI's rate limit was reached. The read tries again on a later day.", 'insightweb' );

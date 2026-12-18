@@ -12,6 +12,10 @@
  * @package insightweb
  */
 
+if ( ! function_exists( 'wp_strip_all_tags' ) ) {
+	function wp_strip_all_tags( $s, $b = false ) { return trim( strip_tags( preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $s ) ) ); } // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- stands in for WordPress's own.
+}
+
 // phpcs:disable -- a command-line test with stand-ins for WordPress.
 define( 'ABSPATH', '/' );
 function __( $s ) { return $s; }

@@ -156,7 +156,7 @@ function insightweb_meta_reason( array $err, string $secret, int $code ): string
 		return __( 'Meta limits how often this app can read. The read waits for the next run.', 'insightweb' );
 	}
 	$clean = '' === $secret ? $msg : str_replace( $secret, '…', $msg );
-	$clean = trim( strip_tags( $clean ) );
+	$clean = wp_strip_all_tags( $clean );
 	/* translators: %d: HTTP status code. */
 	return '' === $clean ? sprintf( __( 'Meta refused the read (HTTP %d).', 'insightweb' ), $code ) : sprintf( /* translators: 1: HTTP status code, 2: Meta's own words. */ __( 'Meta answered %1$d: %2$s', 'insightweb' ), $code, mb_substr( $clean, 0, 160 ) );
 }

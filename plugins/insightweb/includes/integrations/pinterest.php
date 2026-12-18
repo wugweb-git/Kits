@@ -57,7 +57,7 @@ function insightweb_pinterest_is_trial( int $code, array $json ): bool {
  */
 function insightweb_pinterest_reason( array $err, string $secret, int $code ): string {
 	$pc  = (string) ( $err['code'] ?? '' );
-	$msg = trim( strip_tags( (string) ( $err['message'] ?? '' ) ) );
+	$msg = wp_strip_all_tags( (string) ( $err['message'] ?? '' ) );
 	if ( '' !== $secret ) {
 		$msg = str_replace( $secret, '', $msg );
 	}
