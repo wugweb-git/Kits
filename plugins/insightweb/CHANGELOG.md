@@ -2,6 +2,10 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## Unreleased
+
+- Changed: the InsightWeb admin header is one navigation bar under the WordPress admin bar, Overview first: the wordmark, then every tab with its icon on one row from 1431 px (menu open) or 1307 px (menu folded), with a Menu button below that. The wordmark lines up with the page title, the page title is the tab name, WordPress notices print below the bar, and the Overview KPI tiles are tighter. With scripts off the tabs wrap onto rows inside the bar; everything stays reachable.
+
 ## 1.7.0 (7 Dec 2026)
 
 - Fixed: on plain permalinks, a Search Console query-page row keeps its post's ?p= or ?page_id=, so two posts are no longer stored as one "/" page and the real-conflict rule (B8) can see them. Pretty permalinks are stored as before.

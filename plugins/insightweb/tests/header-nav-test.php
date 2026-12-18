@@ -114,5 +114,8 @@ t( 1 === preg_match( '/body\\.pw-ui \\.insightweb-topnav \\{[^}]*\\}/', $css, $m
 
 t( false !== strpos( $css, 'margin-top: 46px; }' ) && false !== strpos( $css, 'padding-top: 0; }' ), 'at 600 px and below the bar takes the admin bar offset and #wpbody gives up its padding' );
 
+t( false !== strpos( $css, 'padding-left: 36px; }' ) && false !== strpos( $css, 'padding-left: 18px; }' ), 'the wordmark text starts where the page title starts: 36 px from 783 px up, 18 px at 782 px and below' );
+t( false !== strpos( $css, '@media (max-width: 1430px) {' ) && false !== strpos( $css, '@media (max-width: 1306px) {' ), 'the tabs switch to the Menu button below 1431 px (menu open) and 1307 px (menu folded), where the row fits with 14 px to spare' );
+
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );

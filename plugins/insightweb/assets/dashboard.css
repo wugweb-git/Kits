@@ -846,10 +846,11 @@
 #insightweb_dashboard .insightweb-topnav a:focus-visible, #insightweb_dashboard .insightweb-topnav button:focus-visible { outline: 2px solid var(--insightweb-gray-0); outline-offset: -2px; box-shadow: none; }
 #insightweb_dashboard .insightweb-topnav__toggle { display: none; align-items: center; gap: var(--insightweb-gap-icon); min-height: var(--insightweb-h-control-lg); margin-left: auto; padding: 0 var(--insightweb-gap); border: 0; border-radius: var(--insightweb-radius-btn); background: transparent; color: var(--insightweb-gray-0); font: var(--insightweb-text-button); cursor: pointer; }
 #insightweb_dashboard .insightweb-topnav__toggle:hover, #insightweb_dashboard .insightweb-topnav__toggle[aria-expanded="true"] { background: var(--insightweb-gray-800); }
-/* Narrow: the tabs with their icons need 1251 px of bar (measured). The bar is the plugin area: W - 160 px with the WordPress menu open, so the row
-   fits from 1410 px; with the menu folded it is W - 36 px, so the row fits from 1286 px (body.folded). Below those widths the bar shows the wordmark and a
+/* Narrow: the tabs with their icons need 1204.6 px of row (measured), plus 52 px of bar padding (36 left, 16 right). The bar is the plugin area:
+   W - 160 px with the WordPress menu open, so the row fits from 1431 px (14 px to spare); with the menu folded it is W - 36 px, so the row fits from
+   1307 px (body.folded), also with 14 px to spare. Below those widths the bar shows the wordmark and a
    Menu button, and the tabs open below it. With no script the tabs stay on the bar, wrapped onto a second line. */
-@media (max-width: 1410px) {
+@media (max-width: 1430px) {
   #insightweb_dashboard:not(.folded) .insightweb-topnav { flex-wrap: wrap; }
   #insightweb_dashboard:not(.folded) .insightweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
   #insightweb_dashboard:not(.folded) .insightweb-topnav.is-js { flex-wrap: nowrap; }
@@ -860,7 +861,7 @@
   #insightweb_dashboard:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
   #insightweb_dashboard:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, #insightweb_dashboard:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--insightweb-gray-0); }
 }
-@media (max-width: 1286px) {
+@media (max-width: 1306px) {
   #insightweb_dashboard.folded .insightweb-topnav { flex-wrap: wrap; }
   #insightweb_dashboard.folded .insightweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
   #insightweb_dashboard.folded .insightweb-topnav.is-js { flex-wrap: nowrap; }
@@ -900,6 +901,10 @@
 /* The bar runs the full width of the plugin area, from the WordPress menu to the window edge (the mock-up). */
 @media (min-width: 783px) { #insightweb_dashboard .insightweb-topnav { margin-left: -20px; margin-right: 0; } }
 @media (max-width: 782px) { #insightweb_dashboard .insightweb-topnav { margin-left: -10px; margin-right: 0; } }
+/* The wordmark's text starts where the page title starts. The title is 40 px in from the bar's left edge at 783 px and up (WordPress's 20 px
+   padding and the 20 px .wrap margin), less the wordmark's own 4 px padding: 36 px. At 782 px and below the title is 22 px in: 18 px. */
+@media (min-width: 783px) { #insightweb_dashboard .insightweb-topnav { padding-left: 36px; } }
+@media (max-width: 782px) { #insightweb_dashboard .insightweb-topnav { padding-left: 18px; } }
 /* At 600 px and below WordPress makes the admin bar absolute and pads #wpbody by its 46 px height. The bar now sits before #wpbody,
    so it takes that offset itself, and #wpbody's padding is dropped on this screen, so the content lands where it did before. */
 @media (max-width: 600px) {
