@@ -323,19 +323,30 @@ function insightweb_rec_expected_ctr( float $pos ): float {
 }
 
 /**
- * The usual click rate at a position: the site's curve at the rounded position when it has a value, else the fixed table.
+ * The usual click rate at a position. The site's curve at the rounded position when it has a positive value. Where the
+ * curve has no value, the fixed table (fallback). Where the curve's value is exactly 0, the rate is Missing: null, no
+ * fallback, and the caller sends the item to Investigate with no impact (Keyword Rank F11, owner, 18 Dec 2026).
  *
  * @param array<int,float> $curve Rounded position => click rate (the term or page curve).
  * @param float            $pos   Position.
- * @return array{rate: float, baseline: string} baseline is site_curve or fallback.
+ * @return array{rate: float|null, baseline: string} baseline is site_curve, fallback or missing (rate null).
  */
 function insightweb_rec_usual( array $curve, float $pos ): array {
 	$b = (int) round( $pos );
-	if ( isset( $curve[ $b ] ) && (float) $curve[ $b ] > 0 ) {
-		return array(
-			'rate'     => (float) $curve[ $b ],
-			'baseline' => 'site_curve',
-		);
+	if ( isset( $curve[ $b ] ) ) {
+		$value = (float) $curve[ $b ];
+		if ( $value > 0 ) {
+			return array(
+				'rate'     => $value,
+				'baseline' => 'site_curve',
+			);
+		}
+		if ( 0.0 === $value ) {
+			return array(
+				'rate'     => null,
+				'baseline' => 'missing',
+			);
+		}
 	}
 	return array(
 		'rate'     => insightweb_rec_expected_ctr( $pos ),
@@ -542,7 +553,9 @@ function insightweb_rec_gap( string $target, ?int $impr, ?float $volume, ?float 
 	} elseif ( null === $volume ) {
 		$na[] = 'volume28';
 	}
-	$impact       = null === $volume ? null : (float) $volume * $usual['rate'];
+	// F11: a Missing usual rate (the curve's 0 at position 5) gives no impact, as no volume does: Investigate, never 0.
+	$missing_rate = null === $usual['rate'];
+	$impact       = null === $volume || $missing_rate ? null : (float) $volume * $usual['rate'];
 	$source_names = array(
 		'glimpse' => 'Glimpse',
 		'kp'      => 'Keyword Planner',
@@ -567,6 +580,7 @@ function insightweb_rec_gap( string $target, ?int $impr, ?float $volume, ?float 
 				null === $impr ? 'not known' : (string) $impr,
 				null === $pos ? 'not known' : number_format( $pos, 1, '.', '' ),
 				null !== $volume && isset( $source_names[ $volume_source ] ) ? ' Volume source: ' . $source_names[ $volume_source ] . ' (a monthly figure, scaled to 28 days).' : '',
+				$missing_rate ? ' Usual click rate at position 5: Missing (the site curve has 0 there), so no impact is counted.' : '',
 				insightweb_rec_question_shaped( $target ) ? ' ' . INSIGHTWEB_REC_QUESTION_LINE : ''
 			),
 			'score'       => insightweb_si_score(
@@ -806,6 +820,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 			$clicks = (int) ( $k['clicks'] ?? 0 );
 			$label  = (string) $k['label'];
 			$ctr    = insightweb_rec_ctr( $clicks, $impr );
+			$missing_rate = null === $usual5['rate']; // F11: a curve value of 0 at position 5 (Investigate, no impact).
 			$score  = insightweb_si_score(
 				array(
 					'impr'   => $impr,
@@ -837,8 +852,8 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 					'facts'       => $facts,
 					'score'       => $score,
 					'rule_id'     => 'striking',
-					'place'       => $impact_na ? 'investigate' : 'ranked',
-					'impact'      => $impact_na ? null : max( 0.0, $impr * ( $usual5['rate'] - $ctr ) ),
+					'place'       => $impact_na || $missing_rate ? 'investigate' : 'ranked',
+					'impact'      => $impact_na || $missing_rate ? null : max( 0.0, $impr * ( $usual5['rate'] - $ctr ) ),
 					'impact_kind' => 'clicks',
 					'confidence'  => insightweb_rec_confidence( false, $usual5['baseline'] ),
 					'baseline'    => $usual5['baseline'],
@@ -863,27 +878,33 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 		if ( ! $lowrun || null === $pos || $pos > 10 || $impr < $min_page_impr ) {
 			continue;
 		}
-		$ctr   = insightweb_rec_ctr( (int) ( $f['clicks'] ?? 0 ), $impr );
-		$usual = insightweb_rec_usual( $page_curve, $pos );
-		$exp   = $usual['rate'];
-		if ( $ctr >= $exp / 2 ) {
+		$ctr     = insightweb_rec_ctr( (int) ( $f['clicks'] ?? 0 ), $impr );
+		$usual   = insightweb_rec_usual( $page_curve, $pos );
+		$missing = null === $usual['rate']; // F11: Missing, so the rule cannot judge the click rate: Investigate, no impact.
+		$exp     = (float) ( $usual['rate'] ?? 0.0 );
+		if ( ! $missing && $ctr >= $exp / 2 ) {
 			continue;
 		}
-		$low[] = insightweb_rec_item(
+		$unknown = $low_na || $missing;
+		$low[]   = insightweb_rec_item(
 			array(
 				'id'          => insightweb_rec_id( 'low-ctr', $path ),
 				'type'        => 'low-ctr',
 				'cohort'      => 'REC-C2',
 				'target'      => $path,
 				/* translators: %s: a page address. */
-				'title'       => sprintf( __( 'Few people click %s', 'insightweb' ), $path ),
-				/* translators: 1: average position, 2: impressions, 3: click rate in percent, 4: usual click rate in percent. */
-				'detail'      => sprintf( __( 'It averages position %1$s with %2$d impressions, but only %3$s%% click through (about %4$s%% is usual there). Look at its title and description as they appear in search.', 'insightweb' ), number_format_i18n( $pos, 1 ), $impr, number_format_i18n( $ctr * 100, 1 ), number_format_i18n( $exp * 100, 0 ) ),
-				'facts'       => sprintf( 'Page path: %s. Average position over 28 days: %.1f. Impressions: %d. Click rate: %.1f%% (usual at that position: about %.0f%%).', $path, $pos, $impr, $ctr * 100, $exp * 100 ),
-				'score'       => (int) min( 100, round( ( $exp - $ctr ) / $exp * 60 + min( 40, $impr / 50 ) ) ),
+				'title'       => $missing ? sprintf( __( 'Check the click rate on %s', 'insightweb' ), $path ) : sprintf( __( 'Few people click %s', 'insightweb' ), $path ),
+				/* translators: 1: average position, 2: impressions, 3: click rate in percent. */
+				'detail'      => $missing ? sprintf( __( 'It averages position %1$s with %2$d impressions, and %3$s%% click through. No usual click rate is known at that position yet (this site\'s own curve shows zero there), so it cannot be said whether that is low. Look at its title and description as they appear in search.', 'insightweb' ), number_format_i18n( $pos, 1 ), $impr, number_format_i18n( $ctr * 100, 1 ) )
+					/* translators: 1: average position, 2: impressions, 3: click rate in percent, 4: usual click rate in percent. */
+					: sprintf( __( 'It averages position %1$s with %2$d impressions, but only %3$s%% click through (about %4$s%% is usual there). Look at its title and description as they appear in search.', 'insightweb' ), number_format_i18n( $pos, 1 ), $impr, number_format_i18n( $ctr * 100, 1 ), number_format_i18n( $exp * 100, 0 ) ),
+				'facts'       => $missing
+					? sprintf( 'Page path: %s. Average position over 28 days: %.1f. Impressions: %d. Click rate: %.1f%%. Usual click rate at that position: Missing (the site curve has 0 there), so no impact is counted.', $path, $pos, $impr, $ctr * 100 )
+					: sprintf( 'Page path: %s. Average position over 28 days: %.1f. Impressions: %d. Click rate: %.1f%% (usual at that position: about %.0f%%).', $path, $pos, $impr, $ctr * 100, $exp * 100 ),
+				'score'       => $missing ? (int) min( 40, round( $impr / 50 ) ) : (int) min( 100, round( ( $exp - $ctr ) / $exp * 60 + min( 40, $impr / 50 ) ) ),
 				'rule_id'     => 'low-ctr',
-				'place'       => $low_na ? 'investigate' : 'ranked',
-				'impact'      => $low_na ? null : max( 0.0, $impr * ( $exp - $ctr ) ),
+				'place'       => $unknown ? 'investigate' : 'ranked',
+				'impact'      => $unknown ? null : max( 0.0, $impr * ( $exp - $ctr ) ),
 				'impact_kind' => 'clicks',
 				'confidence'  => insightweb_rec_confidence( false, $usual['baseline'] ),
 				'baseline'    => $usual['baseline'],
