@@ -1,6 +1,6 @@
 <?php
 /**
- * A material change reopens a rejected issue (bug 14 of the 18 Dec list; docs/recommendations-spec.md, "Material change":
+ * A material change reopens a rejected issue (bug 14 of the 18 Dec list; docs/insightweb/recommendations-spec.md at the repository root, "Material change":
  * "A material change reopens a rejected or deferred issue (decision reset to none)"). Only those two states, and only
  * with at least one material reason.
  *

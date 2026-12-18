@@ -6,7 +6,7 @@
  * the check's result, and the mapping of the earlier log) and are tested without WordPress in
  * tests/rec-store-test.php. The stored records are in includes/db/rec-store.php. The earlier option insightweb_rec_log
  * is copied into the records once by includes/core/migrate.php and is not written again; insightweb_rec_log() still
- * returns the earlier shape (id => entry) for the screens. Spec: docs/recommendations-spec.md.
+ * returns the earlier shape (id => entry) for the screens. Spec: docs/insightweb/recommendations-spec.md at the repository root.
  *
  * @package insightweb
  */
@@ -258,7 +258,7 @@ function insightweb_rec_is_stale( int $last_ran, int $now ): bool {
 
 /**
  * Whether a material change reopens a decided issue (pure): a held or rejected issue, with at least one material reason
- * (docs/recommendations-spec.md, "Material change"). An open issue has no reopen step; done and checked are not decided
+ * (docs/insightweb/recommendations-spec.md at the repository root, "Material change"). An open issue has no reopen step; done and checked are not decided
  * by this rule.
  *
  * @param string   $state The issue's state.
