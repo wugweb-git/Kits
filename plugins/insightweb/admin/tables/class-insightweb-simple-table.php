@@ -1,9 +1,10 @@
 <?php
 /**
- * A read-only core list table for InsightWeb's plain admin tables (WP_List_Table, no hand-built tables). Rows come
- * ready as cells of escaped HTML; a 'cb' column takes its cell as the row's checkbox. Optional pages: all rows at
- * once (per_page), or one page the screen already fetched (per_page and total). Optional sorting of the rows it holds
- * (sortable). It prints no nonce and no bulk actions, so it may sit inside the screen's own form.
+ * A core list table for InsightWeb's plain admin tables (WP_List_Table, no hand-built tables), with the same set as
+ * every InsightWeb list table: a checkbox column first (select-all in the head and foot, each box named for its row), a
+ * bulk actions menu ("Export selected (CSV)"), sortable heads, a search box and pagination. Rows come ready as cells of
+ * escaped HTML. Pages: the rows it holds (per_page, 20 unless asked), or one page the screen already fetched (per_page
+ * and total). It prints its own GET form (nonce, hidden page and tab), so it must not sit inside another form.
  * The same pattern as the other Wugweb plugins' *_simple_table() helpers, each plugin with its own copy and prefix.
  * Loaded by insightweb_si_simple_table() (admin-table.php) only when a screen renders one.
  *
@@ -15,11 +16,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/trait-insightweb-no-fold.php';
+require_once __DIR__ . '/bulk-export.php';
 
 /** Plain rows in a core list table. */
 class InsightWeb_SI_Simple_Table extends WP_List_Table {
 
 	use InsightWeb_SI_No_Fold;
+	use InsightWeb_SI_Bulk_Export;
 
 	/** @var array column => label */
 	private $cols;
@@ -43,9 +46,9 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 	 */
 	public function __construct( $plural, array $cols, array $rows, array $opts = array() ) {
 		parent::__construct( array( 'singular' => $plural, 'plural' => $plural, 'ajax' => false, 'screen' => get_current_screen() ) );
-		$this->cols = $cols;
+		$this->cols = isset( $cols['cb'] ) ? $cols : array( 'cb' => '<input type="checkbox">' ) + $cols; // The checkbox column is always first.
 		$this->rows = $rows;
-		$this->opts = $opts + array( 'per_page' => 0, 'total' => null, 'primary' => (string) array_key_first( $cols ), 'fixed' => false, 'empty' => null, 'foot' => true, 'sortable' => array(), 'caption' => '' );
+		$this->opts = $opts + array( 'per_page' => 20, 'search' => true, 'total' => null, 'primary' => (string) array_key_first( $cols ), 'fixed' => false, 'empty' => null, 'foot' => true, 'sortable' => array(), 'caption' => '' );
 	}
 
 	/**
@@ -53,7 +56,13 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 	 * unique to it and no repeated tbody id; with opts foot false, without the footer row that repeats the headings.
 	 */
 	public function display() {
-		echo '<div>';
+		$this->export_if_requested();
+		echo '<form method="get" class="insightweb-bulk-form"><div>';
+		foreach ( array( 'page', 'tab', 'view', 'group' ) as $key ) {
+			if ( isset( $_GET[ $key ] ) && is_scalar( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
+				echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( sanitize_text_field( wp_unslash( (string) $_GET[ $key ] ) ) ) . '">'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only.
+			}
+		}
 		$this->display_tablenav( 'top' );
 		$this->screen->render_screen_reader_content( 'heading_list' );
 		echo '<table class="wp-list-table ' . esc_attr( implode( ' ', $this->get_table_classes() ) ) . '">';
@@ -70,7 +79,7 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 		}
 		echo '</table>';
 		$this->display_tablenav( 'bottom' );
-		echo '</div>';
+		echo '</div></form>';
 	}
 
 	/** The caption: the screen's own (opts caption), else core's sort description. */
@@ -125,21 +134,86 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 		return $this->opts['fixed'] ? $c : array_values( array_diff( $c, array( 'fixed' ) ) ); // content-wide columns unless asked
 	}
 
-	/** No bulk actions and no nonce: nothing here posts. */
+	/** Bulk menu: only Export selected (CSV), which reads the rows and changes nothing. */
+	protected function get_bulk_actions() {
+		return $this->bulk_with_export( array() );
+	}
+
+	/** No column is hidden: these tables have no Screen Options of their own. */
+	protected function export_hidden(): array {
+		return array();
+	}
+
+	/** The bulk menu, its ids made unique to this table (core prints bulk-action-selector-top and doaction on every one). */
+	protected function bulk_actions( $which = '' ) {
+		ob_start();
+		parent::bulk_actions( $which );
+		$html   = (string) ob_get_clean();
+		$prefix = esc_attr( $this->_args['plural'] ) . '-';
+		echo str_replace( array( 'bulk-action-selector-', 'id="doaction' ), array( $prefix . 'bulk-action-selector-', 'id="' . $prefix . 'doaction' ), $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core's own markup.
+	}
+
+	/** The top bar: the bulk menu and its nonce, the search, then the pages; the bottom bar: the bulk menu and the pages. */
 	protected function display_tablenav( $which ) {
-		if ( ! $this->opts['per_page'] ) {
-			return;
-		}
 		echo '<div class="tablenav ' . esc_attr( $which ) . '">';
-		$this->pagination( $which );
+		if ( 'top' === $which ) {
+			wp_nonce_field( 'bulk-' . $this->_args['plural'] );
+		}
+		echo '<div class="alignleft actions bulkactions">';
+		$this->bulk_actions( $which );
+		echo '</div>';
+		if ( 'top' === $which && $this->opts['search'] ) {
+			$id = esc_attr( $this->_args['plural'] ) . '-search-input';
+			echo '<p class="search-box"><label class="screen-reader-text" for="' . $id . '">' . esc_html( $this->search_label() ) . '</label><input type="search" id="' . $id . '" name="' . esc_attr( $this->search_param() ) . '" value="' . esc_attr( $this->search_term() ) . '"><input type="submit" class="button" value="' . esc_attr__( 'Search', 'insightweb' ) . '"></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+		}
+		if ( $this->opts['per_page'] ) {
+			$this->pagination( $which );
+		}
 		echo '<br class="clear"></div>';
 	}
 
+	/** The search field's name: the table's name and _s, so two tables on one screen search apart. */
+	private function search_param(): string {
+		return $this->_args['plural'] . '_s';
+	}
+
+	/** The search label: the screen reader caption when there is one, else the table's name. */
+	private function search_label(): string {
+		/* translators: %s: the table's name. */
+		return sprintf( __( 'Search %s', 'insightweb' ), '' !== (string) $this->opts['caption'] ? (string) $this->opts['caption'] : str_replace( '-', ' ', $this->_args['plural'] ) );
+	}
+
+	/** What was searched for. */
+	private function search_term(): string {
+		return isset( $_GET[ $this->search_param() ] ) ? trim( sanitize_text_field( wp_unslash( $_GET[ $this->search_param() ] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only search.
+	}
+
+	/** The rows whose text holds the search, without case. */
+	private function searched( array $rows ): array {
+		$term = $this->search_term();
+		if ( '' === $term ) {
+			return $rows;
+		}
+		return array_values(
+			array_filter(
+				$rows,
+				function ( $r ) use ( $term ) {
+					foreach ( $r as $key => $cell ) {
+						if ( 0 !== strpos( (string) $key, '_' ) && is_string( $cell ) && false !== stripos( insightweb_si_export_text( $cell ), $term ) ) {
+							return true;
+						}
+					}
+					return false;
+				}
+			)
+		);
+	}
+
 	public function prepare_items() {
-		$rows = $this->rows;
+		$rows = $this->with_ids( $this->rows );
 		$per  = (int) $this->opts['per_page'];
 		if ( null === $this->opts['total'] ) {
-			$rows = $this->sorted( $rows ); // a page the screen fetched itself keeps the screen's order
+			$rows = $this->sorted( $this->opts['search'] ? $this->searched( $rows ) : $rows ); // a page the screen fetched itself keeps the screen's order
 		}
 		if ( $per ) {
 			$total = null === $this->opts['total'] ? count( $rows ) : (int) $this->opts['total'];
@@ -191,8 +265,40 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 		}
 	}
 
+	/**
+	 * Every row gets a stable id: its own _id, else a short hash of its text (a repeat of the same text gets a number).
+	 *
+	 * @param array $rows Rows.
+	 */
+	private function with_ids( array $rows ): array {
+		$seen = array();
+		foreach ( $rows as $i => $row ) {
+			if ( isset( $row['_id'] ) ) {
+				continue;
+			}
+			$text = '';
+			foreach ( $this->cols as $col => $label ) {
+				if ( 'cb' !== $col ) {
+					$text .= '|' . insightweb_si_export_text( (string) ( $row[ $col ] ?? '' ) );
+				}
+			}
+			$key            = substr( md5( $text ), 0, 12 );
+			$seen[ $key ]   = ( $seen[ $key ] ?? 0 ) + 1;
+			$rows[ $i ]['_id'] = $seen[ $key ] > 1 ? $key . '-' . $seen[ $key ] : $key;
+		}
+		return $rows;
+	}
+
+	/**
+	 * The row's checkbox, named for the row's first cell.
+	 *
+	 * @param array $item Row.
+	 */
 	protected function column_cb( $item ) {
-		return (string) ( $item['cb'] ?? '' ); // arrives escaped
+		$id    = (string) ( $item['_id'] ?? '' );
+		$first = (string) array_key_first( array_diff_key( $this->cols, array( 'cb' => 1 ) ) );
+		$dom   = esc_attr( $this->_args['plural'] . '-' . $id );
+		return '<label class="screen-reader-text" for="cb-select-' . $dom . '">' . esc_html( sprintf( /* translators: %s: the row's name. */ __( 'Select %s', 'insightweb' ), insightweb_si_export_text( (string) ( $item[ $first ] ?? '' ) ) ) ) . '</label><input type="checkbox" id="cb-select-' . $dom . '" name="' . esc_attr( $this->_args['plural'] ) . '_row[]" value="' . esc_attr( $id ) . '">';
 	}
 
 	protected function column_default( $item, $col ) {

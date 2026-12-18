@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/trait-insightweb-no-fold.php';
+require_once __DIR__ . '/bulk-export.php';
 
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
@@ -21,6 +22,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 class InsightWeb_SI_Server_Table extends WP_List_Table {
 
 	use InsightWeb_SI_No_Fold;
+	use InsightWeb_SI_Bulk_Export;
 
 	/**
 	 * Stored days, Ymd => day.
@@ -45,9 +47,25 @@ class InsightWeb_SI_Server_Table extends WP_List_Table {
 		);
 	}
 
+	/** Bulk actions: Export selected (CSV), the one action every InsightWeb list table has. */
+	protected function get_bulk_actions() {
+		return $this->bulk_with_export( array() );
+	}
+
+	/**
+	 * Row checkbox, named for its row.
+	 *
+	 * @param array $item Row.
+	 */
+	protected function column_cb( $item ) {
+		$id = (string) $item['ymd'] ?? '';
+		return '<label class="screen-reader-text" for="cb-select-server-' . esc_attr( md5( $id ) ) . '">' . esc_html( sprintf( /* translators: %s: the row's name. */ __( 'Select %s', 'insightweb' ), (string) ( $item['ymd'] ?? '' ) ) ) . '</label><input type="checkbox" id="cb-select-server-' . esc_attr( md5( $id ) ) . '" name="sd[]" value="' . esc_attr( $id ) . '">';
+	}
+
 	/** Columns. */
 	public function get_columns() {
 		return array(
+			'cb'   => '<input type="checkbox">',
 			'day'  => __( 'Day', 'insightweb' ),
 			'bots' => __( 'Crawler requests', 'insightweb' ),
 			'c4'   => __( '4xx', 'insightweb' ),

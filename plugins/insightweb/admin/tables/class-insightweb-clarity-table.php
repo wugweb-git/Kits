@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/trait-insightweb-no-fold.php';
+require_once __DIR__ . '/bulk-export.php';
 
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
@@ -22,6 +23,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 class InsightWeb_SI_Clarity_Table extends WP_List_Table {
 
 	use InsightWeb_SI_No_Fold;
+	use InsightWeb_SI_Bulk_Export;
 
 	/**
 	 * All rows, read once.
@@ -68,9 +70,25 @@ class InsightWeb_SI_Clarity_Table extends WP_List_Table {
 		return isset( $_REQUEST[ $name ] ) ? sanitize_key( wp_unslash( $_REQUEST[ $name ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- read-only filters.
 	}
 
+	/** Bulk actions: Export selected (CSV), the one action every InsightWeb list table has. */
+	protected function get_bulk_actions() {
+		return $this->bulk_with_export( array() );
+	}
+
+	/**
+	 * Row checkbox, named for its row.
+	 *
+	 * @param array $item Row.
+	 */
+	protected function column_cb( $item ) {
+		$id = (string) $item['page'] ?? '';
+		return '<label class="screen-reader-text" for="cb-select-clarity-' . esc_attr( md5( $id ) ) . '">' . esc_html( sprintf( /* translators: %s: the row's name. */ __( 'Select %s', 'insightweb' ), (string) ( $item['page'] ?? '' ) ) ) . '</label><input type="checkbox" id="cb-select-clarity-' . esc_attr( md5( $id ) ) . '" name="cp[]" value="' . esc_attr( $id ) . '">';
+	}
+
 	/** Columns. */
 	public function get_columns() {
 		return array(
+			'cb'        => '<input type="checkbox">',
 			'page'      => __( 'Page', 'insightweb' ),
 			'sessions'  => __( 'Sessions', 'insightweb' ),
 			'pps'       => __( 'Pages per session', 'insightweb' ),
