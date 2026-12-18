@@ -52,7 +52,7 @@ function insightweb_state_icon( string $state ): string {
  */
 function insightweb_pill( string $state, string $text, string $icon = '', string $size = '' ): string {
 	$tone = 'running' === $state ? 'info' : $state;
-	$tone = in_array( $tone, array( 'success', 'error', 'warning', 'info', 'neutral' ), true ) ? $tone : 'neutral';
+	$tone = in_array( $tone, array( 'success', 'error', 'warning', 'info', 'neutral', 'p1', 'p2', 'p3' ), true ) ? $tone : 'neutral'; // p1 to p3: a priority rank on the sequential scale, not a state
 	return '<span class="insightweb-status insightweb-status--' . $tone . ( 'sm' === $size ? ' insightweb-status--sm' : '' ) . '">' . insightweb_icon( '' !== $icon ? $icon : insightweb_state_icon( $state ) ) . ' ' . esc_html( $text ) . '</span>';
 }
 
