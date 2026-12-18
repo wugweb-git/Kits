@@ -17,6 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/page-key.php'; // insightweb_si_query_keep(), the one digits rule (also used by the stored page key).
+
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- read-only feeds from the plugin's own tables; table names via insightweb_si_table().
 
 // The 28-day window every feed uses: the 28 days ending yesterday (as insightweb_si_page_metrics()). recommendation-log.php
@@ -59,14 +61,7 @@ function insightweb_rec_today(): string {
  * @param string $query A query string, without the question mark.
  */
 function insightweb_rec_keep_query( string $query ): string {
-	parse_str( $query, $args );
-	$keep = array();
-	foreach ( array( 'p', 'page_id' ) as $key ) {
-		if ( isset( $args[ $key ] ) && is_string( $args[ $key ] ) && 1 === preg_match( '/^\d+$/', $args[ $key ] ) ) {
-			$keep[] = $key . '=' . $args[ $key ];
-		}
-	}
-	return implode( '&', $keep );
+	return insightweb_si_query_keep( $query ); // the one rule for the page key (keyword-sync.php).
 }
 
 /**

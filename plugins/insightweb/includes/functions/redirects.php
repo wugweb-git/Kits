@@ -63,7 +63,7 @@ function insightweb_si_resolve( string $path ): array {
 	} elseif ( function_exists( 'url_to_postid' ) ) {
 		$id   = (int) url_to_postid( home_url( $key ) );
 		$link = $id > 0 ? get_permalink( $id ) : '';
-		$p    = is_string( $link ) && '' !== $link ? insightweb_si_path( $link ) : '';
+		$p    = is_string( $link ) && '' !== $link ? insightweb_si_page_key( $link ) : '';
 		if ( '' !== $p && insightweb_si_page_join_key( $p, $slash ) !== $key ) {
 			$final = insightweb_si_page_join_key( $p, $slash );
 			$by    = 'permalink';

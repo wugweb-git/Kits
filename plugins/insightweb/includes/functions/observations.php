@@ -173,7 +173,8 @@ function insightweb_si_bing_blank( bool $on, bool $refused, string $problem ): s
  * @param string $slash The site's rule: 'add', 'strip' or ''.
  */
 function insightweb_si_page_join_key( string $page, string $slash ): string {
-	$p = strtolower( rawurldecode( (string) strtok( (string) strtok( $page, '?' ), '#' ) ) );
+	$parts = explode( '?', (string) strtok( $page, '#' ), 2 );
+	$p     = strtolower( rawurldecode( $parts[0] ) );
 	if ( '' === $p ) {
 		return '';
 	}
@@ -185,7 +186,10 @@ function insightweb_si_page_join_key( string $page, string $slash ): string {
 	} elseif ( 'strip' === $slash && strlen( $p ) > 1 && '/' === substr( $p, -1 ) ) {
 		$p = rtrim( $p, '/' );
 	}
-	return $p;
+	// The rule '' is the plain-permalink one (no trailing slash rule): there the ?p= or ?page_id= is part of the key, as in
+	// the stored page key (insightweb_si_page_key()).
+	$keep = '' === $slash && isset( $parts[1] ) ? insightweb_si_query_keep( strtolower( $parts[1] ) ) : '';
+	return '' === $keep ? $p : $p . '?' . $keep;
 }
 
 /**

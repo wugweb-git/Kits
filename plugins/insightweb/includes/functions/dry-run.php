@@ -208,7 +208,7 @@ function insightweb_si_dry_report( string $day ): array {
 	foreach ( $qp28 as $r ) {
 		$n = insightweb_si_norm( (string) ( $r[0][0] ?? '' ) );
 		if ( isset( $rec[ $n ] ) ) {
-			$path                  = insightweb_si_final_path( insightweb_si_path( (string) ( $r[0][1] ?? '' ) ) );
+			$path                  = insightweb_si_final_path( insightweb_si_page_key( (string) ( $r[0][1] ?? '' ) ) );
 			$shown[ $n ][ $path ] = ( $shown[ $n ][ $path ] ?? 0 ) + (int) $r[2];
 		}
 	}

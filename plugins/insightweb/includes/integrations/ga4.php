@@ -552,7 +552,7 @@ function insightweb_si_landing_path( string $lp ): string {
 	if ( '' === $lp || '(' === $lp[0] ) {
 		return '';
 	}
-	return insightweb_si_path( 0 === strpos( $lp, '/' ) ? home_url( $lp ) : $lp );
+	return insightweb_si_page_key( 0 === strpos( $lp, '/' ) ? home_url( $lp ) : $lp );
 }
 
 /**

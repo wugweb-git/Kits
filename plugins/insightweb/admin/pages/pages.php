@@ -263,7 +263,7 @@ add_action(
 		if ( ! insightweb_si_clarity_on() ) {
 			wp_admin_notice( esc_html__( 'Clarity figures start once the Clarity token is added under Settings → Connections as INSIGHTWEB_CLARITY_TOKEN (Clarity → Settings → Data Export → Generate new API token).', 'insightweb' ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
 		}
-		$note = isset( $_GET['note'] ) ? insightweb_si_path( home_url( sanitize_text_field( wp_unslash( $_GET['note'] ) ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- opens a form only.
+		$note = isset( $_GET['note'] ) ? insightweb_si_page_key( home_url( sanitize_text_field( wp_unslash( $_GET['note'] ) ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- opens a form only.
 		if ( '' !== $note ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_note"><input type="hidden" name="path" value="' . esc_attr( $note ) . '">';
 			wp_nonce_field( 'insightweb_note' );

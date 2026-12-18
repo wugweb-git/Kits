@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/../functions/page-key.php'; // insightweb_si_query_keep(), the one digits rule.
+
 // The role constants, insightweb_si_brand_pattern(), INSIGHTWEB_SI_NOT_PLURAL, insightweb_si_roles(), insightweb_si_is_brand(), insightweb_si_norm()  moved
 // out with the keyword table (owner's decision 3, 25 Oct 2026); since 18 Nov 2026 they are in InsightWeb's
 // includes/db/keyword-rules.php and keyword-table.php, loaded by includes/db/keyword-loader.php before Search Insights itself.
@@ -162,25 +164,29 @@ function insightweb_si_path( string $url ): string {
 }
 
 /**
- * The stored page of a Search Console query-page row (B8): insightweb_si_path(), with the plain-permalink query kept (?p=,
- * ?page_id=, digits only). Without it every post on a plain-permalink site is stored as "/". A pretty address has no such
- * query, so it is stored as before; tracking parameters are cut.
+ * The page key a page address is stored under, for every writer (plain-permalink page keys). On pretty permalinks it is
+ * insightweb_si_path(), as before. On plain permalinks (the trailing-slash rule is '', see insightweb_si_slash_mode()) the
+ * ?p= or ?page_id= digits are kept, so each post is its own row instead of "/". Tracking and other parameters are cut.
+ * '' for another host.
+ *
+ * @param string $url A page address or path.
+ */
+function insightweb_si_page_key( string $url ): string {
+	$path = insightweb_si_path( $url );
+	if ( '' === $path || '' !== insightweb_si_slash_mode() ) {
+		return $path;
+	}
+	$keep = insightweb_si_query_keep( strtolower( (string) wp_parse_url( $url, PHP_URL_QUERY ) ) );
+	return '' === $keep ? $path : $path . '?' . $keep;
+}
+
+/**
+ * The stored page of a Search Console query-page row (B8). Kept under its earlier name: it is insightweb_si_page_key().
  *
  * @param string $url A page address from Search Console.
  */
 function insightweb_si_qp_page( string $url ): string {
-	$path = insightweb_si_path( $url );
-	if ( '' === $path ) {
-		return '';
-	}
-	parse_str( strtolower( (string) wp_parse_url( $url, PHP_URL_QUERY ) ), $args );
-	$keep = array();
-	foreach ( array( 'p', 'page_id' ) as $key ) {
-		if ( isset( $args[ $key ] ) && is_string( $args[ $key ] ) && 1 === preg_match( '/^\d+$/', $args[ $key ] ) ) {
-			$keep[] = $key . '=' . $args[ $key ];
-		}
-	}
-	return empty( $keep ) ? $path : $path . '?' . implode( '&', $keep );
+	return insightweb_si_page_key( $url );
 }
 
 /**
@@ -219,7 +225,7 @@ function insightweb_si_path_slash( string $path, string $mode ): string {
  */
 function insightweb_si_object_path( string $type, int $id ): string {
 	$url = 'term' === $type ? get_term_link( $id ) : get_permalink( $id );
-	return is_string( $url ) ? insightweb_si_path( $url ) : '';
+	return is_string( $url ) ? insightweb_si_page_key( $url ) : '';
 }
 
 /**
@@ -394,7 +400,7 @@ function insightweb_si_seed(): array {
 			$fail += insightweb_si_obs_put( $id, '', 'live', 'paa', 'month', $r['date'], array( 'txt' => (string) $r['paa'] ) ) ? 0 : 1;
 		}
 		if ( '' !== (string) $r['url'] ) {
-			$fail += insightweb_si_link_page( $id, 'path', 0, insightweb_si_path( (string) $r['url'] ), 'live', 'seed' ) ? 0 : 1;
+			$fail += insightweb_si_link_page( $id, 'path', 0, insightweb_si_page_key( (string) $r['url'] ), 'live', 'seed' ) ? 0 : 1;
 		}
 	}
 	$count['failed'] = $fail;

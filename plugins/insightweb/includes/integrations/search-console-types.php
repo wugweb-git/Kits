@@ -170,7 +170,7 @@ function insightweb_si_gsc_types_run_unguarded( bool $dry = false ): array {
 						}
 						$got = (array) $resp->getRows();
 						foreach ( $got as $row ) {
-							$path = insightweb_si_path( (string) ( $row->getKeys()[0] ?? '' ) );
+							$path = insightweb_si_page_key( (string) ( $row->getKeys()[0] ?? '' ) );
 							if ( '' !== $path ) {
 								$rows[ $path ] = array( (int) ( $rows[ $path ][0] ?? 0 ) + (int) $row->getClicks(), (int) ( $rows[ $path ][1] ?? 0 ) + (int) $row->getImpressions() ); // two addresses of one page add up
 							}

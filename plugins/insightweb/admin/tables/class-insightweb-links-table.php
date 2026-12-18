@@ -209,7 +209,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 	 */
 	protected function column_linked_url( $item ) {
 		$url  = (string) $item->linked_url;
-		$path = insightweb_si_path( $url );
+		$path = insightweb_si_page_key( $url );
 		return '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( '' !== $path ? $path : $url ) . '</a>';
 	}
 

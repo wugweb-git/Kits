@@ -26,6 +26,7 @@ $GLOBALS['SLEEP'] = 0;
 function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_timezone() { return new DateTimeZone( 'UTC' ); }
 function insightweb_si_path( $u ) { return (string) $u; }
+function insightweb_si_page_key( $u ) { return insightweb_si_path( $u ); } // the stored page key (keyword-sync.php), stubbed as its path.
 function insightweb_si_ready() { return true; }
 function insightweb_conn_blocked( $id ) { return false; }
 function insightweb_gsa_property( $s ) { return 'sc-domain:site.test'; }

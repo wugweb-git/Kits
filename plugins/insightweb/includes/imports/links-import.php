@@ -453,7 +453,7 @@ function insightweb_si_links_reads_section(): void {
 		echo '<h2>' . esc_html( sprintf( __( 'Top linked pages (Search Console, read %s)', 'insightweb' ), mysql2date( 'j M Y', (string) $pages['day'] ) ) ) . '</h2>';
 		$cells = array();
 		foreach ( array_slice( (array) $pages['rows'], 0, 10 ) as $p ) {
-			$path    = insightweb_si_path( (string) $p[0] );
+			$path    = insightweb_si_page_key( (string) $p[0] );
 			$cells[] = array(
 				'page'  => '<a href="' . esc_url( (string) $p[0] ) . '" target="_blank" rel="noopener">' . esc_html( '' !== $path ? $path : (string) $p[0] ) . '</a>',
 				'links' => esc_html( number_format_i18n( (int) $p[1] ) ),

@@ -403,7 +403,7 @@ function insightweb_si_bing_obs_rows( array $queries, array $pages ): array {
 		$add( $kw, '', 'q', (array) $r );
 	}
 	foreach ( $pages as $r ) {
-		$path = insightweb_si_path( (string) ( $r['Query'] ?? '' ) );
+		$path = insightweb_si_page_key( (string) ( $r['Query'] ?? '' ) );
 		if ( '' !== $path ) {
 			$add( 0, $path, 'p', (array) $r );
 		}

@@ -172,7 +172,7 @@ function insightweb_si_ai_read( string $kind, string $raw ): array {
 		$day    = '' === (string) $day ? $today : (string) $day;
 		if ( 'ai_citations' === $kind ) {
 			$url   = $cell( $r, 'page' );
-			$path  = '' !== $url ? insightweb_si_path( 0 === strpos( $url, '/' ) ? home_url( $url ) : $url ) : '';
+			$path  = '' !== $url ? insightweb_si_page_key( 0 === strpos( $url, '/' ) ? home_url( $url ) : $url ) : '';
 			$count = '' !== $cell( $r, 'count' ) ? insightweb_si_import_number( $cell( $r, 'count' ) ) : 1.0;
 			$why   = '' !== $why ? $why : ( '' === $path ? __( 'not a page on this site', 'insightweb' ) : ( null === $count ? __( 'the count is not a number', 'insightweb' ) : '' ) );
 			$out['recs'][] = array(
@@ -191,7 +191,7 @@ function insightweb_si_ai_read( string $kind, string $raw ): array {
 		$posv  = $cell( $r, 'position' );
 		$first = '';
 		foreach ( preg_split( '/[\s,;|]+/', $cell( $r, 'cited' ) ) as $u ) {
-			$p = '' !== $u ? insightweb_si_path( $u ) : '';
+			$p = '' !== $u ? insightweb_si_page_key( $u ) : '';
 			if ( '' !== $p && preg_match( '#^https?://#i', $u ) ) {
 				$first = $p;
 				break;

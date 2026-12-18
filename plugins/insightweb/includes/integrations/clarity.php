@@ -303,7 +303,7 @@ function insightweb_si_clarity_run_unguarded( array $args = array() ): array {
 	$device = fn( array $info ): string => mb_substr( insightweb_si_clarity_dim( $info, 'Device' ), 0, 60 );
 	$path   = function ( array $info ): string {
 		$url = insightweb_si_clarity_dim( $info, 'URL' );
-		return '' === $url ? '' : insightweb_si_path( $url );
+		return '' === $url ? '' : insightweb_si_page_key( $url );
 	};
 
 	// Call 1: by URL and device, for the page rows and the page-and-device rows.
@@ -582,7 +582,7 @@ add_action(
 		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_note' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
-		$path = isset( $_POST['path'] ) ? insightweb_si_path( home_url( sanitize_text_field( wp_unslash( $_POST['path'] ) ) ) ) : '';
+		$path = isset( $_POST['path'] ) ? insightweb_si_page_key( home_url( sanitize_text_field( wp_unslash( $_POST['path'] ) ) ) ) : '';
 		$note = isset( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
 		$ok   = '' !== $path && '' !== trim( $note ) && insightweb_si_clarity_note_save( $path, mb_substr( trim( $note ), 0, 255 ) );
 		wp_safe_redirect( add_query_arg( $ok ? 'noted' : 'not_noted', 1, insightweb_si_return_url( 'pages' ) ) );

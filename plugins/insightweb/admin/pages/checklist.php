@@ -210,7 +210,7 @@ function insightweb_si_live_save(): void {
 	$ours  = isset( $_POST['ours'] ) ? min( 20, absint( $_POST['ours'] ) ) : 0;
 	$top3  = isset( $_POST['top3'] ) ? array_slice( array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['top3'] ) ), 0, 3 ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised per item.
 	$paa   = isset( $_POST['paa'] ) ? array_slice( array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['paa'] ) ), 0, 6 ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised per item.
-	$url   = isset( $_POST['url'] ) ? insightweb_si_path( esc_url_raw( wp_unslash( $_POST['url'] ) ) ) : '';
+	$url   = isset( $_POST['url'] ) ? insightweb_si_page_key( esc_url_raw( wp_unslash( $_POST['url'] ) ) ) : '';
 	$month = wp_date( 'Y-m-d' ); // The day of the check, so it is newer than any earlier check (the seed's is 22 Oct).
 	$ok    = insightweb_si_obs_put(
 		$id,

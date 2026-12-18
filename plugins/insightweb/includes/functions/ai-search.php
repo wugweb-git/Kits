@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Join the three signals by page. Both sides of the join go through insightweb_si_path(), so the form with and without
+ * Join the three signals by page. Both sides of the join go through insightweb_si_page_key(), so the form with and without
  * the trailing slash is one page, and a page of another domain is left out. Pure.
  *
  * Flags: "crawled-not-cited" when the page had 3 or more search or user-fetch hits and no citation, only when a
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function insightweb_ai_search_rows( array $refs, array $cites, array $crawls, bool $have_cites, bool $cited_on = true ): array {
 	$map = array();
 	$key = function ( string $raw ) use ( &$map ): string {
-		$p = insightweb_si_path( $raw );
+		$p = insightweb_si_page_key( $raw );
 		if ( '' !== $p && ! isset( $map[ $p ] ) ) {
 			$map[ $p ] = array(
 				'path'     => $p,

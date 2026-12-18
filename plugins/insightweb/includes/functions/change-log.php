@@ -348,7 +348,7 @@ function insightweb_change_post_path( WP_Post $p ): string {
 	$c->post_status = 'publish';
 	$c->post_name   = (string) preg_replace( '/__trashed$/', '', (string) $c->post_name );
 	$url            = get_permalink( $c );
-	return is_string( $url ) && function_exists( 'insightweb_si_path' ) ? insightweb_si_path( $url ) : '';
+	return is_string( $url ) && function_exists( 'insightweb_si_path' ) ? insightweb_si_page_key( $url ) : '';
 }
 
 /** Posts created in this request (their first meta is not a change). Pass true to forget (tests). */

@@ -38,7 +38,7 @@ function insightweb_si_psi_pages(): array {
 	$places = array_values( array_filter( array_map( 'strval', (array) apply_filters( 'insightweb_si_psi_place_slugs', array() ) ), 'strlen' ) );
 	if ( $places && function_exists( 'directoryweb_directory_url' ) ) {
 		foreach ( $places as $slug ) {
-			$paths[] = insightweb_si_path( (string) directoryweb_directory_url( $slug ) );
+			$paths[] = insightweb_si_page_key( (string) directoryweb_directory_url( $slug ) );
 		}
 	}
 	// Every published campaign (a handful), so each campaign page gets LCP and TBT figures.

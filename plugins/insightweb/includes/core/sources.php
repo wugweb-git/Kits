@@ -99,7 +99,7 @@ function insightweb_si_redirect_map(): array {
 	$table = $wpdb->prefix . 'rank_math_redirections';
 	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT sources, url_to FROM %i WHERE status = 'active' AND header_code IN (301, 302, 307, 308)", $table ) ) as $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$to = insightweb_si_path( (string) $r->url_to );
+			$to = insightweb_si_page_key( (string) $r->url_to );
 			foreach ( (array) maybe_unserialize( $r->sources ) as $s ) {
 				if ( 'exact' === ( $s['comparison'] ?? '' ) && '' !== (string) ( $s['pattern'] ?? '' ) && '' !== $to ) {
 					$map[ '/' . trim( (string) $s['pattern'], '/' ) ] = $to;
@@ -152,7 +152,7 @@ function insightweb_si_redirect_rules(): array {
 	$table = $wpdb->prefix . 'rank_math_redirections';
 	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT sources, url_to FROM %i WHERE status = 'active' AND header_code IN (301, 302, 307, 308) AND sources LIKE %s ORDER BY id", $table, '%' . $wpdb->esc_like( 'regex' ) . '%' ) ) as $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$to = insightweb_si_path( (string) $r->url_to );
+			$to = insightweb_si_page_key( (string) $r->url_to );
 			foreach ( (array) maybe_unserialize( $r->sources ) as $s ) {
 				$pattern = (string) ( $s['pattern'] ?? '' );
 				// Rank Math matches the path without its leading slash; "ignore case" is the source's own option.

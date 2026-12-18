@@ -273,7 +273,7 @@ function insightweb_si_gsc_store_day( string $day, array $data ) {
 		$vals[] = $cv;
 	}
 	foreach ( (array) ( $data['p'] ?? array() ) as $r ) {
-		$page = insightweb_si_path( (string) ( $r[0][1] ?? '' ) );
+		$page = insightweb_si_page_key( (string) ( $r[0][1] ?? '' ) );
 		if ( '' !== $page ) {
 			$vals[] = array( 0, $page, 'p', $r[1], $r[2], $r[3] );
 		}
@@ -284,7 +284,7 @@ function insightweb_si_gsc_store_day( string $day, array $data ) {
 			if ( ! $id ) {
 				continue;
 			}
-			$page   = 'qp' === $key ? insightweb_si_qp_page( (string) ( $r[0][2] ?? '' ) ) : '';
+			$page   = 'qp' === $key ? insightweb_si_page_key( (string) ( $r[0][2] ?? '' ) ) : '';
 			$vals[] = array( $id, $page, $key, $r[1], $r[2], $r[3] );
 		}
 	}

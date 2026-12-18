@@ -329,7 +329,7 @@ function insightweb_si_rising_match( string $norm, string $term, bool $look_up_p
 		$post = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ( " . insightweb_sql_list( insightweb_types_with( array( 'library', 'campaign', 'news' ), array( 'page', 'post' ) ) ) . " ) AND post_title LIKE %s ORDER BY " . insightweb_sql_in_types( 'post_type', insightweb_types( array( 'news' ) ) ) . ", post_date DESC LIMIT 1", '%' . $wpdb->esc_like( $term ) . '%' ) ); // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- needed here and bounded; see the surrounding code.
 		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 		if ( $post ) {
-			$page = insightweb_si_path( (string) get_permalink( (int) $post ) );
+			$page = insightweb_si_page_key( (string) get_permalink( (int) $post ) );
 		}
 	}
 	// The page as it is reached now: an old address that redirects counts as its target (the same rule as Keywords).
