@@ -679,6 +679,7 @@ function insightweb_si_compute(): array {
 					'volume'   => $vol[ $id ] ?? 0,
 					'clicks'   => $clicks,
 					'pos'      => $d['pos'],
+					'pos_raw'  => null !== ( $now28[ $id ]->p ?? null ) ? (float) $now28[ $id ]->p : ( $lv && null !== $lv->value ? (float) $lv->value : null ), // the position before the one-decimal rounding, for the Keyword Rank bands later (nothing reads it yet)
 					'growth'   => $growth[ $id ] ?? null,
 					'trends'   => $trends,
 					'has_page' => ! empty( $fits[ $id ] ),
