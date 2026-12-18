@@ -1,6 +1,8 @@
 <?php
 /**
- * The top of every RankWeb screen: the plugin name, the meta line, the tab bar and, on a tool, the tools row.
+ * The header at the top of every RankWeb screen (the open tab's name as the page title, and the screen's own sub-navigation),
+ * and the one quiet footer line at the bottom of every screen (the modules switched on, the last count and the version).
+ * The navigation bar itself prints in the WordPress admin header (admin/tab-nav.php, rankweb_screen_bar()).
  *
  * @package rankweb
  */
@@ -10,13 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The meta line under the plugin name: the screen, the state of the connections and the last update, in small muted text.
+ * The parts of the footer line, plain text: the modules switched on, the last count and the version.
  *
- * @param string $screen Name of the open screen.
- * @return string HTML.
+ * @return string[] Plain text (escape on output).
  */
-function rankweb_head_meta( string $screen ): string {
-	$parts = array( '<span>' . esc_html( $screen ) . '</span>' );
+function rankweb_screen_footer_parts(): array {
+	$parts = array();
 	if ( function_exists( 'rankweb_seo_modules' ) && function_exists( 'rankweb_seo_module_on' ) ) {
 		$on = 0;
 		$sw = 0;
@@ -28,49 +29,49 @@ function rankweb_head_meta( string $screen ): string {
 		}
 		if ( $sw ) {
 			/* translators: 1: modules switched on, 2: modules that can be switched. */
-			$parts[] = '<span>' . rankweb_icon( 'plug' ) . ' ' . esc_html( sprintf( __( '%1$d of %2$d modules on', 'rankweb' ), $on, $sw ) ) . '</span>';
+			$parts[] = sprintf( __( '%1$d of %2$d modules on', 'rankweb' ), $on, $sw );
 		}
 	}
 	$count = get_transient( defined( 'RANKWEB_HEALTH' ) ? RANKWEB_HEALTH : 'rankweb_health' );
 	if ( is_array( $count ) && ! empty( $count['at'] ) ) {
 		/* translators: %s: date and time of the last count. */
-		$parts[] = '<span>' . rankweb_icon( 'clock' ) . ' ' . esc_html( sprintf( __( 'Counted %s', 'rankweb' ), wp_date( 'j M, H:i', (int) $count['at'] ) ) ) . '</span>';
+		$parts[] = sprintf( __( 'Counted %s', 'rankweb' ), wp_date( 'j M, H:i', (int) $count['at'] ) );
 	}
 	if ( defined( 'RANKWEB_VERSION' ) ) {
-		$parts[] = '<span>v' . esc_html( RANKWEB_VERSION ) . '</span>';
+		$parts[] = 'v' . RANKWEB_VERSION;
 	}
-	return implode( '', $parts );
+	return $parts;
 }
 
 /**
- * The top of a screen: the plugin name as the page's h1, the meta line, the one-row tab bar with icons and, inside the Tools tab, the
- * row of tools. The same on every screen.
+ * The one quiet line at the very bottom of every RankWeb screen: the modules switched on, the last count and the version (not in
+ * the header).
+ */
+function rankweb_screen_footer_html(): string {
+	$parts = rankweb_screen_footer_parts();
+	if ( ! $parts ) {
+		return '';
+	}
+	$html = '<p class="rankweb-foot">';
+	foreach ( $parts as $part ) {
+		$html .= '<span>' . esc_html( $part ) . '</span>';
+	}
+	return $html . '</p>';
+}
+
+/**
+ * The top of a screen, inside .wrap: the open tab's name as the page's h1, then the screen's own sub-navigation, then WordPress's
+ * notice marker. The navigation bar is not here: it prints in the admin header, above WordPress's notices.
  *
- * @param string  $screen Open screen slug ('dashboard', 'insights', 'modules', 'faq', 'settings', 'links' ... 'more').
- * @param string  $label  The screen's name (meta line).
- * @param array[] $extra  Optional sub-navigation items for the screen itself (see rankweb_subnav()), printed under the tools row.
+ * @param string  $screen      Open screen slug ('dashboard', 'insights', 'modules', 'faq', 'settings', 'links' ... 'more'); kept
+ *                             for callers, the bar marks the open tab.
+ * @param string  $label       The open tab's name (the page title).
+ * @param array[] $extra       Optional sub-navigation items for the screen itself (see rankweb_subnav()), printed under the title.
+ * @param string  $extra_label The sub-navigation's accessible name ($label when empty).
  * @return string HTML.
  */
 function rankweb_screen_header( string $screen, string $label, array $extra = array(), string $extra_label = '' ): string {
-	$out  = '<header class="rankweb-head"><h1 class="rankweb-head__title">' . esc_html__( 'RankWeb', 'rankweb' ) . '</h1><p class="rankweb-head__meta">' . rankweb_head_meta( $label ) . '</p></header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-	$out .= '<nav class="nav-tab-wrapper rankweb-tabs" aria-label="' . esc_attr__( 'RankWeb tabs', 'rankweb' ) . '">';
-	foreach ( function_exists( 'rankweb_ui_tabs' ) ? rankweb_ui_tabs( $screen ) : array() as $t ) {
-		$cur  = ! empty( $t['current'] );
-		$out .= '<a href="' . esc_url( (string) $t['url'] ) . '" class="nav-tab' . ( $cur ? ' nav-tab-active' : '' ) . '"' . ( $cur ? ' aria-current="page"' : '' ) . '>' . rankweb_label( rankweb_tab_icon( (string) $t['slug'] ), (string) $t['label'] ) . '</a>';
-	}
-	$out .= '</nav>';
-	if ( function_exists( 'rankweb_ui_tool_screens' ) && isset( rankweb_ui_tool_screens()[ $screen ] ) ) {
-		$tools = array();
-		foreach ( rankweb_ui_tool_screens() as $slug => $tool ) {
-			$tools[] = array(
-				'url'     => $tool['url'],
-				'label'   => $tool['label'],
-				'icon'    => rankweb_tab_icon( $slug ),
-				'current' => $slug === $screen,
-			);
-		}
-		$out .= rankweb_subnav( $tools, __( 'RankWeb tools', 'rankweb' ) );
-	}
+	$out = '<header class="rankweb-head"><h1 class="rankweb-head__title">' . esc_html( $label ) . '</h1></header>';
 	if ( $extra ) {
 		$out .= rankweb_subnav( $extra, '' !== $extra_label ? $extra_label : $label );
 	}

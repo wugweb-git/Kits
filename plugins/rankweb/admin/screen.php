@@ -1,7 +1,7 @@
 <?php
 /**
- * The screen: the frame every RankWeb tab is drawn in (the shared top: name, meta line, tab bar, tool row), then the
- * open tab's page. rankweb_ui_page() (tabs.php) calls rankweb_draw_screen() here. Each tab is one file in pages/
+ * The screen: the frame every RankWeb tab is drawn in (the shared top: the tab name as the title and the screen's own
+ * sub-navigation; the quiet footer line), then the open tab's page. The navigation bar prints in the admin header (tab-nav.php). rankweb_ui_page() (tabs.php) calls rankweb_draw_screen() here. Each tab is one file in pages/
  * (dashboard.php, insights.php, modules.php, settings.php, skills.php here; faq.php and the tools are loaded by their
  * own modules). Plain, server-rendered WordPress pages: nothing here needs a script, Rank Math or any sibling plugin.
  *
@@ -29,7 +29,8 @@ function rankweb_admin_page_url( string $page, array $args = array() ): string {
 }
 
 /**
- * One screen: the shared top (name, meta line, tab bar, tool row), then the body. Every screen goes through here.
+ * One screen: the shared top (the tab name as the title, the Settings groups on Settings), then the body and the footer line.
+ * Every screen goes through here.
  *
  * @param string $screen A screen from rankweb_ui_wanted().
  * @param string $title  The screen's name.
