@@ -28,5 +28,7 @@ function sourceweb_sourcing_kw_report( $days = 30 ) {
 $state = insightweb_si_sk_report( 30 );
 sk_ok( 'invalid' === $state['state'], 'a function whose shape changed gives the state invalid, not a fatal' );
 $rows = insightweb_si_sk_rows( array( array( 'label' => 'Topic Word', 'roles' => 1, 'impr28' => 5 ) ), $state, null );
-sk_ok( null === $rows[0]['fetched'] && 'Not available: SourceWeb changed its report' === insightweb_si_sk_cell( $rows[0], 'fetched', true ), 'invalid: Fetched says SourceWeb changed its report' );
+sk_ok( array() === $rows, 'invalid: no rows (InsightWeb\'s own keywords are not listed in their place)' );
+$row = array( 'term' => 'Topic Word', 'roles' => 1, 'fetched' => null, 'published' => null, 'kw_impr' => 5, 'impr' => null, 'clicks' => null, 'state' => 'invalid' );
+sk_ok( 'Not available: SourceWeb changed its report' === insightweb_si_sk_cell( $row, 'fetched', true ), 'invalid: Fetched says SourceWeb changed its report' );
 sk_done( 'sourcing-keywords-contract' );

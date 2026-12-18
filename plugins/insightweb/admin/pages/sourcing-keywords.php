@@ -134,11 +134,16 @@ function insightweb_page_sourcing_keywords(): void {
 	$table = new InsightWeb_SI_Sourcing_Table();
 	$table->prepare_items();
 	$state = $table->state();
-	echo '<p>' . esc_html__( 'Keywords with a sourcing role, with the items SourceWeb fetched and published for each and how they do in Search Console. The page figures cover the items published for the keyword.', 'insightweb' ) . '</p>';
-	if ( 'invalid' === $state['state'] ) {
-		wp_admin_notice( esc_html__( 'SourceWeb changed the report this tab reads, so Fetched and Published have no figures until InsightWeb is updated.', 'insightweb' ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
-	} elseif ( 'absent' === $state['state'] ) {
-		wp_admin_notice( esc_html__( 'SourceWeb is not active here, so Fetched and Published are not available. The Search Console figures are InsightWeb\'s own.', 'insightweb' ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
+	echo '<p>' . esc_html__( 'The keywords SourceWeb sources with, as it holds them, with the items it fetched and published for each and how they do in Search Console. The page figures cover the items published for the keyword.', 'insightweb' ) . '</p>';
+	if ( 'ok' !== $state['state'] ) { // Without SourceWeb's report there are no rows, so no table, no search and no bulk bar: one plain state.
+		echo insightweb_state( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			'empty',
+			__( 'No sourcing keywords', 'insightweb' ),
+			'invalid' === $state['state']
+				? __( 'SourceWeb changed the report this tab reads, so its keywords cannot be listed until InsightWeb is updated.', 'insightweb' )
+				: __( 'This tab lists the keywords SourceWeb sources with. It needs SourceWeb active here.', 'insightweb' )
+		);
+		return;
 	}
 	if ( isset( $_GET['none'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- a message only.
 		wp_admin_notice( esc_html__( 'Select at least one keyword to export.', 'insightweb' ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
