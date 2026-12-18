@@ -9,14 +9,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T06:54:00+00:00\n"
+"POT-Creation-Date: 2026-12-18T07:08:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
 
 #. Plugin Name of the plugin
 #: insightweb.php
-#: admin/tab-nav.php:169
+#: admin/tab-nav.php:174
 #: admin/widgets/dashboard.php:351
 msgid "InsightWeb"
 msgstr ""
@@ -209,11 +209,6 @@ msgstr ""
 #: admin/components.php:708
 #: admin/sections/settings/keys.php:762
 msgid "Other keys"
-msgstr ""
-
-#: admin/components.php:708
-#: admin/sections/settings/icons.php:625
-msgid "Icons"
 msgstr ""
 
 #: admin/components.php:709
@@ -4075,7 +4070,7 @@ msgid "Context.dev answered %1$d. %2$s"
 msgstr ""
 
 #: admin/sections/settings/icons.php:382
-msgid "Context.dev API key (optional, icons)"
+msgid "Context.dev API key"
 msgstr ""
 
 #: admin/sections/settings/icons.php:383
@@ -4152,11 +4147,7 @@ msgstr ""
 msgid "Retry icon"
 msgstr ""
 
-#: admin/sections/settings/icons.php:626
-msgid "Icons appear by themselves: the one shipped with the plugin, else one fetched when you save an integration with a website (from Context.dev when its key is saved under Other keys, else the site's favicon), else a letter."
-msgstr ""
-
-#: admin/sections/settings/icons.php:642
+#: admin/sections/settings/icons.php:627
 #: includes/more-from-kits.php:80
 #: includes/more-from-kits.php:164
 msgid "More from Kits"
@@ -5007,11 +4998,11 @@ msgstr ""
 msgid "Remove %s"
 msgstr ""
 
-#: admin/tab-nav.php:127
+#: admin/tab-nav.php:132
 msgid "Site Health"
 msgstr ""
 
-#: admin/tab-nav.php:171
+#: admin/tab-nav.php:176
 msgid "Menu"
 msgstr ""
 
