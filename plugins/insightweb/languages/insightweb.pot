@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T08:53:41+00:00\n"
+"POT-Creation-Date: 2026-12-18T09:01:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
@@ -49,7 +49,7 @@ msgstr ""
 #: admin/ajax/settings.php:16
 #: admin/ajax/settings.php:43
 #: admin/ajax/settings.php:55
-#: admin/components.php:398
+#: admin/components.php:415
 #: admin/pages/checklist.php:299
 #: admin/pages/keywords.php:36
 #: admin/pages/keywords.php:78
@@ -68,7 +68,7 @@ msgstr ""
 #: admin/sections/skills/own.php:54
 #: admin/sections/skills/own.php:80
 #: includes/cron/report-email.php:168
-#: includes/cron/snapshot.php:224
+#: includes/cron/snapshot.php:210
 #: includes/functions/change-log.php:466
 #: includes/functions/rising.php:669
 #: includes/functions/rising.php:801
@@ -93,6 +93,19 @@ msgstr ""
 msgid "Not deleted: type DELETE to confirm."
 msgstr ""
 
+#: admin/assets.php:25
+#: admin/pages/keywords.php:151
+#: admin/pages/pages.php:303
+#: admin/sections/settings/connections.php:1049
+#: admin/sections/settings/import.php:424
+#: includes/integrations/custom-integrations.php:746
+msgid "Cancel"
+msgstr ""
+
+#: admin/assets.php:25
+msgid "Confirm"
+msgstr ""
+
 #: admin/components.php:67
 msgid "Top 3"
 msgstr ""
@@ -109,25 +122,25 @@ msgstr ""
 msgid "Beyond page 2"
 msgstr ""
 
-#: admin/components.php:177
+#: admin/components.php:194
 msgid "Actions"
 msgstr ""
 
-#: admin/components.php:199
+#: admin/components.php:216
 msgid "Stale"
 msgstr ""
 
 #. translators: 1: connected services, 2: all services.
-#: admin/components.php:251
+#: admin/components.php:268
 #, php-format
 msgid "%1$d of %2$d connected"
 msgstr ""
 
-#: admin/components.php:279
+#: admin/components.php:296
 msgid "Table"
 msgstr ""
 
-#: admin/components.php:281
+#: admin/components.php:298
 #: admin/help-tab.php:33
 #: admin/menu.php:27
 #: admin/menu.php:75
@@ -135,7 +148,7 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: admin/components.php:281
+#: admin/components.php:298
 #: admin/help-tab.php:36
 #: admin/menu.php:35
 #: admin/tab-nav.php:86
@@ -143,36 +156,36 @@ msgid "Settings"
 msgstr ""
 
 #. translators: 1: the table's name (a heading or a tab), 2: its number under that name.
-#: admin/components.php:300
+#: admin/components.php:317
 #, php-format
 msgid "%1$s, table %2$d"
 msgstr ""
 
-#: admin/components.php:402
+#: admin/components.php:419
 msgid "The link has expired. Reload the page and try again."
 msgstr ""
 
-#: admin/components.php:406
-#: admin/pages/sourcing-keywords.php:144
+#: admin/components.php:423
+#: admin/pages/sourcing-keywords.php:141
 msgid "Select at least one keyword to export."
 msgstr ""
 
-#: admin/components.php:542
+#: admin/components.php:559
 msgid "Filters"
 msgstr ""
 
-#: admin/components.php:547
-#: admin/components.php:579
+#: admin/components.php:564
+#: admin/components.php:596
 msgid "Apply"
 msgstr ""
 
-#: admin/components.php:575
+#: admin/components.php:592
 #: includes/imports/links-import.php:439
 msgid "Rows"
 msgstr ""
 
 #. translators: %d: number of filters in use.
-#: admin/components.php:584
+#: admin/components.php:601
 #, php-format
 msgid "%d filter active"
 msgid_plural "%d filters active"
@@ -180,12 +193,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of filters in use.
-#: admin/components.php:584
+#: admin/components.php:601
 #: admin/tables/class-insightweb-keywords-table.php:463
 msgid "Clear filters"
 msgstr ""
 
-#: admin/components.php:615
+#: admin/components.php:632
 #: admin/sections/overview/campaigns.php:106
 #: admin/sections/overview/site-notes.php:35
 #: admin/tables/class-insightweb-server-table.php:69
@@ -197,128 +210,128 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
-#: admin/components.php:631
+#: admin/components.php:648
 msgid "Not enough days yet to draw a chart."
 msgstr ""
 
 #. translators: 1: chart name, 2: first day, 3: last day, 4: highest value.
-#: admin/components.php:642
+#: admin/components.php:659
 #, php-format
 msgid "%1$s, %2$s to %3$s, highest %4$s."
 msgstr ""
 
-#: admin/components.php:674
+#: admin/components.php:691
 msgid "Dashed line: a site note"
 msgstr ""
 
-#: admin/components.php:792
+#: admin/components.php:809
 #: admin/sections/settings/connections.php:1156
 msgid "Connections"
 msgstr ""
 
-#: admin/components.php:792
+#: admin/components.php:809
 #: admin/sections/settings/keys.php:762
 msgid "Other keys"
 msgstr ""
 
-#: admin/components.php:793
+#: admin/components.php:810
 msgid "Schedule"
 msgstr ""
 
-#: admin/components.php:793
+#: admin/components.php:810
 #: admin/sections/settings/schedule-and-data.php:21
 msgid "Schedule and run now"
 msgstr ""
 
-#: admin/components.php:793
+#: admin/components.php:810
 #: admin/sections/settings/schedule-and-data.php:22
 msgid "Keyword map seed"
 msgstr ""
 
-#: admin/components.php:794
+#: admin/components.php:811
 #: admin/sections/settings/numbers.php:22
 msgid "Numbers"
 msgstr ""
 
-#: admin/components.php:794
+#: admin/components.php:811
 #: includes/functions/rising.php:54
 #: includes/functions/rising.php:947
 msgid "News (GDELT)"
 msgstr ""
 
-#: admin/components.php:794
+#: admin/components.php:811
 #: includes/integrations/bing.php:604
 msgid "Bing searches"
 msgstr ""
 
-#: admin/components.php:794
+#: admin/components.php:811
 #: includes/integrations/search-console-types.php:668
 msgid "Search Console Page indexing"
 msgstr ""
 
-#: admin/components.php:795
+#: admin/components.php:812
 #: admin/sections/settings/import.php:283
 msgid "Import"
 msgstr ""
 
-#: admin/components.php:795
+#: admin/components.php:812
 #: includes/imports/tool-imports.php:246
 msgid "Seeds for keyword tools"
 msgstr ""
 
-#: admin/components.php:796
+#: admin/components.php:813
 msgid "Reports and counting"
 msgstr ""
 
-#: admin/components.php:796
-#: includes/cron/snapshot.php:256
+#: admin/components.php:813
+#: includes/cron/snapshot.php:242
 msgid "Monthly snapshot"
 msgstr ""
 
-#: admin/components.php:796
+#: admin/components.php:813
 #: admin/pages/skills.php:358
 #: includes/cron/report-email.php:149
 msgid "Search report by email"
 msgstr ""
 
-#: admin/components.php:796
+#: admin/components.php:813
 #: admin/pages/skills.php:454
 #: public/visitors.php:391
 msgid "Visitor counting"
 msgstr ""
 
-#: admin/components.php:796
+#: admin/components.php:813
 #: admin/pages/skills.php:442
 #: public/telemetry-404.php:236
 msgid "404 and search log"
 msgstr ""
 
-#: admin/components.php:796
+#: admin/components.php:813
 #: admin/pages/skills.php:370
 #: includes/functions/change-log.php:441
 msgid "Record site changes"
 msgstr ""
 
-#: admin/components.php:797
+#: admin/components.php:814
 #: admin/sections/settings/content-types.php:69
 msgid "Content types"
 msgstr ""
 
-#: admin/components.php:798
+#: admin/components.php:815
 msgid "Data"
 msgstr ""
 
-#: admin/components.php:798
+#: admin/components.php:815
 #: admin/sections/settings/schedule-and-data.php:29
 msgid "Keeping data"
 msgstr ""
 
-#: admin/components.php:798
+#: admin/components.php:815
 #: admin/sections/settings/schedule-and-data.php:34
 msgid "Delete Search Insights data"
 msgstr ""
 
-#: admin/components.php:843
+#: admin/components.php:881
 msgid "Settings groups"
 msgstr ""
 
@@ -334,7 +347,7 @@ msgstr ""
 
 #: admin/help-tab.php:34
 #: admin/menu.php:28
-#: admin/pages/sourcing-keywords.php:45
+#: admin/pages/sourcing-keywords.php:47
 #: admin/tab-nav.php:81
 #: admin/tab-nav.php:86
 msgid "Keywords"
@@ -532,7 +545,7 @@ msgid "Pages per page"
 msgstr ""
 
 #: admin/pages/clarity.php:70
-#: admin/pages/pages.php:326
+#: admin/pages/pages.php:332
 msgid "Search pages"
 msgstr ""
 
@@ -567,14 +580,6 @@ msgstr ""
 msgid "Save decision"
 msgstr ""
 
-#: admin/pages/keywords.php:151
-#: admin/pages/pages.php:303
-#: admin/sections/settings/connections.php:1049
-#: admin/sections/settings/import.php:424
-#: includes/integrations/custom-integrations.php:746
-msgid "Cancel"
-msgstr ""
-
 #: admin/pages/keywords.php:164
 msgid "Decision saved: the suggestion no longer shows as open."
 msgstr ""
@@ -598,7 +603,7 @@ msgid "Google Trends refused the last request (%s), so the Trends column has no 
 msgstr ""
 
 #: admin/pages/keywords.php:192
-#: admin/pages/sourcing-keywords.php:160
+#: admin/pages/sourcing-keywords.php:157
 msgid "Search keywords"
 msgstr ""
 
@@ -746,7 +751,7 @@ msgid "Keyword"
 msgstr ""
 
 #: admin/pages/pages.php:17
-#: admin/pages/pages.php:307
+#: admin/pages/pages.php:310
 #: admin/pages/recommendations.php:439
 #: admin/sections/overview/index-status.php:75
 #: admin/sections/overview/index-status.php:82
@@ -903,23 +908,27 @@ msgstr ""
 msgid "Save note"
 msgstr ""
 
-#: admin/pages/pages.php:307
+#: admin/pages/pages.php:308
+msgid "Pages views"
+msgstr ""
+
+#: admin/pages/pages.php:311
 msgid "AI search"
 msgstr ""
 
-#: admin/pages/pages.php:316
+#: admin/pages/pages.php:322
 msgid "Pages whose latest URL Inspection result is not indexed: the same rule, and the same count, as the Overview's \"pages we inspected, latest result\" figure. Pages with no search figures in 28 days are listed too. Search Console's own Page indexing total counts the whole site, so it differs."
 msgstr ""
 
 #. translators: 1: checked pages that are indexed, 2: pages checked, 3: published pages not checked yet, 4: age of the checks, e.g. "3 days".
-#: admin/pages/pages.php:320
+#: admin/pages/pages.php:326
 #: admin/sections/overview/index-status.php:52
 #, php-format
 msgid "%1$s of %2$s checked pages are indexed (%3$s published pages not checked yet; checks are up to %4$s old)"
 msgstr ""
 
 #. translators: %d: number of days.
-#: admin/pages/pages.php:322
+#: admin/pages/pages.php:328
 #: admin/sections/overview/index-status.php:54
 #: admin/sections/overview/top.php:48
 #, php-format
@@ -929,7 +938,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of days.
-#: admin/pages/pages.php:322
+#: admin/pages/pages.php:328
 #: admin/sections/overview/index-status.php:54
 #: admin/widgets/dashboard.php:236
 #, php-format
@@ -1177,7 +1186,7 @@ msgstr ""
 
 #: admin/pages/recommendations.php:282
 #: admin/sections/overview/site-notes.php:23
-#: admin/sections/skills/own.php:147
+#: admin/sections/skills/own.php:149
 #: admin/tables/class-insightweb-checklist-table.php:164
 #: includes/integrations/custom-integrations.php:498
 msgid "Remove"
@@ -2663,31 +2672,31 @@ msgstr ""
 msgid "Skills"
 msgstr ""
 
-#: admin/pages/sourcing-keywords.php:46
-msgid "Sourcing keywords"
-msgstr ""
-
-#: admin/pages/sourcing-keywords.php:48
+#: admin/pages/sourcing-keywords.php:45
 msgid "Keyword views"
 msgstr ""
 
-#: admin/pages/sourcing-keywords.php:123
+#: admin/pages/sourcing-keywords.php:48
+msgid "Sourcing keywords"
+msgstr ""
+
+#: admin/pages/sourcing-keywords.php:125
 msgid "Period"
 msgstr ""
 
-#: admin/pages/sourcing-keywords.php:137
+#: admin/pages/sourcing-keywords.php:134
 msgid "Keywords with a sourcing role, with the items SourceWeb fetched and published for each and how they do in Search Console. The page figures cover the items published for the keyword."
 msgstr ""
 
-#: admin/pages/sourcing-keywords.php:139
+#: admin/pages/sourcing-keywords.php:136
 msgid "SourceWeb changed the report this tab reads, so Fetched and Published have no figures until InsightWeb is updated."
 msgstr ""
 
-#: admin/pages/sourcing-keywords.php:141
+#: admin/pages/sourcing-keywords.php:138
 msgid "SourceWeb is not active here, so Fetched and Published are not available. The Search Console figures are InsightWeb's own."
 msgstr ""
 
-#: admin/pages/sourcing-keywords.php:147
+#: admin/pages/sourcing-keywords.php:144
 msgid "Search Console has not run in the last 28 days, so the page figures are empty."
 msgstr ""
 
@@ -5057,7 +5066,13 @@ msgid "Describe something this site does with the plugin that the list does not 
 msgstr ""
 
 #. translators: %s: skill name.
-#: admin/sections/skills/own.php:147
+#: admin/sections/skills/own.php:145
+#, php-format
+msgid "Remove the skill %s? This cannot be undone."
+msgstr ""
+
+#. translators: %s: skill name.
+#: admin/sections/skills/own.php:149
 #, php-format
 msgid "Remove %s"
 msgstr ""
@@ -6142,49 +6157,49 @@ msgstr ""
 msgid "The email could not be sent. Check the site's email setup."
 msgstr ""
 
-#: includes/cron/snapshot.php:171
+#: includes/cron/snapshot.php:157
 msgid "Section hubs"
 msgstr ""
 
-#: includes/cron/snapshot.php:172
+#: includes/cron/snapshot.php:158
 #: includes/db/links.php:25
 msgid "Directory"
 msgstr ""
 
-#: includes/cron/snapshot.php:173
+#: includes/cron/snapshot.php:159
 #: includes/db/run-log.php:178
 msgid "Topics"
 msgstr ""
 
-#: includes/cron/snapshot.php:174
+#: includes/cron/snapshot.php:160
 msgid "Resources guides"
 msgstr ""
 
-#: includes/cron/snapshot.php:175
+#: includes/cron/snapshot.php:161
 msgid "Key pages"
 msgstr ""
 
-#: includes/cron/snapshot.php:176
+#: includes/cron/snapshot.php:162
 msgid "Rows added since the first map"
 msgstr ""
 
-#: includes/cron/snapshot.php:177
+#: includes/cron/snapshot.php:163
 #: includes/functions/keyword-disposition.php:20
 #: includes/functions/recommendation-log.php:51
 msgid "Other"
 msgstr ""
 
 #. translators: %s: month such as 2026-10.
-#: includes/cron/snapshot.php:258
+#: includes/cron/snapshot.php:244
 #, php-format
 msgid "Download search-insights-%s.csv"
 msgstr ""
 
-#: includes/cron/snapshot.php:259
+#: includes/cron/snapshot.php:245
 msgid "Download keyword-map.md"
 msgstr ""
 
-#: includes/cron/snapshot.php:260
+#: includes/cron/snapshot.php:246
 msgid "The check list and every tracked P1/P2 keyword, in the rankings CSV columns plus demand, priority, status and action; and the keyword map rebuilt from the table. Keep a copy each month (also: wp insightweb snapshot csv|map)."
 msgstr ""
 
