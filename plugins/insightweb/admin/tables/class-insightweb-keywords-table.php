@@ -711,17 +711,8 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	}
 
 	/**
-	 * The text for a cohort or coverage cell the model has not given: "Not enough data" for that status, otherwise "Not yet".
-	 *
-	 * @param object $item Keyword record (joined with the score store).
-	 */
-	protected function kr_pending_text( $item ) {
-		return 'not_enough_data' === ( $item->iw_kr_status ?? '' ) ? __( 'Not enough data', 'insightweb' ) : __( 'Not yet', 'insightweb' );
-	}
-
-	/**
 	 * The cohort, by its spec name (Top 3, Page 1, Striking distance, Far, Gap). The code (KR-C1 to KR-C5) is only in a data
-	 * attribute, never in the text a site owner reads.
+	 * attribute, never in the text a site owner reads. A row the model has not given a cohort reads "Not yet" (DECISIONS 3b).
 	 *
 	 * @param object $item Keyword record (joined with the score store).
 	 */
@@ -731,13 +722,14 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		}
 		$cohort = (string) ( $item->iw_kr_cohort ?? '' );
 		if ( '' === $cohort ) {
-			return esc_html( $this->kr_pending_text( $item ) );
+			return esc_html__( 'Not yet', 'insightweb' );
 		}
 		return '<span data-cohort="' . esc_attr( $cohort ) . '">' . esc_html( insightweb_si_kr_cohort_name( $cohort ) ) . '</span>';
 	}
 
 	/**
-	 * The coverage: the share of the weight that applies that has data, as text.
+	 * The coverage: the share of the weight of the signals that apply to the cohort that has data, as text. "Not yet" when not
+	 * known (DECISIONS 3b). The hint says what the figure is of; the number is not changed by it.
 	 *
 	 * @param object $item Keyword record (joined with the score store).
 	 */
@@ -746,9 +738,10 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			return '–';
 		}
 		if ( ! isset( $item->iw_kr_coverage ) || null === $item->iw_kr_coverage ) {
-			return esc_html( $this->kr_pending_text( $item ) );
+			return esc_html__( 'Not yet', 'insightweb' );
 		}
-		return esc_html( insightweb_si_kr_coverage_text( (float) $item->iw_kr_coverage ) );
+		$hint = __( 'Share of the weight of the signals that apply to this cohort that has data. A Gap keyword is scored on demand and momentum only, so 100% means both have data.', 'insightweb' );
+		return '<span title="' . esc_attr( $hint ) . '">' . esc_html( insightweb_si_kr_coverage_text( (float) $item->iw_kr_coverage ) ) . '</span>';
 	}
 
 	/**

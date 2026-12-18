@@ -440,7 +440,9 @@ $cell_text = $cc->invoke( $tt, (object) array( 'id' => 1, 'iw_kr_cohort' => 'KR-
 $visible   = preg_replace( '/\sdata-cohort="[^"]*"/', '', $cell_text );
 $ok( false !== strpos( $cell_text, 'data-cohort="KR-C3"' ) && 'Striking distance' === wp_strip_all_tags( $visible ) && false === strpos( wp_strip_all_tags( $visible ), 'KR-C' ), 'G9 cohort cell: reads "Striking distance"; the code KR-C3 is only in the data attribute' );
 $ok( 'Not yet' === wp_strip_all_tags( $cc->invoke( $tt, (object) array( 'id' => 2, 'iw_kr_cohort' => null, 'iw_kr_status' => null ) ) ), 'G9 cohort cell: a row the model has not run for says "Not yet"' );
-$ok( 'Not enough data' === wp_strip_all_tags( $cv->invoke( $tt, (object) array( 'id' => 3, 'iw_kr_coverage' => null, 'iw_kr_status' => 'not_enough_data' ) ) ), 'G9 coverage cell: "not enough data" says so, not 0' );
+$ok( 'Not yet' === wp_strip_all_tags( $cv->invoke( $tt, (object) array( 'id' => 3, 'iw_kr_coverage' => null, 'iw_kr_status' => 'not_enough_data' ) ) ), 'G9 coverage cell: a figure not known yet reads "Not yet" (DECISIONS 3b), not 0 and not a second phrase' );
+$cov_html = $cv->invoke( $tt, (object) array( 'id' => 4, 'iw_kr_coverage' => 100.0, 'iw_kr_status' => 'scored', 'iw_kr_cohort' => 'KR-C5' ) );
+$ok( false !== strpos( $cov_html, 'title="Share of the weight') && false !== strpos( wp_strip_all_tags( $cov_html ), '100%' ), 'G9 coverage cell: the number is unchanged (100%) and carries a hint on the applicable signals' );
 
 $wipe();
 echo $fail ? "$fail failed\n" : "all ok\n";
