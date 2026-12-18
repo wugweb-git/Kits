@@ -30,7 +30,12 @@ function apply_filters( $hook, $v ) { return $v; }
 function checked( $a, $b, $echo = true ) { return $a === $b ? " checked='checked'" : ''; }
 function get_option( $k, $d = false ) { return array_key_exists( $k, $GLOBALS['OPTIONS'] ) ? $GLOBALS['OPTIONS'][ $k ] : $d; }
 function update_option( $k, $v ) { $GLOBALS['OPTIONS'][ $k ] = $v; return true; }
-function current_user_can( $c ) { return true; }
+$GLOBALS['CAN'] = true;
+function current_user_can( $c ) { return $GLOBALS['CAN']; }
+function add_action( $h, $f ) {}
+class OnoffRedirect extends Exception {}
+function wp_safe_redirect( $to ) { $GLOBALS['REDIRECT'] = $to; throw new OnoffRedirect( $to ); }
+function wp_die( $m ) { throw new RuntimeException( (string) $m ); }
 function check_admin_referer( $a ) { return true; }
 function wp_nonce_field( $a ) { echo '<input type="hidden" name="_wpnonce" value="x">'; }
 function wp_admin_notice( $m, $a = array() ) {}
@@ -95,12 +100,15 @@ function onoff_submit( string $tab, array $tick ): void {
 		$pairs[] = 'f%5B' . $n[1] . '%5D=' . rawurlencode( html_entity_decode( $v[1], ENT_QUOTES ) );
 	}
 	parse_str( implode( '&', $pairs ), $post );
-	$_GET    = array( 'tab' => $tab );
+	$_GET    = array( 'page' => 'rankweb-settings', 'tab' => $tab );
 	$_POST   = $post;
 	$_SERVER = array( 'REQUEST_METHOD' => 'POST' );
-	ob_start();
-	rankweb_section_settings_form( false );
-	ob_end_clean();
+	try {
+		rankweb_settings_form_save();
+	} catch ( OnoffRedirect $e ) {
+		return; // saved, then back to the screen
+	}
+	throw new RuntimeException( 'the save did not return to the screen' );
 }
 
 /** A setting's value as the plugin reads it: stored, else its default. */
@@ -195,9 +203,20 @@ foreach ( array( 'RANKWEB_VERIFY_GOOGLE', 'RANKWEB_BLOCK_CRAWLERS', 'RANKWEB_TEX
 
 // Modules: "Delete this plugin's data when it is deleted" is a checkbox, saved on and off; Restore defaults turns it off.
 $mods = function ( array $post ): string {
+	if ( $post ) {
+		$_GET    = array( 'page' => 'rankweb-modules' );
+		$_POST   = $post;
+		$_SERVER = array( 'REQUEST_METHOD' => 'POST' );
+		try {
+			rankweb_settings_form_save();
+		} catch ( OnoffRedirect $e ) {
+			return '';
+		}
+		return '';
+	}
 	$_GET    = array();
-	$_POST   = $post;
-	$_SERVER = array( 'REQUEST_METHOD' => $post ? 'POST' : 'GET' );
+	$_POST   = array();
+	$_SERVER = array( 'REQUEST_METHOD' => 'GET' );
 	ob_start();
 	rankweb_section_settings_form( true );
 	return (string) ob_get_clean();
@@ -210,6 +229,21 @@ t( 0 === get_option( RANKWEB_SEO_DELETE_DATA ), 'Modules: unticked saves 0' );
 $mods( array( 'delete_data' => '1', 'on' => array() ) );
 $mods( array( 'delete_data' => '1', 'reset' => '1', 'on' => array() ) );
 t( 0 === get_option( RANKWEB_SEO_DELETE_DATA ), 'Modules: Restore defaults turns it off' );
+
+// The save runs before the screen is drawn and returns to it; only administrators can save, others see the form read-only.
+$mods( array( 'on' => array() ) );
+t( false !== strpos( (string) ( $GLOBALS['REDIRECT'] ?? '' ), 'page=rankweb-modules' ), 'Modules: a save returns to the Modules screen' );
+$GLOBALS['CAN'] = false;
+$refused = false;
+try {
+	$mods( array( 'delete_data' => '1', 'on' => array() ) );
+} catch ( RuntimeException $e ) {
+	$refused = true;
+}
+t( $refused && 0 === get_option( RANKWEB_SEO_DELETE_DATA ), 'Modules: someone who is not an administrator cannot save, and is told so' );
+$view = $mods( array() );
+t( false !== strpos( $view, '<fieldset disabled>' ) && false === strpos( $view, 'class="submit"' ), 'Modules: they see the form read-only, with no Save button' );
+$GLOBALS['CAN'] = true;
 
 echo $fails ? "\n$fails failed\n" : "\nall passed\n";
 exit( $fails ? 1 : 0 );

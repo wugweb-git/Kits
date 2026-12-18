@@ -10,6 +10,44 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Saves the Settings or Modules form before the screen is drawn (admin_init), so the nav bar and the module list show the
+ * new state, then returns to the same screen with a notice. Only administrators (manage_options) can save; the screen
+ * shows the form read-only to anyone else.
+ */
+function rankweb_settings_form_save(): void {
+	$page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- the nonce is checked below.
+	if ( ! in_array( $page, array( 'rankweb-modules', 'rankweb-settings' ), true ) || 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
+		return;
+	}
+	$modules_only = 'rankweb-modules' === $page;
+	$tabs         = rankweb_seo_setting_tabs();
+	$tab          = $modules_only ? 'modules' : sanitize_key( wp_unslash( $_GET['tab'] ?? 'titles' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+	if ( ! isset( $tabs[ $tab ] ) || ( ! $modules_only && 'modules' === $tab ) ) {
+		$tab = $modules_only ? 'modules' : 'titles';
+	}
+	check_admin_referer( 'rankweb_native_' . $tab );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Only an administrator can change these settings.', 'rankweb' ), '', array( 'response' => 403, 'back_link' => true ) );
+	}
+	$posted = array();
+	foreach ( (array) wp_unslash( $_POST['f'] ?? array() ) as $k => $v ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$posted[ sanitize_text_field( (string) $k ) ] = is_scalar( $v ) ? (string) $v : '';
+	}
+	$on = array();
+	foreach ( (array) ( $_POST['on'] ?? array() ) as $k => $v ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$on[ sanitize_key( (string) $k ) ] = (bool) $v;
+	}
+	rankweb_seo_settings_save( $tab, $posted, ! empty( $_POST['reset'] ), $on );
+	if ( 'modules' === $tab ) {
+		// "Delete this plugin's data when it is deleted": off unless ticked; Restore defaults puts it back to off.
+		rankweb_seo_delete_data_save( empty( $_POST['reset'] ) && ! empty( $_POST['delete_data'] ) );
+	}
+	wp_safe_redirect( rankweb_admin_page_url( $page, array_merge( $modules_only ? array() : array( 'tab' => $tab ), array( 'saved' => '1' ) ) ) );
+	exit;
+}
+add_action( 'admin_init', 'rankweb_settings_form_save' );
+
 /** The Settings form: one group at a time (Settings tab), or the module switches (Modules tab). */
 function rankweb_section_settings_form( bool $modules_only ): void {
 	$tabs = rankweb_seo_setting_tabs();
@@ -18,21 +56,12 @@ function rankweb_section_settings_form( bool $modules_only ): void {
 	if ( ! isset( $tabs[ $tab ] ) || ( ! $modules_only && 'modules' === $tab ) ) {
 		$tab = $modules_only ? 'modules' : 'titles';
 	}
-	if ( 'POST' === ( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) && check_admin_referer( 'rankweb_native_' . $tab ) && current_user_can( 'manage_options' ) ) {
-		$posted = array();
-		foreach ( (array) wp_unslash( $_POST['f'] ?? array() ) as $k => $v ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			$posted[ sanitize_text_field( (string) $k ) ] = is_scalar( $v ) ? (string) $v : '';
-		}
-		$on = array();
-		foreach ( (array) ( $_POST['on'] ?? array() ) as $k => $v ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			$on[ sanitize_key( (string) $k ) ] = (bool) $v;
-		}
-		rankweb_seo_settings_save( $tab, $posted, ! empty( $_POST['reset'] ), $on );
-		if ( 'modules' === $tab ) {
-			// "Delete this plugin's data when it is deleted": off unless ticked; Restore defaults puts it back to off.
-			rankweb_seo_delete_data_save( empty( $_POST['reset'] ) && ! empty( $_POST['delete_data'] ) );
-		}
+	$can = current_user_can( 'manage_options' );
+	if ( ! empty( $_GET['saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- only shows a notice after the save's own redirect.
 		wp_admin_notice( esc_html__( 'Settings saved.', 'rankweb' ), array( 'type' => 'success' ) );
+	}
+	if ( ! $can ) {
+		wp_admin_notice( esc_html__( 'Only an administrator can change these. You can see what is set.', 'rankweb' ), array( 'type' => 'info' ) );
 	}
 	if ( ! $modules_only && function_exists( 'rankweb_section_settings_rank_math' ) ) {
 		echo rankweb_section_settings_rank_math(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
@@ -40,6 +69,7 @@ function rankweb_section_settings_form( bool $modules_only ): void {
 	echo '<h2>' . esc_html( 'modules' === $tab ? __( 'Modules', 'rankweb' ) : (string) ( $tabs[ $tab ]['label'] ?? '' ) ) . '</h2>';
 	echo '<form method="post" action="' . esc_url( rankweb_admin_page_url( $page, $modules_only ? array() : array( 'tab' => $tab ) ) ) . '">';
 	wp_nonce_field( 'rankweb_native_' . $tab );
+	echo $can ? '' : '<fieldset disabled>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup.
 	if ( 'modules' === $tab ) {
 		$rows = array();
 		foreach ( rankweb_seo_modules() as $key => $m ) {
@@ -94,6 +124,10 @@ function rankweb_section_settings_form( bool $modules_only ): void {
 		} else {
 			echo '<div class="rankweb-card">' . $fields . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each field escapes its own parts.
 		}
+	}
+	if ( ! $can ) {
+		echo '</fieldset></form>';
+		return;
 	}
 	echo '<p class="submit">' . rankweb_submit( __( 'Save changes', 'rankweb' ), 'save', 'primary', 'save' ) . ' ' . rankweb_btn( __( 'Restore defaults', 'rankweb' ), 'restore', array( 'type' => 'submit', 'name' => 'reset', 'value' => '1', 'attrs' => ' data-rankweb-confirm="' . esc_attr__( 'Restore the defaults on this tab?', 'rankweb' ) . '"' ) ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
