@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/trait-insightweb-no-fold.php';
+require_once __DIR__ . '/bulk-export.php';
 
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
@@ -22,6 +23,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 
 	use InsightWeb_SI_No_Fold;
+	use InsightWeb_SI_Bulk_Export;
 
 	/** One row per keyword on the list. */
 	public function __construct() {
@@ -64,7 +66,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 
 	/** Bulk action. */
 	protected function get_bulk_actions() {
-		return array( 'remove' => __( 'Remove from the list', 'insightweb' ) );
+		return $this->bulk_with_export( array( 'remove' => __( 'Remove from the list', 'insightweb' ) ) );
 	}
 
 	/** The list with this month's and the latest live results. */

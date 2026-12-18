@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/trait-insightweb-no-fold.php';
+require_once __DIR__ . '/bulk-export.php';
 
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
@@ -22,6 +23,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 class InsightWeb_SI_Links_Table extends WP_List_Table {
 
 	use InsightWeb_SI_No_Fold;
+	use InsightWeb_SI_Bulk_Export;
 
 	/** Set up the list: one row per link. */
 	public function __construct() {
@@ -79,7 +81,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 
 	/** Hide, Unhide and Set type. */
 	protected function get_bulk_actions() {
-		return insightweb_si_link_actions();
+		return $this->bulk_with_export( insightweb_si_link_actions() );
 	}
 
 	/** Views: All (not hidden), one per type, Unsorted, Hidden. Spam rows show only in Spam, even when unhidden. */

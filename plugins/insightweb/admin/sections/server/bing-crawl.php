@@ -27,11 +27,41 @@ function insightweb_section_server_bing_crawl(): void {
 		return;
 	}
 	$n = fn( $v ) => esc_html( number_format_i18n( (int) $v ) );
-	echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Week from', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Pages crawled', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Crawl errors', 'insightweb' ) . '</th><th scope="col">4xx</th><th scope="col">5xx</th><th scope="col">' . esc_html__( 'Blocked by robots.txt', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'In Bing\'s index', 'insightweb' ) . '</th></tr></thead><tbody>';
+	$cells = array();
 	foreach ( $rows as $r ) {
-		echo '<tr><td>' . esc_html( wp_date( 'j M', strtotime( (string) $r->since ) ) ) . '</td><td>' . $n( $r->pages ) . '</td><td>' . $n( $r->errors ) . '</td><td>' . $n( $r->c4 ) . '</td><td>' . $n( $r->c5 ) . '</td><td>' . $n( $r->robots ) . '</td><td>' . $n( $r->idx ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by $n.
+		$cells[] = array(
+			'week'   => esc_html( wp_date( 'j M', strtotime( (string) $r->since ) ) ),
+			'pages'  => $n( $r->pages ),
+			'errors' => $n( $r->errors ),
+			'c4'     => $n( $r->c4 ),
+			'c5'     => $n( $r->c5 ),
+			'robots' => $n( $r->robots ),
+			'idx'    => $n( $r->idx ),
+			'_sort'  => array(
+				'week'   => (string) $r->since,
+				'pages'  => (int) $r->pages,
+				'errors' => (int) $r->errors,
+				'c4'     => (int) $r->c4,
+				'c5'     => (int) $r->c5,
+				'robots' => (int) $r->robots,
+				'idx'    => (int) $r->idx,
+			),
+		);
 	}
-	echo '</tbody></table>';
+	insightweb_si_simple_table(
+		'bing-crawl',
+		array(
+			'week'   => __( 'Week from', 'insightweb' ),
+			'pages'  => __( 'Pages crawled', 'insightweb' ),
+			'errors' => __( 'Crawl errors', 'insightweb' ),
+			'c4'     => '4xx',
+			'c5'     => '5xx',
+			'robots' => __( 'Blocked by robots.txt', 'insightweb' ),
+			'idx'    => __( 'In Bing\'s index', 'insightweb' ),
+		),
+		$cells,
+		array( 'fixed' => true, 'sortable' => array_fill_keys( array( 'week', 'pages', 'errors', 'c4', 'c5', 'robots', 'idx' ), true ) )
+	);
 	echo '<p class="description">' . esc_html__( 'Bing Webmaster crawl statistics by week (Monday to Sunday); "In Bing\'s index" is the highest count of the week.', 'insightweb' ) . '</p>';
 }
 

@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Before output: screen options, the tab's load hook and priority overrides (then redirect). */
 function insightweb_screen_load(): void {
+	require_once __DIR__ . '/tables/bulk-export.php';
+	insightweb_si_export_boot(); // An "Export selected (CSV)" request: hold the page back until the table that owns it answers.
 	insightweb_si_install();
 	$tab = insightweb_si_tab();
 	if ( isset( insightweb_si_extra_tabs()[ $tab ] ) ) {
@@ -109,7 +111,11 @@ function insightweb_screen_frame(): void {
 
 	echo insightweb_si_footer_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</div>';
-	echo insightweb_wrap_tables( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escapes its own output.
+	$screen_html = (string) ob_get_clean();
+	if ( 'recommendations' !== $tab ) { // The Recommendations list is being rebuilt on its own branch; its table is left as it is.
+		$screen_html = insightweb_si_standard_tables( $screen_html, $tab ); // Every plain data table becomes the standard list table.
+	}
+	echo insightweb_wrap_tables( $screen_html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escapes its own output.
 }
 
 /**
@@ -180,6 +186,9 @@ function insightweb_screen_action_notices(): void {
 	}
 	if ( isset( $_GET['none'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
 		wp_admin_notice( esc_html__( 'No keyword was selected, so nothing changed.', 'insightweb' ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
+	}
+	if ( isset( $_GET['insightweb_export'] ) && 'none' === $_GET['insightweb_export'] ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
+		wp_admin_notice( esc_html__( 'No row was selected, so nothing was exported.', 'insightweb' ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
 	}
 	if ( isset( $_GET['saved'] ) && 'keep' === $_GET['saved'] ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
 		wp_admin_notice( esc_html__( 'Keeping data saved.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );

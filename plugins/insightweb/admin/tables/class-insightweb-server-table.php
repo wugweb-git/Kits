@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/trait-insightweb-no-fold.php';
+require_once __DIR__ . '/bulk-export.php';
 
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
@@ -21,6 +22,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 class InsightWeb_SI_Server_Table extends WP_List_Table {
 
 	use InsightWeb_SI_No_Fold;
+	use InsightWeb_SI_Bulk_Export;
 
 	/**
 	 * Stored days, Ymd => day.
@@ -45,9 +47,25 @@ class InsightWeb_SI_Server_Table extends WP_List_Table {
 		);
 	}
 
+	/** Bulk actions: Export selected (CSV), the one action every InsightWeb list table has. */
+	protected function get_bulk_actions() {
+		return $this->bulk_with_export( array() );
+	}
+
+	/**
+	 * Row checkbox, named for its row.
+	 *
+	 * @param array $item Row.
+	 */
+	protected function column_cb( $item ) {
+		$id = (string) $item['ymd'] ?? '';
+		return '<label class="screen-reader-text" for="cb-select-server-' . esc_attr( md5( $id ) ) . '">' . esc_html( sprintf( /* translators: %s: the row's name. */ __( 'Select %s', 'insightweb' ), (string) ( $item['ymd'] ?? '' ) ) ) . '</label><input type="checkbox" id="cb-select-server-' . esc_attr( md5( $id ) ) . '" name="sd[]" value="' . esc_attr( $id ) . '">';
+	}
+
 	/** Columns. */
 	public function get_columns() {
 		return array(
+			'cb'   => '<input type="checkbox">',
 			'day'  => __( 'Day', 'insightweb' ),
 			'bots' => __( 'Crawler requests', 'insightweb' ),
 			'c4'   => __( '4xx', 'insightweb' ),
@@ -58,16 +76,54 @@ class InsightWeb_SI_Server_Table extends WP_List_Table {
 		);
 	}
 
-	/** Rows for this page. */
+	/** Sortable columns: the day, and the counts. */
+	protected function get_sortable_columns() {
+		return array(
+			'day'  => array( 'day', true ),
+			'bots' => array( 'bots', true ),
+			'c4'   => array( 'c4', true ),
+			'c5'   => array( 'c5', true ),
+		);
+	}
+
+	/** The number a day is sorted by in a column. */
+	private function sort_value( array $row, string $col ) {
+		switch ( $col ) {
+			case 'bots':
+				return array_sum( (array) ( $row['bots'] ?? array() ) );
+			case 'c4':
+			case 'c5':
+				return (int) ( $row['codes'][ 'c4' === $col ? '4xx' : '5xx' ] ?? 0 );
+		}
+		return (string) $row['ymd'];
+	}
+
+	/** Search, sort and page the days. */
 	public function prepare_items() {
 		$per = $this->get_items_per_page( 'insightweb_server_per_page', 30 );
 		$all = array();
 		foreach ( $this->days as $ymd => $d ) {
 			$all[] = array( 'ymd' => (string) $ymd ) + (array) $d;
 		}
+		$search = isset( $_REQUEST['s'] ) ? trim( sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- read-only search.
+		if ( '' !== $search ) {
+			$all = array_values(
+				array_filter(
+					$all,
+					function ( $r ) use ( $search ) {
+						$t = strtotime( (string) $r['ymd'] );
+						return false !== stripos( ( $t ? wp_date( 'j M Y', $t ) : '' ) . ' ' . $r['ymd'], $search );
+					}
+				)
+			);
+		}
+		$orderby = isset( $_REQUEST['orderby'] ) ? sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ) : 'day'; // phpcs:ignore WordPress.Security.NonceVerification -- read-only sort.
+		$order   = isset( $_REQUEST['order'] ) && 'asc' === strtolower( sanitize_key( wp_unslash( $_REQUEST['order'] ) ) ) ? 1 : -1; // phpcs:ignore WordPress.Security.NonceVerification -- read-only sort.
+		$col     = isset( $this->get_sortable_columns()[ $orderby ] ) ? $orderby : 'day';
+		usort( $all, fn( $a, $b ) => $order * ( $this->sort_value( $a, $col ) <=> $this->sort_value( $b, $col ) ) );
 		$page                  = $this->get_pagenum();
 		$this->items           = array_slice( $all, ( $page - 1 ) * $per, $per );
-		$this->_column_headers = array( $this->get_columns(), insightweb_hidden_columns( $this->get_columns() ), array() );
+		$this->_column_headers = array( $this->get_columns(), insightweb_hidden_columns( $this->get_columns() ), $this->get_sortable_columns(), 'day' );
 		$this->set_pagination_args(
 			array(
 				'total_items' => count( $all ),

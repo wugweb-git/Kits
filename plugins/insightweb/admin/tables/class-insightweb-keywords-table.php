@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/trait-insightweb-no-fold.php';
+require_once __DIR__ . '/bulk-export.php';
 
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
@@ -24,6 +25,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 
 	use InsightWeb_SI_No_Fold;
+	use InsightWeb_SI_Bulk_Export;
 
 	/**
 	 * IDs of the listing names that moved most, read once per screen.
@@ -138,7 +140,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 
 	/** Priority overrides, tracking and reopened suggestions: the only changes this list makes, to its own table. */
 	protected function get_bulk_actions() {
-		return array(
+		return $this->bulk_with_export( array(
 			'override_p1'    => __( 'Set priority P1', 'insightweb' ),
 			'override_p2'    => __( 'Set priority P2', 'insightweb' ),
 			'override_p3'    => __( 'Set priority P3', 'insightweb' ),
@@ -146,7 +148,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			'untrack'        => __( 'Stop tracking', 'insightweb' ),
 			'track'          => __( 'Track again', 'insightweb' ),
 			'reopen'         => __( 'Reopen suggestion', 'insightweb' ),
-		);
+		) );
 	}
 
 	/** SQL condition of each view. */

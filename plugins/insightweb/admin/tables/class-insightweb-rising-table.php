@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/trait-insightweb-no-fold.php';
+require_once __DIR__ . '/bulk-export.php';
 
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
@@ -38,6 +39,7 @@ function insightweb_rising_source_filter( string $source ): array {
 class InsightWeb_SI_Rising_Table extends WP_List_Table {
 
 	use InsightWeb_SI_No_Fold;
+	use InsightWeb_SI_Bulk_Export;
 
 	/** Set up the list: one row per rising term. */
 	public function __construct() {
@@ -92,11 +94,11 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 
 	/** The owner's decisions: the only change this list makes, to its own table. */
 	protected function get_bulk_actions() {
-		return array(
+		return $this->bulk_with_export( array(
 			'noted'     => __( 'Mark as noted', 'insightweb' ),
 			'dismissed' => __( 'Dismiss', 'insightweb' ),
 			'new'       => __( 'Back to new', 'insightweb' ),
-		);
+		) );
 	}
 
 	/** Labels of the statuses (the views). */
