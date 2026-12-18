@@ -120,6 +120,32 @@ function rankweb_seo_bar_render( array $checks, string $extra = '' ): void {
 }
 
 /**
+ * The stored SEO Score of an item, above its SEO Bar: the number and its coverage, or the reason there is none. Prints nothing
+ * until the item has been saved once with the SEO Score on (no number is made up for it).
+ *
+ * @param int $id Post ID.
+ */
+function rankweb_seo_score_cell( int $id ): void {
+	$saved = json_decode( (string) get_post_meta( $id, defined( 'RANKWEB_SEO_SCORE_META' ) ? RANKWEB_SEO_SCORE_META : '_rankweb_seo_score', true ), true );
+	if ( ! is_array( $saved ) || empty( $saved['status'] ) ) {
+		return;
+	}
+	$words = array(
+		'scored'          => '',
+		'not_enough_data' => __( 'Not enough data', 'rankweb' ),
+		'not_indexable'   => __( 'Not indexable', 'rankweb' ),
+		'redirects'       => __( 'Redirects', 'rankweb' ),
+		'removed'         => __( 'Removed', 'rankweb' ),
+	);
+	$text  = 'scored' === $saved['status'] ? (int) $saved['score'] . ' / 100' : ( $words[ $saved['status'] ] ?? '' );
+	if ( '' === $text ) {
+		return;
+	}
+	$cov = isset( $saved['coverage'] ) && null !== $saved['coverage'] ? sprintf( /* translators: %d: percent of the SEO Score checks that had data. */ __( 'coverage %d%%', 'rankweb' ), (int) $saved['coverage'] ) : '';
+	echo '<div class="rankweb-seo-score" style="margin-bottom:4px"><strong>' . esc_html( $text ) . '</strong>' . ( '' !== $cov ? ' <span style="color:#50575e">' . esc_html( $cov ) . '</span>' : '' ) . '</div>';
+}
+
+/**
  * The SEO column cell, with the raw values in hidden spans for Quick Edit to read.
  *
  * @param string $col Column key.
@@ -143,6 +169,7 @@ function rankweb_bulk_column_cell( $col, $id ): void {
 			'slug'        => (string) get_post_field( 'post_name', $id ),
 		)
 	);
+	rankweb_seo_score_cell( $id );
 	rankweb_seo_bar_render(
 		$checks,
 		'<span class="hidden rankweb-seo-title">' . esc_html( $title ) . '</span>'

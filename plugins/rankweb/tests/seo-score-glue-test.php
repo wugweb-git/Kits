@@ -155,5 +155,25 @@ t( 'duplicate' === rankweb_seo_score_site_canonical(), 'the worst address verdic
 $GLOBALS['options']['rankweb_host_check'] = array( 'rows' => array( array( 'verdict' => 'none' ) ) );
 t( null === rankweb_seo_score_site_canonical(), 'no address answered: canonical is Missing' );
 
+// The post-list cell (bulk-edit.php) reads what was stored.
+function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+require dirname( __DIR__ ) . '/includes/modules/bulk/bulk-edit.php';
+ob_start();
+rankweb_seo_score_cell( 1 );
+$cell = ob_get_clean();
+t( false !== strpos( $cell, '/ 100' ) && false !== strpos( $cell, 'coverage' ), 'the list cell shows the score and its coverage' );
+ob_start();
+rankweb_seo_score_cell( 2 );
+$cell = ob_get_clean();
+t( false !== strpos( $cell, 'Not indexable' ) && false === strpos( $cell, '/ 100' ), 'a gated item shows the reason, no number' );
+ob_start();
+rankweb_seo_score_cell( 3 );
+t( '' === ob_get_clean(), 'an item never scored shows nothing (no number made up)' );
+
+// The Cohort B setting.
+define( 'RANKWEB_SEO_SCORE_COHORT_B', 1 );
+t( 'B' === rankweb_seo_score_option(), 'the setting turns Cohort B on' );
+t( 'B' === rankweb_seo_score_compute( 1 )['option'], 'and the stored result says which weights were used' );
+
 echo $fails ? "$fails of $n checks failed\n" : "all $n checks passed\n";
 exit( $fails ? 1 : 0 );

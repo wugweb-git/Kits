@@ -36,6 +36,7 @@ function rankweb_seo_modules(): array {
 			'desc'   => 'Shared rules: description length, the section hubs\' titles and descriptions, share images.',
 			'fields' => array(
 				'RANKWEB_SEO_DESC_MAX' => array( 'type' => 'int', 'label' => 'Longest description (characters)', 'help' => 'Search descriptions are cut at a word before this.', 'default' => 155 ),
+				'RANKWEB_SEO_SCORE_COHORT_B' => array( 'type' => 'int', 'label' => 'SEO Score weights: use Cohort B (1 on, 0 off)', 'help' => 'Off (default): the approved Cohort A weights. On: Cohort B, kept for the weight check only. Scores are worked out again when an item is next saved.', 'default' => 0 ),
 				'RANKWEB_HUB_TITLES' => array( 'type' => 'map', 'label' => 'Section hub titles', 'help' => 'One per line: post type | title.', 'default' => array() ),
 				'RANKWEB_HUB_DESCRIPTIONS' => array( 'type' => 'map', 'label' => 'Section hub descriptions', 'help' => 'One per line: post type | description. %s is the number of listings (Directory).', 'default' => array() ),
 				'RANKWEB_ARCHIVE_DESCRIPTIONS' => array( 'type' => 'map', 'label' => 'Archive descriptions', 'help' => 'One per line: post type | description.', 'default' => array() ),

@@ -29,9 +29,10 @@ require_once __DIR__ . '/../site-checks/class-rankweb-site-checks.php'; // robot
 
 const RANKWEB_SEO_SCORE_META = '_rankweb_seo_score'; // JSON: the last result for the page.
 
-/** The cohort weight option in use: 'A' (approved) unless a filter says 'B'. */
+/** The cohort weight option in use: 'A' (approved) unless the setting RANKWEB_SEO_SCORE_COHORT_B or a filter says 'B'. */
 function rankweb_seo_score_option(): string {
-	return 'B' === apply_filters( 'rankweb_seo_score_option', 'A' ) ? 'B' : 'A';
+	$default = defined( 'RANKWEB_SEO_SCORE_COHORT_B' ) && RANKWEB_SEO_SCORE_COHORT_B ? 'B' : 'A';
+	return 'B' === apply_filters( 'rankweb_seo_score_option', $default ) ? 'B' : 'A';
 }
 
 /** Types where length, subheadings and the table of contents do not apply: the post type by default, and the types that play a role. */
