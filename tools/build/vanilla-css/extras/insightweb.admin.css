@@ -643,3 +643,9 @@ body.pw-ui li.insightweb-row[hidden] { display: none; }
  @keyframes insightweb-toast-rise { from { opacity: 0; transform: translateY(var(--insightweb-space-2)); } to { opacity: 1; transform: none; } }
 /* Toast motion: a short rise, off for a reader who asks for reduced motion (the toast still appears and leaves). */
 @media (prefers-reduced-motion: reduce) { body.pw-ui .insightweb-toast { animation: none; } }
+
+/* The Site notes date field keeps the browser's own calendar button. In Chromium that button is inside the input's shadow tree: while a day, month or year part
+   has focus the input matches :focus and gets the ring above; while the button has focus it matches :focus-within but not :focus, so only the browser's blue
+   ring showed. Follow that state: the field takes the plugin ring, and the button takes it in place of the blue one (18 Dec 2026). Scoped to the field's class. */
+body.pw-ui input.insightweb-date:focus-within:not(:focus) { border-color: var(--insightweb-text); outline: 2px solid var(--insightweb-focus); outline-offset: 1px; box-shadow: none; }
+body.pw-ui input.insightweb-date:focus-within:not(:focus)::-webkit-calendar-picker-indicator { outline: 2px solid var(--insightweb-focus); outline-offset: 1px; border-radius: var(--insightweb-radius-btn); }
