@@ -1198,6 +1198,13 @@
    the Bing cell wraps as well. Without this the Bing header alone takes about 187 px at 1280 px. */
 #insightweb_dashboard .wp-list-table.keywords thead th { white-space: normal; }
 #insightweb_dashboard .wp-list-table.keywords td.column-bing { white-space: normal; }
+
+/* The confirm dialog for destructive actions (assets/admin/insightweb-screen.js): a modal alert dialog, tokens only. The native <dialog> holds focus,
+   inerts the page and closes on Escape; the scrim is the text token at 45 %, and the action button is the danger button. */
+#insightweb_dashboard .insightweb-dialog { width: min(28rem, calc(100vw - var(--insightweb-space-6))); padding: var(--insightweb-pad-card); border: 1px solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); color: var(--insightweb-text); box-shadow: var(--insightweb-shadow-overlay); font: var(--insightweb-text-body); }
+#insightweb_dashboard .insightweb-dialog::backdrop { background: color-mix(in srgb, var(--insightweb-text) 45%, transparent); }
+#insightweb_dashboard .insightweb-dialog__msg { margin: 0 0 var(--insightweb-gap-loose); font: var(--insightweb-text-subheading); max-width: none; }
+#insightweb_dashboard .insightweb-dialog__actions { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); justify-content: flex-end; }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 #insightweb_dashboard .insightweb-jobs { max-width: var(--insightweb-w-page); }
 

@@ -22,6 +22,7 @@ add_action(
 			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), insightweb_asset_ver( 'assets/admin.css' ) );
 			wp_enqueue_script( 'insightweb-ui', plugins_url( 'assets/js/insightweb-ui.js', INSIGHTWEB_DIR . 'insightweb.php' ), array(), insightweb_asset_ver( 'assets/js/insightweb-ui.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 			wp_enqueue_script( 'insightweb-screen', plugins_url( 'assets/admin/insightweb-screen.js', INSIGHTWEB_DIR . 'insightweb.php' ), array( 'insightweb-ui' ), insightweb_asset_ver( 'assets/admin/insightweb-screen.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_add_inline_script( 'insightweb-screen', 'window.insightwebConfirm = ' . wp_json_encode( array( 'cancel' => __( 'Cancel', 'insightweb' ), 'confirm' => __( 'Confirm', 'insightweb' ) ) ) . ';', 'before' ); // the labels of the confirm dialog (assets/admin/insightweb-screen.js)
 		}
 	}
 );
