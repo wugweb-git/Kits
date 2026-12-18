@@ -45,14 +45,14 @@ if ( ! $list ) {
 	echo "Stopped: the live list is empty; seed the source rows first.\n";
 	return;
 }
-$id = (string) $list[0]['id'];
+$rec_id = (string) $list[0]['id'];
 
 // Opening a preview row: the address carries the item (rec) and the view, as the row link does.
 $_GET = array(
 	'page' => 'insightweb',
 	'tab'  => 'recommendations',
 	'view' => 'open',
-	'rec'  => $id,
+	'rec'  => $rec_id,
 );
 ob_start();
 insightweb_page_recommendations();
@@ -67,7 +67,13 @@ rp_chk( false === strpos( $html, 'name="do"' ), 'a preview shows no decision or 
 if ( ! function_exists( 'insightweb_rec_keep_inputs' ) ) {
 	rp_chk( false, 'a decision form carries the kind and page it was opened from (insightweb_rec_keep_inputs is missing)' );
 } else {
-	$form = insightweb_rec_act_open( $id, 'done', 'open', '', insightweb_rec_keep_inputs( array( 'group' => 'pages', 'page' => 2 ) ) );
+	$keep = insightweb_rec_keep_inputs(
+		array(
+			'group' => 'pages',
+			'page'  => 2,
+		)
+	);
+	$form = insightweb_rec_act_open( $rec_id, 'done', 'open', '', $keep );
 	rp_chk( false !== strpos( $form, 'name="rec_group" value="pages"' ), 'a decision form carries the kind it was opened from' );
 	rp_chk( false !== strpos( $form, 'name="rec_page" value="2"' ), 'a decision form carries the page it was opened from' );
 }

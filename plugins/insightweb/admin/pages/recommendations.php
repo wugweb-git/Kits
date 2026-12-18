@@ -57,7 +57,15 @@ function insightweb_rec_screen_data(): array {
 	return $out;
 }
 
-/** A hidden-field form opening for an action on one issue. Escaped here. */
+/**
+ * A hidden-field form opening for an action on one issue. Escaped here.
+ *
+ * @param string $id    The issue.
+ * @param string $do    The action.
+ * @param string $view  The view the form returns to.
+ * @param string $class Optional class for the form.
+ * @param string $keep  Hidden fields that keep the list (see insightweb_rec_keep_inputs()).
+ */
 function insightweb_rec_act_open( string $id, string $do, string $view, string $class = '', string $keep = '' ): string {
 	$out  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="insightweb-rec__form' . ( '' !== $class ? ' ' . esc_attr( $class ) : '' ) . '">';
 	$out .= '<input type="hidden" name="action" value="insightweb_rec_act"><input type="hidden" name="rec" value="' . esc_attr( $id ) . '"><input type="hidden" name="do" value="' . esc_attr( $do ) . '"><input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
@@ -629,7 +637,12 @@ function insightweb_rec_render_place( string $id, string $title, string $intro, 
 	return $out . '</div></section>';
 }
 
-/** The empty state before the first run, and under it today's list worked out on the fly, marked as a preview. */
+/**
+ * The empty state before the first run, and under it today's list worked out on the fly, marked as a preview.
+ *
+ * @param int   $limit How many items to work out.
+ * @param array $ctx   The page's context, so a preview row opens its item in the inspector.
+ */
 function insightweb_rec_render_no_run( int $limit, array $ctx = array() ): string {
 	$out  = insightweb_state( 'empty', __( 'No run is stored yet', 'insightweb' ), __( 'The first run happens with the next daily job. To start one by hand, run: wp insightweb rec-run', 'insightweb' ) );
 	$list = function_exists( 'insightweb_recommendations' ) ? insightweb_recommendations( $limit ) : array();
