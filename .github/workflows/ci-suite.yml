@@ -279,6 +279,7 @@ jobs:
           php plugins/insightweb/tests/sourcing-keywords-period-test.php
           php plugins/insightweb/tests/sourcing-keywords-notes-test.php
           php plugins/insightweb/tests/sourcing-keywords-list-test.php
+          php plugins/insightweb/tests/sourcing-keywords-export-test.php
           php plugins/insightweb/tests/overview-box-empty-test.php
           php plugins/insightweb/tests/index-coverage-test.php
           php plugins/insightweb/tests/inspect-order-test.php

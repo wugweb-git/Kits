@@ -29,6 +29,7 @@ function insightweb_screen_load(): void {
 				'option'  => 'insightweb_sourcing_keywords_per_page',
 			)
 		);
+		insightweb_sk_export_maybe();
 	} elseif ( 'keywords' === $tab ) {
 		add_screen_option(
 			'per_page',

@@ -118,6 +118,61 @@ do_action( 'current_screen', get_current_screen() );
 $kcols = apply_filters( 'manage_' . get_current_screen()->id . '_columns', array() );
 $ok( isset( $kcols['keywords__score'] ) && ! isset( $kcols['sourcing__fetched'] ), 'the plain Keywords list keeps its own column choices' );
 
+// Search, sort, page and period survive each other in the address.
+$ho = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing', 'period' => '3m', 'orderby' => 'kw_impr', 'order' => 'asc', 's' => 'o' ) );
+$ok( false !== strpos( $ho, 'name="orderby" value="kw_impr"' ) && false !== strpos( $ho, 'name="order" value="asc"' ) && false !== strpos( $ho, 'name="period" value="3m"' ), 'the search form carries the sort and the period' );
+preg_match( '#<a class="insightweb-pill insightweb-pill--choice"[^>]*href="([^"]*)"[^>]*>28 days</a>#', $ho, $pm );
+$pu = html_entity_decode( $pm[1] ?? '' );
+$ok( false !== strpos( $pu, 's=o' ) && false !== strpos( $pu, 'orderby=kw_impr' ) && false !== strpos( $pu, 'order=asc' ) && false === strpos( $pu, 'paged=' ), 'the period link keeps the search and the sort, and starts at page 1' );
+
+// Bulk action: Export selected (CSV), same capability as viewing, nonce checked.
+$ok( false !== strpos( $html, 'value="export_csv"' ) && false !== strpos( $html, 'Export selected (CSV)' ), 'the bulk menu offers Export selected (CSV)' );
+$ok( 1 === preg_match( '/name="_wpnonce" value="' . preg_quote( wp_create_nonce( 'bulk-sourcing-keywords' ), '/' ) . '"/', $html ), 'the bulk form carries its nonce' );
+$req = function ( array $r ) {
+	$_REQUEST = $r;
+	$_GET     = $r;
+};
+$good = array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing', 'action' => 'export_csv', '_wpnonce' => wp_create_nonce( 'bulk-sourcing-keywords' ), 'sk' => array( 'Topic Word', 'Book' ) );
+$req( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords', 'sub' => 'sourcing' ) );
+$ok( null === insightweb_sk_export_build(), 'no export action: nothing to do' );
+$req( $good );
+$ex = insightweb_sk_export_build();
+$ok( is_array( $ex ) && false !== strpos( $ex['csv'], 'Topic Word' ) && false !== strpos( $ex['csv'], 'Book' ) && false === strpos( $ex['csv'], 'Quiet Word' ), 'the CSV holds the selected keywords only' );
+$ok( is_array( $ex ) && 3 === count( array_filter( explode( "\n", $ex['csv'] ) ) ) && 0 === strpos( $ex['csv'], 'Keyword,Roles' ), 'a title line and one line per selected keyword' );
+$ok( is_array( $ex ) && 1 === preg_match( '/^sourcing-keywords-\d{4}-\d{2}-\d{2}\.csv$/', $ex['file'] ), 'the file name carries the date' );
+$bad = $good;
+unset( $bad['_wpnonce'] );
+$req( $bad );
+$e1 = insightweb_sk_export_build();
+$ok( is_wp_error( $e1 ) && 'bad_nonce' === $e1->get_error_code(), 'no nonce: refused' );
+$bad['_wpnonce'] = 'zzzz';
+$req( $bad );
+$e1 = insightweb_sk_export_build();
+$ok( is_wp_error( $e1 ) && 'bad_nonce' === $e1->get_error_code(), 'a wrong nonce: refused' );
+$sub = wp_insert_user( array( 'user_login' => 'sk_sub_' . wp_generate_password( 6, false ), 'user_pass' => wp_generate_password( 20 ), 'role' => 'subscriber' ) );
+wp_set_current_user( $sub );
+$g2             = $good;
+$g2['_wpnonce'] = wp_create_nonce( 'bulk-sourcing-keywords' );
+$req( $g2 );
+$e2 = insightweb_sk_export_build();
+$ok( is_wp_error( $e2 ) && 'forbidden' === $e2->get_error_code(), 'a user who cannot view the tab cannot export, even with a valid nonce' );
+wp_set_current_user( 1 );
+$g3             = $good;
+$g3['_wpnonce'] = wp_create_nonce( 'bulk-sourcing-keywords' );
+$g3['sk']       = array();
+$req( $g3 );
+$e3 = insightweb_sk_export_build();
+$ok( is_wp_error( $e3 ) && 'none' === $e3->get_error_code(), 'nothing selected: no export' );
+$g4             = $good;
+$g4['_wpnonce'] = wp_create_nonce( 'bulk-sourcing-keywords' );
+$req( $g4 );
+update_user_option( 1, 'manage' . get_current_screen()->id . 'columnshidden', array( 'sourcing__fetched' ) );
+$ex4 = insightweb_sk_export_build();
+$ok( is_array( $ex4 ) && false === strpos( explode( "\n", $ex4['csv'] )[0], 'Fetched' ) && false !== strpos( explode( "\n", $ex4['csv'] )[0], 'Published' ), 'the CSV has the visible columns only' );
+delete_user_option( 1, 'manage' . get_current_screen()->id . 'columnshidden' );
+$_GET     = array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords' );
+$_REQUEST = $_GET;
+
 // SourceWeb present: its function answers in the documented shape.
 if ( ! function_exists( 'sourceweb_sourcing_kw_report' ) ) {
 	function sourceweb_sourcing_kw_report( $days = 30 ) {

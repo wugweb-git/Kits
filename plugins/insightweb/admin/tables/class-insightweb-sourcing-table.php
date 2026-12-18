@@ -34,6 +34,9 @@ class InsightWeb_SI_Sourcing_Table extends WP_List_Table {
 	/** @var string[] Columns hidden in Screen Options. */
 	private $hidden = array();
 
+	/** @var array[] Every row, sorted, before the search and the page. */
+	private $all = array();
+
 	/** @var bool The list is searched. */
 	private $searching = false;
 
@@ -86,6 +89,11 @@ class InsightWeb_SI_Sourcing_Table extends WP_List_Table {
 		return $out;
 	}
 
+	/** The one bulk action: the selected rows as a CSV file. */
+	protected function get_bulk_actions() {
+		return array( 'export_csv' => __( 'Export selected (CSV)', 'insightweb' ) );
+	}
+
 	/** The main column. */
 	protected function get_primary_column_name() {
 		return 'term';
@@ -131,7 +139,8 @@ class InsightWeb_SI_Sourcing_Table extends WP_List_Table {
 		$def  = 'term' === $by ? 'asc' : 'desc';
 		$asc  = 'asc' === ( isset( $_GET['order'] ) ? sanitize_key( wp_unslash( $_GET['order'] ) ) : $def ); // phpcs:ignore WordPress.Security.NonceVerification -- read-only sort.
 		$search = isset( $_REQUEST['s'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- read-only search.
-		$rows   = insightweb_si_sk_sort( insightweb_si_sk_filter( $rows, $search ), $by, $asc );
+		$this->all = insightweb_si_sk_sort( $rows, $by, $asc );
+		$rows      = insightweb_si_sk_filter( $this->all, $search );
 		$per    = $this->get_items_per_page( 'insightweb_sourcing_keywords_per_page', 50 );
 		$this->searching       = '' !== trim( $search );
 		$this->items           = insightweb_si_sk_slice( $rows, $this->get_pagenum(), $per );
@@ -143,6 +152,47 @@ class InsightWeb_SI_Sourcing_Table extends WP_List_Table {
 				'per_page'    => $per,
 			)
 		);
+	}
+
+	/**
+	 * The rows the user selected, in the order shown, whatever the search or the page.
+	 *
+	 * @param string[] $terms The selected keywords.
+	 */
+	public function selected_rows( array $terms ): array {
+		$out = array();
+		foreach ( $this->all as $r ) {
+			if ( in_array( insightweb_si_sk_row_id( $r ), $terms, true ) ) {
+				$out[] = $r;
+			}
+		}
+		return $out;
+	}
+
+	/** The shown columns (key => title), without the select column: what the CSV holds. */
+	public function export_columns(): array {
+		$cols = $this->get_columns();
+		unset( $cols['cb'] );
+		return array_diff_key( $cols, array_flip( $this->hidden ) );
+	}
+
+	/**
+	 * A cell as plain text, for the CSV.
+	 *
+	 * @param array  $item Row.
+	 * @param string $col  Column.
+	 */
+	public function plain_cell( $item, $col ): string {
+		if ( 'term' === $col ) {
+			return (string) $item['term'];
+		}
+		if ( 'roles' === $col ) {
+			return wp_strip_all_tags( html_entity_decode( $this->column_roles( $item ) ) );
+		}
+		if ( 'search' === $col ) {
+			return wp_strip_all_tags( $this->column_search( $item ) );
+		}
+		return insightweb_si_sk_cell( $item, $col );
 	}
 
 	/**

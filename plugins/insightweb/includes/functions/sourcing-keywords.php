@@ -294,6 +294,41 @@ function insightweb_si_sk_row_id( array $row ): string {
 }
 
 /**
+ * The CSV of rows: the column titles, then one line per row. Text a spreadsheet would run as a formula gets a leading quote.
+ *
+ * @param array<string,string> $columns Column key => title, the shown columns in order.
+ * @param array[]              $rows    The rows.
+ * @param callable             $cell    ( row, column key ) => the cell's plain text.
+ */
+function insightweb_si_sk_csv( array $columns, array $rows, callable $cell ): string {
+	$fh = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- an in-memory buffer.
+	$safe = function ( string $v ): string {
+		return '' !== $v && false !== strpos( "=+-@\t\r", $v[0] ) ? "'" . $v : $v;
+	};
+	fputcsv( $fh, array_map( $safe, array_values( $columns ) ), ",", "\"", "" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	foreach ( $rows as $r ) {
+		$line = array();
+		foreach ( array_keys( $columns ) as $c ) {
+			$line[] = $safe( (string) call_user_func( $cell, $r, $c ) );
+		}
+		fputcsv( $fh, $line, ",", "\"", "" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	}
+	rewind( $fh );
+	$out = (string) stream_get_contents( $fh );
+	fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	return $out;
+}
+
+/**
+ * The download's file name.
+ *
+ * @param string $date Y-m-d.
+ */
+function insightweb_si_sk_csv_name( string $date ): string {
+	return 'sourcing-keywords-' . $date . '.csv';
+}
+
+/**
  * The notes beside a keyword.
  *
  * @param array $row A row.
