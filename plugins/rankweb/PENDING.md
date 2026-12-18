@@ -26,7 +26,10 @@
 - Fix idea: strip comments before splitting selectors, and never drop a rule whose selector fails to parse.
 
 
-## Note, 6 Dec 2026: "Let trackers wait" breaks the Meta pixel (to fix here, owner's call)
+## Note, 6 Dec 2026: "Let trackers wait" breaks the Meta pixel (fixed in code 18 Dec 2026; owner's check on test.wugweb.com still to do)
+
+- Fixed in code, 18 Dec 2026 (branch `rankweb/yield-fbq`, not deployed): the cause was that the wrapper put in place of `window.fbq` had none of the fields the base code sets on its own stub (`queue`, `loaded`, `version`, `push`) and `window._fbq` became a second wrapper, so fbevents.js found no queue and PageView and Lead stayed in the stub's queue. Now `fbq` and `_fbq` are left as the pixel made them and only `fbq.callMethod` waits during a click. Checked with `node tests/yield-fbq.test.js` (fake window, base code, fbevents.js-style takeover, consent given and withheld); not with the real pixel in a browser.
+- Still to do (owner's step): turn `RANKWEB_YIELD_TRACKERS` on again on test.wugweb.com once this is deployed there, and check Meta PageView and Lead with the real pixel (Events Manager or Meta Pixel Helper), with and without consent.
 
 - Flaw: with `RANKWEB_YIELD_TRACKERS` on, `rankweb-yield.js` (lines 128 to 129) wraps `fbq`, which conflicts with the Meta pixel on test.wugweb.com (found 6 Dec).
 - test.wugweb.com: setting kept off (owner, 6 Dec 2026; checked `RANKWEB_YIELD_TRACKERS: 0`). Backup of the settings: `~/aw-backups/test-rankweb_seo_settings.20261206-1259.json`.

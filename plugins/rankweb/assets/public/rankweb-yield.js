@@ -59,7 +59,7 @@
 			return true;
 		};
 		wrapped.rankwebYield = true;
-		for ( var k in fn ) { // fbq keeps its queue and version on the function
+		for ( var k in fn ) { // keep any fields the tracker set on the function
 			if ( Object.prototype.hasOwnProperty.call( fn, k ) ) {
 				try {
 					wrapped[ k ] = fn[ k ];
@@ -107,6 +107,33 @@
 		return obj;
 	}
 
+	// Meta (fbq): the pixel's own function stays in place. Its base code makes window.fbq a stub, then sets queue, loaded,
+	// version and push on that stub (not on window.fbq) and points window._fbq at it; fbevents.js reads those fields and
+	// puts its own callMethod on it. A wrapper in place of fbq has none of the fields and is a second object, so the
+	// events stay in the stub's queue. So fbq and _fbq are left as they are, and only callMethod waits, also after
+	// fbevents.js puts it in place (as push does for dataLayer). Calls made before fbevents.js loads only go into
+	// fbq.queue, which fbevents.js runs when it loads.
+	function hookPixel( fn ) {
+		if ( typeof fn !== 'function' || fn.rankwebYield ) {
+			return fn;
+		}
+		var current = wrap( fn.callMethod );
+		try {
+			Object.defineProperty( fn, 'callMethod', {
+				configurable: true,
+				enumerable: true,
+				get: function () {
+					return current;
+				},
+				set: function ( f ) {
+					current = wrap( f );
+				},
+			} );
+			Object.defineProperty( fn, 'rankwebYield', { value: true } );
+		} catch ( e ) {}
+		return fn;
+	}
+
 	function watch( name, hook ) {
 		var value = hook( w[ name ] );
 		try {
@@ -125,8 +152,7 @@
 
 	watch( 'dataLayer', hookList );
 	watch( 'uetq', hookList );
-	watch( 'fbq', wrap );
-	watch( '_fbq', wrap );
+	watch( 'fbq', hookPixel ); // _fbq is the same function as fbq: not watched, so it stays that function
 	watch( 'ttq', hookMethods );
 
 	function start() {
