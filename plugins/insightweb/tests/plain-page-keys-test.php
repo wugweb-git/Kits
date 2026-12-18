@@ -119,9 +119,8 @@ if ( 'add' === $scenario || 'strip' === $scenario ) {
 	}
 	chk( jk( '/guide/?p=4' ) === jk( '/guide/' ), 'pretty: a ?p= on a path does not split the join' );
 	chk( jk( '/?p=4' ) === jk( '/' ), 'pretty: the join cuts ?p= as today' );
-	// The one deliberate difference on pretty sites: a ?p= address is the page path (WordPress redirects it), where the
-	// query-page writer used to store /?p=N. See the notes file.
-	chk( '/' === insightweb_si_qp_page( 'https://example.test/?p=4' ), 'pretty: a ?p= address is stored as the page path (the one change, see notes)' );
+	// The Search Console query-page writer is unchanged on pretty sites too: a ?p= address stays its own row.
+	chk( '/?p=4' === insightweb_si_qp_page( 'https://example.test/?p=4' ), 'pretty: a ?p= query-page address is stored as today (/?p=4)' );
 }
 
 echo $fail ? "FAIL: $fail\n" : "all ok\n";

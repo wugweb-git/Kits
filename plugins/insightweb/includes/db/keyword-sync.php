@@ -181,12 +181,19 @@ function insightweb_si_page_key( string $url ): string {
 }
 
 /**
- * The stored page of a Search Console query-page row (B8). Kept under its earlier name: it is insightweb_si_page_key().
+ * The stored page of a Search Console query-page row (B8): insightweb_si_path(), with the ?p= or ?page_id= digits kept on
+ * every site, as before the plain-permalink page keys. On a plain-permalink site that is insightweb_si_page_key(); on a
+ * pretty one a ?p= address stays its own row and is never credited to the home page.
  *
  * @param string $url A page address from Search Console.
  */
 function insightweb_si_qp_page( string $url ): string {
-	return insightweb_si_page_key( $url );
+	$path = insightweb_si_path( $url );
+	if ( '' === $path ) {
+		return '';
+	}
+	$keep = insightweb_si_query_keep( strtolower( (string) wp_parse_url( $url, PHP_URL_QUERY ) ) );
+	return '' === $keep ? $path : $path . '?' . $keep;
 }
 
 /**
