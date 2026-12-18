@@ -386,6 +386,34 @@ function rankweb_seo_score_compute( int $post_id ): ?array {
 	);
 }
 
+/**
+ * The site's SEO Score for the navigation bar: the average of the scores stored for published items (a whole number, half up),
+ * and how many items that is. Items not scored yet, or shown as "not enough data" or a gate, are not in it. Kept an hour and
+ * dropped whenever a score is stored.
+ *
+ * @return array{score: ?int, count: int}
+ */
+function rankweb_seo_score_site(): array {
+	$kept = get_transient( 'rankweb_seo_score_site' );
+	if ( is_array( $kept ) && isset( $kept['count'] ) ) {
+		return $kept;
+	}
+	global $wpdb;
+	$row = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one aggregate, kept an hour.
+		$wpdb->prepare(
+			"SELECT AVG( CAST( pm.meta_value AS UNSIGNED ) ) AS avg_score, COUNT(*) AS n FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = %s AND p.post_status = 'publish'", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- core table names.
+			'_rankweb_seo_score_n'
+		)
+	);
+	$n   = $row ? (int) $row->n : 0;
+	$out = array(
+		'score' => $n > 0 ? (int) RankWeb_Seo_Score::round( (float) $row->avg_score ) : null,
+		'count' => $n,
+	);
+	set_transient( 'rankweb_seo_score_site', $out, HOUR_IN_SECONDS );
+	return $out;
+}
+
 /** Work out a post's score and keep it. Also keeps the integer the sidebar already read as `_rankweb_score`. */
 function rankweb_seo_score_store( int $post_id ): ?array {
 	$res = rankweb_seo_score_compute( $post_id );
@@ -395,9 +423,12 @@ function rankweb_seo_score_store( int $post_id ): ?array {
 	update_post_meta( $post_id, RANKWEB_SEO_SCORE_META, wp_slash( wp_json_encode( $res ) ) ); // update_post_meta strips backslashes
 	if ( null !== $res['score'] ) {
 		update_post_meta( $post_id, '_rankweb_score', (int) $res['score'] );
+		update_post_meta( $post_id, '_rankweb_seo_score_n', (int) $res['score'] ); // the number the site average reads (written only here)
 	} else {
 		delete_post_meta( $post_id, '_rankweb_score' ); // "not enough data" or a gate has no number.
+		delete_post_meta( $post_id, '_rankweb_seo_score_n' );
 	}
+	delete_transient( 'rankweb_seo_score_site' );
 	return $res;
 }
 

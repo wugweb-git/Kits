@@ -26,7 +26,7 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( rankweb_is_own_screen() ) {
-			wp_enqueue_style( 'rankweb-admin-ui', plugins_url( 'assets/admin.css', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-ui9' );
+			wp_enqueue_style( 'rankweb-admin-ui', plugins_url( 'assets/admin.css', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-ui10' );
 			wp_enqueue_script( 'rankweb-ui', plugins_url( 'assets/js/rankweb-ui.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 			// The navigation bar's drop-downs and Menu (admin/tab-nav.php); without it every tab is still a link.
 			wp_enqueue_script( 'rankweb-nav', plugins_url( 'assets/admin/rankweb-nav.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-nav1', array( 'in_footer' => true, 'strategy' => 'defer' ) );
