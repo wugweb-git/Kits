@@ -342,6 +342,7 @@ function insightweb_rec_shape_gaps( array $gaps, array $obs = array() ): array {
 			'action'     => (string) ( $g['action'] ?? '' ),
 			'status'     => (string) ( $g['status'] ?? '' ),
 			'kw_id'      => $id,
+			'roles'      => (int) ( $g['roles'] ?? 0 ), // F8: the role bits; the gap rule leaves out a branded term.
 		);
 		if ( null !== $vol ) {
 			$row['volume_source'] = $vol['source'];
@@ -363,7 +364,7 @@ function insightweb_rec_feed_gaps(): array {
 		return array();
 	}
 	$k    = insightweb_si_table( 'keywords' );
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, label, note, status, action, impr28, pos28, page FROM %i WHERE status = 'gap' OR ( note LIKE %s AND COALESCE(status, '') NOT IN ('has-page', 'conflict') AND NOT ( COALESCE(page, '') <> '' AND pos28 IS NOT NULL AND pos28 <= 20 ) ) ORDER BY impr28 DESC, label", $k, $wpdb->esc_like( 'Gap' ) . '%' ), ARRAY_A );
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, label, note, status, action, impr28, pos28, page, roles FROM %i WHERE status = 'gap' OR ( note LIKE %s AND COALESCE(status, '') NOT IN ('has-page', 'conflict') AND NOT ( COALESCE(page, '') <> '' AND pos28 IS NOT NULL AND pos28 <= 20 ) ) ORDER BY impr28 DESC, label", $k, $wpdb->esc_like( 'Gap' ) . '%' ), ARRAY_A );
 	$gaps = array();
 	foreach ( $rows as $r ) {
 		if ( function_exists( 'insightweb_si_gap_variant_covered' ) && insightweb_si_gap_variant_covered( (string) $r['label'] ) ) {

@@ -769,6 +769,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 	$states        = insightweb_rec_norm_states( (array) ( $opt['source_states'] ?? $opt['sources'] ?? array() ) );
 	$rule_set      = (int) ( $opt['rule_set_version'] ?? INSIGHTWEB_REC_RULE_SET_VERSION );
 	$exclude       = defined( 'INSIGHTWEB_KW_ROLE_EXCLUDE' ) ? (int) INSIGHTWEB_KW_ROLE_EXCLUDE : 128;
+	$brand         = defined( 'INSIGHTWEB_SI_ROLE_BRAND' ) ? (int) INSIGHTWEB_SI_ROLE_BRAND : 8; // F8: branded terms are left out of REC-C1 to REC-C3.
 
 	$feed = array();
 	foreach ( insightweb_rec_feed_keys() as $key ) {
@@ -814,7 +815,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 		foreach ( $keywords as $k ) {
 			$pos  = isset( $k['pos'] ) && null !== $k['pos'] ? (float) $k['pos'] : null;
 			$impr = (int) ( $k['impr'] ?? 0 );
-			if ( null === $pos || $pos < $from || $pos > $to || $impr < $min_impr || ! empty( $k['dismissed'] ) || ( (int) ( $k['roles'] ?? 0 ) & $exclude ) ) {
+			if ( null === $pos || $pos < $from || $pos > $to || $impr < $min_impr || ! empty( $k['dismissed'] ) || ( (int) ( $k['roles'] ?? 0 ) & ( $exclude | $brand ) ) ) {
 				continue;
 			}
 			$clicks = (int) ( $k['clicks'] ?? 0 );
@@ -962,7 +963,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 	if ( $runs( 'gap' ) ) {
 		$vol_na = insightweb_rec_na( 'volume', $states );
 		foreach ( $feed['gaps'] as $row ) {
-			if ( ! empty( $row['has_page'] ) ) {
+			if ( ! empty( $row['has_page'] ) || ( (int) ( $row['roles'] ?? 0 ) & $brand ) ) { // F8: a branded gap term is left out.
 				continue;
 			}
 			$target = insightweb_rec_text( $row['target'] ?? '' );
@@ -1628,12 +1629,14 @@ function insightweb_rec_keyword_rows( int $from, int $to, int $min_impr ): array
 	global $wpdb;
 	$narrow  = $min_impr > 0;
 	$exclude = defined( 'INSIGHTWEB_KW_ROLE_EXCLUDE' ) ? (int) INSIGHTWEB_KW_ROLE_EXCLUDE : 128;
+	$brand   = defined( 'INSIGHTWEB_SI_ROLE_BRAND' ) ? (int) INSIGHTWEB_SI_ROLE_BRAND : 8; // F8: the narrowed read leaves brand terms out, as the rule does.
+	$mask    = $exclude | $brand;
 	$sql     = 'SELECT label, impr28, clicks28, pos28, roles, dismissed FROM %i WHERE impr28 > 0 AND pos28 >= %d AND pos28 <= %d'
 		. ( $narrow ? ' AND impr28 >= %d AND COALESCE(dismissed, 0) = 0 AND (COALESCE(roles, 0) & %d) = 0' : '' )
 		. ' ORDER BY impr28 DESC' . ( $narrow ? '' : ' LIMIT ' . INSIGHTWEB_REC_SCAN );
 	$args    = array( insightweb_si_table( 'keywords' ), $from, $to );
 	if ( $narrow ) {
-		array_push( $args, $min_impr, $exclude );
+		array_push( $args, $min_impr, $mask );
 	}
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, ...$args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- $sql is built from fixed strings only.
 	$kw   = array();
