@@ -507,6 +507,19 @@ rv_chk( false !== strpos( $scr, 'has-insp' ) && false !== strpos( $scr, 'Back to
 $scr0 = insightweb_rec_screen( '<ul></ul>', array( 'view' => 'open', 'focus' => '', 'group' => '', 'page' => 1 ), array( $iv ), array() );
 rv_chk( false === strpos( $scr0, 'has-insp' ) && false === strpos( $scr0, '<aside' ), 'screen: with no item asked for, the list stands alone' );
 
+/* ---------- Phase 2, commit 4: the footer decisions post the same fields as before ---------- */
+$ft = insightweb_rec_inspector( $iv, array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
+rv_chk( false === strpos( $ft, '<select name="decision"' ), 'footer: the decision is a segmented control, not a select' );
+foreach ( array( 'act', 'investigate', 'monitor', 'hold' ) as $dv ) {
+	rv_chk( false !== strpos( $ft, 'name="decision" value="' . $dv . '"' ), 'footer: decision button posts decision=' . $dv );
+}
+rv_chk( false !== strpos( $ft, 'name="do" value="decide"' ) && false !== strpos( $ft, 'name="hold_reason"' ) && false !== strpos( $ft, 'name="review"' ), 'footer: decide form still carries do=decide, hold_reason and review' );
+rv_chk( false !== strpos( $ft, 'name="do" value="done"' ) && false !== strpos( $ft, 'name="what"' ), 'footer: done form still carries do=done and what' );
+rv_chk( false !== strpos( $ft, 'name="do" value="reject"' ) && false !== strpos( $ft, '<select name="reason">' ), 'footer: reject form still carries do=reject and reason' );
+rv_chk( false !== strpos( $ft, 'name="do" value="link"' ) && false !== strpos( $ft, 'name="other"' ) && false !== strpos( $ft, 'name="kind" value="depends"' ) && false !== strpos( $ft, 'name="kind" value="bundle"' ), 'footer: link form still carries do=link, other and kind' );
+rv_chk( 1 === substr_count( $ft, 'name="_wpnonce"' ) || substr_count( $ft, 'name="_wpnonce"' ) > 1, 'footer: every form carries the nonce' );
+rv_chk( false !== strpos( $ft, 'aria-pressed="false"' ), 'footer: the segments say which decision is set' );
+
 if ( isset( $GLOBALS['iw_fail'] ) ) {
 	$GLOBALS['iw_fail'] += $rv_fail;
 } else {
