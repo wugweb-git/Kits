@@ -352,3 +352,15 @@ Backup first, in `~/aw-backups`: folder `test.wugweb.com-insightweb-20261218-pre
 
 Added by this build: everything merged from 11 to 18 Dec 2026 (see the plugin CHANGELOG): the header bar, tables that keep every column, the 768 and 375 px layout, Settings → Connections, the Recommendations rule changes under rule set 2, the SVG logo cleaner, the Plugin Check clean-up.
 
+
+### 18 Dec 2026: MailWeb 3.9.0 on test.wugweb.com, over SSH
+
+At the owner's word ("use ssh to install mailweb (atest to test.wugeb.com)"). test.wugweb.com only; wugweb.com and every other site untouched. CI green on `e8568c33` (main) before the copy. Built with `tools/build/build-dist.py --target mailweb --track commercial` (853 files, sha256 `d45490b922b89d62`, every PHP file lints clean), copied with `rsync -a`; checksum dry run with `--delete` afterwards: 0 differences. Activated with `wp plugin activate mailweb`.
+
+No backup: the site had no `mailweb` folder and WP-CLI listed no MailWeb plugin before the copy (the older inactive MailWeb 3.3.1 noted under "Other Kits plugins already on test.wugweb.com" was no longer there).
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | not installed | 3.9.0, active, 853 files | home 200, login 200; `admin_init` runs under WP-CLI with no error; cron events `mailweb_flush`, `mailweb_dashboard_build`, `mailweb_crm_sync`, `mailweb_daily_dns_check`, `mailweb_purge_log` scheduled; `error_log` unchanged (22,279 bytes) |
+
+Not checked: the MailWeb admin screens in a browser; no mail sent; no settings entered.
