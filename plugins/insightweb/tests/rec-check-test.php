@@ -11,6 +11,9 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', '/' ); // The file refuses a direct request without it.
 }
+if ( ! function_exists( '__' ) ) {
+	function __( $s ) { return $s; } // the unclear note is a translated sentence now.
+}
 require_once __DIR__ . '/../includes/functions/rec-check.php';
 
 $GLOBALS['iw_fail'] = $GLOBALS['iw_fail'] ?? 0;

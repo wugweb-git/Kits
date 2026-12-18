@@ -547,9 +547,9 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	protected function column_priority( $item ) {
 		$tag = function ( string $p ): string {
 			$tone = array(
-				'P1' => 'warning',
-				'P2' => 'info',
-				'P3' => 'neutral',
+				'P1' => 'p1', // a rank on the sequential scale: amber means a warning only
+				'P2' => 'p2',
+				'P3' => 'p3',
 			)[ $p ] ?? '';
 			return '' === $tone ? insightweb_missing( 'not_applicable' ) : insightweb_pill( $tone, $p, 'tag', 'sm' );
 		};

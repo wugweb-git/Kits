@@ -678,6 +678,11 @@ body.pw-ui .insightweb-row__keys[open] > summary::before { content: "\2212"; }
 body.pw-ui .insightweb-ring { display: inline-block; flex: none; width: 1.75rem; height: 1.75rem; vertical-align: middle; }
 body.pw-ui .insightweb-ring__track { fill: none; stroke: var(--insightweb-bar-track); stroke-width: 3.5; }
 body.pw-ui .insightweb-ring__arc { fill: none; stroke: var(--s, var(--insightweb-series-1)); stroke-width: 3.5; }
+/* Priority tags P1 to P3 are a rank, not a state: the sequential scale, dark to light, text at 4.5:1 or better (white on seq-5 9.1, dark on seq-3 7.0, dark on seq-1 15.3). */
+body.pw-ui .insightweb-status.insightweb-status--p1 { background: var(--insightweb-seq-5); border-color: var(--insightweb-seq-5); color: var(--insightweb-surface); }
+body.pw-ui .insightweb-status.insightweb-status--p2 { background: var(--insightweb-seq-3); border-color: var(--insightweb-seq-4); color: var(--insightweb-text); }
+body.pw-ui .insightweb-status.insightweb-status--p3 { background: var(--insightweb-seq-1); border-color: var(--insightweb-seq-2); color: var(--insightweb-text); }
+body.pw-ui .insightweb-status--p1 .insightweb-ico, body.pw-ui .insightweb-status--p2 .insightweb-ico, body.pw-ui .insightweb-status--p3 .insightweb-ico { /* wins over the grey the generic status rule gives */ color: inherit; }
 body.pw-ui .insightweb-ring--hi { --s: var(--insightweb-success-icon); }
 body.pw-ui .insightweb-ring--mid { --s: var(--insightweb-warning-icon); }
 body.pw-ui .insightweb-ring--lo { --s: var(--insightweb-text-muted); }

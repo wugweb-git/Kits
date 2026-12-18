@@ -735,7 +735,7 @@ function insightweb_custom_form_html(): string {
 	}
 	$out .= '<label class="iw-keyonly">' . esc_html__( 'Header for the key (blank: Authorization: Bearer)', 'insightweb' ) . '<input type="text" name="header" placeholder="X-API-Key" value="' . esc_attr( $f['header'] ) . '"></label>';
 	$out .= '<label class="iw-keyonly">' . esc_html__( 'Or a query parameter for the key', 'insightweb' ) . '<input type="text" name="query_param" placeholder="access_token" value="' . esc_attr( (string) $f['query_param'] ) . '"></label>';
-	$out .= '<fieldset class="iw-icons"><legend>' . esc_html__( 'Fallback icon', 'insightweb' ) . '</legend>';
+	$out .= '<fieldset class="iw-icons"><legend>' . esc_html__( 'Default icon', 'insightweb' ) . '</legend>';
 	foreach ( insightweb_conn_icon_choices() as $name => $icon ) {
 		$out .= '<label title="' . esc_attr( $name ) . '"><input type="radio" name="icon" value="' . esc_attr( $name ) . '"' . checked( $f['icon'], $name, false ) . '><img src="' . esc_url( $icon ) . '" alt="' . esc_attr( $name ) . '" width="28" height="28"></label>';
 	}
