@@ -681,7 +681,7 @@ function insightweb_custom_form_html(): string {
 	}
 	$out .= '<div class="iw-add__body' . ( $edit ? ' iw-add__body--edit' : '' ) . '"><div class="iw-add__main">';
 	// Step 1: the provider tiles (logo, short name, Key or Site Kit pill, a tick when chosen).
-	$out .= '<fieldset class="iw-stage"><legend>' . $num( 1 ) . esc_html__( $edit ? 'Service' : 'Choose a service', 'insightweb' ) . '</legend>';
+	$out .= '<fieldset class="iw-stage"><legend>' . $num( 1 ) . ( $edit ? esc_html__( 'Service', 'insightweb' ) : esc_html__( 'Choose a service', 'insightweb' ) ) . '</legend>';
 	if ( $edit ) {
 		$out .= '<label>' . esc_html__( 'For', 'insightweb' ) . '<select name="kind">';
 		foreach ( $kinds as $k => $kd ) {

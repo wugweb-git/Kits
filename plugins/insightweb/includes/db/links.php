@@ -225,8 +225,8 @@ function insightweb_si_link_sqlite_chunk( string $t, array $new, array $upd ): b
 		}
 		$args[] = $t;
 		$n      = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $selects is only repeated SELECT groups of %s and %d placeholders; every value is bound by prepare().
 			$wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $selects is only repeated SELECT groups of %s and %d placeholders; every value is bound by prepare().
 				'INSERT INTO %i (link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note) SELECT link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note FROM (' . $selects . ') n WHERE NOT EXISTS (SELECT 1 FROM %i k WHERE k.link_key = n.link_key)',
 				...$args
 			)

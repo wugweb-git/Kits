@@ -405,7 +405,8 @@ function insightweb_rec_feed_gaps(): array {
 		$o   = insightweb_si_table( 'obs' );
 		$cut = ( new DateTimeImmutable( insightweb_rec_today() ) )->modify( '-' . INSIGHTWEB_REC_VOLUME_STALE . ' days' )->format( 'Y-m-d' );
 		$in  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, d, value FROM %i WHERE src = 'bing' AND metric = 'kw-volume' AND period = 'week' AND d >= %s AND kw_id IN ({$in})", array_merge( array( $o, $cut ), $ids ) ), ARRAY_A ) as $v ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is only %d placeholders.
+		$sql = $wpdb->prepare( "SELECT kw_id, d, value FROM %i WHERE src = 'bing' AND metric = 'kw-volume' AND period = 'week' AND d >= %s AND kw_id IN ({$in})", array_merge( array( $o, $cut ), $ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is only %d placeholders.
+		foreach ( (array) $wpdb->get_results( $sql, ARRAY_A ) as $v ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql is the result of $wpdb->prepare() on the line above; its IN list is only %d placeholders.
 			$vol[ (int) $v['kw_id'] ][] = array( (string) $v['d'], (float) $v['value'] );
 		}
 	}
@@ -415,7 +416,8 @@ function insightweb_rec_feed_gaps(): array {
 		$o    = insightweb_si_table( 'obs' );
 		$mcut = ( new DateTimeImmutable( insightweb_rec_today() ) )->modify( '-' . INSIGHTWEB_REC_VOLUME_STALE_MONTH . ' days' )->format( 'Y-m-d' );
 		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, src, d, value FROM %i WHERE src IN ('kp', 'glimpse') AND metric = 'volume' AND d >= %s AND value IS NOT NULL AND kw_id IN ({$in})", array_merge( array( $o, $mcut ), $ids ) ), ARRAY_A ) as $v ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$sql  = $wpdb->prepare( "SELECT kw_id, src, d, value FROM %i WHERE src IN ('kp', 'glimpse') AND metric = 'volume' AND d >= %s AND value IS NOT NULL AND kw_id IN ({$in})", array_merge( array( $o, $mcut ), $ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		foreach ( (array) $wpdb->get_results( $sql, ARRAY_A ) as $v ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql is the result of $wpdb->prepare() on the line above; its IN list is only %d placeholders.
 			$monthly[ (int) $v['kw_id'] ][] = array( (string) $v['src'], (string) $v['d'], (float) $v['value'] );
 		}
 	}
