@@ -545,6 +545,13 @@ body.pw-ui .rankweb-actions form { display: inline-flex; }
 /* Plain tools: the full width of the page. */
 body.pw-ui .rankweb-rl { max-width: var(--rankweb-w-page); }
 body.pw-ui .rankweb-card > .rankweb-field { max-width: var(--rankweb-w-page); }
+
+/* Rows fit the content area at every width (the same guard as the Search Insights screens): the admin frame and a card never grow
+   past the window; a field's hint is a block that wraps, no wider than prose. */
+body.pw-ui #wpcontent, body.pw-ui #wpbody, body.pw-ui #wpbody-content { box-sizing: border-box; min-width: 0; }
+body.pw-ui .rankweb-card { box-sizing: border-box; min-width: 0; max-width: 100%; }
+body.pw-ui .rankweb-field > label, body.pw-ui .rankweb-field > .rankweb-label { overflow-wrap: break-word; }
+body.pw-ui .rankweb-field__body .rankweb-hint { display: block; max-width: var(--rankweb-w-prose); overflow-wrap: anywhere; }
 body.pw-ui .rankweb-seo-field { box-sizing: border-box; width: 100%; }
 
 /* Ratio bars in the WordPress Dashboard box. */
