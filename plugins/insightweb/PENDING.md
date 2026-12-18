@@ -21,7 +21,7 @@
   - The drop-down nav bar is on `iw/nav-dropdowns`, not on main.
   - Phone and tablet widths are unchecked on the real site (see above).
   - The Bing account does not include test.wugweb.com.
-  - The Clarity export has no retry.
+  - The Clarity export has one later try: a failed run (a timed-out call, a refusal) books one retry 3 hours later, once a day (`includes/integrations/clarity.php`; owner, 31 Oct 2026; proved by `tests/clarity-retry-wp-test.php`). A single call that times out inside a run is not repeated inside that run.
 
 ## Status, 1 Dec 2026: Content types, Recommendations tab, own numbers option, on four sites
 
