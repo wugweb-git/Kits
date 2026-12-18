@@ -117,5 +117,8 @@ t( false !== strpos( $css, 'margin-top: 46px; }' ) && false !== strpos( $css, 'p
 t( false !== strpos( $css, 'padding-left: 36px; }' ) && false !== strpos( $css, 'padding-left: 18px; }' ), 'the wordmark text starts where the page title starts: 36 px from 783 px up, 18 px at 782 px and below' );
 t( false !== strpos( $css, '@media (max-width: 1430px) {' ) && false !== strpos( $css, '@media (max-width: 1306px) {' ), 'the tabs switch to the Menu button below 1431 px (menu open) and 1307 px (menu folded), where the row fits with 14 px to spare' );
 
+$narrow = strpos( $css, '@media (max-width: 600px) {' );
+t( false !== $narrow && false !== strpos( $css, 'margin-top: 46px; }', $narrow ) && false !== strpos( $css, '#wpcontent:has(> .insightweb-topnav) { display: flow-root; }', $narrow ), 'at 600 px and below the bar sits 46 px down, and its wrapper is a flow-root so that margin cannot move the wrapper and the absolute admin bar inside it (the bar is at the top, under the admin bar)' );
+
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );

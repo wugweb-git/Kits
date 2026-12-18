@@ -910,6 +910,8 @@
 @media (max-width: 600px) {
   #insightweb_dashboard .insightweb-topnav { margin-top: 46px; }
   #insightweb_dashboard #wpcontent:has(> .insightweb-topnav) > #wpbody { padding-top: 0; }
+  /* The bar's own top margin must not collapse out of #wpcontent: that would move #wpcontent, and the absolute admin bar inside it, down by 46 px. */
+  #insightweb_dashboard #wpcontent:has(> .insightweb-topnav) { display: flow-root; }
 }
 /* Tab icons 14 px, as in the mock-up. */
 #insightweb_dashboard .insightweb-topnav__link .insightweb-ico { width: .875rem; height: .875rem; }

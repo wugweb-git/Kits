@@ -406,6 +406,8 @@ body.pw-ui .insightweb-kpi__label > .insightweb-ico { box-sizing: content-box; w
 @media (max-width: 600px) {
   body.pw-ui .insightweb-topnav { margin-top: 46px; }
   body.pw-ui #wpcontent:has(> .insightweb-topnav) > #wpbody { padding-top: 0; }
+  /* The bar's own top margin must not collapse out of #wpcontent: that would move #wpcontent, and the absolute admin bar inside it, down by 46 px. */
+  body.pw-ui #wpcontent:has(> .insightweb-topnav) { display: flow-root; }
 }
 /* Tab icons 14 px, as in the mock-up. */
 body.pw-ui .insightweb-topnav__link .insightweb-ico { width: .875rem; height: .875rem; }
