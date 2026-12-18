@@ -85,6 +85,13 @@ body.pw-ui .rankweb-topnav__brand { display: inline-flex; align-items: baseline;
 body.pw-ui .rankweb-topnav__brand:hover { color: var(--rankweb-gray-0); text-decoration: none; }
 body.pw-ui .rankweb-topnav__rank { color: var(--rankweb-gray-0); }
 body.pw-ui .rankweb-topnav__web { color: var(--rankweb-gray-400); }
+body.pw-ui .rankweb-topnav__score { --rankweb-score-good: #5fd17d; --rankweb-score-ok: #f2c14e; --rankweb-score-bad: #ff8f85; --rankweb-fs-score: 11px; flex: 0 0 auto; display: inline-flex; align-items: center; margin-left: var(--rankweb-gap); color: var(--rankweb-gray-0); }
+body.pw-ui .rankweb-topnav__score svg { display: block; }
+body.pw-ui .rankweb-topnav__score-track { stroke: var(--rankweb-gray-600); }
+body.pw-ui .rankweb-topnav__score-arc { stroke: var(--rankweb-score-ok); }
+body.pw-ui .rankweb-topnav__score--good .rankweb-topnav__score-arc { stroke: var(--rankweb-score-good); }
+body.pw-ui .rankweb-topnav__score--bad .rankweb-topnav__score-arc { stroke: var(--rankweb-score-bad); }
+body.pw-ui .rankweb-topnav__score-num { fill: currentColor; font: var(--rankweb-fw-bold) var(--rankweb-fs-score)/1 var(--rankweb-font-sans); }
 body.pw-ui .rankweb-topnav__list { display: flex; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; align-items: stretch; min-width: 0; margin: 0; padding: 0; list-style: none; }
 body.pw-ui .rankweb-topnav__list > li { display: flex; margin: 0; }
 body.pw-ui .rankweb-topnav__link { display: inline-flex; align-items: center; gap: var(--rankweb-gap-icon); min-height: var(--rankweb-h-control-lg); padding: 0 var(--rankweb-gap-tight); white-space: nowrap; color: var(--rankweb-gray-200); font: var(--rankweb-text-button); text-decoration: none; box-shadow: inset 0 calc(-1 * var(--rankweb-bw-current)) 0 transparent; }
