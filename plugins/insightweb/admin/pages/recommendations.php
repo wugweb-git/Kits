@@ -613,14 +613,17 @@ function insightweb_rec_render_place( string $id, string $title, string $intro, 
 }
 
 /** The empty state before the first run, and under it today's list worked out on the fly, marked as a preview. */
-function insightweb_rec_render_no_run( int $limit ): string {
+function insightweb_rec_render_no_run( int $limit, array $ctx = array() ): string {
 	$out  = insightweb_state( 'empty', __( 'No run is stored yet', 'insightweb' ), __( 'The first run happens with the next daily job. To start one by hand, run: wp insightweb rec-run', 'insightweb' ) );
 	$list = function_exists( 'insightweb_recommendations' ) ? insightweb_recommendations( $limit ) : array();
 	if ( ! $list ) {
 		return $out;
 	}
 	$out .= '<h3>' . esc_html__( 'Preview', 'insightweb' ) . '</h3><p class="description">' . esc_html__( 'Worked out now from the stored rows, and not saved. Nothing can be decided or marked here until a run is stored; the order and the figures may differ then.', 'insightweb' ) . '</p>';
-	return $out . insightweb_rec_render_list( insightweb_rec_view_groups( $list ), array( 'preview' => true ) );
+	// A preview row opens its item in the same inspector as the stored list, with no actions (preview): the address carries rec.
+	$views          = insightweb_rec_view_groups( $list );
+	$ctx['preview'] = true;
+	return $out . insightweb_rec_screen( insightweb_rec_render_list( $views, $ctx ), $ctx, $views, array() );
 }
 
 /** The tab. */
@@ -767,7 +770,7 @@ function insightweb_page_recommendations(): void {
 	}
 	if ( 'open' === $view ) {
 		if ( ! $data['run'] ) {
-			echo insightweb_rec_render_no_run( INSIGHTWEB_REC_VIEW_MAX ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			echo insightweb_rec_render_no_run( INSIGHTWEB_REC_VIEW_MAX, $ctx ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			return;
 		}
 		$pg = insightweb_rec_view_place_groups( insightweb_rec_view_groups( insightweb_rec_view_open_rows( $data['rows'] ) ) );
