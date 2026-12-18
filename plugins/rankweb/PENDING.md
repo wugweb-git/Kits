@@ -15,7 +15,9 @@
 - Seen on test (3 Dec): `a.rankweb-auto-link` inside `p.stat-label`, `p.team-role`, `p.is-style-chip` and the About hero lede. A link inside a stat label, a team role or a chip is a small tap target with no clear purpose.
 - Fix idea: also skip by class (`stat-label`, `team-role`, `is-style-chip`, `tag`, `chip`) and by a `data-rankweb-skip` attribute, plus `label` and `legend`.
 
-## Note, 3 Dec 2026: the CSS optimiser drops the first rule of a stylesheet that starts with a comment (moved here 11 Dec from the retired standalone `rankweb` repo)
+## Note, 3 Dec 2026: the CSS optimiser drops the first rule of a stylesheet that starts with a comment (moved here 11 Dec from the retired standalone `rankweb` repo). Fixed 18 Dec 2026
+
+- Fixed 18 Dec 2026 (branch `rankweb/css-comment-fix`): the cause was in `RankWeb_Html_Rules::prune_css()` (`includes/modules/speed/class-rankweb-html-rules.php`), which split and matched a rule's selector with the leading comment still in it. Comments are now stripped before splitting, and a selector that cannot be read keeps its rule unchanged. Test: `tests/css-comment-prune-test.php`. The theme workaround (opening comment after the first rule, wugweb-kits commit 1c7bf71) is no longer needed; the theme files can put their comment first again.
 
 - Where: `includes/modules/speed/speed-pipeline.php` (prints `<style data-rankweb-from="…">`).
 - What happens: a stylesheet that opens with `/* comment */` then a rule loses that rule. With a comma in the comment the output started mid-comment (`modal = --layer-overlay. */ .cookie-banner-wrap{…}`); with no comma the comment and first rule were both dropped. The comment seems to be read as part of the first selector, which matches nothing and is removed as unused.

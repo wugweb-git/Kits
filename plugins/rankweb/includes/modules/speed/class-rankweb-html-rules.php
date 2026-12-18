@@ -61,7 +61,8 @@ final class RankWeb_Html_Rules {
 	 * CSS without the rules that name a class or id found nowhere in the page. A selector is kept when it has an attribute,
 	 * :not(), :is(), :where() or :has() part, names something on the safe list or the extra safe list, or when every name
 	 * it uses appears anywhere in the HTML (scripts and inline styles included). At-rules other than @media, @supports and
-	 * @layer blocks are kept whole.
+	 * @layer blocks are kept whole. Comments are taken out of a rule's selector before it is read, so a comment before the
+	 * first rule is never mistaken for part of its selector; a rule whose selector cannot be read is kept unchanged.
 	 *
 	 * @param string   $css   One stylesheet.
 	 * @param string   $html  The page.
@@ -75,15 +76,25 @@ final class RankWeb_Html_Rules {
 				$out .= $prelude; // a statement such as @import or @charset
 				continue;
 			}
-			$p = trim( $prelude );
+			$clean = self::strip_comments( $prelude );
+			if ( null === $clean ) {
+				$out .= $prelude . '{' . $body . '}'; // a comment or string left open: keep the rule as it was
+				continue;
+			}
+			$p = trim( $clean );
 			if ( preg_match( '/^@(?:media|supports|layer)\b/i', $p ) ) {
 				$inner = self::prune_css( $body, $html, $safe );
 				$out  .= '' !== trim( $inner ) ? $prelude . '{' . $inner . '}' : '';
 			} elseif ( '@' === substr( $p, 0, 1 ) ) {
 				$out .= $prelude . '{' . $body . '}';
 			} else {
+				$sels = self::split_selectors( $p );
+				if ( null === $sels ) {
+					$out .= $prelude . '{' . $body . '}'; // a selector that cannot be read is never dropped
+					continue;
+				}
 				$keep = array();
-				foreach ( self::split_selectors( $p ) as $sel ) {
+				foreach ( $sels as $sel ) {
 					if ( self::selector_may_match( $sel, $html, $safe ) ) {
 						$keep[] = $sel;
 					}
@@ -145,27 +156,86 @@ final class RankWeb_Html_Rules {
 		return $res;
 	}
 
-	/** A selector list split at commas outside brackets. */
-	private static function split_selectors( string $list ): array {
+	/**
+	 * The text with its CSS comments taken out (text in quotes is not touched), or null when a comment or a string is left
+	 * open.
+	 */
+	private static function strip_comments( string $css ): ?string {
+		$out = '';
+		$len = strlen( $css );
+		$q   = '';
+		for ( $i = 0; $i < $len; $i++ ) {
+			$c = $css[ $i ];
+			if ( '' !== $q ) {
+				$out .= $c;
+				if ( '\\' === $c && $i + 1 < $len ) {
+					$out .= $css[ ++$i ];
+				} elseif ( $c === $q ) {
+					$q = '';
+				}
+				continue;
+			}
+			if ( '"' === $c || "'" === $c ) {
+				$q    = $c;
+				$out .= $c;
+			} elseif ( '/' === $c && '*' === ( $css[ $i + 1 ] ?? '' ) ) {
+				$e = strpos( $css, '*/', $i + 2 );
+				if ( false === $e ) {
+					return null;
+				}
+				$out .= ' ';
+				$i    = $e + 1;
+			} else {
+				$out .= $c;
+			}
+		}
+		return '' === $q ? $out : null;
+	}
+
+	/**
+	 * A selector list (comments already out) split at commas outside brackets and quotes, or null when it cannot be read:
+	 * brackets that do not pair up, or an empty selector in the list.
+	 */
+	private static function split_selectors( string $list ): ?array {
 		$out   = array();
 		$depth = 0;
 		$cur   = '';
-		foreach ( str_split( $list ) as $c ) {
-			if ( '(' === $c || '[' === $c ) {
+		$q     = '';
+		$len   = strlen( $list );
+		for ( $i = 0; $i < $len; $i++ ) {
+			$c = $list[ $i ];
+			if ( '' !== $q ) {
+				$cur .= $c;
+				if ( '\\' === $c && $i + 1 < $len ) {
+					$cur .= $list[ ++$i ];
+				} elseif ( $c === $q ) {
+					$q = '';
+				}
+				continue;
+			}
+			if ( '"' === $c || "'" === $c ) {
+				$q = $c;
+			} elseif ( '(' === $c || '[' === $c ) {
 				++$depth;
 			} elseif ( ')' === $c || ']' === $c ) {
-				--$depth;
+				if ( --$depth < 0 ) {
+					return null;
+				}
 			}
 			if ( ',' === $c && 0 === $depth ) {
+				if ( '' === trim( $cur ) ) {
+					return null;
+				}
 				$out[] = trim( $cur );
 				$cur   = '';
 			} else {
 				$cur .= $c;
 			}
 		}
-		if ( '' !== trim( $cur ) ) {
-			$out[] = trim( $cur );
+		if ( 0 !== $depth || '' === trim( $cur ) ) {
+			return null;
 		}
+		$out[] = trim( $cur );
 		return $out;
 	}
 

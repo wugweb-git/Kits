@@ -348,6 +348,7 @@ jobs:
           php plugins/rankweb/tests/redirect-store-test.php
           php plugins/rankweb/tests/no-tenant-shipped-data-test.php
           php plugins/rankweb/tests/header-nav-test.php
+          php plugins/rankweb/tests/css-comment-prune-test.php
           # RedirectEngineTest.php and the redirect route tests (ToolScreensRedirectsTest.php) run inside phpunit-lite.php above
 
       - name: Test MailWeb
