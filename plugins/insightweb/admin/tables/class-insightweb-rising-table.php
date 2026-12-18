@@ -231,7 +231,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 
 	/** Message when the list is empty. */
 	public function no_items() {
-		echo insightweb_state( 'empty', __( 'No rising terms here yet', 'insightweb' ), __( 'They arrive daily (and weekly for autocomplete and Trends related searches).', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo insightweb_state( 'empty', __( 'No trending terms here yet', 'insightweb' ), __( 'They arrive daily (and weekly for autocomplete and Trends related searches).', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
 	/**

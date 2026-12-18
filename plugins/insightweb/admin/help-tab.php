@@ -32,7 +32,7 @@ function insightweb_si_help_tab( $screen ) {
 	$screens = array(
 		__( 'Overview', 'insightweb' ) => __( 'the last 28 days at a glance', 'insightweb' ),
 		__( 'Keywords', 'insightweb' ) => __( 'every search the site showed for, with its role and topic', 'insightweb' ),
-		__( 'Pages, Backlinks, Rising', 'insightweb' ) => __( 'pages, backlinks to the site and searches that are growing', 'insightweb' ),
+		__( 'Pages, Backlinks, Trending', 'insightweb' ) => __( 'pages, backlinks to the site and searches that are growing', 'insightweb' ),
 		__( 'Settings', 'insightweb' ) => __( 'the services and their keys', 'insightweb' ),
 	);
 	$list = '';
@@ -44,7 +44,7 @@ function insightweb_si_help_tab( $screen ) {
 			'id'       => 'insightweb-about',
 			/* translators: %s: plugin name. */
 			'title'    => sprintf( __( 'About %s', 'insightweb' ), 'InsightWeb' ),
-			'content'  => '<p>' . esc_html__( 'Search Console, GA4, Clarity, PageSpeed and Bing in one place, with the keyword table and rising searches. It reads these services; it changes nothing on them.', 'insightweb' ) . '</p><ul>' . $list . '</ul>',
+			'content'  => '<p>' . esc_html__( 'Search Console, GA4, Clarity, PageSpeed and Bing in one place, with the keyword table and trending searches. It reads these services; it changes nothing on them.', 'insightweb' ) . '</p><ul>' . $list . '</ul>',
 			'priority' => 5,
 		)
 	);

@@ -18,7 +18,7 @@ function insightweb_rec_type_labels(): array {
 		'duplicate'      => __( 'Pages under more than one address', 'insightweb' ),
 		'real-conflict'  => __( 'Two pages share the clicks for one term', 'insightweb' ),
 		'gap'            => __( 'Content gaps', 'insightweb' ),
-		'rising'         => __( 'Rising terms', 'insightweb' ),
+		'rising'         => __( 'Trending terms', 'insightweb' ),
 		'not-indexed'    => __( 'Pages not indexed', 'insightweb' ),
 		'crawler-access' => __( 'Pages a crawler cannot read', 'insightweb' ),
 		'bing-crawl'     => __( 'Bing crawl problems', 'insightweb' ),

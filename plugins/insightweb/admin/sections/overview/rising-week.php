@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function insightweb_section_overview_rising_week(): void {
 	$rows = insightweb_si_rising_top( 10 );
 	if ( ! $rows ) {
-		echo '<p>' . esc_html__( 'No rising terms in the last 7 days.', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'No trending terms in the last 7 days.', 'insightweb' ) . '</p>';
 		return;
 	}
 	$all = insightweb_si_rising_sources();
@@ -33,5 +33,5 @@ function insightweb_section_overview_rising_week(): void {
 		echo '<tr><td>' . esc_html( (string) $r['term'] ) . '</td><td>' . esc_html( $growth ) . '</td><td>' . esc_html( implode( ', ', $src ) ) . '</td><td>' . $page_cell . '</td><td>' . $action_cell . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each cell escaped where built.
 	}
 	echo '</tbody></table>';
-	echo '<p><a href="' . esc_url( insightweb_si_url( 'rising' ) ) . '">' . esc_html__( 'All rising terms', 'insightweb' ) . '</a></p>';
+	echo '<p><a href="' . esc_url( insightweb_si_url( 'rising' ) ) . '">' . esc_html__( 'All trending terms', 'insightweb' ) . '</a></p>';
 }

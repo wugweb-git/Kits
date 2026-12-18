@@ -231,7 +231,7 @@ function insightweb_registered_settings(): array {
 	return array(
 		'insightweb_gdelt_on'       => array(
 			'type'              => 'boolean',
-			'description'       => 'Use GDELT for Rising.',
+			'description'       => 'Use GDELT for Trending.',
 			'default'           => false,
 			'sanitize_callback' => fn( $v ) => rest_sanitize_boolean( $v ) ? 1 : 0,
 			'show_in_rest'      => array( 'schema' => array( 'type' => 'boolean' ) ),

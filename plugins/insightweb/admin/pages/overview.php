@@ -27,7 +27,7 @@ function insightweb_overview_sections(): array {
 		'priorities'  => array( __( 'Priorities', 'insightweb' ), 'insightweb_section_overview_priorities' ),
 		/* translators: 1: first position, 2: last position, 3: minimum impressions. */
 		'quick'       => array( sprintf( __( 'Quick wins (position %1$d–%2$d, at least %3$d impressions)', 'insightweb' ), $qr[0], $qr[1], INSIGHTWEB_SI_QUICK_MIN ), 'insightweb_section_overview_quick_wins' ),
-		'rising-week' => array( __( 'Rising this week', 'insightweb' ), 'insightweb_section_overview_rising_week' ),
+		'rising-week' => array( __( 'Trending this week', 'insightweb' ), 'insightweb_section_overview_rising_week' ),
 		'movers'      => array( __( 'Movers (28 days against the 28 before)', 'insightweb' ), 'insightweb_section_overview_movers' ),
 		'brand'       => array( __( 'Brand', 'insightweb' ), 'insightweb_section_overview_brand' ),
 		'ai'          => array( __( 'AI referrals (GA4, 28 days)', 'insightweb' ), 'insightweb_section_overview_ai_referrals' ),

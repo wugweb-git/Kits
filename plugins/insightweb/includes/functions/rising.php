@@ -947,7 +947,7 @@ add_action(
 		echo '<tr><th scope="row">' . esc_html__( 'News (GDELT)', 'insightweb' ) . '</th><td>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_gdelt">';
 		wp_nonce_field( 'insightweb_gdelt' );
-		echo '<label><input type="checkbox" name="on" value="1"' . checked( $on, true, false ) . '> ' . esc_html__( 'Use GDELT for Rising (news counts, daily)', 'insightweb' ) . '</label> ';
+		echo '<label><input type="checkbox" name="on" value="1"' . checked( $on, true, false ) . '> ' . esc_html__( 'Use GDELT for Trending (news counts, daily)', 'insightweb' ) . '</label> ';
 		echo insightweb_submit( __( 'Save', 'insightweb' ), 'save', '', 'submit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</form>';
 		echo '<p class="description">' . esc_html__( 'Off by default: GDELT refuses requests from the workers\' and the site\'s addresses (HTTP 429). While it is off its results are not stored, and it is not shown as late or failing.', 'insightweb' ) . '</p></td></tr>';

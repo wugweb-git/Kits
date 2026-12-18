@@ -117,7 +117,7 @@ function insightweb_rec_view_source_label( string $src ): string {
 		'gsc'            => __( 'Search Console', 'insightweb' ),
 		'redirects'      => __( 'Redirects', 'insightweb' ),
 		'volume'         => __( 'Search volume', 'insightweb' ),
-		'rising'         => __( 'Rising terms', 'insightweb' ),
+		'rising'         => __( 'Trending terms', 'insightweb' ),
 		'url_inspection' => __( 'URL Inspection', 'insightweb' ),
 		'crawler_access' => __( 'Crawler access check', 'insightweb' ),
 		'bing_crawl'     => __( 'Bing crawl report', 'insightweb' ),
@@ -329,7 +329,7 @@ function insightweb_rec_view_link( array $item ): array {
 		case 'gap':
 			return $to( 'keywords', array( 'view' => 'gap' ), __( 'Open Keywords, gaps', 'insightweb' ) );
 		case 'rising':
-			return $to( 'rising', array(), __( 'Open Rising', 'insightweb' ) );
+			return $to( 'rising', array(), __( 'Open Trending', 'insightweb' ) );
 		case 'low-ctr':
 		case 'duplicate':
 			return $to( 'pages', array(), __( 'Open Pages', 'insightweb' ) );

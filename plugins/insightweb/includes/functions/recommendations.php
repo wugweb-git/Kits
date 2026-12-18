@@ -835,7 +835,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 			$src    = array( 'search_console' );
 			if ( isset( $rising_page[ $label ] ) ) {
 				$src[]  = 'rising';
-				$facts .= ' The rising feed also lists this term with a matching page.';
+				$facts .= ' The trending feed also lists this term with a matching page.';
 			}
 			if ( insightweb_rec_question_shaped( $label ) ) {
 				$facts .= ' ' . INSIGHTWEB_REC_QUESTION_LINE;

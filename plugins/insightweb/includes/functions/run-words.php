@@ -132,7 +132,7 @@ function insightweb_si_run_words( string $src, array $info ): string {
 			/* translators: %d: terms kept. */
 			return sprintf( _n( 'Kept %d term.', 'Kept %d terms.', (int) ( $info['rows'] ?? 0 ), 'insightweb' ), (int) ( $info['rows'] ?? 0 ) );
 		case 'baseline':
-			return __( 'The first run only recorded the usual level of each term; rising terms show from the next run.', 'insightweb' );
+			return __( 'The first run only recorded the usual level of each term; trending terms show from the next run.', 'insightweb' );
 		case 'no rows':
 			return __( 'Asked; no term passed the filters.', 'insightweb' );
 	}

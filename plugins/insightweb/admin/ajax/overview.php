@@ -21,7 +21,7 @@ function insightweb_overview_box_is_empty( string $html ): bool {
 		return false;
 	}
 	$text = trim( wp_strip_all_tags( $html ) );
-	return '' === $text || (bool) preg_match( '/^(nothing yet|no [^.]* yet|not run yet|not recorded|no rising terms)/i', $text );
+	return '' === $text || (bool) preg_match( '/^(nothing yet|no [^.]* yet|not run yet|not recorded|no trending terms)/i', $text );
 }
 
 /** One Overview box as HTML, empty ones say so (every section stays on the page, as on the earlier Overview). */

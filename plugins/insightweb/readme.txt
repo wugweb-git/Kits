@@ -8,7 +8,7 @@ Stable tag: 1.7.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Search Console, GA4, Clarity, PageSpeed, Bing, keywords and rising terms for WordPress sites.
+Search Console, GA4, Clarity, PageSpeed, Bing, keywords and trending terms for WordPress sites.
 
 == Description ==
 
@@ -19,8 +19,8 @@ InsightWeb measures how your site performs in search. It reads telemetry data an
 * One record per keyword, with its roles, owning pages, Search Console figures by day, priority, and a suggested action.
 * Search Console through Site Kit (daily sync), plus Discover, Google News, and URL Inspection.
 * GA4 through Site Kit (read-only), PageSpeed Insights, Microsoft Clarity, and Bing Webmaster, each active only when its key or connection is configured.
-* Rising terms, quick wins, conflicts, Backlinks view, crawler access checks, server figures, and a monthly check list.
-* Tabs: Overview, Keywords, Recommendations, Rising, Pages, Backlinks, Clarity, Server, Check list, Skills, and Settings (the direct build also has More from Kits). Other plugins can add a tab (filter `insightweb_si_tabs`).
+* Trending terms, quick wins, conflicts, Backlinks view, crawler access checks, server figures, and a monthly check list.
+* Tabs: Overview, Keywords, Recommendations, Trending, Pages, Backlinks, Clarity, Server, Check list, Skills, and Settings (the direct build also has More from Kits). Other plugins can add a tab (filter `insightweb_si_tabs`).
 * Site Health integration, a WordPress Dashboard widget, and `wp insightweb` WP-CLI commands (`wp insightweb psi-repair --dry-run` shows the PageSpeed monthly repair without changing anything). Site Health also says when InsightWeb's scheduled jobs are overdue, and gives the server cron line that runs them when WP-Cron is switched off or its request to the site is blocked.
 
 = Standalone & Optional Integrations =
@@ -85,7 +85,7 @@ InsightWeb connects to external services only when the corresponding integration
 * **Microsoft Clarity API (`https://www.clarity.ms/`):** Only when a Clarity token is configured, fetches project UX/behavior telemetry. Terms & Privacy: [https://privacy.microsoft.com/](https://privacy.microsoft.com/).
 * **Bing Webmaster API (`https://ssl.bing.com/webmaster/`):** Only when a Bing Webmaster API key is configured, fetches crawl, backlink, and keyword telemetry for the site. Terms & Privacy: [https://privacy.microsoft.com/](https://privacy.microsoft.com/).
 * **Google Alerts RSS (`https://www.google.com/alerts/feeds/`, or your country's Google domain):** Only when alert feed addresses are configured, fetches alert entries for the Links view. Terms & Privacy: [https://policies.google.com/privacy](https://policies.google.com/privacy).
-* **Google Trends RSS (`https://trends.google.com/trending/rss`), off until you press Connect on Settings → Connections:** once a day the site asks for the trending searches of its country (`?geo=` and the two-letter country). Nothing else is sent: no key, no site data. Items that name one of your topics or keywords are kept on the Rising tab. Terms & Privacy: [https://policies.google.com/privacy](https://policies.google.com/privacy).
+* **Google Trends RSS (`https://trends.google.com/trending/rss`), off until you press Connect on Settings → Connections:** once a day the site asks for the trending searches of its country (`?geo=` and the two-letter country). Nothing else is sent: no key, no site data. Items that name one of your topics or keywords are kept on the Trending tab. Terms & Privacy: [https://policies.google.com/privacy](https://policies.google.com/privacy).
 * **SerpApi (`https://serpapi.com/search.json`), off until a SerpApi key is saved and you press Connect:** Google Trends through SerpApi. Once a month the site sends up to 40 of your P1 and P2 keywords (five per search, with the anchor topic) to get their 12-month interest; once a week it sends five keywords to get their rising related searches. Each request carries the key, the site's country, language and time-zone offset. About 30 searches a month. Test beside the key calls `https://serpapi.com/account.json`, which uses no searches. Terms: [https://serpapi.com/legal](https://serpapi.com/legal). Privacy: [https://serpapi.com/privacy](https://serpapi.com/privacy).
 * **Bright Data (`https://api.brightdata.com/request`), off until a Bright Data key is saved and you press Connect:** Google Trends through Bright Data's SERP API, asked only when SerpApi has not already answered that month or week. The site sends the key, the SERP zone name and a trends.google.com address holding up to five of your P1 and P2 keywords, the site's country and language. Test beside the key sends one request for the site's name. Terms: [https://brightdata.com/license](https://brightdata.com/license). Privacy: [https://brightdata.com/privacy](https://brightdata.com/privacy).
 * **Glimpse (`https://enterprise.meetglimpse.com/v1/interest_enriched`), off until a Glimpse key is saved and you press Connect:** monthly search volume. Once a month the site sends each of up to 40 P1 and P2 keywords (one request each), the site's country and the key. Test beside the key sends one request for the site's name. Terms: [https://meetglimpse.com/terms](https://meetglimpse.com/terms). Privacy: [https://meetglimpse.com/privacy](https://meetglimpse.com/privacy).
@@ -104,7 +104,7 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 1. The Dashboard, with Search Console clicks, impressions, click rate and average position, a clicks-per-day chart and top pages.
 2. Keywords: a scored list of keywords with recommended use, priority and status, and filters by priority and role.
 3. Settings, Connected services: Search Console, Analytics, PageSpeed, Clarity, Bing Webmaster and Google Alerts.
-4. Rising: terms that are growing in search, with their source, growth, first and last seen dates and Noted and Dismiss actions.
+4. Trending: terms that are growing in search, with their source, growth, first and last seen dates and Noted and Dismiss actions.
 5. Pages: each page with its impressions, clicks, average position and the number of keywords it owns.
 6. Backlinks: sites that link to this site, with the linked page, anchor text and number of links.
 

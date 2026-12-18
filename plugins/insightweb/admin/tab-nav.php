@@ -122,7 +122,7 @@ function insightweb_si_nav_tree( array $all ): array {
 	}
 	$settings = isset( $all['settings'] ) ? array( 'group' => 'settings', 'key' => 'settings', 'label' => (string) $all['settings'], 'children' => $sections ) : null;
 	$items    = array_merge(
-		array( $leaf( 'overview' ), $group( 'search', __( 'Search', 'insightweb' ), array( 'keywords', 'rising', 'pages' ) ), $leaf( 'recommendations' ), $leaf( 'links' ), $leaf( 'clarity' ) ),
+		array( $leaf( 'overview' ), $leaf( 'keywords' ), $leaf( 'rising' ), $leaf( 'pages' ), $leaf( 'recommendations' ), $leaf( 'links' ), $leaf( 'clarity' ) ),
 		$extra,
 		array( $group( 'health', __( 'Site Health', 'insightweb' ), array( 'server', 'checklist' ) ), $settings, $leaf( 'skills' ), $leaf( 'more' ) )
 	);

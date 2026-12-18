@@ -248,7 +248,7 @@ add_action(
 		wp_nonce_field( 'insightweb_tool_seeds' );
 		echo '<textarea id="insightweb-tool-seeds" name="seeds" rows="6" class="large-text">' . esc_textarea( implode( "\n", insightweb_si_tool_seeds() ) ) . '</textarea>';
 		echo insightweb_submit( __( 'Save seeds', 'insightweb' ), 'save', '', 'submit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		echo '<p class="description">' . esc_html__( 'One search per line. The Ubersuggest, vidIQ and OpenSEO reports start from these (in turn); their results come back through Imports above: figures for our keywords go to the Keywords tab, new terms to Rising.', 'insightweb' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'One search per line. The Ubersuggest, vidIQ and OpenSEO reports start from these (in turn); their results come back through Imports above: figures for our keywords go to the Keywords tab, new terms to Trending.', 'insightweb' ) . '</p>';
 		echo '</form></td></tr>';
 	},
 	20

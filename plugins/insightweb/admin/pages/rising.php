@@ -35,7 +35,7 @@ function insightweb_rising_add_form(): void {
  * The Rising tab.
  */
 
-add_filter( 'insightweb_si_tabs', fn( $tabs ) => array( 'rising' => __( 'Rising', 'insightweb' ) ) + (array) $tabs );
+add_filter( 'insightweb_si_tabs', fn( $tabs ) => array( 'rising' => __( 'Trending', 'insightweb' ) ) + (array) $tabs );
 
 add_filter(
 	'set_screen_option_insightweb_rising_per_page',
@@ -113,7 +113,7 @@ function insightweb_page_rising(): void {
 		wp_admin_notice( esc_html( sprintf( __( 'Term not added: %s.', 'insightweb' ), $why[ $key ] ?? __( 'it could not be stored', 'insightweb' ) ) ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
 	}
 	// phpcs:enable
-	echo '<p>' . esc_html__( 'Terms rising from free sources: Trends trending now, Wikipedia pageviews and news counts (GDELT) daily; Google autocomplete and Trends rising related searches weekly. Growth is how many times the usual level (– when the source gives no ratio). Nothing here changes Rank Math: mark each term Noted or Dismissed.', 'insightweb' ) . '</p>';
+	echo '<p>' . esc_html__( 'Trending terms from free sources: Trends trending now, Wikipedia pageviews and news counts (GDELT) daily; Google autocomplete and Trends rising related searches weekly. Growth is how many times the usual level (– when the source gives no ratio). Nothing here changes Rank Math: mark each term Noted or Dismissed.', 'insightweb' ) . '</p>';
 	$table = new InsightWeb_SI_Rising_Table();
 	$table->prepare_items();
 	$table->views();

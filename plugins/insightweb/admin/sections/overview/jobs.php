@@ -84,7 +84,7 @@ function insightweb_overview_run_detail( string $src, array $info ): array {
 	}
 	if ( isset( $info['rising'] ) && 0 === strpos( $src, 'rising_' ) ) {
 		/* translators: %s: number of rising terms. */
-		$det[] = sprintf( __( '%s rising', 'insightweb' ), $n( 'rising' ) );
+		$det[] = sprintf( __( '%s trending', 'insightweb' ), $n( 'rising' ) );
 	}
 	if ( 'inspect' === $src && isset( $info['indexed'] ) ) {
 		/* translators: %s: pages indexed. */
@@ -95,7 +95,7 @@ function insightweb_overview_run_detail( string $src, array $info ): array {
 		}
 	}
 	if ( ! empty( $info['pasted'] ) ) {
-		$det[] = __( 'pasted on the Rising tab', 'insightweb' );
+		$det[] = __( 'pasted on the Trending tab', 'insightweb' );
 	}
 	if ( 'live' === $src ) {
 		$det[] = __( 'monthly, by hand (Check list tab)', 'insightweb' );

@@ -204,7 +204,7 @@ function insightweb_si_import_preview( string $kind, string $raw, ?array $map = 
 	$map   = null === $map ? ( $plain ? array() : insightweb_si_kw_map() ) : $map;
 	$tools = function_exists( 'insightweb_si_tools' ) ? insightweb_si_tools() : array();
 	if ( isset( $tools[ $kind ] ) ) {
-		$out['fresh_to'] = __( 'go to Rising (they are not keywords yet)', 'insightweb' );
+		$out['fresh_to'] = __( 'go to Trending (they are not keywords yet)', 'insightweb' );
 	} elseif ( 'openseo_serp' === $kind ) {
 		$out['fresh_to'] = __( 'are skipped (only your own keywords are stored)', 'insightweb' );
 	} elseif ( $plain ) {
@@ -244,7 +244,7 @@ function insightweb_si_import_preview( string $kind, string $raw, ?array $map = 
 			}
 			continue;
 		} else {
-			$status = isset( $tools[ $kind ] ) ? __( 'new term: to Rising', 'insightweb' ) : __( 'new keyword', 'insightweb' );
+			$status = isset( $tools[ $kind ] ) ? __( 'new term: to Trending', 'insightweb' ) : __( 'new keyword', 'insightweb' );
 			isset( $seen[ $norm ] ) || ++$out['fresh'];
 		}
 		$seen[ $norm ] = true;
@@ -594,7 +594,7 @@ add_action(
 		}
 		if ( ! empty( $r['rising'] ) ) {
 			/* translators: %s: terms. */
-			$msg .= ' ' . sprintf( __( '%s terms that are not keywords yet went to Rising.', 'insightweb' ), number_format_i18n( (int) $r['rising'] ) );
+			$msg .= ' ' . sprintf( __( '%s terms that are not keywords yet went to Trending.', 'insightweb' ), number_format_i18n( (int) $r['rising'] ) );
 		}
 		wp_admin_notice( esc_html( $msg ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
 	}

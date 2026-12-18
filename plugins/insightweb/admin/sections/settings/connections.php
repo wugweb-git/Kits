@@ -423,7 +423,7 @@ function insightweb_connections_builtin_list(): array {
 			'label'      => __( 'Google Trends RSS', 'insightweb' ),
 			'icon'       => 'analytics',
 			'provider'   => 'key',
-			'summary'    => __( 'Trending searches in the site\'s country that name our topics or keywords, on the Rising tab, every day. No key.', 'insightweb' ),
+			'summary'    => __( 'Trending searches in the site\'s country that name our topics or keywords, on the Trending tab, every day. No key.', 'insightweb' ),
 			'source'     => 'rising_trends_rss',
 			'default_on' => false,
 			'check'      => static fn() => function_exists( 'insightweb_si_trends_rss_check' ) ? insightweb_si_trends_rss_check() : true,
