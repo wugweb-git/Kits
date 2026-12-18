@@ -587,6 +587,13 @@
 #rankweb_dashboard .rankweb-topnav { --rankweb-fs-brand: 1.07rem; --rankweb-h-topnav: 3.6rem; --rankweb-bw-current: 2px; --rankweb-bw-marker: 3px; position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0 var(--rankweb-gap); box-sizing: border-box; min-height: var(--rankweb-h-topnav); margin: 0; padding: 0 var(--rankweb-gap-loose); background: var(--rankweb-gray-900); color: var(--rankweb-gray-0); }
 #rankweb_dashboard .rankweb-topnav__brand { display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: var(--rankweb-gap-tight) var(--rankweb-gap-icon); border-radius: var(--rankweb-radius-btn); color: var(--rankweb-gray-0); font: var(--rankweb-fw-bold) var(--rankweb-fs-brand)/1 var(--rankweb-font-sans); text-decoration: none; }
 #rankweb_dashboard .rankweb-topnav__brand:hover { color: var(--rankweb-gray-0); text-decoration: none; }
+#rankweb_dashboard .rankweb-topnav__score { --rankweb-score-good: #5fd17d; --rankweb-score-ok: #f2c14e; --rankweb-score-bad: #ff8f85; flex: 0 0 auto; display: inline-flex; align-items: center; margin-left: var(--rankweb-gap); color: var(--rankweb-gray-0); }
+#rankweb_dashboard .rankweb-topnav__score svg { display: block; }
+#rankweb_dashboard .rankweb-topnav__score-track { stroke: var(--rankweb-gray-600); }
+#rankweb_dashboard .rankweb-topnav__score-arc { stroke: var(--rankweb-score-ok); }
+#rankweb_dashboard .rankweb-topnav__score--good .rankweb-topnav__score-arc { stroke: var(--rankweb-score-good); }
+#rankweb_dashboard .rankweb-topnav__score--bad .rankweb-topnav__score-arc { stroke: var(--rankweb-score-bad); }
+#rankweb_dashboard .rankweb-topnav__score-num { fill: currentColor; font: var(--rankweb-fw-bold) 11px/1 var(--rankweb-font-sans); }
 #rankweb_dashboard .rankweb-topnav__rank { color: var(--rankweb-gray-0); }
 #rankweb_dashboard .rankweb-topnav__web { color: var(--rankweb-gray-400); }
 #rankweb_dashboard .rankweb-topnav__list { display: flex; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; align-items: stretch; min-width: 0; margin: 0; padding: 0; list-style: none; }
