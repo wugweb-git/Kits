@@ -29,6 +29,7 @@ jobs:
       sourceweb: ${{ steps.filter.outputs.sourceweb }}
       packaging: ${{ steps.filter.outputs.packaging }}
       playground: ${{ steps.filter.outputs.playground }}
+      insightweb_wp: ${{ steps.filter.outputs.insightweb_wp }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -64,6 +65,12 @@ jobs:
               - 'plugins/sourceweb/**'
               - 'plugins/directoryweb/**'
               - 'plugins/insightweb/**'
+            insightweb_wp:
+              - 'plugins/insightweb/**'
+              - '.github/workflows/ci-suite.yml'
+              - 'tools/playground/wp-suites.py'
+              - 'tools/playground/package.json'
+              - 'tools/playground/package-lock.json'
             playground:
               - 'tools/playground/**'
             packaging:
@@ -516,4 +523,35 @@ jobs:
         with:
           name: playground-results
           path: dist/playground-results
+          retention-days: 14
+
+  ci-wp-suites:
+    name: InsightWeb WordPress suites (each on a fresh Playground)
+    needs: changes
+    if: ${{ needs.changes.outputs.insightweb_wp == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/playground/package-lock.json
+      - name: Install Playground CLI (locked)
+        working-directory: tools/playground
+        run: npm ci
+      # uninstall-site-delete-wp-test.php is skipped here: it needs a multisite install, and this route builds a single site
+      # (the SKIP entry in tools/playground/wp-suites.py prints the reason). It is run by hand, not by this job.
+      - name: Run every InsightWeb WordPress suite, each on its own fresh Playground (a failing line, a fatal or no result fails the job)
+        working-directory: tools/playground
+        run: python3 wp-suites.py --plugin ../../plugins/insightweb --results ../../dist/wp-suites --cli "npx --no-install wp-playground-cli"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: insightweb-wp-suites
+          path: dist/wp-suites
           retention-days: 14
