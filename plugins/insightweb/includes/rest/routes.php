@@ -300,6 +300,8 @@ function insightweb_health_shape( array $sources, array $gsc, string $state, arr
 		'failed' => 'error',
 		'late'   => 'warn',
 	);
+	$tone_status = array_flip( $tones ); // error is failed and warn is late: the card's word is the status word the sources rows use, not a second rule
+	$state_word  = fn( string $tone ): string => isset( $tone_status[ $tone ] ) ? $words[ $tone_status[ $tone ] ] : '';
 	$need  = array_values( array_filter( $sources, fn( $s ) => ! empty( $s['problem'] ) ) );
 	$ok    = (int) ( $gsc['ok'] ?? 0 );
 	$upto  = (string) ( $gsc['info']['up_to'] ?? '' );
@@ -317,6 +319,7 @@ function insightweb_health_shape( array $sources, array $gsc, string $state, arr
 			'sub'   => $import['sub'],
 			'href'  => $links['settings'] ?? '',
 			'tone'  => $tones[ $state ] ?? '',
+			'state' => $state_word( $tones[ $state ] ?? '' ),
 		),
 		array(
 			'key'   => 'jobs',
@@ -326,6 +329,7 @@ function insightweb_health_shape( array $sources, array $gsc, string $state, arr
 			'sub'   => $verdict['sub'],
 			'href'  => $links['overview'] ?? '',
 			'tone'  => $verdict['tone'],
+			'state' => $state_word( $verdict['tone'] ),
 		),
 	);
 	$rows  = array();
