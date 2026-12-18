@@ -474,7 +474,7 @@ function rankweb_seo_setting_tabs(): array {
 		),
 		'indexing'        => array(
 			'label'   => 'Indexing',
-			'modules' => array( 'canonical', 'robots', 'filtered', 'sitemap', 'redirects', 'redirect-tools', 'speed', 'social', 'health', 'site-checks', 'video' ),
+			'modules' => array( 'canonical', 'robots', 'site-tags', 'filtered', 'sitemap', 'redirects', 'redirect-tools', 'speed', 'social', 'health', 'site-checks', 'video' ),
 		),
 		'schema'          => array(
 			'label'   => 'Schema and FAQ',

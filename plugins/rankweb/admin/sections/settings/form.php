@@ -28,6 +28,10 @@ function rankweb_section_settings_form( bool $modules_only ): void {
 			$on[ sanitize_key( (string) $k ) ] = (bool) $v;
 		}
 		rankweb_seo_settings_save( $tab, $posted, ! empty( $_POST['reset'] ), $on );
+		if ( 'modules' === $tab ) {
+			// "Delete this plugin's data when it is deleted": off unless ticked; Restore defaults puts it back to off.
+			rankweb_seo_delete_data_save( empty( $_POST['reset'] ) && ! empty( $_POST['delete_data'] ) );
+		}
 		wp_admin_notice( esc_html__( 'Settings saved.', 'rankweb' ), array( 'type' => 'success' ) );
 	}
 	if ( ! $modules_only && function_exists( 'rankweb_section_settings_rank_math' ) ) {
@@ -53,6 +57,18 @@ function rankweb_section_settings_form( bool $modules_only ): void {
 			);
 		}
 		echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		$delete = rankweb_seo_delete_data_on();
+		echo rankweb_rows( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			array(
+				rankweb_row(
+					rankweb_icon( 'trash' ),
+					__( 'Delete this plugin\'s data when it is deleted', 'rankweb' ),
+					__( 'Off: deleting RankWeb keeps its settings, redirects and link tables, so a reinstall finds them. On: deleting RankWeb removes them, after writing a backup to the uploads folder. Posts, focus keywords and scores always stay.', 'rankweb' ),
+					$delete ? rankweb_pill( 'warning', __( 'On', 'rankweb' ) ) : rankweb_pill( 'neutral', __( 'Off', 'rankweb' ) ),
+					'<label class="rankweb-check"><input type="checkbox" name="delete_data" value="1"' . checked( $delete, true, false ) . '><span class="screen-reader-text">' . esc_html__( 'Delete this plugin\'s data when it is deleted', 'rankweb' ) . '</span></label>'
+				),
+			)
+		);
 	} else {
 		$fields = '';
 		foreach ( rankweb_seo_tab_fields( $tab ) as $key => $list ) {
