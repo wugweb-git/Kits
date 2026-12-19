@@ -141,6 +141,12 @@ function insightweb_si_pages_data(): array {
 			$out[ $path ]['rm_score'] = $score;
 		}
 	}
+	// RankWeb SEO score of the item at that address (rankweb.php), only while RankWeb is active: no column without it.
+	foreach ( insightweb_si_rankweb_scores() as $path => $score ) {
+		if ( isset( $out[ $path ] ) ) {
+			$out[ $path ]['rw_score'] = $score;
+		}
+	}
 	// Redirected addresses (observation 14): a Search Console page with no Analytics of its own takes its final page's, and
 	// says so. Bounded: at most 200 such pages are resolved per view, each once.
 	$cand = 0;

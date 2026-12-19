@@ -434,7 +434,7 @@ function insightweb_si_drop_all(): void {
 	foreach ( array( INSIGHTWEB_SI_DB_OPTION, INSIGHTWEB_REC_STORE_OPTION, INSIGHTWEB_REC_FILL_OPTION, 'insightweb_runs','insightweb_seeded', 'insightweb_backfill', 'insightweb_installed', 'insightweb_psi_queue', 'insightweb_clarity_calls', 'insightweb_crawl_inside', 'insightweb_crawl_outside', 'insightweb_crawl_mailed', 'insightweb_clarity_retried', 'insightweb_clarity_window', 'insightweb_clarity_slot', 'insightweb_bing_cursor', 'insightweb_checklist', 'insightweb_live_token', 'insightweb_live_seed_run', 'insightweb_gdelt_on', 'insightweb_rising_since', 'insightweb_ref_icons', 'insightweb_inspect_queue', 'insightweb_link_dr', 'insightweb_links_gsc_pages', 'insightweb_links_imports', 'insightweb_report_on', 'insightweb_report_freq', 'insightweb_report_brand', 'insightweb_report_sent' ) as $opt ) {
 		delete_option( $opt );
 	}
-	foreach ( array( 'insightweb_redirects', 'insightweb_redirects_rx', 'insightweb_rm_scores' ) as $tr ) {
+	foreach ( array( 'insightweb_redirects', 'insightweb_redirects_rx', 'insightweb_rm_scores', 'insightweb_rw_scores' ) as $tr ) {
 		delete_transient( $tr );
 	}
 	// Per-key caches (Bing keyword volumes, live-check and import results): every transient named insightweb_….

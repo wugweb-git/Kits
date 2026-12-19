@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Added: the Pages tab shows RankWeb's SEO score beside Rank Math's, in a column "SEO Score (RankWeb)" with the RankWeb icon, sortable like Rank Math's. It is read only (RankWeb's per-page score in post meta `_rankweb_score`); a page with no score shows the missing-value word, a real 0 shows 0. The column appears only while RankWeb is active; without RankWeb nothing changes. No filter for it yet: the low-score view stays on Rank Math.
 - Changed: the Last Search Console import tile and the Overview alert say Not yet, not Never, when no import is recorded; the line under it reads No successful import recorded. It runs daily at 07:10. The Check list and per-source last read use the same word.
 - Changed: the REST payloads, the report email, the Check list, the links import table, the rising-drops report and the Connections screen print words for a missing value; Connections says Not checked yet, and the Schedule screen no longer prints Last run beside Not run yet.
 - Changed: the Overview, Pages and Overview sections (campaigns, Clarity, referrers, indexing, trending week) print words for a missing value too; the Overview tiles read Not yet until the first count.

@@ -78,7 +78,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 
 	/** Columns. */
 	public function get_columns() {
-		return array(
+		$cols = array(
 			'cb'       => '<input type="checkbox">',
 			'path'     => __( 'Page', 'insightweb' ),
 			'impr'     => __( 'Impressions (28 days)', 'insightweb' ),
@@ -92,14 +92,26 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 			'psi'      => __( 'PageSpeed (mobile / desktop)', 'insightweb' ),
 			'bing'     => __( 'Bing (90 days)', 'insightweb' ),
 			'index'    => __( 'Google index', 'insightweb' ),
-			'rm_score' => __( 'SEO score (Rank Math)', 'insightweb' ),
+			'rm_score' => insightweb_brand_chip( 'rankmath', 'Rank Math', 'sm' ) . ' ' . esc_html( __( 'SEO score (Rank Math)', 'insightweb' ) ), // the brand icon is decoration; the name is the text
 			'note'     => __( 'Clarity note', 'insightweb' ),
 		);
+		if ( insightweb_si_rankweb_active() ) { // RankWeb's column only while RankWeb is active: absent, not empty, otherwise.
+			$cols = array_slice( $cols, 0, array_search( 'rm_score', array_keys( $cols ), true ) + 1, true ) + array( 'rw_score' => insightweb_brand_chip( 'rankweb', 'RankWeb', 'sm' ) . ' ' . esc_html( __( 'SEO Score (RankWeb)', 'insightweb' ) ) ) + array_slice( $cols, array_search( 'rm_score', array_keys( $cols ), true ) + 1, null, true );
+		}
+		return $cols;
+	}
+
+	/** Column key => plain label for the export: the brand icon is not part of a column's name. */
+	public function export_columns(): array {
+		$cols = $this->get_columns();
+		unset( $cols['cb'] );
+		$cols = array_diff_key( $cols, array_flip( $this->export_hidden() ) );
+		return array_map( fn( $h ) => insightweb_si_export_text( (string) preg_replace( '#<span class="insightweb-brand[ "][^>]*>.*?</span>(?:</span>)?#s', '', (string) $h ) ), $cols );
 	}
 
 	/** Sortable columns and their first direction. */
 	protected function get_sortable_columns() {
-		return array(
+		$sort = array(
 			'path'     => array( 'path', false ),
 			'impr'     => array( 'impr', true ),
 			'clicks'   => array( 'clicks', true ),
@@ -114,6 +126,10 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 			'index'    => array( 'index', false ),
 			'rm_score' => array( 'rm_score', false ),
 		);
+		if ( insightweb_si_rankweb_active() ) {
+			$sort['rw_score'] = array( 'rw_score', false ); // sortable where Rank Math's is
+		}
+		return $sort;
 	}
 
 	/** The column with the row actions. */

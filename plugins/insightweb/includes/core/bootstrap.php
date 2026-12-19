@@ -161,6 +161,7 @@ foreach ( array(
 	'includes/functions/ai-search.php',
 	'includes/cron/snapshot.php',
 	'includes/integrations/rank-math.php',
+	'includes/integrations/rankweb.php',
 	'includes/db/links.php',
 	'includes/integrations/crawl-check.php',
 	'admin/sections/server/crawler-access.php',
