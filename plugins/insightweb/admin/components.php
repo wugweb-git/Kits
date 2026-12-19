@@ -811,12 +811,13 @@ function insightweb_service_canon( string $id ): string {
 function insightweb_brand_files(): array {
 	return array(
 		'gsc' => 'search-console', 'ga4' => 'analytics', 'psi' => 'pagespeed', 'rankmath' => 'rank-math', 'rankweb' => 'rankweb', 'sitekit' => 'site-kit',
-		'bing' => 'bing', 'clarity' => 'clarity', 'adsense' => 'adsense', 'ahrefs' => 'ahrefs', 'semrush' => 'semrush', 'alerts' => 'alerts',
+		'bing' => 'bing', 'clarity' => 'clarity', 'adsense' => 'adsense', 'ahrefs' => 'ahrefs', 'semrush' => 'semrush', 'alerts' => 'alerts', 'ai' => 'ai',
 	);
 }
 
 // Icon order: (1) a file already shipped in assets/admin/icons, (2) a logo fetched when the integration was saved (option
-// insightweb_brand_logos: service id => attachment id), (3) the monogram the caller passes. Runs before a site's own filter.
+// insightweb_brand_logos: service id => attachment id), (3) the Default icon (key.svg, the one the custom-integration form calls "Default icon"):
+// never a letter tile (owner rule, 19 Dec 2026). Runs before a site's own filter, which can still replace any of them.
 add_filter(
 	'insightweb_brand_icon',
 	function ( $markup, $slug, $kind ) {
@@ -828,7 +829,13 @@ add_filter(
 			$id   = (int) ( $logs[ $slug ] ?? 0 );
 			$url  = $id ? (string) wp_get_attachment_image_url( $id, 'thumbnail' ) : '';
 		}
-		return '' !== $url ? '<img src="' . esc_url( $url ) . '" alt="" width="20" height="20" loading="lazy" decoding="async">' : $markup;
+		if ( '' === $url ) {
+			if ( '' === $slug || false !== strpos( (string) $markup, '<img' ) ) {
+				return $markup; // no brand named, or the caller passed its own image: leave it
+			}
+			$url = plugins_url( 'assets/admin/icons/key.svg', INSIGHTWEB_DIR . 'insightweb.php' );
+		}
+		return '<img src="' . esc_url( $url ) . '" alt="" width="20" height="20" loading="lazy" decoding="async">';
 	},
 	5,
 	3
