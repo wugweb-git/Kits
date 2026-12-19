@@ -143,6 +143,70 @@ function mailweb_logs_list( int $limit = 50 ): array {
 }
 
 /**
+ * The log rows that match a status, a word and a date range. Pure, so it can be tested.
+ *
+ * @param array<int, array<string, mixed>> $rows   Log rows (each has at, to, subject, status, provider, error).
+ * @param string                           $status One of the log statuses, or '' for all.
+ * @param string                           $word   Found anywhere in to, subject, error or provider (case ignored), or ''.
+ * @param string                           $from   First day, Y-m-d, or ''. A value that is not a date is ignored.
+ * @param string                           $to     Last day, Y-m-d, or ''. A value that is not a date is ignored.
+ * @return array<int, array<string, mixed>>
+ */
+function mailweb_logs_filter( array $rows, string $status = '', string $word = '', string $from = '', string $to = '' ): array {
+	$from = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $from ) ? $from . ' 00:00:00' : '';
+	$to   = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $to ) ? $to . ' 23:59:59' : '';
+	$out  = array();
+	foreach ( $rows as $row ) {
+		$at = (string) ( $row['at'] ?? '' );
+		if ( '' !== $status && $status !== (string) ( $row['status'] ?? '' ) ) {
+			continue;
+		}
+		if ( ( '' !== $from && $at < $from ) || ( '' !== $to && $at > $to ) ) {
+			continue;
+		}
+		if ( '' !== $word && false === stripos( implode( ' ', array( (string) ( $row['to'] ?? '' ), (string) ( $row['subject'] ?? '' ), (string) ( $row['error'] ?? '' ), (string) ( $row['provider'] ?? '' ) ) ), $word ) ) {
+			continue;
+		}
+		$out[] = $row;
+	}
+	return $out;
+}
+
+/**
+ * One CSV cell, safe to open in a spreadsheet: a value that starts with = + - @ or a control character is made text by a leading
+ * apostrophe (a spreadsheet would otherwise run it as a formula), and quotes are doubled.
+ *
+ * @param string $value The cell's text.
+ */
+function mailweb_csv_cell( string $value ): string {
+	$value = str_replace( array( "\r\n", "\r", "\n" ), ' ', $value );
+	if ( '' !== $value && false !== strpos( "=+-@\t", $value[0] ) ) {
+		$value = "'" . $value;
+	}
+	return '"' . str_replace( '"', '""', $value ) . '"';
+}
+
+/**
+ * The log rows as CSV text: a header line, then one line per row.
+ *
+ * @param array<int, array<string, mixed>> $rows   Log rows.
+ * @param string[]                         $header Column titles, in the order of the fields (at, to, subject, status, provider, error).
+ */
+function mailweb_logs_csv( array $rows, array $header ): string {
+	$lines = array( implode( ',', array_map( 'mailweb_csv_cell', $header ) ) );
+	foreach ( $rows as $row ) {
+		$lines[] = implode(
+			',',
+			array_map(
+				'mailweb_csv_cell',
+				array( (string) ( $row['at'] ?? '' ), (string) ( $row['to'] ?? '' ), (string) ( $row['subject'] ?? '' ), (string) ( $row['status'] ?? '' ), (string) ( $row['provider'] ?? '' ), (string) ( $row['error'] ?? '' ) )
+			)
+		);
+	}
+	return implode( "\r\n", $lines ) . "\r\n";
+}
+
+/**
  * Whether a queue row in this status can be sent again: only one that gave up (failed) or was held back (held).
  * A row that is already waiting (queued) or already went (sent) is left alone.
  *
