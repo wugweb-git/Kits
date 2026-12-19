@@ -57,19 +57,19 @@ function mailweb_ui_url( string $screen, array $args = array() ): string {
  * @return array [ { slug, label, url, current } ].
  */
 function mailweb_ui_tabs( string $screen ): array {
-	// The tab list keeps every screen; the bar groups Dashboard and Email Logs as Delivery (mailweb_ui_nav_tree). Same order as the WordPress menu (admin/widgets/mail.php: Inbox, Dashboard, Settings; includes/integrations/fluentsmtp.php: Email Logs; admin/widgets/mail.php: Skills).
+	// The tab list keeps every screen; the bar groups Dashboard and Email Logs as Delivery (mailweb_ui_nav_tree). Same order as the WordPress menu (Delivery, Inbox, Settings, Email Logs: owner, 19 Dec 2026, Dashboard first; admin/widgets/mail.php: includes/integrations/fluentsmtp.php: Email Logs; admin/widgets/mail.php: Skills).
 	$tabs = array(
-		array(
-			'slug'    => 'inbox',
-			'label'   => __( 'Inbox', 'mailweb' ),
-			'url'     => mailweb_ui_url( 'inbox' ),
-			'current' => 'inbox' === $screen,
-		),
 		array(
 			'slug'    => 'dashboard',
 			'label'   => __( 'Dashboard', 'mailweb' ),
 			'url'     => mailweb_ui_url( 'dashboard' ),
 			'current' => 'dashboard' === $screen,
+		),
+		array(
+			'slug'    => 'inbox',
+			'label'   => __( 'Inbox', 'mailweb' ),
+			'url'     => mailweb_ui_url( 'inbox' ),
+			'current' => 'inbox' === $screen,
 		),
 	);
 	if ( current_user_can( 'manage_options' ) ) {
@@ -203,7 +203,7 @@ function mailweb_ui_tab_labels( array $tree ): array {
 }
 
 /**
- * The navigation bar: the wordmark (to the Inbox, MailWeb's first screen), a Menu button for when the tabs do not fit, and the
+ * The navigation bar: the wordmark (to the Dashboard, MailWeb's first screen), a Menu button for when the tabs do not fit, and the
  * tree: each tab one link with its icon and label, and Settings a parent. A parent is a button that opens its children
  * (aria-expanded, aria-controls), and a link to its first child for a reader without a script; the children are in the markup
  * either way. The open tab is marked aria-current; a group holding it is marked current too.
@@ -214,7 +214,7 @@ function mailweb_ui_tab_labels( array $tree ): array {
  */
 function mailweb_ui_tab_nav_html( array $tree, string $tab, string $sub = '' ): string {
 	$html  = '<nav class="mailweb-topnav" aria-label="' . esc_attr__( 'MailWeb', 'mailweb' ) . '">';
-	$html .= '<a class="mailweb-topnav__brand" href="' . esc_url( mailweb_ui_url( 'inbox' ) ) . '"><span class="mailweb-topnav__mail">mail</span><span class="mailweb-topnav__web">web</span></a>';
+	$html .= '<a class="mailweb-topnav__brand" href="' . esc_url( mailweb_ui_url( 'dashboard' ) ) . '"><span class="mailweb-topnav__mail">mail</span><span class="mailweb-topnav__web">web</span></a>';
 	$html .= '<button type="button" class="mailweb-topnav__toggle" aria-expanded="false" aria-controls="mailweb-topnav-menu">' . mailweb_icon( 'list' ) . '<span>' . esc_html__( 'Menu', 'mailweb' ) . '</span></button>';
 	$html .= '<ul class="mailweb-topnav__list" id="mailweb-topnav-menu">';
 	foreach ( $tree as $item ) {
