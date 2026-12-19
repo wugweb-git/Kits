@@ -1,6 +1,6 @@
 {
 	"name": "wugweb/mailweb",
-	"description": "Hostinger Mail inside WordPress: read, reply and send from your mailboxes, plus SMTP sending with a daily limit and queue.",
+	"description": "Read, reply to and send from your mailboxes inside WordPress, on Hostinger Mail or any IMAP and SMTP account.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"authors": [
@@ -29,6 +29,6 @@
 	},
 	"scripts": {
 		"lint": "phpcs --standard=WordPress --extensions=php --ignore=vendor .",
-		"make-pot": "wp i18n make-pot . languages/mailweb.pot --domain=mailweb --exclude=vendor,node_modules,build,tests"
+		"make-pot": "wp i18n make-pot . languages/mailweb.pot --domain=mailweb --exclude=vendor,node_modules,build,tests --headers='{\"Report-Msgid-Bugs-To\":\"https://wugweb.com/plugins/mailweb/\"}'"
 	}
 }

@@ -1,6 +1,6 @@
 === MailWeb ===
 Contributors: wugweb
-Tags: email, inbox, hostinger, smtp, signature
+Tags: email, inbox, imap, smtp, signature
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -8,7 +8,7 @@ Stable tag: 3.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Hostinger Mail inside WordPress: read, reply and send from your mailboxes, plus optional SMTP sending with a daily limit and queue.
+Read, reply to and send from your mailboxes inside WordPress, on Hostinger Mail or any IMAP and SMTP account.
 
 == Description ==
 
@@ -107,6 +107,7 @@ By default nothing is deleted: settings, the queue table and saved secrets stay 
 MailWeb connects to external services only when configured by the site administrator, apart from the update check in the direct build:
 
 * **Hostinger Mail API (`https://api.mail.hostinger.com`):** When a Hostinger Mail API token is configured, reads mailbox folders/messages and sends replies/outbound mail through your Hostinger mailboxes. Terms & Privacy: [https://www.hostinger.com/privacy-policy](https://www.hostinger.com/privacy-policy).
+* **Generic IMAP server (optional):** When you choose Generic IMAP under **Mail → Settings → Mail provider** and enter a server, mailbox and password, the Inbox connects to that server over TLS (certificate and host name always checked) to list, read, move and delete messages and to keep a copy of sent mail in Sent. The server is the one you name; nothing else is contacted. The password is stored encrypted and never shown again.
 * **Configured SMTP Server:** When SMTP credentials are configured under **Mail → Settings → Site sending**, delivers site emails via that SMTP host (Hostinger Mail by default). The SMTP presets for Hostinger, Gmail, Outlook, SendGrid, Mailgun, Postmark, Amazon SES and a custom server are only a list of host names and ports offered in the settings; MailWeb connects to a preset's host only if you save that host with a password. Sent email, including recipients and text, goes to that server. Terms and privacy are those of the provider you choose.
 * **Fallback SMTP Server:** Only when you switch on the fallback and save a server, mailbox and password under **Mail → Settings → Site sending**. If the primary send fails, the email, including recipients and text, is sent to that server. Terms and privacy are those of the provider you choose. Failure alerts and the delivery log send nothing outside the site: the alert is an ordinary WordPress email.
 * **DNS lookups (your DNS resolver):** The Site sending screen and a daily job look up the DKIM (`hostingermail1._domainkey`) and SPF TXT records of the site's mail domain, through the server's own DNS resolver, to warn when email authentication is not set up. No data about your visitors or email is sent; the lookups name the domain only.
