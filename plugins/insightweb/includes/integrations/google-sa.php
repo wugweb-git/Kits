@@ -634,7 +634,7 @@ function insightweb_gsa_save( array $in ) {
 		$o['blob']  = '';
 		$o['email'] = '';
 	}
-	$json     = trim( (string) ( $in['json'] ?? '' ) );
+	$json     = trim( (string) preg_replace( '/^\xEF\xBB\xBF/', '', (string) ( $in['json'] ?? '' ) ) ); // a key file saved by Windows tools can start with a byte-order mark
 	$replaces = ! empty( $in['clear'] ) || '' !== $json;
 	if ( '' !== $json ) {
 		$cred = insightweb_gsa_parse( $json );
@@ -687,11 +687,12 @@ add_action(
 		if ( true === $r && ! empty( $_POST['gsa_test'] ) ) {
 			$r = insightweb_gsa_test();
 		}
+		$idle = true === $r && empty( $_POST['gsa_test'] ) && '' !== insightweb_gsa_where() && '' === insightweb_gsa_property( 'search-console' ) && '' === insightweb_gsa_property( 'analytics-4' );
 		set_transient(
 			'insightweb_gsa_note_' . get_current_user_id(),
 			array(
 				'ok'      => true === $r,
-				'message' => true === $r ? ( ! empty( $_POST['gsa_test'] ) ? __( 'Test passed.', 'insightweb' ) : __( 'Saved.', 'insightweb' ) ) : $r->get_error_message(),
+				'message' => true === $r ? ( ! empty( $_POST['gsa_test'] ) ? __( 'Test passed.', 'insightweb' ) : ( $idle ? __( 'Saved. Nothing is read yet: add a Search Console property or a GA4 property ID.', 'insightweb' ) : __( 'Saved.', 'insightweb' ) ) ) : $r->get_error_message(),
 			),
 			60
 		);

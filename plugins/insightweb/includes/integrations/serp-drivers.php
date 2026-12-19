@@ -28,6 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const INSIGHTWEB_DRV_CRON  = 'insightweb_drivers_weekly';
 const INSIGHTWEB_DRV_STATE = 'insightweb_driver_state';
+const INSIGHTWEB_DRV_BUDGET = 40; // seconds a run keeps starting calls (a call can take 45 s; hosts end a request at 30 to 60 s: 14 Dec 2026, "stopped before it finished")
 
 /**
  * The drivers: kind => spec. budget = calls a month; per_call = credits one call costs; refill = the free credits come
@@ -668,6 +669,9 @@ function insightweb_drv_run_words( array $i ): string {
 			$parts[] = $batch ? __( 'the site was in none of them', 'insightweb' ) : __( 'the site was in none of the answers', 'insightweb' );
 		}
 	}
+	if ( 'time' === $reason && $asked > 0 ) {
+		$parts[] = __( 'stopped at the time limit; the rest is asked next run', 'insightweb' );
+	}
 	if ( isset( $i['credits_left'] ) && is_numeric( $i['credits_left'] ) ) {
 		$parts[] = 'dollars' === ( $i['credits_unit'] ?? '' )
 			/* translators: %s: amount in dollars left. */
@@ -888,6 +892,10 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 		list( $batch, $next ) = insightweb_drv_rotate( $terms, (int) ( $st['offset'] ?? 0 ), $allow );
 		$spent                = (float) ( $st['spent'] ?? 0 );
 		$done                 = 0;
+		$cut                  = false; // the time budget ended the run before every keyword was asked
+		$t_run                = microtime( true );
+		$seconds              = (float) apply_filters( 'insightweb_drv_run_budget', INSIGHTWEB_DRV_BUDGET, $kind ); // 0: no limit
+		$over                 = static fn(): bool => $seconds > 0 && microtime( true ) - $t_run >= $seconds;
 		$asked                = 0;
 		$answered             = 0;
 		$organic              = 0;
@@ -905,6 +913,10 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 			);
 		};
 		foreach ( $batch as $kw ) {
+			if ( $over() ) { // no new call after the budget: what is left comes first next run (the offset is kept below)
+				$cut = true;
+				break;
+			}
 			++$used;
 			++$asked;
 			$mark();
@@ -935,7 +947,7 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 			$mark();
 			$fn  = 'insightweb_drv_read_' . $kind;
 			$row = $fn( $r[1], $kw, $domain );
-			if ( ! $row && insightweb_drv_partial( $kind, (array) $r[1] ) ) { // OpenSERP got only part of the page: ask once more
+			if ( ! $row && insightweb_drv_partial( $kind, (array) $r[1] ) && ! $over() ) { // OpenSERP got only part of the page: ask once more
 				++$used;
 				$mark();
 				$again = insightweb_drv_search( $kind, $kw, $value, $m );
@@ -953,11 +965,14 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 		if ( ! $stop && $answered > 0 && 0 === $organic ) { // answers came back, none with an organic result: the reader does not understand them
 			$stop = new WP_Error( 'insightweb_drv_noresults', __( 'The answers had no results the reader understands.', 'insightweb' ) );
 		}
-		if ( $stop ) { // the keywords not reached come first next time
+		if ( $stop || $cut ) { // the keywords not reached come first next time
 			$next = ( (int) ( $st['offset'] ?? 0 ) + $done ) % max( 1, count( $terms ) );
 		}
 		insightweb_drv_state_save( $kind, array( 'offset' => $next, 'spent' => $spent ), $key );
 		$note = array( 'asked' => $asked, 'answered' => $answered, 'organic' => $organic );
+		if ( $cut ) {
+			$note['reason'] = 'time';
+		}
 	}
 
 	$save = array(
@@ -976,9 +991,11 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 		$save['key_bad'] = false;
 	}
 	insightweb_drv_state_save( $kind, $save, $key );
-	$c = insightweb_drv_credits( $kind, $value, $key ); // free: keep the label current
-	if ( ! is_wp_error( $c ) && null !== $c['left'] ) {
-		insightweb_drv_state_save( $kind, $c, $key );
+	if ( empty( $cut ) ) { // a run that ran out of time makes no extra call: the label is refreshed next run
+		$c = insightweb_drv_credits( $kind, $value, $key ); // free: keep the label current
+		if ( ! is_wp_error( $c ) && null !== $c['left'] ) {
+			insightweb_drv_state_save( $kind, $c, $key );
+		}
 	}
 	$note['found'] = count( $rows );
 	insightweb_drv_note( $kind, $note, $key );

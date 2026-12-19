@@ -820,6 +820,11 @@ function insightweb_conn_row( array $entry ): array {
 	} elseif ( is_callable( $entry['ready'] ) && 'active' === $plugin && $enabled ) {
 		$authed = call_user_func( $entry['ready'], $entry );
 	}
+	if ( 'sitekit' === $entry['provider'] && $entry['module'] && function_exists( 'insightweb_gsa_active' ) && insightweb_gsa_active( (string) $entry['module'] ) ) {
+		$plugin = 'active'; // read through the Google service account: Site Kit is not needed for this row
+		$authed = true;
+		$via_key = false;
+	}
 	if ( $via_key ) {
 		$plugin = 'none';
 		$authed = null;

@@ -278,11 +278,7 @@ function insightweb_key_test_clarity( string $value ) {
 		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
 	}
 	$code = (int) wp_remote_retrieve_response_code( $res );
-	$why  = array(
-		401 => __( 'the token is wrong or expired', 'insightweb' ),
-		403 => __( 'the token may not export data (use a token made under Data Export)', 'insightweb' ),
-		429 => __( 'the daily limit of 10 calls is used up (the key itself may be fine)', 'insightweb' ),
-	);
+	$why  = function_exists( 'insightweb_si_clarity_reasons' ) ? insightweb_si_clarity_reasons() : array();
 	/* translators: 1: HTTP status, 2: reason. */
 	return 200 === $code ? true : new WP_Error( 'insightweb_key_test', sprintf( __( 'Clarity answered %1$d: %2$s.', 'insightweb' ), $code, $why[ $code ] ?? __( 'unexpected answer', 'insightweb' ) ) );
 }
@@ -773,7 +769,34 @@ add_action(
 		/** Action: a row's own settings, posted with the keys (iw_extra[<group>][...]); the nonce and capability are already checked. */
 		do_action( 'insightweb_keys_extra_saved', $extra );
 		$from = wp_validate_redirect( esc_url_raw( wp_unslash( $_POST['_wp_http_referer'] ?? '' ) ), '' );
-		wp_safe_redirect( add_query_arg( 'saved', 'keys', '' !== $from ? $from : admin_url( 'admin.php?page=insightweb&tab=settings' ) ) );
+		// What the admin sees: "Saved." when what was typed is stored, or a plain sentence when a typed value was not kept (an address that is not https, a field of spaces).
+		$dropped = array();
+		$typed   = 0;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified above; read only to see whether something was typed.
+		$raw = isset( $_POST['keys'] ) && is_array( $_POST['keys'] ) ? wp_unslash( $_POST['keys'] ) : array();
+		foreach ( $raw as $name => $value ) {
+			if ( ! in_array( (string) $name, $known, true ) || 'config' === insightweb_key_where( (string) $name ) || ! is_string( $value ) || '' === $value ) {
+				continue; // nothing typed in this field
+			}
+			$label = (string) ( insightweb_key_fields()[ $name ][0] ?? $name );
+			$want  = mb_substr( (string) preg_replace( '/\s+/', '', sanitize_text_field( $value ) ), 0, 2048 );
+			++$typed;
+			if ( '' === $want || insightweb_key( (string) $name ) !== $want ) {
+				$dropped[] = $label; // spaces only, or an address that is not https
+			}
+		}
+		$to = add_query_arg( 'saved', 'keys', '' !== $from ? $from : admin_url( 'admin.php?page=insightweb&tab=settings' ) );
+		if ( $dropped ) {
+			/* translators: %s: the names of the fields, such as "Clarity token". */
+			$to = add_query_arg( 'iw_conn', 'error:' . rawurlencode( sprintf( __( 'Not saved: %s. An address must start with https://, and a key cannot be only spaces.', 'insightweb' ), implode( ', ', $dropped ) ) ), $to );
+		} elseif ( $typed ) {
+			$to = add_query_arg( 'iw_conn', 'saved', $to );
+		}
+		$row = isset( $_POST['iw_row'] ) ? sanitize_key( wp_unslash( $_POST['iw_row'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified above via check_admin_referer.
+		if ( '' !== $row ) {
+			$to = add_query_arg( 'iw_row', $row, $to ); // that row is marked, as after an added integration
+		}
+		wp_safe_redirect( $to );
 		exit;
 	}
 );
@@ -836,7 +859,7 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 	}
 	$ref_url = add_query_arg( 'section', 'connections', insightweb_si_url( 'settings' ) ) . '#iw-row-' . $conn_id;
 	return '<details class="insightweb-row__keys"' . ( $open ? ' open' : '' ) . '><summary class="insightweb-row__keys-summary">' . esc_html( $summary ) . '</summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
-		. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', false, false ) . '<input type="hidden" name="action" value="insightweb_save_keys"><button type="submit" name="submit" value="1" class="screen-reader-text" tabindex="-1" aria-hidden="true"></button><input type="hidden" name="_wp_http_referer" value="' . esc_attr( $ref_url ) . '">'
+		. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', false, false ) . '<input type="hidden" name="action" value="insightweb_save_keys"><input type="hidden" name="iw_row" value="' . esc_attr( $conn_id ) . '"><button type="submit" name="submit" value="1" class="screen-reader-text" tabindex="-1" aria-hidden="true"></button><input type="hidden" name="_wp_http_referer" value="' . esc_attr( $ref_url ) . '">'
 		. $rows . '</form></details>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
@@ -937,7 +960,13 @@ function insightweb_key_test_post(): void {
 	if ( is_wp_error( $ok ) ) {
 		wp_die( esc_html( $ok->get_error_message() ), '', array( 'response' => (int) ( $ok->get_error_data()['status'] ?? 403 ) ) );
 	}
-	set_transient( 'insightweb_keytest_' . get_current_user_id(), array( 'id' => $id ) + insightweb_key_test( $id ), 60 );
+	$res = insightweb_key_test( $id );
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified above (insightweb_key_test_request_ok).
+	$typed = isset( $_POST['keys'] ) && is_array( $_POST['keys'] ) && '' !== implode( '', array_map( 'trim', array_map( 'strval', array_filter( wp_unslash( $_POST['keys'] ), 'is_scalar' ) ) ) );
+	if ( $typed ) { // Check runs the test of the saved key and saves nothing: say so, so a typed value is not lost without a word
+		$res['message'] = trim( (string) $res['message'] . ' ' . __( 'What you typed in another field was not saved. Press Save credentials to keep it.', 'insightweb' ) );
+	}
+	set_transient( 'insightweb_keytest_' . get_current_user_id(), array( 'id' => $id ) + $res, 60 );
 	wp_safe_redirect( insightweb_si_url( 'settings' ) . '#iw-keys' );
 	exit;
 }

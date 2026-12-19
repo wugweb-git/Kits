@@ -97,6 +97,20 @@ function insightweb_si_clarity_dim( array $info, string $name ): string {
 }
 
 /**
+ * What Clarity's 401, 403 and 429 answers mean, in words for the admin. Used by the run and by the Check button.
+ * 403 is Clarity refusing a token it knows nothing of (deleted, regenerated, or another project's), as a made-up token gets the same answer.
+ *
+ * @return array<int, string>
+ */
+function insightweb_si_clarity_reasons(): array {
+	return array(
+		401 => __( 'Clarity rejected the token: it is missing, wrong or has expired. Tokens also stop working when they are deleted or regenerated in Clarity under Settings → Data Export. Make a new one there and paste it under InsightWeb → Settings → Connections', 'insightweb' ),
+		403 => __( 'Clarity rejected the token. Tokens stop working when they are deleted or regenerated in Clarity under Settings → Data Export, or when they belong to another project. Make a new one there and paste it under InsightWeb → Settings → Connections. Also check that it is the Data Export token, not a project ID', 'insightweb' ),
+		429 => __( 'the daily limit of 10 calls is used up', 'insightweb' ),
+	);
+}
+
+/**
  * One API call.
  *
  * @param string[] $dimensions Up to three of URL, Device, …, in order.
@@ -136,11 +150,7 @@ function insightweb_si_clarity_call( array $dimensions ) {
 	}
 	$code = (int) wp_remote_retrieve_response_code( $http );
 	if ( 200 !== $code ) {
-		$why = array(
-			401 => __( 'the token is missing, wrong or expired. Generate a new one in Clarity under Settings → Data Export and paste it under InsightWeb → Settings → Connections', 'insightweb' ),
-			403 => __( 'the token is not allowed to export data. It must be an API token made under Clarity → Settings → Data Export (not a project ID or a sharing link); paste the new one under InsightWeb → Settings → Connections', 'insightweb' ),
-			429 => __( 'the daily limit of 10 calls is used up', 'insightweb' ),
-		);
+		$why = insightweb_si_clarity_reasons();
 		/* translators: 1: HTTP status, 2: reason. */
 		return new WP_Error( 'insightweb_clarity', sprintf( __( 'Clarity answered %1$d: %2$s.', 'insightweb' ), $code, $why[ $code ] ?? __( 'unexpected answer', 'insightweb' ) ) );
 	}

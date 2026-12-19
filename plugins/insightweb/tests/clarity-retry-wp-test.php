@@ -68,6 +68,32 @@ update_option( 'insightweb_clarity_retried', gmdate( 'Y-m-d', time() - 2 * DAY_I
 insightweb_si_clarity_run();
 $ok( false !== wp_next_scheduled( INSIGHTWEB_SI_CLARITY_RETRY ), 'the next day books a retry again' );
 
+// Clarity's 401 and 403 wording: 403 means Clarity rejected the token, not that it has the wrong kind.
+remove_all_filters( 'pre_http_request' );
+$answer = 403;
+add_filter(
+	'pre_http_request',
+	function ( $pre, $args, $url ) use ( &$answer ) {
+		return false !== strpos( $url, 'clarity' ) ? array( 'response' => array( 'code' => $answer, 'message' => '' ), 'body' => '', 'headers' => array(), 'cookies' => array() ) : $pre;
+	},
+	10,
+	3
+);
+delete_option( 'insightweb_clarity_calls' );
+foreach ( array( 403, 401 ) as $answer ) {
+	delete_option( 'insightweb_clarity_calls' );
+	$e1 = insightweb_si_clarity_call( array( 'Device' ) );
+	$e2 = insightweb_key_test_clarity( 'made-up-token' );
+	foreach ( array( 'the run' => $e1, 'the Check button' => $e2 ) as $who => $e ) {
+		$m = is_wp_error( $e ) ? $e->get_error_message() : '';
+		$ok( false !== strpos( $m, (string) $answer ), "{$who} names the {$answer}" );
+		$ok( false !== stripos( $m, 'rejected' ) && false !== strpos( $m, 'deleted or regenerated' ) && false !== strpos( $m, 'Data Export' ) && false !== strpos( $m, 'Settings → Connections' ), "{$who}: {$answer} says Clarity rejected the token, that deleting or regenerating stops it, and where to make a new one (" . $m . ')' );
+		if ( 403 === $answer ) {
+			$ok( false === strpos( $m, 'not allowed to export' ) && false !== stripos( $m, 'project ID' ), "{$who}: the 403 keeps the project-ID hint only as a second possibility" );
+		}
+	}
+}
+
 wp_clear_scheduled_hook( INSIGHTWEB_SI_CLARITY_RETRY );
 delete_option( 'insightweb_clarity_retried' );
 delete_option( 'insightweb_clarity_calls' );
