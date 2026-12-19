@@ -26,6 +26,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MAILWEB_REST = 'mailweb/v1';
 
 /**
+ * Whether the Skills tab is on. Off for now (owner, 19 Dec 2026): no menu item, no tab, and its address shows nothing. The
+ * code stays; the filter turns it back on.
+ */
+function mailweb_skills_enabled(): bool {
+	return (bool) apply_filters( 'mailweb_skills_enabled', false );
+}
+
+/**
  * The address of one of the screens.
  *
  * @param string $screen 'dashboard', 'inbox', 'settings', 'logs' or 'skills'.
@@ -78,12 +86,14 @@ function mailweb_ui_tabs( string $screen ): array {
 		'url'     => mailweb_ui_url( 'logs' ),
 		'current' => 'logs' === $screen,
 	);
-	$tabs[] = array(
-		'slug'    => 'skills',
-		'label'   => __( 'Skills', 'mailweb' ),
-		'url'     => mailweb_ui_url( 'skills' ),
-		'current' => 'skills' === $screen,
-	);
+	if ( mailweb_skills_enabled() ) {
+		$tabs[] = array(
+			'slug'    => 'skills',
+			'label'   => __( 'Skills', 'mailweb' ),
+			'url'     => mailweb_ui_url( 'skills' ),
+			'current' => 'skills' === $screen,
+		);
+	}
 	return function_exists( 'mailweb_more_tab' ) ? mailweb_more_tab( $tabs ) : $tabs;
 }
 
@@ -194,7 +204,7 @@ function mailweb_ui_tab_nav_html( array $tree, string $tab, string $sub = '' ): 
 
 /** The set-apart class of a top-level tab: Skills starts the group on the right, More from Kits is the lighter promotional item. */
 function mailweb_ui_nav_class( string $key ): string {
-	return 'skills' === $key ? 'mailweb-topnav__end' : ( 'more' === $key ? 'mailweb-topnav__promo' : '' );
+	return 'skills' === $key ? 'mailweb-topnav__end' : ( 'more' === $key ? 'mailweb-topnav__promo' . ( mailweb_skills_enabled() ? '' : ' mailweb-topnav__end' ) : '' );
 }
 
 /** One tab link: its icon and label, aria-current when it is the open tab. */

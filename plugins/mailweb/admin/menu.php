@@ -56,6 +56,9 @@ add_action(
 add_action(
 	'admin_menu',
 	function () {
+		if ( ! mailweb_skills_enabled() ) {
+			return; // off for now; the filter mailweb_skills_enabled turns it on
+		}
 		add_submenu_page( 'mailweb', __( 'MailWeb skills', 'mailweb' ), __( 'Skills', 'mailweb' ), MAILWEB_CAP, 'mailweb-skills', 'mailweb_page_skills' );
 	},
 	31
