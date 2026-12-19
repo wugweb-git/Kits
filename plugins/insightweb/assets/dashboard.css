@@ -686,8 +686,13 @@
 #insightweb_dashboard .insightweb-ring--hi { --s: var(--insightweb-success-icon); }
 #insightweb_dashboard .insightweb-ring--mid { --s: var(--insightweb-warning-icon); }
 #insightweb_dashboard .insightweb-ring--lo { --s: var(--insightweb-text-muted); }
+/* The keyword score sits in the middle of its ring: one size for 0 to 100 on the 4 px base (36 px: three tabular digits at 12 px clear the arc by 2 px), real text in the body colour; the band is the arc. */
+#insightweb_dashboard .insightweb-ringnum { display: inline-grid; place-items: center; flex: none; width: var(--insightweb-ringnum-size, 3rem); height: var(--insightweb-ringnum-size, 3rem); vertical-align: middle; }
+#insightweb_dashboard .insightweb-ringnum > * { grid-area: 1 / 1; }
+#insightweb_dashboard .insightweb-ringnum .insightweb-ring { width: 100%; height: 100%; }
+#insightweb_dashboard .insightweb-ringnum__text { font-size: var(--insightweb-fs-3); font-weight: var(--insightweb-fw-medium); line-height: 1; font-variant-numeric: tabular-nums; color: var(--insightweb-text); }
 
-/* Keyword score: the number beside a ring, coloured by band (worth acting on / some potential / low). */
+/* Keyword score: a ring coloured by band (worth acting on / some potential / low) with the number in its middle. */
 #insightweb_dashboard .insightweb-score { display: inline-flex; align-items: center; gap: var(--insightweb-gap); min-width: 3.5rem; font-variant-numeric: tabular-nums; }
 
 /* A key form inside a Connections row: one line per key, the width of the row. */
@@ -729,7 +734,6 @@
 #insightweb_dashboard .wp-list-table tbody :is(td, th) strong, #insightweb_dashboard .wp-list-table tbody :is(td, th) b { font-weight: var(--insightweb-fw-medium); }
 #insightweb_dashboard .wp-list-table tbody .post-state, #insightweb_dashboard .wp-list-table tbody .description { font-weight: var(--insightweb-fw-regular); font-size: var(--insightweb-fs-2); color: var(--insightweb-text-muted); }
 #insightweb_dashboard .wp-list-table .insightweb-status, #insightweb_dashboard .insightweb-drv-labels .insightweb-status { font-weight: var(--insightweb-fw-medium); font-size: var(--insightweb-fs-1); }
-#insightweb_dashboard .wp-list-table .insightweb-score strong { font-weight: var(--insightweb-fw-medium); font-variant-numeric: tabular-nums; }
 #insightweb_dashboard .insightweb-drv-labels { display: inline-flex; flex-wrap: wrap; gap: var(--insightweb-gap-icon); margin-top: var(--insightweb-gap-icon); }
 
 /* Tables: the look of a shadcn data table (visual reference only): one bordered box, plain header row, 8px cells, a soft
@@ -767,6 +771,9 @@
 /* Keyword Rank G9: "Striking distance" stays on one line at 1440 px and wider; below that it wraps at its space, so the default columns fit at 1280 px. */
 @media (min-width: 1440px) { #insightweb_dashboard .wp-list-table td.column-cohort { white-space: nowrap; } }
 #insightweb_dashboard .wp-list-table thead th { white-space: normal; } /* headers wrap at spaces, so a table is as narrow as its values allow */
+/* A header label breaks between words only, on every list table: a word wider than its column overflows rather than splitting
+   ("scor / e"). The shared list-table rule (overflow-wrap: break-word) would split it; this one overrides it for headers and what is in them. */
+#insightweb_dashboard .wp-list-table thead th, #insightweb_dashboard .wp-list-table thead th *, #insightweb_dashboard .wp-list-table tfoot th, #insightweb_dashboard .wp-list-table tfoot th *, #insightweb_dashboard table.widefat thead th, #insightweb_dashboard table.widefat thead th * { overflow-wrap: normal; word-break: normal; }
 #insightweb_dashboard .wp-list-table th.column-first_seen, #insightweb_dashboard .wp-list-table td.column-first_seen, #insightweb_dashboard .wp-list-table th.column-last_seen, #insightweb_dashboard .wp-list-table td.column-last_seen { width: 1%; }
 #insightweb_dashboard .wp-list-table td.column-first_seen, #insightweb_dashboard .wp-list-table td.column-last_seen { white-space: nowrap; }
 /* Rising and Keywords: "Matching page", "Suggested action" and the other mostly-dash columns take the width of their content (a real value wraps), so the nine columns fit at 1440 px. */

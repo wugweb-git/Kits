@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Removes InsightWeb's data from the current site (on a network, each site is switched to in turn).
  */
-function insightweb_uninstall_site( ?callable $backup = null, bool $user_wide = false ): void { // $backup: test seam; null uses the real writer. $user_wide: also remove the user-wide settings (see below).
+function insightweb_uninstall_site( ?callable $backup = null, bool $user_wide = false, ?bool $switch = null ): bool { // $backup: test seam; null uses the real writer. $user_wide: also remove the user-wide settings (see below). $switch: the site's switch as decided by the caller; null reads it. False when the site was not cleaned.
 	global $wpdb;
 
 	// Visitor counting (country and shortened IP, off by default since 1.1.4) is personal-data-adjacent, so it goes on every
@@ -54,8 +54,8 @@ function insightweb_uninstall_site( ?callable $backup = null, bool $user_wide = 
 	delete_transient( 'insightweb_404_pending' );
 	unset( $insightweb_log_opt );
 
-	if ( ! get_option( 'insightweb_delete_data', 0 ) ) {
-		return; // The default: keep everything else.
+	if ( ! ( $switch ?? (bool) get_option( 'insightweb_delete_data', 0 ) ) ) {
+		return true; // The default: keep everything else.
 	}
 
 	$insightweb_tables = array_map( fn( $t ) => $wpdb->prefix . 'insightweb_' . $t, array( 'kw_pages', 'obs', 'rising', 'links', 'scores', 'rec_issues', 'rec_attempts', 'rec_observations', 'rec_history', 'rec_links', 'psi_backup' ) );
@@ -97,7 +97,7 @@ function insightweb_uninstall_site( ?callable $backup = null, bool $user_wide = 
 		$backup = 'insightweb_uninstall_backup';
 	}
 	if ( ! $backup( 'insightweb', dirname( __DIR__, 2 ) . '/insightweb.php', array( 'rankweb_seo_settings' ), array( 'insightweb_' ), $insightweb_tables ) ) {
-		return; // No backup, no delete (the reason is in the error log); the shutdown function puts the keys back.
+		return false; // No backup, no delete (the reason is in the error log); the shutdown function puts the keys back.
 	}
 	$insightweb_keep = array(); // Backup written: the keys stay deleted.
 
@@ -146,14 +146,52 @@ function insightweb_uninstall_site( ?callable $backup = null, bool $user_wide = 
 	// WordPress core saves the hidden columns of a screen UNPREFIXED, as manage<screen id>columnshidden (wp-admin/includes/ajax-actions.php),
 	// so the key is the same on every site: it is user-wide like the range above and goes with it, and no other site's data is touched.
 	if ( $user_wide ) {
-		delete_metadata( 'user', 0, 'insightweb_seo_dash_range', '', true );
-		$insightweb_core = array_map( fn( $s ) => 'manage' . $s . 'columnshidden', $insightweb_screens );
-		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes user meta by a list of keys.
-			$wpdb->prepare(
-				'DELETE FROM ' . $wpdb->usermeta . ' WHERE meta_key IN (' . implode( ',', array_fill( 0, count( $insightweb_core ), '%s' ) ) . ')',
-				$insightweb_core
-			)
-		);
+		insightweb_uninstall_user_wide_settings();
+	}
+	return true; // Cleaned.
+}
+
+/**
+ * Removes the user-wide settings: the dashboard range, and the hidden columns of each list screen. WordPress core saves those
+ * unprefixed, so they are one value for the whole network. The network pass calls this once, at the end, when every site was
+ * cleaned with its switch on; a single site calls it with its own clean-up.
+ */
+function insightweb_uninstall_user_wide_settings(): void {
+	global $wpdb;
+	$insightweb_screens = array( 'toplevel_page_insightweb', 'insightweb_page_insightweb' ); // as in insightweb_uninstall_site() above.
+	delete_metadata( 'user', 0, 'insightweb_seo_dash_range', '', true );
+	$insightweb_core = array_map( fn( $s ) => 'manage' . $s . 'columnshidden', $insightweb_screens );
+	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes user meta by a list of keys.
+		$wpdb->prepare(
+			'DELETE FROM ' . $wpdb->usermeta . ' WHERE meta_key IN (' . implode( ',', array_fill( 0, count( $insightweb_core ), '%s' ) ) . ')',
+			$insightweb_core
+		)
+	);
+}
+
+/**
+ * True when this site has InsightWeb data back after an earlier delete cleaned it (for example after a reactivation), so
+ * that the network pass has to clean it again. A site whose switch was on: any option of ours (the keyword option is kept,
+ * so it does not count) or the visitor table. A site whose switch was off keeps its options by design, so only the visitor
+ * table counts for it (that one goes on every uninstall).
+ *
+ * @param int  $site_id The site.
+ * @param bool $was_on  Whether the site's switch was on when the delete cleaned it.
+ * @return bool
+ */
+function insightweb_uninstall_site_has_leftovers( int $site_id, bool $was_on ): bool {
+	global $wpdb;
+	switch_to_blog( $site_id );
+	try {
+		$insightweb_left = array();
+		if ( $was_on ) {
+			$insightweb_left = (array) $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'insightweb_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API lists options by prefix.
+			$insightweb_left = array_diff( $insightweb_left, array( 'insightweb_kw_db' ) );
+		}
+		$insightweb_visit = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'insightweb_visits' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a table-name lookup.
+		return ! empty( $insightweb_left ) || ! empty( $insightweb_visit );
+	} finally {
+		restore_current_blog();
 	}
 }
 

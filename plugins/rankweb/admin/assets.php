@@ -29,7 +29,21 @@ add_action(
 			wp_enqueue_style( 'rankweb-admin-ui', plugins_url( 'assets/admin.css', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-ui11' );
 			wp_enqueue_script( 'rankweb-ui', plugins_url( 'assets/js/rankweb-ui.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 			// The navigation bar's drop-downs and Menu (admin/tab-nav.php); without it every tab is still a link.
-			wp_enqueue_script( 'rankweb-nav', plugins_url( 'assets/admin/rankweb-nav.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-nav1', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_script( 'rankweb-nav', plugins_url( 'assets/admin/rankweb-nav.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-nav2', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			$page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
+			$tab  = sanitize_key( wp_unslash( $_GET['tab'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which group
+			if ( 'rankweb-settings' === $page && 'share' === $tab && current_user_can( 'upload_files' ) ) { // the image settings' Media Library picker
+				wp_enqueue_media();
+				wp_enqueue_script( 'rankweb-media', plugins_url( 'assets/admin/rankweb-media.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-media1', array( 'in_footer' => true ) );
+				wp_localize_script(
+					'rankweb-media',
+					'rankwebMedia',
+					array(
+						'title' => __( 'Choose an image', 'rankweb' ),
+						'use'   => __( 'Use this image', 'rankweb' ),
+					)
+				);
+			}
 		}
 	}
 );

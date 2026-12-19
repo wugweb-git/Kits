@@ -1,13 +1,9 @@
 <?php
 /**
- * RankWeb Gutenberg Block Editor Sidebar & Live SEO Score Engine.
- *
- * Benchmark: Rank Math Pro / Yoast SEO.
- * Provides a native block editor sidebar panel:
- * - Live 0-100 SEO Score Pill in editor header/status bar.
- * - Interactive SERP Snippet Preview (Google Mobile, Google Desktop, OpenGraph).
- * - Real-time Content Analysis Checklist (Title, Intro, URL, Headings, Word Count, Internal/External Links, Image Alts).
- * - Visual Schema Selector.
+ * RankWeb's block editor sidebar and the classic editor's box: the SEO title, description and focus keyword, the page's
+ * SEO Score with its six parts (worked out on the server when the page is saved), the search and share previews, and,
+ * only when RankWeb writes the page head, the robots, canonical, schema and share fields. Under Rank Math those fields
+ * would save and do nothing, so they are left out and Rank Math's own panel sets them.
  *
  * @package rankweb
  */
@@ -196,10 +192,28 @@ add_action(
 				'postId'     => get_the_ID(),
 				'pluginName' => 'RankWeb SEO',
 				'schemaTypes' => function_exists( 'rankweb_schema_types' ) ? rankweb_schema_types() : array( 'Article' ),
+				'printsHead'  => rankweb_sidebar_prints_head(),
+				'scoreLabels' => rankweb_sidebar_score_labels(),
 			)
 		);
 	}
 );
+
+/** Whether RankWeb writes the page head here; when Rank Math does, RankWeb's robots, canonical, schema and share fields do nothing. */
+function rankweb_sidebar_prints_head(): bool {
+	return function_exists( 'rankweb_prints_head' ) && rankweb_prints_head();
+}
+
+/** The names of the score's parts and checks, as the SEO Score screen shows them. */
+function rankweb_sidebar_score_labels(): array {
+	if ( ! function_exists( 'rankweb_score_parts' ) ) {
+		require_once dirname( __DIR__, 3 ) . '/admin/pages/score.php';
+	}
+	return array(
+		'parts'  => array_map( fn( $p ) => $p[0], rankweb_score_parts() ),
+		'checks' => rankweb_score_check_names(),
+	);
+}
 
 /* ---------- Classic editor: the same robots choices as the block editor sidebar, in a meta box ---------- */
 
@@ -227,6 +241,13 @@ add_action(
 function rankweb_robots_box( WP_Post $post ): void {
 	$id = (int) $post->ID;
 	wp_nonce_field( 'rankweb_robots_' . $id, 'rankweb_robots_nonce' );
+	if ( ! rankweb_sidebar_prints_head() ) {
+		echo '<p class="description">' . esc_html__( 'Rank Math writes this page\'s head: set robots, canonical and the share card in Rank Math\'s box.', 'rankweb' ) . '</p>';
+		echo '<p><label for="rankweb-redirect">' . esc_html__( 'Send visitors to (301 redirect)', 'rankweb' ) . '</label><br /><input type="url" class="widefat" id="rankweb-redirect" name="rankweb_robots[redirect]" value="' . esc_attr( (string) get_post_meta( $id, RankWeb_Post_Overrides::KEYS['redirect'], true ) ) . '" /></p>';
+		echo '<input type="hidden" name="rankweb_robots_only" value="redirect" />';
+		do_action( 'rankweb_robots_box_after', $post );
+		return;
+	}
 	$rows = array(
 		'noindex'   => __( 'Keep out of search results', 'rankweb' ),
 		'nofollow'  => __( 'Do not follow links on this page', 'rankweb' ),
@@ -254,8 +275,12 @@ add_action(
 		if ( wp_is_post_revision( $post_id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || empty( $_POST['rankweb_robots_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['rankweb_robots_nonce'] ) ), 'rankweb_robots_' . $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
-		$form = isset( $_POST['rankweb_robots'] ) && is_array( $_POST['rankweb_robots'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['rankweb_robots'] ) ) : array();
-		foreach ( array_merge( RankWeb_Robots::clean_form( $form ), RankWeb_Post_Overrides::clean_form( $form ) ) as $key => $value ) {
+		$form   = isset( $_POST['rankweb_robots'] ) && is_array( $_POST['rankweb_robots'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['rankweb_robots'] ) ) : array();
+		$values = array_merge( RankWeb_Robots::clean_form( $form ), RankWeb_Post_Overrides::clean_form( $form ) );
+		if ( ! empty( $_POST['rankweb_robots_only'] ) ) { // the box showed the redirect alone (Rank Math writes the head): keep every other field as it was
+			$values = array_intersect_key( $values, array( RankWeb_Post_Overrides::KEYS['redirect'] => true ) );
+		}
+		foreach ( $values as $key => $value ) {
 			if ( '' === $value ) {
 				delete_post_meta( $post_id, $key );
 			} else {
