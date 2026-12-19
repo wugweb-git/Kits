@@ -312,6 +312,26 @@ add_filter(
 	2
 );
 
+/** Hosts an item's own 301 may lead to besides this site: the redirect manager's list (RANKWEB_REDIRECT_HOSTS and its filter). */
+function rankweb_item_redirect_hosts(): array {
+	if ( function_exists( 'rankweb_redirect_allowed_hosts' ) ) {
+		return rankweb_redirect_allowed_hosts();
+	}
+	$hosts = (array) apply_filters( 'rankweb_redirect_allowed_hosts', defined( 'RANKWEB_REDIRECT_HOSTS' ) ? (array) RANKWEB_REDIRECT_HOSTS : array() );
+	return array_values( array_filter( array_map( static fn( $h ) => strtolower( rtrim( (string) preg_replace( '~^https?://~', '', trim( (string) $h ) ), '/' ) ), $hosts ) ) );
+}
+
+/** Whether an item's own 301 may go to this address: this site, or a host on the redirect manager's list. */
+function rankweb_item_redirect_allowed( string $to ): bool {
+	$p    = wp_parse_url( $to );
+	$host = strtolower( (string) ( $p['host'] ?? '' ) );
+	if ( '' === $host ) {
+		return false;
+	}
+	$home = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	return $host === $home || in_array( $host, rankweb_item_redirect_hosts(), true ) || ( isset( $p['port'] ) && in_array( $host . ':' . (int) $p['port'], rankweb_item_redirect_hosts(), true ) );
+}
+
 // An item's own 301: visitors to it go to the address set in the editor. Never to itself.
 add_action(
 	'template_redirect',
@@ -320,8 +340,15 @@ add_action(
 			return;
 		}
 		$to = RankWeb_Post_Overrides::redirect_to( (string) get_post_meta( get_queried_object_id(), '_rankweb_redirect', true ), (string) get_permalink() );
-		if ( '' !== $to ) {
-			wp_redirect( $to, 301, 'RankWeb' ); // phpcs:ignore WordPress.Security.SafeRedirect -- an editor chose this address, and it may be another site
+		if ( '' === $to ) {
+			return;
+		}
+		// Another site only when it is on the list in Settings → Redirect tools ("Other sites a redirect may lead to"),
+		// the same list the redirect manager uses; otherwise the page is shown as it is.
+		if ( rankweb_item_redirect_allowed( $to ) ) {
+			$host = strtolower( (string) wp_parse_url( $to, PHP_URL_HOST ) );
+			add_filter( 'allowed_redirect_hosts', static fn( $hosts ) => array_merge( (array) $hosts, array( $host ) ) );
+			wp_safe_redirect( $to, 301, 'RankWeb' );
 			exit;
 		}
 	},

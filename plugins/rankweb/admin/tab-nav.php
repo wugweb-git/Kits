@@ -32,6 +32,14 @@ function rankweb_tab_icon( string $key ): string {
 }
 
 /**
+ * Whether the Skills screen is shown. Off since 19 Dec 2026 (owner: "disable skills"); a site turns it back on with
+ * add_filter( 'rankweb_skills_enabled', '__return_true' ).
+ */
+function rankweb_skills_enabled(): bool {
+	return (bool) apply_filters( 'rankweb_skills_enabled', false );
+}
+
+/**
  * The plugin's tabs, in bar order: Dashboard, Insights, SEO Score, Modules, FAQ, Tools (a drop-down of the tool screens), Settings, Skills, then
  * More from Kits last (more-from-kits.php). The bar (rankweb_topnav_html()) draws these.
  *
@@ -90,12 +98,14 @@ function rankweb_ui_tabs( string $screen ): array {
 			'current' => 'settings' === $screen,
 		);
 	}
-	$tabs[] = array(
-		'slug'    => 'skills',
-		'label'   => __( 'Skills', 'rankweb' ),
-		'url'     => rankweb_ui_url( 'skills' ),
-		'current' => 'skills' === $screen,
-	);
+	if ( function_exists( 'rankweb_skills_enabled' ) && rankweb_skills_enabled() ) { // the shared More-page test loads this function alone
+		$tabs[] = array(
+			'slug'    => 'skills',
+			'label'   => __( 'Skills', 'rankweb' ),
+			'url'     => rankweb_ui_url( 'skills' ),
+			'current' => 'skills' === $screen,
+		);
+	}
 	return function_exists( 'rankweb_more_tab' ) ? rankweb_more_tab( $tabs, 'more' === $screen ) : $tabs;
 }
 

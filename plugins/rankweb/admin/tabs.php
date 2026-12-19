@@ -138,6 +138,7 @@ function rankweb_ui_screen_label( string $screen ): string {
 		'modules'   => __( 'Modules', 'rankweb' ),
 		'faq'       => __( 'FAQ', 'rankweb' ),
 		'settings'  => __( 'Settings', 'rankweb' ),
+		'skills'    => __( 'Skills', 'rankweb' ),
 		'more'      => __( 'More from Kits', 'rankweb' ),
 		'links'     => __( 'Internal links', 'rankweb' ),
 		'images'    => __( 'Image SEO', 'rankweb' ),

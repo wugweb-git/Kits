@@ -412,6 +412,49 @@ rankweb_seo_score_store( 1 );
 t( ! isset( $GLOBALS['transients']['rankweb_seo_score_site'] ) || false === ( $GLOBALS['transients']['rankweb_seo_score_site'] ?? false ), 'storing a score drops the kept average' );
 t( isset( $GLOBALS['meta'][1]['_rankweb_seo_score_n'] ), 'a scored item keeps its number for the average' );
 
+// RankWeb's own robots, schema and share fields count only when RankWeb writes the head; under Rank Math they are never printed.
+function rankweb_prints_head() { return ! empty( $GLOBALS['own_head'] ); }
+$GLOBALS['meta'][1]['_rankweb_nosnippet']   = '1';
+$GLOBALS['meta'][1]['_rankweb_schema_type'] = 'NotAType';
+$GLOBALS['own_head'] = false;
+$r = rankweb_seo_score_compute( 1 );
+t( 100.0 === (float) $r['checks']['C5']['snippet'], 'under Rank Math, RankWeb\'s own nosnippet is not counted (it is never printed)' );
+t( 'NotAType' !== rankweb_seo_score_schema_type( $GLOBALS['posts'][1] )['type'], 'under Rank Math, RankWeb\'s own schema type is not read' );
+$GLOBALS['own_head'] = true;
+$r = rankweb_seo_score_compute( 1 );
+t( 0.0 === (float) $r['checks']['C5']['snippet'], 'when RankWeb writes the head, its nosnippet is counted' );
+t( 'NotAType' === rankweb_seo_score_schema_type( $GLOBALS['posts'][1] )['type'], 'when RankWeb writes the head, its schema type is read' );
+$GLOBALS['own_head'] = false;
+unset( $GLOBALS['meta'][1]['_rankweb_nosnippet'], $GLOBALS['meta'][1]['_rankweb_schema_type'] );
+
+// A save scores from the saved content; only the background rescore fetches the page as visitors see it.
+$GLOBALS['fetches'] = 0;
+function rankweb_seo_analysis_content( $post ) { $GLOBALS['fetches'] = ( $GLOBALS['fetches'] ?? 0 ) + 1; return ''; }
+rankweb_seo_score_quick( true );
+rankweb_seo_score_compute( 1 );
+rankweb_seo_score_quick( false );
+t( 0 === $GLOBALS['fetches'], 'while saving, the score does not fetch the page' );
+rankweb_seo_score_compute( 1 );
+t( 1 === $GLOBALS['fetches'], 'the background rescore reads the page as visitors see it' );
+t( false === rankweb_seo_score_quick(), 'the quick mode is off again after a save' );
+
+// Score all: every published page of the scored types, five a batch, by a chain of scheduled events.
+function update_option( $k, $v, $a = null ) { $GLOBALS['options'][ $k ] = $v; return true; }
+function wp_next_scheduled( $h, $a = array() ) { return false; }
+function wp_schedule_single_event( $t, $h, $a = array() ) { $GLOBALS['scheduled'][] = $h; return true; }
+$GLOBALS['transients']['rankweb_seo_score_rows'] = array_map( static fn( $i ) => array( 'id' => 1, 'title' => 't' . $i, 'type' => 'page', 'res' => null ), range( 1, 23 ) );
+$GLOBALS['scheduled'] = array();
+t( 23 === rankweb_seo_score_start_all() && rankweb_seo_score_running(), 'Score all lists every page and starts a run' );
+t( 0 === rankweb_seo_score_start_all(), 'a second Score all while one runs starts nothing' );
+rankweb_seo_score_batch();
+t( 5 === rankweb_seo_score_run()['done'] && in_array( 'rankweb_seo_score_batch', $GLOBALS['scheduled'], true ), 'a batch scores five and schedules the next' );
+for ( $i = 0; $i < 4; $i++ ) {
+	rankweb_seo_score_batch();
+}
+$run = rankweb_seo_score_run();
+t( 23 === $run['done'] && ! empty( $run['finished'] ) && array() === $run['ids'] && ! rankweb_seo_score_running(), 'the last batch finishes the run and drops the list' );
+unset( $GLOBALS['transients']['rankweb_seo_score_rows'] );
+
 // The Cohort B setting.
 define( 'RANKWEB_SEO_SCORE_COHORT_B', 1 );
 t( 'B' === rankweb_seo_score_option(), 'the setting turns Cohort B on' );
