@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Fixed: the Recommendations list no longer scrolls the page sideways at 375 px in Firefox and Safari; a long status chip now wraps onto a second line, whole, instead of running past the screen.
 - Fixed: the row menu in the Keywords, Sourcing keywords and Check list tables printed the PHP warning "Undefined variable $toggle" in every row (a leftover of the table change of 18 Dec).
 - Added: the Pages tab shows RankWeb's SEO score beside Rank Math's, in a column "SEO score (RankWeb)" with the RankWeb icon, sortable like Rank Math's. It is read only (RankWeb's per-page score in post meta `_rankweb_score`); a page with no score shows the missing-value word, a real 0 shows 0. The column appears only while RankWeb is active; without RankWeb nothing changes. No filter for it yet: the low-score view stays on Rank Math.
 - Changed: list table headers break between words only, on every list table; a word wider than its column overflows instead of splitting (for example "scor / e"). The brand icon stays on the first line with the first word.

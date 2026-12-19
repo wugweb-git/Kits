@@ -805,6 +805,9 @@
 /* Recommendations: each item is a disclosure (title, impact and flags in the summary; evidence, decisions and actions inside). */
 #insightweb_dashboard .insightweb-recs { list-style: none; margin: var(--insightweb-gap) 0; padding: 0; display: grid; gap: var(--insightweb-gap-tight); }
 #insightweb_dashboard .insightweb-recs > li { margin: 0; }
+/* 375 px: the list is a grid item and its minimum width was its content, so a long status chip scrolled the page sideways (Firefox, WebKit). It may shrink; the chip wraps, whole, rather than being cut off. */
+#insightweb_dashboard .insightweb-recs { min-width: 0; }
+#insightweb_dashboard .insightweb-rec-row__chip, #insightweb_dashboard .insightweb-rec-row__chip .insightweb-status { white-space: normal; max-width: 100%; min-width: 0; }
 #insightweb_dashboard .insightweb-rec__box { border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); }
 #insightweb_dashboard .insightweb-rec__box > summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight) var(--insightweb-gap); padding: var(--insightweb-space-2) var(--insightweb-gap); cursor: pointer; overflow-wrap: anywhere; }
 #insightweb_dashboard .insightweb-rec__box > summary:hover { background: var(--insightweb-surface-hover); }
