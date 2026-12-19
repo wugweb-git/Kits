@@ -12,13 +12,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__, 2 ) . '/core/mail-presets.php'; // the servers and DNS records of each provider, written once
+
 /** Saved settings with defaults (a site can change the defaults with the mailweb_smtp_defaults filter). */
 function mailweb_smtp_settings() {
+	$start    = mailweb_mail_preset_part( mailweb_default_preset(), 'smtp' );
 	$defaults = apply_filters(
 		'mailweb_smtp_defaults',
 		array(
-			'host' => 'smtp.hostinger.com',
-			'port' => 465,
+			'host' => (string) ( $start['host'] ?? '' ),
+			'port' => (int) ( $start['port'] ?? 465 ),
 			'user' => 'noreply@' . wp_parse_url( home_url(), PHP_URL_HOST ),
 			'name' => get_bloginfo( 'name' ),
 			'pass' => '',
@@ -161,15 +164,16 @@ function mailweb_section_settings_sending() {
 	wp_enqueue_script( 'mailweb-smtp-busy' );
 	wp_add_inline_script( 'mailweb-smtp-busy', '(function(){var f=document.getElementById("mailweb-smtp-form");if(!f)return;var t=' . wp_json_encode( array( 'save' => __( 'Saving…', 'mailweb' ), 'test' => __( 'Sending the test email…', 'mailweb' ) ) ) . ';function lab(b){return b.querySelector("span");}f.addEventListener("submit",function(e){var b=e.submitter,w=b&&b.value==="test"?"test":"save";setTimeout(function(){f.setAttribute("aria-busy","true");f.querySelectorAll("button").forEach(function(x){x.disabled=true;});if(b&&lab(b)){b.dataset.was=lab(b).textContent;lab(b).textContent=t[w];}var m=document.getElementById("mailweb-smtp-busy");if(m)m.textContent=t[w];},0);});window.addEventListener("pageshow",function(){f.removeAttribute("aria-busy");f.querySelectorAll("button").forEach(function(x){x.disabled=false;if(x.dataset.was&&lab(x)){lab(x).textContent=x.dataset.was;}});});})();' );
 
-	// The Hostinger endpoints and DNS values only belong to a site that sends through Hostinger.
-	if ( false === stripos( (string) $s['host'], 'hostinger' ) ) {
+	// A provider's endpoints and DNS values only belong to a site that sends through that provider (mail-presets.php).
+	$preset = mailweb_dns_preset( (string) $s['host'] );
+	if ( '' === $preset ) {
 		echo mailweb_section( __( 'DNS records', 'mailweb' ), 'globe', '<p>' . esc_html__( 'The SPF and DKIM records to add depend on the provider chosen above. Your provider shows them in its own dashboard; add them where the domain\'s DNS is managed.', 'mailweb' ) . '</p>', 'dns' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		mailweb_sending_mode_form();
 		do_action( 'mailweb_smtp_screen_after' ); // the daily limit and queue (mail-cap.php)
 		return;
 	}
-	// 1. Hostinger Mail Server Connectivity Configuration.
-	$servers = mailweb_server_protocols();
+	// 1. The provider's server settings.
+	$servers = mailweb_server_protocols( $preset );
 	$table   = '<table class="widefat striped mailweb-table">';
 	$table  .= '<thead><tr><th scope="col">' . esc_html__( 'Protocol', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'Hostname', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'Port', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'TLS/SSL', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'Status / Recommendation', 'mailweb' ) . '</th></tr></thead><tbody>';
 	foreach ( $servers as $srv ) {
@@ -182,10 +186,10 @@ function mailweb_section_settings_sending() {
 		$table .= '</tr>';
 	}
 	$table .= '</tbody></table>';
-	echo mailweb_section( __( 'Hostinger Mail Server Connectivity (IMAP, SMTP, POP3)', 'mailweb' ), 'server', $table, 'servers', __( 'Standard protocol endpoints and ports for incoming and outgoing mailbox synchronization.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo mailweb_section( sprintf( /* translators: %s: the mail provider's name. */ __( '%s Mail Server Connectivity (IMAP, SMTP, POP3)', 'mailweb' ), (string) ( mailweb_mail_preset_part( $preset, 'dns' )['name'] ?? '' ) ), 'server', $table, 'servers', __( 'Standard protocol endpoints and ports for incoming and outgoing mailbox synchronization.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
 	// 2. DNS & Deliverability verification section (DKIM, SPF).
-	$dns   = mailweb_dns_records();
+	$dns   = mailweb_dns_records( $preset );
 	$badge = '';
 	foreach ( array(
 		'DKIM' => mailweb_verify_dkim(),
@@ -212,58 +216,91 @@ function mailweb_section_settings_sending() {
 }
 
 /**
- * Hostinger Mail protocol endpoints, ports and security settings.
+ * The preset whose SMTP server this is and that publishes DNS records ('' when there is none): the key into mail-presets.php.
  *
- * @return array<string, array{protocol: string, hostname: string, port: string, security: string, note: string, warning?: bool}>
+ * @param string $host The saved SMTP server.
  */
-function mailweb_server_protocols(): array {
-	return array(
-		'imap' => array(
-			'protocol' => __( 'Incoming server (IMAP)', 'mailweb' ),
-			'hostname' => 'imap.hostinger.com',
-			'port'     => '993',
-			'security' => 'SSL',
-			'note'     => __( 'Recommended for syncing messages, folders, and read states.', 'mailweb' ),
-		),
-		'smtp' => array(
-			'protocol' => __( 'Outgoing server (SMTP)', 'mailweb' ),
-			'hostname' => 'smtp.hostinger.com',
-			'port'     => '465',
-			'security' => 'SSL',
-			'note'     => __( 'Recommended outgoing relay for transaction notices and campaigns.', 'mailweb' ),
-		),
-		'pop3' => array(
-			'protocol' => __( 'Incoming server (POP3)', 'mailweb' ),
-			'hostname' => 'pop.hostinger.com',
-			'port'     => '995',
-			'security' => 'SSL',
-			'note'     => __( 'Not recommended (downloads emails to single device without folder sync).', 'mailweb' ),
-			'warning'  => true,
-		),
-	);
+function mailweb_dns_preset( string $host ): string {
+	$host = strtolower( trim( $host ) );
+	foreach ( mailweb_mail_presets() as $key => $p ) {
+		if ( '' !== $host && ! empty( $p['dns'] ) && strtolower( (string) ( $p['smtp']['host'] ?? '' ) ) === $host ) {
+			return (string) $key;
+		}
+	}
+	return '';
 }
 
 /**
- * Expected DNS and deliverability records (DKIM, SPF).
+ * A provider's protocol endpoints, ports and security settings, from its preset.
  *
+ * @param string $preset Key into mail-presets.php.
+ * @return array<string, array{protocol: string, hostname: string, port: string, security: string, note: string, warning?: bool}>
+ */
+function mailweb_server_protocols( string $preset ): array {
+	$imap = mailweb_mail_preset_part( $preset, 'imap' );
+	$smtp = mailweb_mail_preset_part( $preset, 'smtp' );
+	$pop  = mailweb_mail_preset_part( $preset, 'pop3' );
+	$out  = array();
+	if ( $imap ) {
+		$out['imap'] = array(
+			'protocol' => __( 'Incoming server (IMAP)', 'mailweb' ),
+			'hostname' => (string) $imap['host'],
+			'port'     => (string) $imap['port'],
+			'security' => 'SSL',
+			'note'     => __( 'Recommended for syncing messages, folders, and read states.', 'mailweb' ),
+		);
+	}
+	if ( $smtp ) {
+		$out['smtp'] = array(
+			'protocol' => __( 'Outgoing server (SMTP)', 'mailweb' ),
+			'hostname' => (string) $smtp['host'],
+			'port'     => (string) $smtp['port'],
+			'security' => 'ssl' === ( $smtp['encryption'] ?? '' ) ? 'SSL' : 'TLS',
+			'note'     => __( 'Recommended outgoing relay for transaction notices and campaigns.', 'mailweb' ),
+		);
+	}
+	if ( $pop ) {
+		$out['pop3'] = array(
+			'protocol' => __( 'Incoming server (POP3)', 'mailweb' ),
+			'hostname' => (string) $pop['host'],
+			'port'     => (string) $pop['port'],
+			'security' => 'SSL',
+			'note'     => __( 'Not recommended (downloads emails to single device without folder sync).', 'mailweb' ),
+			'warning'  => true,
+		);
+	}
+	return $out;
+}
+
+/**
+ * Expected DNS and deliverability records (DKIM, SPF) of a provider, from its preset.
+ *
+ * @param string $preset Key into mail-presets.php.
  * @return array<string, array{type: string, host: string, fqdn: string, value: string, note: string}>
  */
-function mailweb_dns_records(): array {
+function mailweb_dns_records( string $preset ): array {
+	$dns    = mailweb_mail_preset_part( $preset, 'dns' );
 	$domain = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+	if ( ! $dns ) {
+		return array();
+	}
+	$name = (string) ( $dns['name'] ?? '' );
 	return array(
 		'dkim' => array(
 			'type'  => 'TXT',
-			'host'  => 'hostingermail1._domainkey',
-			'fqdn'  => 'hostingermail1._domainkey.' . $domain,
-			'value' => 'v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtDmULKqEraHiYpO3qZFQ2H40o6W7uLpredsqq/yD1mujgQ9HOdeb/NiZuwfl53dZSyLtra2vYM4N2NknjKOJrh68xRBucd+n/uiwuS7pVmdu8fCp3vCIP0i8143bVFvBYm9q3ohpckCmEu6Xwogj3gx0HdwAJwLvRRSzdjUtFAyc8H1dpjOeo8sMFYcm9IgEqYgkqpLS5ee8cAsu2hi4OHLszurchuycZHxIECzAEzdX4zrcsnP8dsTiGbl+M9xdi+W9gWVevinxCzOLckxpaB3+iT417kRxiBJIbILEWrDsaWWZ1eFXg2/W306XeUuAZqjyd/fQdLxPAgOD4Akm3wIDAQAB',
-			'note'  => __( 'Cryptographic DKIM signature verifying emails originate from authorized Hostinger mail servers.', 'mailweb' ),
+			'host'  => (string) $dns['dkim_selector'],
+			'fqdn'  => $dns['dkim_selector'] . '.' . $domain,
+			'value' => (string) $dns['dkim_value'],
+			/* translators: %s: the mail provider's name. */
+			'note'  => sprintf( __( 'Cryptographic DKIM signature verifying emails originate from authorized %s mail servers.', 'mailweb' ), $name ),
 		),
 		'spf'  => array(
 			'type'  => 'TXT',
 			'host'  => '@',
 			'fqdn'  => $domain,
-			'value' => 'v=spf1 include:_spf.mail.hostinger.com ~all',
-			'note'  => __( 'SPF policy designating Hostinger as an authorized sender for this domain.', 'mailweb' ),
+			'value' => (string) $dns['spf_value'],
+			/* translators: %s: the mail provider's name. */
+			'note'  => sprintf( __( 'SPF policy designating %s as an authorized sender for this domain.', 'mailweb' ), $name ),
 		),
 	);
 }
@@ -274,8 +311,15 @@ function mailweb_dns_records(): array {
  * @return array{status: string, message: string}
  */
 function mailweb_verify_dkim(): array {
-	$domain = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-	$host   = 'hostingermail1._domainkey.' . $domain;
+	$domain   = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+	$selector = (string) ( mailweb_mail_preset_part( mailweb_dns_preset( (string) mailweb_smtp_settings()['host'] ), 'dns' )['dkim_selector'] ?? '' );
+	if ( '' === $selector ) {
+		return array(
+			'status'  => 'unknown',
+			'message' => __( 'No DKIM record is expected for this provider.', 'mailweb' ),
+		);
+	}
+	$host = $selector . '.' . $domain;
 	if ( ! function_exists( 'dns_get_record' ) ) {
 		return array(
 			'status'  => 'unknown',
@@ -291,7 +335,7 @@ function mailweb_verify_dkim(): array {
 	}
 	foreach ( $records as $r ) {
 		$txt = $r['txt'] ?? ( $r['entries'][0] ?? '' );
-		if ( false !== strpos( $txt, 'v=DKIM1' ) || false !== strpos( $txt, 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8' ) ) {
+		if ( false !== strpos( $txt, 'v=DKIM1' ) || false !== strpos( $txt, 'p=' ) ) { // the v= tag is optional; a published key has p=
 			return array(
 				'status'  => 'valid',
 				'message' => __( 'DKIM signature verified and active in DNS.', 'mailweb' ),
@@ -322,7 +366,8 @@ function mailweb_verify_spf(): array {
 	foreach ( is_array( $records ) ? $records : array() as $r ) {
 		$txt[] = (string) ( $r['txt'] ?? ( $r['entries'][0] ?? '' ) );
 	}
-	return mailweb_spf_status( $txt );
+	$dns = mailweb_mail_preset_part( mailweb_dns_preset( (string) mailweb_smtp_settings()['host'] ), 'dns' );
+	return mailweb_spf_status( $txt, (string) ( $dns['spf_include'] ?? '' ), (string) ( $dns['name'] ?? '' ) );
 }
 
 /**

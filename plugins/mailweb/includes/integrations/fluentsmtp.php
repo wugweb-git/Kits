@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/mail-presets.php'; // the servers and DNS records of each provider, written once
+
 /* ---------- 1. Site Health test: Email sending ---------- */
 
 add_filter(
@@ -425,16 +427,19 @@ add_action(
  * @return array<string, array<string, mixed>>
  */
 function mailweb_smtp_presets(): array {
-	return array(
-		'hostinger' => array( 'label' => 'Hostinger Mail', 'host' => 'smtp.hostinger.com', 'port' => 465, 'encryption' => 'ssl' ),
-		'gmail'     => array( 'label' => 'Google / Gmail', 'host' => 'smtp.gmail.com', 'port' => 587, 'encryption' => 'tls' ),
-		'outlook'   => array( 'label' => 'Microsoft 365 / Outlook', 'host' => 'smtp.office365.com', 'port' => 587, 'encryption' => 'tls' ),
-		'sendgrid'  => array( 'label' => 'SendGrid', 'host' => 'smtp.sendgrid.net', 'port' => 587, 'encryption' => 'tls' ),
-		'mailgun'   => array( 'label' => 'Mailgun', 'host' => 'smtp.mailgun.org', 'port' => 587, 'encryption' => 'tls' ),
-		'postmark'  => array( 'label' => 'Postmark', 'host' => 'smtp.postmarkapp.com', 'port' => 587, 'encryption' => 'tls' ),
-		'ses'       => array( 'label' => 'Amazon SES', 'host' => 'email-smtp.us-east-1.amazonaws' . '.com', 'port' => 587, 'encryption' => 'tls' ),
-		'custom'    => array( 'label' => 'Custom SMTP', 'host' => '', 'port' => 587, 'encryption' => 'tls' ),
-	);
+	$out = array();
+	foreach ( mailweb_mail_presets() as $key => $p ) {
+		if ( ! empty( $p['smtp'] ) ) {
+			$m           = (array) $p['smtp'];
+			$out[ $key ] = array(
+				'label'      => (string) ( $m['label'] ?? $p['label'] ),
+				'host'       => (string) $m['host'],
+				'port'       => (int) $m['port'],
+				'encryption' => (string) $m['encryption'],
+			);
+		}
+	}
+	return $out;
 }
 
 /**
