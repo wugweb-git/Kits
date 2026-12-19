@@ -151,7 +151,7 @@ function rankweb_seo_score_cell( int $id ): void {
 		$side[] = sprintf( __( 'Governance %d / 100', 'rankweb' ), (int) $saved['governance']['score'] );
 	}
 	$cov = implode( ' · ', array_filter( array_merge( array( $cov ), $side ) ) );
-	echo '<div class="rankweb-seo-score" style="margin-bottom:4px"><strong>' . esc_html( $text ) . '</strong>' . ( '' !== $cov ? ' <span style="color:#50575e">' . esc_html( $cov ) . '</span>' : '' ) . '</div>';
+	echo '<div class="rankweb-seo-score"><strong>' . esc_html( $text ) . '</strong>' . ( '' !== $cov ? ' <span class="rankweb-seo-score__cov">' . esc_html( $cov ) . '</span>' : '' ) . '</div>';
 }
 
 /**
@@ -196,7 +196,7 @@ add_action(
 		if ( $screen && in_array( $screen->base, array( 'edit', 'edit-tags', 'users' ), true ) ) {
 			wp_register_style( 'rankweb-seo-column', false, array(), RANKWEB_VERSION );
 			wp_enqueue_style( 'rankweb-seo-column' );
-			wp_add_inline_style( 'rankweb-seo-column', '.wp-list-table th.column-rankweb_seo,.wp-list-table td.column-rankweb_seo{width:200px;min-width:160px}.column-rankweb_seo .rankweb-seo-col ul{margin-left:0;padding-left:0}' );
+			wp_add_inline_style( 'rankweb-seo-column', '.wp-list-table th.column-rankweb_seo,.wp-list-table td.column-rankweb_seo{width:200px;min-width:160px}.column-rankweb_seo .rankweb-seo-col ul{margin-left:0;padding-left:0}.rankweb-seo-score{margin-bottom:4px}.rankweb-seo-score__cov{color:#50575e}' );
 		}
 	}
 );

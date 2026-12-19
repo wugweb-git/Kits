@@ -172,9 +172,23 @@ function rankweb_ring( float $pct, string $name, string $class = 'rankweb-s1' ):
 	return '<svg class="rankweb-ring ' . esc_attr( $class ) . '" viewBox="0 0 36 36" role="img" aria-label="' . esc_attr( $name ) . '" focusable="false"><title>' . esc_html( $name ) . '</title><circle class="rankweb-ring__track" cx="18" cy="18" r="15.9155"/><circle class="rankweb-ring__arc" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="' . round( $pct, 1 ) . ' 100" transform="rotate(-90 18 18)"/></svg>';
 }
 
-/** The ring band class for a score: hi from 80, mid 50 to 79, lo under 50 (the navigation bar's bands). */
+/**
+ * The band of a score, the one place its thresholds live: 'hi' from 80, 'mid' from 50, 'lo' under 50, 'none' with no score.
+ * The navigation bar's ring and the screen's rings both read it, so they cannot drift apart.
+ *
+ * @param ?int $score A score from 0 to 100, or null.
+ * @return string 'hi', 'mid', 'lo' or 'none'.
+ */
+function rankweb_score_level( ?int $score ): string {
+	if ( null === $score ) {
+		return 'none';
+	}
+	return $score >= 80 ? 'hi' : ( $score >= 50 ? 'mid' : 'lo' );
+}
+
+/** The ring band class for a score (rankweb_score_level()). */
 function rankweb_ring_band( ?int $score ): string {
-	return null === $score ? 'rankweb-ring--lo' : ( $score >= 80 ? 'rankweb-ring--hi' : ( $score >= 50 ? 'rankweb-ring--mid' : 'rankweb-ring--lo' ) );
+	return 'rankweb-ring--' . ( 'none' === rankweb_score_level( $score ) ? 'lo' : rankweb_score_level( $score ) );
 }
 
 /**
@@ -189,6 +203,21 @@ function rankweb_why( string $value, string $sentence ): string {
 		return $value;
 	}
 	return '<span class="rankweb-why" tabindex="0" title="' . esc_attr( $sentence ) . '">' . $value . '<span class="rankweb-why__text">' . esc_html( $sentence ) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $value is escaped by the caller.
+}
+
+/**
+ * A "?" help tip: one small button, its sentence shown on hover, keyboard focus and tap (the button takes focus), and linked to
+ * the button with aria-describedby. Explanatory text goes here, never as a paragraph on the page (owner rule, 19 Dec 2026).
+ *
+ * @param string $sentence The explanation, plain text.
+ */
+function rankweb_help( string $sentence ): string {
+	if ( '' === $sentence ) {
+		return '';
+	}
+	$id = wp_unique_id( 'rankweb-help-' );
+	return '<span class="rankweb-help"><button type="button" class="rankweb-help__btn" aria-label="' . esc_attr__( 'Help', 'rankweb' ) . '" aria-describedby="' . esc_attr( $id ) . '">?</button>'
+		. '<span class="rankweb-help__tip" role="tooltip" id="' . esc_attr( $id ) . '">' . esc_html( $sentence ) . '</span></span>';
 }
 
 /** A card of one figure: label with icon, value, optional delta markup. */
@@ -558,10 +587,11 @@ function rankweb_subnav( array $items, string $label ): string {
  * @param string   $label  The screen's name (the page title).
  * @param callable $body   Prints the body.
  * @param array[]  $extra  Optional sub-navigation (see rankweb_screen_header()).
+ * @param string   $help   Optional explanation, shown in a "?" tip beside the title.
  */
-function rankweb_screen( string $screen, string $label, callable $body, array $extra = array(), string $extra_label = '' ): void {
+function rankweb_screen( string $screen, string $label, callable $body, array $extra = array(), string $extra_label = '', string $help = '' ): void {
 	ob_start();
-	echo '<div class="wrap">' . rankweb_screen_header( $screen, $label, $extra, $extra_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+	echo '<div class="wrap">' . rankweb_screen_header( $screen, $label, $extra, $extra_label, $help ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 	$body();
 	echo rankweb_screen_footer_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</div>';

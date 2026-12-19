@@ -19,7 +19,6 @@ require_once __DIR__ . '/widgets/counts-cards.php'; // the stat cards and bar ch
 require_once __DIR__ . '/pages/dashboard.php'; // the Dashboard tab
 require_once __DIR__ . '/pages/insights.php'; // the Insights tab
 require_once __DIR__ . '/pages/score.php'; // the SEO Score tab
-require_once __DIR__ . '/pages/modules.php'; // the Modules tab
 require_once __DIR__ . '/pages/settings.php'; // the Settings tab
 require_once __DIR__ . '/sections/settings/form.php'; // the Settings and Modules form
 require_once __DIR__ . '/pages/skills.php'; // the Skills tab
@@ -43,6 +42,12 @@ function rankweb_draw_screen( string $screen, string $title ): void {
 		$extra       = rankweb_settings_nav();
 		$extra_label = __( 'Settings groups', 'rankweb' );
 	}
+	// Explanatory text is a "?" tip beside the title, not a paragraph (owner rule, 19 Dec 2026). State notices stay on the page.
+	$help = array(
+		'csv'       => __( 'Upload a CSV with an "id" column: a blank cell clears its field, and a dry run shows the changes without saving them.', 'rankweb' ),
+		'transport' => __( 'Copies titles, descriptions, focus keywords and robots settings from another SEO plugin, never overwriting a filled field or deleting anything from it.', 'rankweb' ),
+		'webp'      => __( 'Makes a .webp copy beside each JPEG and PNG in the media library and never changes the original; turn on "Serve WebP copies of images" in Settings → Page speed to use them.', 'rankweb' ),
+	)[ $screen ] ?? '';
 	rankweb_screen(
 		$screen,
 		$title,
@@ -50,9 +55,6 @@ function rankweb_draw_screen( string $screen, string $title ): void {
 			switch ( $screen ) {
 				case 'settings':
 					rankweb_page_settings();
-					break;
-				case 'modules':
-					rankweb_page_modules();
 					break;
 				case 'faq':
 					if ( function_exists( 'rankweb_page_faq' ) ) {
@@ -91,7 +93,8 @@ function rankweb_draw_screen( string $screen, string $title ): void {
 			}
 		},
 		$extra,
-		$extra_label
+		$extra_label,
+		$help
 	);
 }
 

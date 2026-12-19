@@ -45,6 +45,7 @@ function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i'
 function current_user_can( $cap ) { return ! empty( $GLOBALS['CAPS'][ $cap ] ); }
 function get_transient( $k ) { return $GLOBALS['TRANSIENT']; }
 function _n( $a, $b, $n ) { return 1 === $n ? $a : $b; }
+if ( ! function_exists( 'wp_unique_id' ) ) { function wp_unique_id( $p = '' ) { static $n = 0; return $p . ( ++$n ); } }
 function wp_date( $format, $ts ) { return gmdate( $format, $ts ); }
 function rankweb_icon( $name, $args = array() ) { return '<svg class="rankweb-ico rankweb-ico--' . $name . '" aria-hidden="true"></svg>'; }
 function rankweb_seo_modules() { return $GLOBALS['MODULES']; }
@@ -63,11 +64,12 @@ function header_nav_load( string $file, array $names ): void {
 $root = dirname( __DIR__ );
 header_nav_load( $root . '/includes/more-from-kits.php', array( 'rankweb_more_allowed', 'rankweb_more_rel', 'rankweb_more_tab' ) );
 header_nav_load( $root . '/includes/settings/settings.php', array( 'rankweb_seo_setting_tabs' ) );
-header_nav_load( $root . '/admin/tabs.php', array( 'rankweb_ui_url', 'rankweb_ui_tool_screens', 'rankweb_ui_screen_label' ) );
+header_nav_load( $root . '/admin/tabs.php', array( 'rankweb_screen_registry', 'rankweb_ui_url', 'rankweb_ui_tool_screens', 'rankweb_ui_screen_label' ) );
 header_nav_load( $root . '/admin/screen.php', array( 'rankweb_admin_page_url' ) );
 header_nav_load( $root . '/admin/pages/settings.php', array( 'rankweb_settings_nav' ) );
-header_nav_load( $root . '/admin/components.php', array( 'rankweb_label', 'rankweb_btn', 'rankweb_subnav' ) );
+header_nav_load( $root . '/admin/components.php', array( 'rankweb_label', 'rankweb_btn', 'rankweb_subnav', 'rankweb_score_level', 'rankweb_help' ) );
 header_nav_load( $root . '/admin/tab-nav.php', array( 'rankweb_tab_icon', 'rankweb_skills_enabled', 'rankweb_ui_tabs', 'rankweb_nav_tree', 'rankweb_nav_class', 'rankweb_nav_link_html', 'rankweb_nav_group_html', 'rankweb_topnav_score_html', 'rankweb_topnav_html' ) );
+
 header_nav_load( $root . '/admin/header.php', array( 'rankweb_screen_footer_parts', 'rankweb_screen_footer_html', 'rankweb_screen_header' ) );
 
 $fails = 0;
@@ -86,7 +88,7 @@ if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $hook, $v 
 // The bar equals the tab list: the same top-level items, in the same order, with the same labels and addresses.
 $tabs = rankweb_ui_tabs( 'dashboard' );
 $tree = bar_tree( 'dashboard' );
-t( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'tools', 'settings', 'more' ) === array_column( $tabs, 'slug' ), 'the tabs: Dashboard, Insights, SEO Score, Modules, FAQ, Tools, Settings, More from Kits (Skills is off, 19 Dec 2026)' );
+t( array( 'dashboard', 'insights', 'score', 'faq', 'tools', 'settings', 'more' ) === array_column( $tabs, 'slug' ), 'the tabs: Dashboard, Insights, SEO Score, FAQ, Tools, Settings, More from Kits (Modules is a Settings tab; Skills is off by default)' );
 $GLOBALS['skills_on'] = true;
 t( in_array( 'skills', array_column( rankweb_ui_tabs( 'dashboard' ), 'slug' ), true ), 'the rankweb_skills_enabled filter turns the Skills tab back on' );
 $GLOBALS['skills_on'] = false;
@@ -98,7 +100,7 @@ foreach ( $tree as $item ) {
 	}
 }
 t( array( 'tools', 'settings' ) === array_keys( $groups ), 'Tools and Settings are the drop-downs, nothing else' );
-t( array( 'links', 'images', 'csv', 'redirects', 'transport', 'webp' ) === array_column( $groups['tools'], 'slug' ), 'Tools holds the tool screens in rankweb_ui_tool_screens() order' );
+t( array( 'images', 'csv', 'transport', 'webp', 'links', 'redirects' ) === array_column( $groups['tools'], 'slug' ), 'Tools holds the tool screens in rankweb_ui_tool_screens() order: Content, then Site' );
 t( array_column( $groups['settings'], 'label' ) === array_column( rankweb_settings_nav(), 'label' ), 'Settings holds the sections rankweb_settings_nav() gives, with their names' );
 
 $bar = bar_for( 'dashboard' );
@@ -130,10 +132,10 @@ t( 0 === substr_count( $bar, 'href="#"' ) && 0 === substr_count( $bar, 'href=""'
 
 // Without a script: Tools links to its first tool, Settings to Settings.
 preg_match_all( '#<a class="rankweb-topnav__link rankweb-topnav__parent-link(?: is-current)?" href="([^"]+)"#', $bar, $fm );
-t( $fm[1] === array( esc_url( rankweb_ui_tool_screens()['links']['url'] ), esc_url( rankweb_ui_url( 'settings' ) ) ), 'without a script Tools is a link to its first tool and Settings to Settings' );
+t( $fm[1] === array( esc_url( rankweb_ui_tool_screens()['images']['url'] ), esc_url( rankweb_ui_url( 'settings' ) ) ), 'without a script Tools is a link to its first tool and Settings to Settings' );
 
 // Exactly one aria-current in the bar, on every screen.
-foreach ( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'settings', 'more' ) as $screen ) {
+foreach ( array( 'dashboard', 'insights', 'score', 'faq', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'settings', 'more' ) as $screen ) {
 	t( 1 === substr_count( bar_for( $screen ), 'aria-current="page"' ), "exactly one aria-current in the bar on $screen" );
 }
 $bar_t = bar_for( 'redirects' );
@@ -165,7 +167,7 @@ t( 1 === preg_match( '#<li class="rankweb-topnav__promo"><a class="rankweb-topna
 
 
 // The title is the tab name, on every screen; the header holds no bar, no tab strip and no meta line.
-foreach ( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'settings', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'more' ) as $screen ) {
+foreach ( array( 'dashboard', 'insights', 'score', 'faq', 'settings', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'more' ) as $screen ) {
 	$label = rankweb_ui_screen_label( $screen );
 	$head  = rankweb_screen_header( $screen, $label );
 	t( '' !== $label && 1 === substr_count( $head, '<h1 class="rankweb-head__title">' . esc_html( $label ) . '</h1>' ) && 1 === substr_count( $head, '<h1' ), "page title on $screen is its tab name ($label)" );
@@ -233,5 +235,22 @@ $none = rankweb_topnav_score_html( array( 'score' => null, 'count' => 0 ) );
 t( false === strpos( $none, 'score-arc' ) && false !== strpos( $none, '>–</text>' ) && false !== strpos( $none, 'no item scored yet' ), 'no scored item: an empty ring and a dash, no made-up number' );
 t( '' === rankweb_topnav_score_html(), 'nothing prints when the SEO Score is not loaded' );
 t( false === strpos( rankweb_topnav_score_html( array( 'score' => 250, 'count' => 1 ) ), 'dasharray="250' ), 'a score above 100 is held at 100' );
+
+
+// Modules is a tab of Settings (19 Dec 2026): the old address opens it, and the Settings tab bar lists it.
+t( false !== strpos( bar_for( 'settings' ), 'tab=modules' ), 'Settings\' drop-down lists Modules' );
+
+// The drop-down heads its tools by group: Content, then Site, and the heading is not a link.
+$tools_html = $bar;
+t( false !== strpos( $tools_html, 'rankweb-topnav__sub-head' ) && false !== strpos( $tools_html, '>Content<' ) && false !== strpos( $tools_html, '>Site<' ), 'the Tools drop-down heads Content and Site' );
+
+// The "?" help tip: one button, its sentence in a tooltip, the two linked by aria-describedby; nothing without a sentence.
+$tip = rankweb_help( 'Explains the screen.' );
+preg_match( '/aria-describedby="([^"]+)"/', $tip, $m );
+t( isset( $m[1] ) && false !== strpos( $tip, 'role="tooltip" id="' . $m[1] . '"' ), 'the help button is linked to its tooltip by aria-describedby' );
+t( false !== strpos( $tip, '>?</button>' ) && false !== strpos( $tip, 'Explains the screen.' ), 'the help tip is a "?" button with the sentence in the tooltip' );
+t( '' === rankweb_help( '' ), 'no help tip without a sentence' );
+t( false !== strpos( rankweb_screen_header( 'transport', 'Transport', array(), '', 'Copies fields.' ), 'rankweb-help' ), 'the screen header carries the help tip beside the title' );
+t( false === strpos( rankweb_screen_header( 'transport', 'Transport' ), 'rankweb-help' ), 'a screen with no help has no tip' );
 
 exit( $fails ? 1 : 0 );

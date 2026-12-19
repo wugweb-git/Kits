@@ -1,7 +1,9 @@
 <?php
 /**
- * Kits Core's admin screens, on WordPress's own markup: the Kits menu, Design system and Theme Options. No shell, no
- * stylesheet, no script: a .wrap, core form tables and the Settings API (owner, 29 Nov 2026).
+ * Kits Core's admin screens, on WordPress's own markup: the Kits menu, Design system and Theme Options. Kits Core now has the
+ * suite's navigation bar, with its own stylesheet and nav script (includes/tab-nav.php, assets/admin.css, assets/js/kits-nav.js),
+ * per the owner's 19 Dec 2026 decision. The rest of the screens stay on WordPress's own markup: a .wrap, core form tables and
+ * the Settings API.
  *
  * Kits → Design system  the registry, tokens, theme.json and brand maps (system-screen.php), then the site's Developer
  *                       sections (kits_system_sections filter).

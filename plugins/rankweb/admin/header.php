@@ -70,8 +70,8 @@ function rankweb_screen_footer_html(): string {
  * @param string  $extra_label The sub-navigation's accessible name ($label when empty).
  * @return string HTML.
  */
-function rankweb_screen_header( string $screen, string $label, array $extra = array(), string $extra_label = '' ): string {
-	$out = '<header class="rankweb-head"><h1 class="rankweb-head__title">' . esc_html( $label ) . '</h1></header>';
+function rankweb_screen_header( string $screen, string $label, array $extra = array(), string $extra_label = '', string $help = '' ): string {
+	$out = '<header class="rankweb-head"><h1 class="rankweb-head__title">' . esc_html( $label ) . '</h1>' . rankweb_help( $help ) . '</header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( $extra ) {
 		$out .= rankweb_subnav( $extra, '' !== $extra_label ? $extra_label : $label );
 	}

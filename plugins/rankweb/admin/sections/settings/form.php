@@ -127,10 +127,10 @@ function rankweb_module_row_status( string $key, bool $is_on ): string {
 /** The Settings form: one group at a time (Settings tab), or the module switches (Modules tab). */
 function rankweb_section_settings_form( bool $modules_only ): void {
 	$tabs = rankweb_seo_setting_tabs();
-	$page = $modules_only ? 'rankweb-modules' : 'rankweb-settings';
+	$page = 'rankweb-settings';
 	$tab  = $modules_only ? 'modules' : sanitize_key( wp_unslash( $_GET['tab'] ?? 'titles' ) ); // phpcs:ignore WordPress.Security.NonceVerification
-	if ( ! isset( $tabs[ $tab ] ) || ( ! $modules_only && 'modules' === $tab ) ) {
-		$tab = $modules_only ? 'modules' : 'titles';
+	if ( ! isset( $tabs[ $tab ] ) ) {
+		$tab = 'titles';
 	}
 	$can = current_user_can( 'manage_options' );
 	if ( ! empty( $_GET['saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- only shows a notice after the save's own redirect.

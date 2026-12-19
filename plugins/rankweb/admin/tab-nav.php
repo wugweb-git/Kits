@@ -67,12 +67,6 @@ function rankweb_ui_tabs( string $screen ): array {
 			'current' => 'score' === $screen,
 		),
 		array(
-			'slug'    => 'modules',
-			'label'   => __( 'Modules', 'rankweb' ),
-			'url'     => rankweb_ui_url( 'modules' ),
-			'current' => 'modules' === $screen,
-		),
-		array(
 			'slug'    => 'faq',
 			'label'   => __( 'FAQ', 'rankweb' ),
 			'url'     => add_query_arg( 'page', 'rankweb-faq', admin_url( 'admin.php' ) ),
@@ -138,6 +132,7 @@ function rankweb_nav_tree( array $tabs, array $tools, array $sections, string $s
 					'url'     => (string) $tool['url'],
 					'current' => (string) $key === $screen,
 					'icon'    => true,
+					'head'    => 'content' === ( $tool['group'] ?? '' ) ? __( 'Content', 'rankweb' ) : __( 'Site', 'rankweb' ),
 				);
 			}
 		} elseif ( 'settings' === $slug ) {
@@ -180,7 +175,12 @@ function rankweb_nav_group_html( array $item ): string {
 	$slug = (string) $item['group'];
 	$id   = 'rankweb-topnav-sub-' . $slug;
 	$kids = '';
+	$head = null;
 	foreach ( $item['children'] as $c ) {
+		if ( isset( $c['head'] ) && $c['head'] !== $head ) {
+			$head  = $c['head'];
+			$kids .= '<li class="rankweb-topnav__sub-head" role="presentation">' . esc_html( (string) $head ) . '</li>';
+		}
 		$kids .= '<li>' . rankweb_nav_link_html( (string) $c['slug'], (string) $c['label'], (string) $c['url'], ! empty( $c['current'] ), ! empty( $c['icon'] ) ) . '</li>';
 	}
 	$parent_href = 'tools' === $slug ? (string) $item['children'][0]['url'] : (string) $item['url'];
@@ -230,7 +230,7 @@ function rankweb_topnav_score_html( ?array $site = null ): string {
 	}
 	$score = isset( $site['score'] ) && null !== $site['score'] ? max( 0, min( 100, (int) $site['score'] ) ) : null;
 	$count = (int) ( $site['count'] ?? 0 );
-	$band  = null === $score ? 'none' : ( $score >= 80 ? 'good' : ( $score >= 50 ? 'ok' : 'bad' ) );
+	$band  = array( 'hi' => 'good', 'mid' => 'ok', 'lo' => 'bad', 'none' => 'none' )[ rankweb_score_level( $score ) ]; // the bands: rankweb_score_level().
 	$label = null === $score
 		? __( 'SEO Score: no item scored yet. Scores appear as items are saved.', 'rankweb' )
 		/* translators: 1: the SEO Score (0 to 100), 2: number of items scored. */

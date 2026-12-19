@@ -36,7 +36,6 @@ add_action(
 		// The Dashboard's other two pages (trends and gaps; module switches and reference tables), so no page is long.
 		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb insights', 'Insights', RANKWEB_CAP, 'rankweb-insights', 'rankweb_screen_insights' );
 		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb SEO Score', 'SEO Score', RANKWEB_CAP, 'rankweb-score', 'rankweb_screen_score' );
-		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb modules', 'Modules', RANKWEB_CAP, 'rankweb-modules', 'rankweb_screen_modules' );
 		if ( function_exists( 'rankweb_skills_enabled' ) && rankweb_skills_enabled() ) {
 			add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb skills', 'Skills', RANKWEB_CAP, 'rankweb-skills', 'rankweb_screen_skills' );
 		}
@@ -64,7 +63,27 @@ function rankweb_screen_skills() {
 	rankweb_ui_page( 'skills' );
 }
 
-/** RankWeb → Modules: the module switches, the modules table, where things are. */
-function rankweb_screen_modules() {
-	rankweb_ui_page( 'modules' );
+/**
+ * The Modules page moved into Settings (19 Dec 2026). Its old address stays registered, hidden from the menu (no parent), and
+ * opens Settings → Modules. It is registered, not a plain admin_init redirect, because WordPress refuses an unregistered page first.
+ */
+function rankweb_screen_modules_moved() {
+	wp_safe_redirect( rankweb_admin_page_url( 'rankweb-settings', array( 'tab' => 'modules' ) ) );
+	exit;
 }
+add_action(
+	'admin_menu',
+	function () {
+		add_submenu_page( '', 'RankWeb modules', '', RANKWEB_CAP, 'rankweb-modules', 'rankweb_screen_modules_moved' );
+	},
+	11
+);
+// Redirect before any output: admin_init runs before the page is drawn, so the redirect can be sent.
+add_action(
+	'admin_init',
+	function () {
+		if ( 'rankweb-modules' === sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a redirect; nothing is saved here.
+			rankweb_screen_modules_moved();
+		}
+	}
+);

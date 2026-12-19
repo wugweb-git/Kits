@@ -68,7 +68,7 @@ function rankweb_page_redirects(): void {
 		echo rankweb_field( 'rankweb-ht-remove', __( 'Remove', 'rankweb' ), '<label class="rankweb-check"><input type="checkbox" id="rankweb-ht-remove" name="rankweb_remove" value="1"> ' . esc_html__( 'Remove the block instead of writing it', 'rankweb' ) . '</label>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</div><p class="submit">' . rankweb_submit( __( 'Write to .htaccess now', 'rankweb' ), 'save', 'danger' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	} else {
-		echo rankweb_state( 'partial', __( 'Writing to .htaccess is not available', 'rankweb' ), __( 'It is off, or this server is not Apache or LiteSpeed. Turn it on in RankWeb → Settings → Redirect tools. The downloaded block can be pasted by hand.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		echo rankweb_state( 'partial', __( 'RankWeb cannot write the .htaccess file', 'rankweb' ), __( 'Writing is turned off, or this server is not Apache or LiteSpeed. To turn it on, go to RankWeb → Settings → Redirect tools. Or download the block and paste it into .htaccess by hand.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	}
 }
 
