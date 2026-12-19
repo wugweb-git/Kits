@@ -2,7 +2,7 @@
 /**
  * What Search Insights reads from RankWeb (read only; nothing is written to RankWeb, and no score is worked out here):
  * - the SEO score of each published item, the integer RankWeb keeps in post meta _rankweb_score (0–100; the meta is absent
- *   when RankWeb has not enough data). Shown as "SEO Score (RankWeb)" beside Rank Math's score on the Pages tab.
+ *   when RankWeb has not enough data). Shown as "SEO score (RankWeb)" beside Rank Math's score on the Pages tab.
  *
  * Only when RankWeb is active. With it inactive nothing here runs, and InsightWeb works as before.
  *
