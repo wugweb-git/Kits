@@ -166,6 +166,11 @@ function rankweb_seo_keyphrase_owners( $kw, $id ) {
 			}
 		}
 	}
+	if ( function_exists( 'rankweb_search_pages_for_phrase' ) ) { // Rank Math's Search Console rows, when InsightWeb is not the source
+		foreach ( rankweb_search_pages_for_phrase( $kw, (int) $id ) as $pid ) {
+			$out[ 'post' . $pid ] = array( 'type' => (string) get_post_type( $pid ), 'id' => $pid );
+		}
+	}
 	// phpcs:enable WordPress.DB.DirectDatabaseQuery
 	return array_values( $out );
 }

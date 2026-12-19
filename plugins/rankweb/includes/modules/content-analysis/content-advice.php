@@ -173,7 +173,8 @@ function rankweb_seo_content_advice( WP_Post $post ) {
 		'shape'     => rankweb_seo_advice_shape( $body['html'] ),
 		'typical'   => rankweb_seo_advice_type_median( $post->post_type ),
 		'questions' => array(),
-		'insights'  => function_exists( 'insightweb_si_ready' ) && insightweb_si_ready(),
+		'insights'  => function_exists( 'rankweb_search_source' ) && '' !== rankweb_search_source(),
+		'source'    => function_exists( 'rankweb_search_source_status' ) ? rankweb_search_source_status() : null, // search-data.php
 		'link_kws'  => function_exists( 'rankweb_link_panel_data' ) ? rankweb_link_panel_data( $post ) : null, // internal-links.php
 	);
 
@@ -202,32 +203,11 @@ function rankweb_seo_content_advice( WP_Post $post ) {
 		);
 	}
 
-	// 2. Search queries this page was shown for (Search Console, 28 days).
-	if ( $out['insights'] && function_exists( 'insightweb_si_object_path' ) && function_exists( 'insightweb_si_table' ) ) {
-		$path = insightweb_si_object_path( 'post', $id );
-		if ( '' !== $path ) {
-			global $wpdb;
-			$o    = insightweb_si_table( 'obs' );
-			$k    = insightweb_si_table( 'keywords' );
-			$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Search Insights' own tables; editor only.
-				$wpdb->prepare(
-					"SELECT k.label, SUM( o.clicks ) AS clicks, SUM( o.impr ) AS impr, SUM( o.pos * o.impr ) / NULLIF( SUM( o.impr ), 0 ) AS pos FROM %i o JOIN %i k ON k.id = o.kw_id WHERE o.src = 'gsc' AND o.metric = 'qp' AND o.page_key = %s AND o.d >= %s GROUP BY o.kw_id ORDER BY impr DESC LIMIT 15",
-					$o,
-					$k,
-					md5( $path ),
-					gmdate( 'Y-m-d', time() - 28 * DAY_IN_SECONDS )
-				)
-			);
-			foreach ( $rows as $r ) {
-				$label            = (string) $r->label;
-				$out['queries'][] = array(
-					'query'   => $label,
-					'clicks'  => (int) $r->clicks,
-					'impr'    => (int) $r->impr,
-					'pos'     => null === $r->pos ? null : round( (float) $r->pos, 1 ),
-					'in_text' => false !== mb_strpos( $lower, mb_strtolower( $label ) ),
-				);
-			}
+	// 2. Search queries this page was shown for (Search Console, 28 days), from InsightWeb, Rank Math or Site Kit.
+	if ( $out['insights'] && function_exists( 'rankweb_search_queries' ) ) {
+		foreach ( rankweb_search_queries( $id, 28, 15 ) as $q ) {
+			$q['in_text']     = '' !== $q['query'] && false !== mb_strpos( $lower, mb_strtolower( $q['query'] ) );
+			$out['queries'][] = $q;
 		}
 	}
 

@@ -177,6 +177,9 @@ function rankweb_seo_score_reads( int $id ): array {
 			}
 		}
 	}
+	if ( null === $out['indexed'] && function_exists( 'rankweb_search_indexed' ) ) { // else Rank Math's URL Inspection (search-data.php)
+		$out['indexed'] = rankweb_search_indexed( $id );
+	}
 	return (array) apply_filters( 'rankweb_seo_score_reads', $out, $id ) + $out;
 }
 

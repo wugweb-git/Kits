@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Search Console data from what the site already has: InsightWeb, else Rank Math's Analytics (its tables, read only), else Site Kit by Google (its Search Console module, as that module's owner). The editor's "Searches it shows for" panel, the SEO Score's indexed check (Rank Math's URL Inspection) and the keyphrase clash check use it; the panel names the source with its logo, or says what to connect. RankWeb holds no Google key.
 - Audit fixes (19 Dec 2026, PR 109):
   - Editor: with Rank Math writing the head, the sidebar and the classic box no longer offer robots, max-snippet, canonical, schema or share fields (they saved and did nothing); a note points to Rank Math's panel. The score counts those fields only when RankWeb writes the head. "Writing hints" (the old client score) is replaced by the six parts and their checks; field help is a "?" tip.
   - A save scores from the saved content; the page as visitors see it is read by a scheduled rescore 10 seconds later, so a save no longer waits up to 30 seconds.
