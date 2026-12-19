@@ -3,8 +3,9 @@
  * MailWeb → Dashboard (admin.php?page=mailweb-overview, admin/tab-nav.php): the figures kept by the hourly job, the
  * mailboxes and the feature table (no mailbox call is made).
  *
- * The Dashboard's feature table lists every feature with where to find it and its state from the plugin's own options;
- * it makes no API call.
+ * Order: what needs attention (only when something does), the figures and mailboxes, then the plugin's areas (Mail, Sending,
+ * Integrations), each a short row with its state and one button. It reads saved options and the plugin's own table; it makes
+ * no API call.
  *
  * @package mailweb
  */
@@ -36,8 +37,9 @@ function mailweb_page_dashboard() {
 			array( 'type' => 'info', 'additional_classes' => array( 'inline' ) )
 		);
 	}
+	mailweb_section_dashboard_attention();
 	mailweb_section_dashboard_mailboxes();
-	mailweb_section_dashboard_features();
+	mailweb_section_dashboard_areas();
 	mailweb_screen_close();
 }
 
@@ -70,120 +72,156 @@ function mailweb_dashboard_mailbox_rows( array $boxes ): string {
 
 /** Dashboard → the figures and the mailboxes, from the stored counts. */
 function mailweb_section_dashboard_mailboxes() {
-	$admin = current_user_can( 'manage_options' );
 	// The figures and the mailboxes, from the stored counts.
 	$stored = mailweb_widget_boxes();
 	if ( $stored ) {
 		echo mailweb_dash_cards( mailweb_dash_total_cards( $stored ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the cards escape their parts.
 		echo mailweb_section( __( 'Mailboxes', 'mailweb' ), 'inbox', mailweb_dashboard_mailbox_rows( $stored ), 'mailweb-home-mailboxes' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	} else {
-		$st = function_exists( 'mailweb_provider_state' ) ? mailweb_provider_state() : array( 'configured' => false, 'message' => '' );
-		echo mailweb_section( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			__( 'Mailboxes', 'mailweb' ),
-			'inbox',
-			$st['configured']
-				? mailweb_state( 'empty', __( 'No mailboxes yet', 'mailweb' ), __( 'The provider reported no mailbox.', 'mailweb' ) )
-				: mailweb_state( 'disconnected', __( 'Not connected', 'mailweb' ), (string) $st['message'], $admin ? mailweb_btn( __( 'Mail provider settings', 'mailweb' ), 'plug', array( 'href' => mailweb_provider_url(), 'variant' => 'primary', 'size' => 'sm' ) ) : '' ),
-			'mailweb-home-mailboxes'
-		);
-	}
+	} elseif ( function_exists( 'mailweb_provider_state' ) && mailweb_provider_state()['configured'] ) {
+		echo mailweb_section( __( 'Mailboxes', 'mailweb' ), 'inbox', mailweb_state( 'empty', __( 'No mailboxes yet', 'mailweb' ), __( 'The provider reported no mailbox.', 'mailweb' ) ), 'mailweb-home-mailboxes' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	} // not connected: "Needs attention" above says so, once.
 }
 
-/** Dashboard → Features: each feature with where it is set up and its state on this site. */
-function mailweb_section_dashboard_features() {
-	$admin   = current_user_can( 'manage_options' );
-	$set     = fn( $label, $sub = 'incoming', $anchor = '' ) => $admin ? mailweb_btn( $label, 'settings', array( 'href' => mailweb_settings_url( $sub, array(), $anchor ), 'size' => 'sm' ) ) : mailweb_pill( 'neutral', __( 'Administrators', 'mailweb' ), 'lock', 'sm' );
+/** The facts the "needs attention" list reads, from saved options and the plugin's own table (no mail server is called). */
+function mailweb_dashboard_facts(): array {
+	global $wpdb;
+	$st   = function_exists( 'mailweb_provider_state' ) ? mailweb_provider_state() : array( 'configured' => false, 'message' => '' );
+	$smtp = function_exists( 'mailweb_smtp_settings' ) ? mailweb_smtp_settings() : array();
+	$held = 0;
+	if ( function_exists( 'mailweb_table' ) ) {
+		$held = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status = 'held'", mailweb_table() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the plugin's own queue table; a count for the Dashboard.
+	}
+	return array(
+		'connected'   => ! empty( $st['configured'] ),
+		'message'     => (string) ( $st['message'] ?? '' ),
+		'paused'      => function_exists( 'mailweb_paused' ) && mailweb_paused(),
+		'held'        => $held,
+		'has_pass'    => '' !== (string) ( $smtp['pass'] ?? '' ),
+		'external'    => function_exists( 'mailweb_defer_to_external_smtp' ) && mailweb_defer_to_external_smtp(),
+		'can_admin'   => current_user_can( 'manage_options' ),
+	);
+}
+
+/**
+ * What needs attention, most urgent first: [ { state: error|warning, title, text, label, url } ]. Pure: the facts come in.
+ *
+ * @param array $f Facts from mailweb_dashboard_facts().
+ */
+function mailweb_dashboard_attention( array $f ): array {
+	$out = array();
+	if ( empty( $f['connected'] ) ) {
+		$out[] = array(
+			'state' => 'warning',
+			'title' => __( 'No mail provider connected', 'mailweb' ),
+			'text'  => '' !== (string) ( $f['message'] ?? '' ) ? (string) $f['message'] : __( 'The Inbox cannot read mail until a provider is connected.', 'mailweb' ),
+			'label' => __( 'Connect a provider', 'mailweb' ),
+			'url'   => function_exists( 'mailweb_provider_url' ) ? mailweb_provider_url() : '',
+			'admin' => true,
+		);
+	}
+	if ( ! empty( $f['paused'] ) ) {
+		$out[] = array(
+			'state' => 'error',
+			'title' => __( 'Sending is paused', 'mailweb' ),
+			'text'  => __( 'The mail server refused an email, so MailWeb stopped sending. Waiting emails go out once sending is resumed.', 'mailweb' ),
+			'label' => __( 'Open Daily limit', 'mailweb' ),
+			'url'   => function_exists( 'mailweb_settings_url' ) ? mailweb_settings_url( 'sending', array(), 'cap' ) : '',
+			'admin' => true,
+		);
+	}
+	if ( (int) ( $f['held'] ?? 0 ) > 0 ) {
+		$out[] = array(
+			'state' => 'warning',
+			/* translators: %d: number of held emails. */
+			'title' => sprintf( _n( '%d email is on hold', '%d emails are on hold', (int) $f['held'], 'mailweb' ), (int) $f['held'] ),
+			'text'  => __( 'These did not send after several tries. Retry or clear them from Email Logs.', 'mailweb' ),
+			'label' => __( 'Open Email Logs', 'mailweb' ),
+			'url'   => function_exists( 'mailweb_ui_url' ) ? mailweb_ui_url( 'logs' ) : '',
+			'admin' => false,
+		);
+	}
+	if ( empty( $f['has_pass'] ) && empty( $f['external'] ) ) {
+		$out[] = array(
+			'state' => 'warning',
+			'title' => __( 'Site email uses the server default', 'mailweb' ),
+			'text'  => __( 'No mailbox password is saved, so the site\'s email is not sent through a mailbox.', 'mailweb' ),
+			'label' => __( 'Open Site sending', 'mailweb' ),
+			'url'   => function_exists( 'mailweb_settings_url' ) ? mailweb_settings_url( 'sending' ) : '',
+			'admin' => true,
+		);
+	}
+	return $out;
+}
+
+/** Dashboard → Needs attention: only printed when something does. */
+function mailweb_section_dashboard_attention(): void {
+	$f     = mailweb_dashboard_facts();
+	$items = mailweb_dashboard_attention( $f );
+	if ( ! $items ) {
+		return;
+	}
+	$list = '';
+	foreach ( $items as $it ) {
+		$act   = ! empty( $it['admin'] ) && empty( $f['can_admin'] ) ? mailweb_pill( 'neutral', __( 'Administrators', 'mailweb' ), 'lock', 'sm' ) : mailweb_btn( $it['label'], 'arrow-right', array( 'href' => $it['url'], 'size' => 'sm' ) );
+		$list .= mailweb_row( mailweb_icon( 'error' === $it['state'] ? 'error' : 'warning' ), $it['title'], $it['text'], mailweb_pill( 'error' === $it['state'] ? 'error' : 'warning', 'error' === $it['state'] ? __( 'Not working', 'mailweb' ) : __( 'Needs attention', 'mailweb' ) ), $act );
+	}
+	echo mailweb_section( __( 'Needs attention', 'mailweb' ), 'warning', '<ul class="mailweb-rows">' . $list . '</ul>', 'mailweb-home-attention' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+}
+
+/**
+ * The areas of the plugin, grouped as the menu is: Mail (read and answer), Sending (how the site's email leaves), Integrations
+ * (what MailWeb works with). Each row: what it is, its state on this site, one button to where it is set up. Pure of output: the
+ * rows are returned as [ group => [ { icon, name, desc, status (html), label, url, admin } ] ].
+ */
+function mailweb_dashboard_areas(): array {
 	$boxes   = array_filter( (array) get_option( 'mailweb_box_addresses', array() ), 'is_email' );
-	$token   = mailweb_provider_ready();
 	$unread  = function_exists( 'mailweb_overview_unread' ) ? (int) mailweb_overview_unread() : 0;
 	$forms   = function_exists( 'mailweb_forms_unread' ) ? (int) mailweb_forms_unread() : 0;
 	$smtp    = function_exists( 'mailweb_smtp_settings' ) ? mailweb_smtp_settings() : array();
 	$cap     = function_exists( 'mailweb_cap_settings' ) ? mailweb_cap_settings() : array( 'budget' => 0 );
 	$sent    = function_exists( 'mailweb_sent_24h' ) ? (int) mailweb_sent_24h() : 0;
 	$queued  = function_exists( 'mailweb_queued' ) ? (int) mailweb_queued() : 0;
-	$pause   = function_exists( 'mailweb_paused' ) ? mailweb_paused() : false;
-	$crm     = function_exists( 'mailweb_crm_on' ) && mailweb_crm_on();
 	$aliases = function_exists( 'mailweb_aliases' ) ? count( mailweb_aliases() ) : 0;
+	$st      = function_exists( 'mailweb_provider_state' ) ? mailweb_provider_state() : array( 'configured' => false, 'label' => '' );
+	$other   = function_exists( 'mailweb_external_smtp_plugin' ) ? mailweb_external_smtp_plugin() : '';
+	$crm_has = function_exists( 'FluentCrmApi' );
+	$crm_on  = function_exists( 'mailweb_crm_on' ) && mailweb_crm_on();
 
-	$open = fn( $label, $url ) => mailweb_btn( $label, 'arrow-right', array( 'href' => $url, 'size' => 'sm' ) );
-	$rows = array(
-		array(
-			__( 'Inbox', 'mailweb' ),
-			'inbox',
-			__( 'Read, reply, reply all, forward and write from every mailbox; folders, search, archive, spam, trash, attachments. Website forms appear as their own folder.', 'mailweb' ),
-			$open( __( 'Open Inbox', 'mailweb' ), admin_url( 'admin.php?page=mailweb' ) ),
-			mailweb_pill( ( $unread + $forms ) ? 'info' : 'neutral', sprintf( /* translators: 1: unread emails, 2: unread form messages */ __( '%1$d unread emails, %2$d unread form messages.', 'mailweb' ), $unread, $forms ), 'mail' ),
+	$limit = function_exists( 'mailweb_cap_active' ) && ! mailweb_cap_active()
+		? mailweb_pill( 'neutral', __( 'Off: emails are sent at once', 'mailweb' ), 'power', 'sm' )
+		: mailweb_pill( function_exists( 'mailweb_paused' ) && mailweb_paused() ? 'error' : 'success', sprintf( /* translators: 1: sent, 2: budget, 3: queued */ __( '%1$d of %2$d sent in 24 h, %3$d queued', 'mailweb' ), $sent, (int) $cap['budget'], $queued ), function_exists( 'mailweb_paused' ) && mailweb_paused() ? 'pause' : 'gauge', 'sm' );
+
+	return array(
+		__( 'Mail', 'mailweb' )         => array(
+			array( 'icon' => 'inbox', 'name' => __( 'Inbox', 'mailweb' ), 'desc' => __( 'Read, reply, forward and write from every mailbox.', 'mailweb' ), 'status' => mailweb_pill( ( $unread + $forms ) ? 'info' : 'neutral', sprintf( /* translators: 1: unread emails, 2: unread form messages */ __( '%1$d unread, %2$d form messages', 'mailweb' ), $unread, $forms ), 'mail', 'sm' ), 'label' => __( 'Open Inbox', 'mailweb' ), 'url' => mailweb_ui_url( 'inbox' ), 'admin' => false ),
+			array( 'icon' => 'users', 'name' => __( 'Mailboxes and aliases', 'mailweb' ), 'desc' => __( 'Which mailboxes can send, the default From and the aliases.', 'mailweb' ), 'status' => $st['configured'] ? mailweb_dashboard_status( (bool) $boxes, sprintf( /* translators: 1: mailboxes, 2: aliases */ __( '%1$d mailboxes, %2$d aliases', 'mailweb' ), count( $boxes ), $aliases ) ) : mailweb_dashboard_status( false, __( 'No provider', 'mailweb' ) ), 'label' => __( 'Open Settings', 'mailweb' ), 'url' => mailweb_settings_url( 'incoming', array(), 'addresses' ), 'admin' => true ),
+			array( 'icon' => 'plug', 'name' => __( 'Mail provider', 'mailweb' ), 'desc' => __( 'Where MailWeb reads and files your mail.', 'mailweb' ), 'status' => $st['configured'] ? mailweb_pill( 'success', (string) $st['label'], 'plug', 'sm' ) : mailweb_pill( 'warning', __( 'Not connected', 'mailweb' ), 'unplug', 'sm' ), 'label' => __( 'Open Mail provider', 'mailweb' ), 'url' => mailweb_provider_url(), 'admin' => true ),
 		),
-		array(
-			__( 'Mailboxes', 'mailweb' ),
-			'users',
-			__( 'Mailboxes found from the Mail API token; per mailbox "send from it", the default From, aliases.', 'mailweb' ),
-			$set( __( 'Open Settings', 'mailweb' ), 'incoming', 'addresses' ),
-			$token ? mailweb_dashboard_status( (bool) $boxes, sprintf( /* translators: 1: mailboxes, 2: aliases */ __( '%1$d mailboxes, %2$d aliases.', 'mailweb' ), count( $boxes ), $aliases ) ) : mailweb_dashboard_status( false, mailweb_provider_state()['message'] ),
+		__( 'Sending', 'mailweb' )      => array(
+			array( 'icon' => 'mail', 'name' => __( 'Site sending', 'mailweb' ), 'desc' => __( 'Send the site\'s email through one of your mailboxes.', 'mailweb' ), 'status' => mailweb_dashboard_status( '' !== (string) ( $smtp['pass'] ?? '' ), '' === (string) ( $smtp['pass'] ?? '' ) ? __( 'No password set', 'mailweb' ) : sprintf( '%s:%s', (string) ( $smtp['host'] ?? '' ), (string) ( $smtp['port'] ?? '' ) ) ), 'label' => __( 'Open Site sending', 'mailweb' ), 'url' => mailweb_settings_url( 'sending' ), 'admin' => true ),
+			array( 'icon' => 'gauge', 'name' => __( 'Daily limit and queue', 'mailweb' ), 'desc' => __( 'A daily budget with priorities, retries and a pause.', 'mailweb' ), 'status' => $limit, 'label' => __( 'Open Daily limit', 'mailweb' ), 'url' => mailweb_settings_url( 'sending', array(), 'cap' ), 'admin' => true ),
+			array( 'icon' => 'history', 'name' => __( 'Email Logs', 'mailweb' ), 'desc' => __( 'What the site sent, with a test email and resend.', 'mailweb' ), 'status' => mailweb_pill( 'neutral', __( 'Automatic', 'mailweb' ), 'sparkles', 'sm' ), 'label' => __( 'Open Email Logs', 'mailweb' ), 'url' => mailweb_ui_url( 'logs' ), 'admin' => false ),
 		),
-		array(
-			__( 'Incoming mail (webhook)', 'mailweb' ),
-			'link',
-			__( 'Hostinger calls the site when mail arrives; per-mailbox secrets; counts refresh at once.', 'mailweb' ),
-			$set( __( 'Open Settings', 'mailweb' ) ),
-			'<code>' . esc_html( rest_url( 'mailweb/v1/mail-in' ) ) . '</code>',
-		),
-		array(
-			__( 'Profiles and signatures', 'mailweb' ),
-			'pen-line',
-			__( 'Per-mailbox display name, signature and picture; site emails laid out with the signature.', 'mailweb' ),
-			$set( __( 'Open Settings', 'mailweb' ), 'incoming', 'profiles' ),
-			mailweb_pill( 'neutral', __( 'Automatic', 'mailweb' ), 'sparkles' ),
-		),
-		array(
-			__( 'Site sending (SMTP)', 'mailweb' ),
-			'mail',
-			__( 'When a mailbox password is saved, the site\'s email goes through that Hostinger mailbox (not while another SMTP plugin is active); test email.', 'mailweb' ),
-			$set( __( 'Open Site sending', 'mailweb' ), 'sending' ),
-			mailweb_dashboard_status( '' !== (string) ( $smtp['pass'] ?? '' ), '' === (string) ( $smtp['pass'] ?? '' ) ? __( 'No password set', 'mailweb' ) : sprintf( '%s:%s, %s', (string) ( $smtp['host'] ?? '' ), (string) ( $smtp['port'] ?? '' ), (string) ( $smtp['user'] ?? '' ) ) ),
-		),
-		array(
-			__( 'Daily limit and queue', 'mailweb' ),
-			'gauge',
-			__( 'A daily sending budget with priorities (replies first, newsletters last), retries, and a pause when Hostinger refuses.', 'mailweb' ),
-			$set( __( 'Open Daily limit', 'mailweb' ), 'sending', 'cap' ),
-			function_exists( 'mailweb_cap_active' ) && ! mailweb_cap_active()
-				? mailweb_pill( 'neutral', __( 'Off: emails are sent at once.', 'mailweb' ), 'power' )
-				: ( $pause
-					? mailweb_pill( 'error', sprintf( /* translators: 1: sent, 2: budget, 3: queued */ __( '%1$d of %2$d sent in 24 h, %3$d queued.', 'mailweb' ), $sent, (int) $cap['budget'], $queued ) . ' ' . __( 'Sending is paused.', 'mailweb' ), 'pause' )
-					: mailweb_dashboard_status( true, sprintf( /* translators: 1: sent, 2: budget, 3: queued */ __( '%1$d of %2$d sent in 24 h, %3$d queued.', 'mailweb' ), $sent, (int) $cap['budget'], $queued ) ) ),
-		),
-		array(
-			__( 'FluentCRM feed', 'mailweb' ),
-			'refresh',
-			__( 'Incoming email and replies noted on the sender\'s contact (transactional), every 5 minutes and on each webhook.', 'mailweb' ),
-			$set( __( 'Open Settings', 'mailweb' ), 'incoming', 'fluentcrm' ),
-			$crm ? mailweb_pill( 'success', __( 'On.', 'mailweb' ) ) : mailweb_pill( 'neutral', __( 'Off.', 'mailweb' ), 'power' ),
-		),
-		array(
-			__( 'Dashboard widget', 'mailweb' ),
-			'dashboard',
-			__( 'Unread counts and the mailbox status, on the WordPress Dashboard.', 'mailweb' ),
-			$open( __( 'Open the Dashboard', 'mailweb' ), admin_url( 'index.php' ) ),
-			mailweb_pill( 'neutral', __( 'Automatic', 'mailweb' ), 'sparkles' ),
+		__( 'Integrations', 'mailweb' ) => array(
+			array( 'icon' => 'refresh', 'name' => 'FluentCRM', 'desc' => __( 'Note incoming email and replies on the sender\'s contact.', 'mailweb' ), 'status' => $crm_on ? mailweb_pill( 'success', __( 'On', 'mailweb' ), 'check', 'sm' ) : mailweb_pill( 'neutral', $crm_has ? __( 'Off', 'mailweb' ) : __( 'Not installed', 'mailweb' ), 'power', 'sm' ), 'label' => __( 'Open Settings', 'mailweb' ), 'url' => mailweb_settings_url( 'incoming', array(), 'fluentcrm' ), 'admin' => true ),
+			array( 'icon' => 'send', 'name' => __( 'Another SMTP plugin', 'mailweb' ), 'desc' => __( 'When one sends the site\'s email, MailWeb leaves From, limits and queue to it.', 'mailweb' ), 'status' => '' !== $other ? mailweb_pill( 'info', $other, 'plug', 'sm' ) : mailweb_pill( 'neutral', __( 'None found', 'mailweb' ), 'minus', 'sm' ), 'label' => __( 'Open Site sending', 'mailweb' ), 'url' => mailweb_settings_url( 'sending' ), 'admin' => true ),
+			array( 'icon' => 'link', 'name' => __( 'Incoming mail webhook', 'mailweb' ), 'desc' => rest_url( 'mailweb/v1/mail-in' ), 'status' => mailweb_pill( 'neutral', __( 'Counts refresh on arrival', 'mailweb' ), 'sparkles', 'sm' ), 'label' => __( 'Open Settings', 'mailweb' ), 'url' => mailweb_settings_url( 'incoming' ), 'admin' => true ),
 		),
 	);
-	$cells = array();
-	foreach ( $rows as $r ) {
-		$cells[] = array(
-			'feature' => '<strong class="mailweb-name">' . mailweb_icon( $r[1] ) . ' ' . esc_html( $r[0] ) . '</strong>',
-			'what'    => esc_html( $r[2] ),
-			'status'  => $r[4],
-			'where'   => $r[3],
-		);
-	}
-	echo '<section class="mailweb-section">' . mailweb_h( 2, __( 'Features', 'mailweb' ), 'checklist' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	mailweb_simple_table(
-		'mailweb-overview',
-		array( 'feature' => __( 'Feature', 'mailweb' ), 'what' => __( 'What it does', 'mailweb' ), 'status' => __( 'On this site', 'mailweb' ), 'where' => __( 'Where', 'mailweb' ) ),
-		$cells,
-		array( 'primary' => 'feature', 'foot' => false, 'caption' => __( 'Features and their state on this site', 'mailweb' ) )
-	);
-	echo '</section>';
 }
 
+/** Dashboard → Mail, Sending and Integrations: one section each, a row per area. */
+function mailweb_section_dashboard_areas(): void {
+	$admin = current_user_can( 'manage_options' );
+	$icons = array( 0 => 'inbox', 1 => 'send', 2 => 'plug' );
+	$n     = 0;
+	foreach ( mailweb_dashboard_areas() as $group => $items ) {
+		$list = '';
+		foreach ( $items as $it ) {
+			$act   = ! empty( $it['admin'] ) && ! $admin ? mailweb_pill( 'neutral', __( 'Administrators', 'mailweb' ), 'lock', 'sm' ) : mailweb_btn( $it['label'], 'arrow-right', array( 'href' => $it['url'], 'size' => 'sm' ) );
+			$list .= mailweb_row( mailweb_icon( $it['icon'] ), $it['name'], $it['desc'], $it['status'], $act );
+		}
+		echo mailweb_section( $group, $icons[ $n ] ?? 'dot', '<ul class="mailweb-rows">' . $list . '</ul>', 'mailweb-home-' . sanitize_key( $group ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		++$n;
+	}
+}

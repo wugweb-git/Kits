@@ -50,7 +50,7 @@ function mailweb_skill_form_fields(): array {
 add_action(
 	'admin_post_mailweb_skill_add',
 	function () {
-		if ( ! current_user_can( mailweb_skills_cap() ) || ! check_admin_referer( 'mailweb_skill_add' ) ) {
+		if ( ! mailweb_skills_enabled() || ! current_user_can( mailweb_skills_cap() ) || ! check_admin_referer( 'mailweb_skill_add' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'mailweb' ), 403 );
 		}
 		$e = array();
@@ -76,7 +76,7 @@ add_action(
 add_action(
 	'admin_post_mailweb_skill_remove',
 	function () {
-		if ( ! current_user_can( mailweb_skills_cap() ) || ! check_admin_referer( 'mailweb_skill_remove' ) ) {
+		if ( ! mailweb_skills_enabled() || ! current_user_can( mailweb_skills_cap() ) || ! check_admin_referer( 'mailweb_skill_remove' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'mailweb' ), 403 );
 		}
 		$id  = sanitize_key( wp_unslash( $_POST['skill_id'] ?? '' ) );

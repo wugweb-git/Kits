@@ -281,6 +281,7 @@ jobs:
           php plugins/mailweb/tests/no-tenant-shipped-data-test.php
           php plugins/mailweb/tests/header-nav-test.php
           php plugins/mailweb/tests/help-tip-test.php
+          php plugins/mailweb/tests/dashboard-attention-test.php
 
       - name: Test PlanWeb
         if: ${{ needs.changes.outputs.planweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
