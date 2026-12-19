@@ -267,6 +267,9 @@ body.pw-ui .wp-list-table td.column-growth { white-space: nowrap; }
 /* Keyword Rank G9: "Striking distance" stays on one line at 1440 px and wider; below that it wraps at its space, so the default columns fit at 1280 px. */
 @media (min-width: 1440px) { body.pw-ui .wp-list-table td.column-cohort { white-space: nowrap; } }
 body.pw-ui .wp-list-table thead th { white-space: normal; } /* headers wrap at spaces, so a table is as narrow as its values allow */
+/* A header label breaks between words only, on every list table: a word wider than its column overflows rather than splitting
+   ("scor / e"). The shared list-table rule (overflow-wrap: break-word) would split it; this one overrides it for headers and what is in them. */
+body.pw-ui .wp-list-table thead th, body.pw-ui .wp-list-table thead th *, body.pw-ui .wp-list-table tfoot th, body.pw-ui .wp-list-table tfoot th *, body.pw-ui table.widefat thead th, body.pw-ui table.widefat thead th * { overflow-wrap: normal; word-break: normal; }
 body.pw-ui .wp-list-table th.column-first_seen, body.pw-ui .wp-list-table td.column-first_seen, body.pw-ui .wp-list-table th.column-last_seen, body.pw-ui .wp-list-table td.column-last_seen { width: 1%; }
 body.pw-ui .wp-list-table td.column-first_seen, body.pw-ui .wp-list-table td.column-last_seen { white-space: nowrap; }
 /* Rising and Keywords: "Matching page", "Suggested action" and the other mostly-dash columns take the width of their content (a real value wraps), so the nine columns fit at 1440 px. */

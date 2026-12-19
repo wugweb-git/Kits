@@ -193,7 +193,7 @@ function insightweb_row_menu( array $actions ): string {
 	foreach ( $items as $key => $html ) {
 		$list .= '<li class="insightweb-rowmenu__item insightweb-rowmenu__item--' . esc_attr( (string) $key ) . '">' . $html . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped by insightweb_btn().
 	}
-	return '<details class="insightweb-rowmenu"><summary class="insightweb-ibtn insightweb-ibtn--sm" aria-label="' . esc_attr__( 'Actions', 'insightweb' ) . '" data-tip="' . esc_attr__( 'Actions', 'insightweb' ) . '">' . insightweb_icon( 'more' ) . '</summary><ul class="insightweb-rowmenu__list" role="list">' . $list . '</ul></details>' . $toggle;
+	return '<details class="insightweb-rowmenu"><summary class="insightweb-ibtn insightweb-ibtn--sm" aria-label="' . esc_attr__( 'Actions', 'insightweb' ) . '" data-tip="' . esc_attr__( 'Actions', 'insightweb' ) . '">' . insightweb_icon( 'more' ) . '</summary><ul class="insightweb-rowmenu__list" role="list">' . $list . '</ul></details>';
 }
 
 /**
@@ -799,7 +799,7 @@ function insightweb_service_canon( string $id ): string {
 /** Canonical service id => file of assets/admin/icons already shipped. */
 function insightweb_brand_files(): array {
 	return array(
-		'gsc' => 'search-console', 'ga4' => 'analytics', 'psi' => 'pagespeed', 'rankmath' => 'rank-math', 'sitekit' => 'site-kit',
+		'gsc' => 'search-console', 'ga4' => 'analytics', 'psi' => 'pagespeed', 'rankmath' => 'rank-math', 'rankweb' => 'rankweb', 'sitekit' => 'site-kit',
 		'bing' => 'bing', 'clarity' => 'clarity', 'adsense' => 'adsense', 'ahrefs' => 'ahrefs', 'semrush' => 'semrush', 'alerts' => 'alerts',
 	);
 }

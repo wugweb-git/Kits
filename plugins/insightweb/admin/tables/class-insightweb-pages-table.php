@@ -76,10 +76,12 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 		return '<label class="screen-reader-text" for="cb-select-pages-' . esc_attr( md5( $id ) ) . '">' . esc_html( sprintf( /* translators: %s: the row's name. */ __( 'Select %s', 'insightweb' ), (string) ( $item['path'] ?? '' ) ) ) . '</label><input type="checkbox" id="cb-select-pages-' . esc_attr( md5( $id ) ) . '" name="pg[]" value="' . esc_attr( $id ) . '">';
 	}
 
-	/** Columns. */
-	public function get_columns() {
-		return array(
-			'cb'       => '<input type="checkbox">',
+	/**
+	 * The plain labels of the columns, in table order: the one place they are kept. The header adds each brand's icon to the
+	 * labels in BRANDED; the export reads these directly.
+	 */
+	protected function column_labels(): array {
+		$labels = array(
 			'path'     => __( 'Page', 'insightweb' ),
 			'impr'     => __( 'Impressions (28 days)', 'insightweb' ),
 			'clicks'   => __( 'Clicks', 'insightweb' ),
@@ -95,11 +97,43 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 			'rm_score' => __( 'SEO score (Rank Math)', 'insightweb' ),
 			'note'     => __( 'Clarity note', 'insightweb' ),
 		);
+		if ( insightweb_si_rankweb_active() ) { // RankWeb's column only while RankWeb is active: absent, not empty, otherwise.
+			$at     = array_search( 'rm_score', array_keys( $labels ), true ) + 1;
+			$labels = array_slice( $labels, 0, $at, true ) + array( 'rw_score' => __( 'SEO score (RankWeb)', 'insightweb' ) ) + array_slice( $labels, $at, null, true );
+		}
+		return $labels;
+	}
+
+	/** The columns that carry a brand icon in their header, by column key: [ brand slug, name ]. */
+	protected const BRANDED = array(
+		'rm_score' => array( 'rankmath', 'Rank Math' ),
+		'rw_score' => array( 'rankweb', 'RankWeb' ),
+	);
+
+	/**
+	 * Columns for the header: the checkbox, then each label; a branded column starts with its icon and a no-break space, so the icon
+	 * stays on the first line with the first word of its label.
+	 */
+	public function get_columns() {
+		$cols = array( 'cb' => '<input type="checkbox">' );
+		foreach ( $this->column_labels() as $key => $label ) {
+			$head = esc_html( $label );
+			if ( isset( self::BRANDED[ $key ] ) ) {
+				$head = insightweb_brand_chip( self::BRANDED[ $key ][0], self::BRANDED[ $key ][1], 'sm' ) . '&nbsp;' . $head; // the icon is decoration; the name is the text
+			}
+			$cols[ $key ] = $head;
+		}
+		return $cols;
+	}
+
+	/** Column key => plain label for the export (the labels, with the hidden columns left out): no markup in them. */
+	public function export_columns(): array {
+		return array_diff_key( $this->column_labels(), array_flip( $this->export_hidden() ) );
 	}
 
 	/** Sortable columns and their first direction. */
 	protected function get_sortable_columns() {
-		return array(
+		$sort = array(
 			'path'     => array( 'path', false ),
 			'impr'     => array( 'impr', true ),
 			'clicks'   => array( 'clicks', true ),
@@ -114,6 +148,10 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 			'index'    => array( 'index', false ),
 			'rm_score' => array( 'rm_score', false ),
 		);
+		if ( insightweb_si_rankweb_active() ) {
+			$sort['rw_score'] = array( 'rw_score', false ); // sortable where Rank Math's is
+		}
+		return $sort;
 	}
 
 	/** The column with the row actions. */
