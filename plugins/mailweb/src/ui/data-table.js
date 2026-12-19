@@ -29,12 +29,12 @@ export function DataTable( { columns, data, pageSize, caption, words, initialSor
 	const pages = table.getPageCount();
 	const index = table.getState().pagination.pageIndex;
 	if ( ! data.length ) {
-		return <p className="kits-ui-table__empty">{ words.empty }</p>;
+		return <p className="mailweb-ui-table__empty">{ words.empty }</p>;
 	}
 	return (
-		<div className="kits-ui-table">
-			<div className="kits-ui-table__scroll">
-				<table className="widefat striped kits-ui-table__table">
+		<div className="mailweb-ui-table">
+			<div className="mailweb-ui-table__scroll">
+				<table className="widefat striped mailweb-ui-table__table">
 					<caption className="screen-reader-text">{ caption }</caption>
 					<thead>
 						{ table.getHeaderGroups().map( ( group ) => (
@@ -45,7 +45,7 @@ export function DataTable( { columns, data, pageSize, caption, words, initialSor
 									return (
 										<th key={ header.id } scope="col" aria-sort={ sorted ? ( 'asc' === sorted ? 'ascending' : 'descending' ) : undefined }>
 											{ can ? (
-												<button type="button" className="kits-ui-table__sort" onClick={ header.column.getToggleSortingHandler() } aria-label={ words.sortBy( String( header.column.columnDef.header ) ) }>
+												<button type="button" className="mailweb-ui-table__sort" onClick={ header.column.getToggleSortingHandler() } aria-label={ words.sortBy( String( header.column.columnDef.header ) ) }>
 													{ flexRender( header.column.columnDef.header, header.getContext() ) }
 													<span aria-hidden="true">{ sorted ? ( 'asc' === sorted ? ' ↑' : ' ↓' ) : '' }</span>
 												</button>
@@ -72,7 +72,7 @@ export function DataTable( { columns, data, pageSize, caption, words, initialSor
 				</table>
 			</div>
 			{ pages > 1 && (
-				<nav className="kits-ui-table__pager" aria-label={ caption }>
+				<nav className="mailweb-ui-table__pager" aria-label={ caption }>
 					<button type="button" className="button" onClick={ () => table.previousPage() } disabled={ ! table.getCanPreviousPage() }>{ words.previous }</button>
 					<span aria-live="polite">{ words.page( index + 1, pages ) }</span>
 					<button type="button" className="button" onClick={ () => table.nextPage() } disabled={ ! table.getCanNextPage() }>{ words.next }</button>

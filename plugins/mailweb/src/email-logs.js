@@ -6,7 +6,7 @@
 import { createRoot, useEffect, useMemo, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
-import { DataTable, Pill, HelpTip } from '../../../packages/kits-ui/src';
+import { DataTable, Pill, HelpTip } from './ui';
 import { filterRows } from './filter-rows';
 
 const cfg = window.mailwebLogs || {};
@@ -35,7 +35,7 @@ function Resend( { row, onDone } ) {
 			<button type="button" className="button button-small" onClick={ go } disabled={ busy } aria-label={ sprintf( /* translators: %s: the email's subject. */ __( 'Resend: %s', 'mailweb' ), row.subject ) }>
 				{ __( 'Resend', 'mailweb' ) }
 			</button>
-			<span role="status" className="kits-ui-note">{ note }</span>
+			<span role="status" className="mailweb-ui-note">{ note }</span>
 		</>
 	);
 }
@@ -76,7 +76,7 @@ function Logs() {
 	}
 	return (
 		<>
-			<p className="kits-ui-count" role="status">
+			<p className="mailweb-ui-count" role="status">
 				{ sprintf( /* translators: %d: number of emails. */ __( '%d emails', 'mailweb' ), shown.length ) }{ ' ' }
 				<HelpTip label={ __( 'Help: what the log keeps', 'mailweb' ) } text={ __( 'The newest 200 emails. The text of an email is never logged.', 'mailweb' ) } />
 			</p>

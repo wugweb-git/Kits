@@ -14,14 +14,14 @@ import { useState, useId } from '@wordpress/element';
  */
 export function HelpTip( { label, text, id } ) {
 	const auto = useId();
-	const tipId = id || `kits-ui-tip-${ auto }`;
+	const tipId = id || `mailweb-ui-tip-${ auto }`;
 	const [ open, setOpen ] = useState( false );
 	return (
 		<Popover.Root open={ open } onOpenChange={ setOpen }>
 			<Popover.Trigger asChild>
 				<button
 					type="button"
-					className="kits-ui-help"
+					className="mailweb-ui-help"
 					aria-label={ label }
 					aria-describedby={ tipId }
 					onMouseEnter={ () => setOpen( true ) }
@@ -33,9 +33,9 @@ export function HelpTip( { label, text, id } ) {
 				</button>
 			</Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Content className="kits-ui-help__content" id={ tipId } role="tooltip" sideOffset={ 6 } onOpenAutoFocus={ ( e ) => e.preventDefault() }>
+				<Popover.Content className="mailweb-ui-help__content" id={ tipId } role="tooltip" sideOffset={ 6 } onOpenAutoFocus={ ( e ) => e.preventDefault() }>
 					{ text }
-					<Popover.Arrow className="kits-ui-help__arrow" />
+					<Popover.Arrow className="mailweb-ui-help__arrow" />
 				</Popover.Content>
 			</Popover.Portal>
 		</Popover.Root>

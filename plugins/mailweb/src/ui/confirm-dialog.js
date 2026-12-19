@@ -18,11 +18,11 @@ export function ConfirmDialog( { open, onOpenChange, title, description, confirm
 	return (
 		<AlertDialog.Root open={ open } onOpenChange={ onOpenChange }>
 			<AlertDialog.Portal>
-				<AlertDialog.Overlay className="kits-ui-dialog__overlay" />
-				<AlertDialog.Content className="kits-ui-dialog">
-					<AlertDialog.Title className="kits-ui-dialog__title">{ title }</AlertDialog.Title>
-					<AlertDialog.Description className="kits-ui-dialog__text">{ description }</AlertDialog.Description>
-					<div className="kits-ui-dialog__actions">
+				<AlertDialog.Overlay className="mailweb-ui-dialog__overlay" />
+				<AlertDialog.Content className="mailweb-ui-dialog">
+					<AlertDialog.Title className="mailweb-ui-dialog__title">{ title }</AlertDialog.Title>
+					<AlertDialog.Description className="mailweb-ui-dialog__text">{ description }</AlertDialog.Description>
+					<div className="mailweb-ui-dialog__actions">
 						<AlertDialog.Cancel asChild><button type="button" className="button">{ cancelLabel }</button></AlertDialog.Cancel>
 						<AlertDialog.Action asChild><button type="button" className="button button-primary" onClick={ onConfirm }>{ confirmLabel }</button></AlertDialog.Action>
 					</div>

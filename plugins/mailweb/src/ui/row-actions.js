@@ -5,12 +5,12 @@ export function RowActions( { label, items } ) {
 	return (
 		<Menu.Root>
 			<Menu.Trigger asChild>
-				<button type="button" className="button button-small kits-ui-rowactions" aria-label={ label }><span aria-hidden="true">⋯</span></button>
+				<button type="button" className="button button-small mailweb-ui-rowactions" aria-label={ label }><span aria-hidden="true">⋯</span></button>
 			</Menu.Trigger>
 			<Menu.Portal>
-				<Menu.Content className="kits-ui-menu" align="end" sideOffset={ 4 }>
+				<Menu.Content className="mailweb-ui-menu" align="end" sideOffset={ 4 }>
 					{ items.map( ( item ) => (
-						<Menu.Item key={ item.label } className={ `kits-ui-menu__item${ item.danger ? ' kits-ui-menu__item--danger' : '' }` } onSelect={ item.onSelect }>
+						<Menu.Item key={ item.label } className={ `mailweb-ui-menu__item${ item.danger ? ' mailweb-ui-menu__item--danger' : '' }` } onSelect={ item.onSelect }>
 							{ item.label }
 						</Menu.Item>
 					) ) }

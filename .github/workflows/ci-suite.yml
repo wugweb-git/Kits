@@ -60,7 +60,6 @@ jobs:
               - 'plugins/rankweb/**'
             mailweb:
               - 'plugins/mailweb/**'
-              - 'packages/kits-ui/**'
             planweb:
               - 'plugins/planweb/**'
             sourceweb:

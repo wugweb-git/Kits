@@ -5,9 +5,9 @@ import { useId } from '@wordpress/element';
 export function Switch( { label, checked, onCheckedChange } ) {
 	const id = useId();
 	return (
-		<div className="kits-ui-switchrow">
-			<RadixSwitch.Root id={ id } className="kits-ui-switch" checked={ checked } onCheckedChange={ onCheckedChange }>
-				<RadixSwitch.Thumb className="kits-ui-switch__thumb" />
+		<div className="mailweb-ui-switchrow">
+			<RadixSwitch.Root id={ id } className="mailweb-ui-switch" checked={ checked } onCheckedChange={ onCheckedChange }>
+				<RadixSwitch.Thumb className="mailweb-ui-switch__thumb" />
 			</RadixSwitch.Root>
 			<label htmlFor={ id }>{ label }</label>
 		</div>

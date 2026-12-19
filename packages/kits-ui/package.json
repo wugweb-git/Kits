@@ -1,8 +1,0 @@
-{
-  "name": "@kits/ui",
-  "private": true,
-  "version": "0.1.0",
-  "description": "Kits shared admin UI: small wrappers over Radix primitives and TanStack Table. Generic: no plugin names, no data. React is WordPress's own (wp-element); styling is the plugin's, from its tokens (class names kits-ui-*).",
-  "license": "GPL-2.0-or-later",
-  "main": "src/index.js"
-}
