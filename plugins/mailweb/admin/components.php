@@ -185,7 +185,7 @@ function mailweb_screen_name(): string {
 	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
 	$sub  = isset( $_GET['sub'] ) ? sanitize_key( wp_unslash( $_GET['sub'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
 	if ( 'mailweb-overview' === $page ) {
-		return __( 'Dashboard', 'mailweb' );
+		return __( 'Overview', 'mailweb' );
 	}
 	if ( 'mailweb-settings' === $page ) {
 		return 'sending' === $sub ? __( 'Site sending', 'mailweb' ) : ( 'provider' === $sub ? __( 'Mail provider', 'mailweb' ) : __( 'Settings', 'mailweb' ) );

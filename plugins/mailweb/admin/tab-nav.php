@@ -57,7 +57,7 @@ function mailweb_ui_url( string $screen, array $args = array() ): string {
  * @return array [ { slug, label, url, current } ].
  */
 function mailweb_ui_tabs( string $screen ): array {
-	// Same names and order as the WordPress menu (admin/widgets/mail.php: Inbox, Dashboard, Settings; includes/integrations/fluentsmtp.php: Email Logs; admin/widgets/mail.php: Skills).
+	// The tab list keeps every screen; the bar groups Dashboard and Email Logs as Delivery (mailweb_ui_nav_tree). Same order as the WordPress menu (admin/widgets/mail.php: Inbox, Dashboard, Settings; includes/integrations/fluentsmtp.php: Email Logs; admin/widgets/mail.php: Skills).
 	$tabs = array(
 		array(
 			'slug'    => 'inbox',
@@ -133,8 +133,7 @@ function mailweb_ui_settings_subs(): array {
 }
 
 /**
- * The bar's tree, in the order of mailweb_ui_tabs(): each item is a tab, or a group (Settings: a parent that is itself a tab,
- * with its screens as children). Pure: $tabs is the list mailweb_ui_tabs() returns.
+ * The bar's tree, in the order of mailweb_ui_tabs(): each item is a tab, or a group (Delivery: Overview and Email Logs; Settings: its screens). Pure: $tabs is the list mailweb_ui_tabs() returns.
  *
  * @param array $tabs [ { slug, label, url, current } ].
  * @return array Items: { key, label, url } or { group, key, label, url, children: [ { sub, label, url } ] }.
@@ -148,11 +147,33 @@ function mailweb_ui_nav_tree( array $tabs ): array {
 			'label' => (string) ( $t['label'] ?? '' ),
 			'url'   => (string) ( $t['url'] ?? '' ),
 		);
+		if ( 'logs' === $key ) {
+			continue; // Email Logs sits inside Delivery, with the Overview.
+		}
+		if ( 'dashboard' === $key ) {
+			$item['group']    = 'delivery';
+			$item['label']    = __( 'Delivery', 'mailweb' );
+			$item['children'] = array(
+				array(
+					'tab'   => 'dashboard',
+					'sub'   => '',
+					'label' => __( 'Overview', 'mailweb' ),
+					'url'   => mailweb_ui_url( 'dashboard' ),
+				),
+				array(
+					'tab'   => 'logs',
+					'sub'   => '',
+					'label' => __( 'Email Logs', 'mailweb' ),
+					'url'   => mailweb_ui_url( 'logs' ),
+				),
+			);
+		}
 		if ( 'settings' === $key ) {
 			$item['group']    = 'settings';
 			$item['children'] = array();
 			foreach ( mailweb_ui_settings_subs() as $sub => $label ) {
 				$item['children'][] = array(
+					'tab'   => 'settings',
 					'sub'   => (string) $sub,
 					'label' => (string) $label,
 					'url'   => '' === (string) $sub ? $item['url'] : mailweb_ui_url( 'settings', array( 'sub' => (string) $sub ) ),
@@ -171,6 +192,11 @@ function mailweb_ui_tab_labels( array $tree ): array {
 	$out = array();
 	foreach ( $tree as $item ) {
 		$out[ $item['key'] ] = $item['label'];
+		foreach ( (array) ( $item['children'] ?? array() ) as $c ) {
+			if ( isset( $c['tab'] ) && 'settings' !== $c['tab'] ) {
+				$out[ $c['tab'] ] = $c['label']; // a screen inside a group is titled by its own name (Overview, Email Logs).
+			}
+		}
 	}
 	return $out;
 }
@@ -219,7 +245,7 @@ function mailweb_ui_nav_group_html( array $item, string $tab, string $sub ): str
 	$kids = '';
 	$open = false; // the open tab is this group's
 	foreach ( $item['children'] as $c ) {
-		$on    = $item['key'] === $tab && $c['sub'] === $sub;
+		$on    = ( $c['tab'] ?? $item['key'] ) === $tab && $c['sub'] === $sub;
 		$kids .= '<li><a class="mailweb-topnav__link' . ( $on ? ' is-current' : '' ) . '" href="' . esc_url( $c['url'] ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . esc_html( $c['label'] ) . '</a></li>';
 		$open  = $open || $on;
 	}

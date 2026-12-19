@@ -1,7 +1,6 @@
 <?php
 /**
- * MailWeb's menu: MailWeb under Plugins with the unread badge, opening the Inbox; Dashboard, Settings, Email Logs and
- * Skills are its tabs (admin/tab-nav.php). Each tab is drawn by admin/pages/{tab}.php.
+ * MailWeb's menu: MailWeb under Plugins with the unread badge, opening the Inbox; Delivery (Overview and Email Logs) and Settings are its tabs; Skills is off (admin/tab-nav.php). Each tab is drawn by admin/pages/{tab}.php.
  *
  * @package mailweb
  */
@@ -31,7 +30,7 @@ add_action(
 			$GLOBALS['menu']['58.05'] = array( '', 'read', 'separator-wugweb', '', 'wp-menu-separator', 'separator-wugweb' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- one separator above the block, as core adds its own.
 		}
 		add_submenu_page( 'mailweb', __( 'MailWeb', 'mailweb' ), __( 'Inbox', 'mailweb' ), MAILWEB_CAP, 'mailweb', 'mailweb_page_inbox' );
-		add_submenu_page( 'mailweb', __( 'MailWeb overview', 'mailweb' ), __( 'Dashboard', 'mailweb' ), MAILWEB_CAP, 'mailweb-overview', 'mailweb_page_dashboard' ); // admin/pages/dashboard.php
+		add_submenu_page( 'mailweb', __( 'MailWeb delivery', 'mailweb' ), __( 'Delivery', 'mailweb' ), MAILWEB_CAP, 'mailweb-overview', 'mailweb_page_dashboard' ); // admin/pages/dashboard.php
 		add_submenu_page( 'mailweb', __( 'MailWeb settings', 'mailweb' ), __( 'Settings', 'mailweb' ), 'manage_options', 'mailweb-settings', 'mailweb_page_settings' ); // admin/pages/settings.php
 	}
 );

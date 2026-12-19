@@ -60,17 +60,20 @@ $fails = 0;
 $count = 0;
 function t( $ok, $name ) { global $fails, $count; ++$count; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 
-// Skills is off for now (owner, 19 Dec 2026): the bar is Inbox, Dashboard, Settings, Email Logs, More from Kits.
+// Skills is off for now (owner, 19 Dec 2026). The bar is Inbox, Delivery (Overview, Email Logs), Settings, More from Kits.
 $tabs = mailweb_ui_tabs( 'inbox' );
 $tree = mailweb_ui_nav_tree( $tabs );
-t( array( 'inbox', 'dashboard', 'settings', 'logs', 'more' ) === array_column( $tree, 'key' ), 'the bar order is the tab list: Inbox, Dashboard, Settings, Email Logs, More from Kits (no Skills while it is off)' );
+t( array( 'inbox', 'dashboard', 'settings', 'more' ) === array_column( $tree, 'key' ), 'the bar is Inbox, Delivery, Settings, More from Kits (Email Logs lives inside Delivery; no Skills while it is off)' );
 $GLOBALS['SKILLS_ON'] = true;
-t( array( 'inbox', 'dashboard', 'settings', 'logs', 'skills', 'more' ) === array_column( mailweb_ui_nav_tree( mailweb_ui_tabs( 'inbox' ) ), 'key' ), 'the filter mailweb_skills_enabled turns the Skills tab back on' );
+t( array( 'inbox', 'dashboard', 'settings', 'skills', 'more' ) === array_column( mailweb_ui_nav_tree( mailweb_ui_tabs( 'inbox' ) ), 'key' ), 'the filter mailweb_skills_enabled turns the Skills tab back on' );
 $GLOBALS['SKILLS_ON'] = false;
-t( array_column( $tabs, 'label', 'slug' ) === mailweb_ui_tab_labels( $tree ), 'the bar has the same labels as mailweb_ui_tabs()' );
+$labels = mailweb_ui_tab_labels( $tree );
+t( array( 'inbox', 'dashboard', 'logs', 'settings', 'more' ) === array_keys( $labels ) && 'Overview' === $labels['dashboard'] && 'Email Logs' === $labels['logs'], 'every tab has a title: Overview and Email Logs are titled by their own names' );
+$delivery = $tree[1];
+t( 'delivery' === ( $delivery['group'] ?? '' ) && 'Delivery' === $delivery['label'] && array( 'dashboard', 'logs' ) === array_column( $delivery['children'], 'tab' ), 'Delivery is a group: Overview and Email Logs' );
 $settings = $tree[2];
 t( 'settings' === ( $settings['group'] ?? '' ) && array( '', 'provider', 'sending' ) === array_column( $settings['children'], 'sub' ), 'Settings is the one group: All settings, Mail provider, Site sending (the screens its Connections rows open)' );
-t( 1 === count( array_filter( $tree, fn( $i ) => isset( $i['children'] ) ) ), 'no other group is made: the other tabs stay single links' );
+t( 2 === count( array_filter( $tree, fn( $i ) => isset( $i['children'] ) ) ), 'two groups, Delivery and Settings: the other tabs stay single links' );
 
 // The bar: one nav, one list, and each address exactly as today.
 $bar = mailweb_ui_tab_nav_html( $tree, 'inbox' );
@@ -88,21 +91,25 @@ t( false !== strpos( $bar, '<a class="mailweb-topnav__brand" href="' . esc_url( 
 t( 1 === preg_match( '#<button type="button" class="mailweb-topnav__toggle" aria-expanded="false" aria-controls="mailweb-topnav-menu">#', $bar ), 'the Menu button controls the list' );
 
 // Each tab with its icon.
-foreach ( array( 'inbox' => 'inbox', 'dashboard' => 'dashboard', 'logs' => 'history', 'more' => 'sparkles' ) as $k => $ico ) {
+foreach ( array( 'inbox' => 'inbox', 'more' => 'sparkles' ) as $k => $ico ) {
 	t( 1 === preg_match( '#href="[^"]*' . preg_quote( esc_url( $k === 'more' ? 'page=mailweb-more' : explode( '?', mailweb_ui_url( $k ) )[1] ), '#' ) . '"[^>]*><svg class="mailweb-ico mailweb-ico--' . $ico . '"#', $bar ), "the $k tab carries its icon ($ico)" );
 }
 
 // The parent is a button with aria-expanded and aria-controls; the controlled list exists once.
 preg_match_all( '#<button type="button" class="mailweb-topnav__link mailweb-topnav__parent(?: is-current)?" aria-expanded="false" aria-controls="([a-z0-9-]+)">#', $bar, $pm );
-t( array( 'mailweb-topnav-sub-settings' ) === $pm[1], 'one parent (Settings), a button with aria-expanded="false" and aria-controls' );
+t( array( 'mailweb-topnav-sub-dashboard', 'mailweb-topnav-sub-settings' ) === array_map( fn( $x ) => str_replace( 'delivery', 'dashboard', $x ), $pm[1] ) || array( 'mailweb-topnav-sub-delivery', 'mailweb-topnav-sub-settings' ) === $pm[1], 'two parents (Delivery, Settings), each a button with aria-expanded="false" and aria-controls' );
 t( 1 === substr_count( $bar, 'id="mailweb-topnav-sub-settings"' ), 'the parent controls a list that exists once in the bar' );
 preg_match_all( '#<a class="mailweb-topnav__link mailweb-topnav__parent-link(?: is-current)?" href="([^"]+)"#', $bar, $fm );
-t( array( esc_url( mailweb_ui_url( 'settings' ) ) ) === $fm[1], 'without a script the parent is a link to its first child (All settings)' );
+t( array( esc_url( mailweb_ui_url( 'dashboard' ) ), esc_url( mailweb_ui_url( 'settings' ) ) ) === $fm[1], 'without a script each parent is a link to its first child (Overview, All settings)' );
 
 // Current state: exactly one aria-current, on the open tab or Settings screen; the group holding it is current.
 t( 1 === substr_count( $bar, 'aria-current="page"' ), 'exactly one aria-current in the bar (Inbox open)' );
 t( 1 === preg_match( '#<a class="mailweb-topnav__link is-current" href="[^"]*page=mailweb"[^>]*aria-current="page"#', $bar ) && false === strpos( $bar, 'mailweb-topnav__group is-current' ), 'Inbox is current on its own, and no group is' );
-foreach ( array( 'dashboard', 'logs', 'more' ) as $k ) {
+foreach ( array( 'dashboard' => 'Overview', 'logs' => 'Email Logs' ) as $k => $lbl ) {
+	$b = mailweb_ui_tab_nav_html( mailweb_ui_nav_tree( mailweb_ui_tabs( $k ) ), $k );
+	t( 1 === substr_count( $b, 'aria-current="page"' ) && 1 === preg_match( '#<a class="mailweb-topnav__link is-current" href="[^"]*" aria-current="page">' . $lbl . '</a>#', $b ) && false !== strpos( $b, '<li class="mailweb-topnav__group is-current" data-group="delivery">' ), "one aria-current, on $lbl inside Delivery, and Delivery is current" );
+}
+foreach ( array( 'more' ) as $k ) {
 	$b = mailweb_ui_tab_nav_html( mailweb_ui_nav_tree( mailweb_ui_tabs( $k ) ), $k );
 	t( 1 === substr_count( $b, 'aria-current="page"' ) && 1 === preg_match( '#<a class="mailweb-topnav__link is-current" href="[^"]*"[^>]*aria-current="page"><svg class="mailweb-ico mailweb-ico--' . mailweb_tab_icon( $k ) . '"#', $b ), "one aria-current, on $k, when $k is open" );
 }
@@ -118,7 +125,7 @@ t( 1 === preg_match( '#<li class="mailweb-topnav__promo mailweb-topnav__end"><a 
 // Who sees what: Settings only for manage_options, More only for install_plugins (the tab list decides; the bar follows it).
 $GLOBALS['CAN'] = array( 'manage_mailweb' => true );
 $b = mailweb_ui_tab_nav_html( mailweb_ui_nav_tree( mailweb_ui_tabs( 'inbox' ) ), 'inbox' );
-t( false === strpos( $b, 'page=mailweb-settings' ) && false === strpos( $b, 'page=mailweb-more' ) && false === strpos( $b, 'mailweb-topnav__parent' ), 'without manage_options and install_plugins the bar has no Settings and no More from Kits' );
+t( false === strpos( $b, 'page=mailweb-settings' ) && false === strpos( $b, 'page=mailweb-more' ) && false === strpos( $b, 'mailweb-topnav-sub-settings' ), 'without manage_options and install_plugins the bar has no Settings and no More from Kits (Delivery stays)' );
 $GLOBALS['CAN'] = array( 'manage_mailweb' => true, 'manage_options' => true, 'install_plugins' => true );
 
 // The open tab from the address.
