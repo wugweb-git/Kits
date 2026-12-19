@@ -206,8 +206,8 @@ function mailweb_dashboard_areas(): array {
 			array( 'icon' => 'history', 'name' => __( 'Email Logs', 'mailweb' ), 'desc' => __( 'What the site sent, with a test email and resend.', 'mailweb' ), 'status' => mailweb_pill( 'neutral', __( 'Automatic', 'mailweb' ), 'sparkles', 'sm' ), 'label' => __( 'Open Email Logs', 'mailweb' ), 'url' => mailweb_ui_url( 'logs' ), 'admin' => false ),
 		),
 		__( 'Integrations', 'mailweb' ) => array(
-			array( 'icon' => 'refresh', 'name' => 'FluentCRM', 'desc' => __( 'Note incoming email and replies on the sender\'s contact.', 'mailweb' ), 'status' => $crm_on ? mailweb_pill( 'success', __( 'On', 'mailweb' ), 'check', 'sm' ) : mailweb_pill( 'neutral', $crm_has ? __( 'Off', 'mailweb' ) : __( 'Not installed', 'mailweb' ), 'power', 'sm' ), 'label' => __( 'Open Settings', 'mailweb' ), 'url' => mailweb_settings_url( 'incoming', array(), 'fluentcrm' ), 'admin' => true ),
-			array( 'icon' => 'send', 'name' => __( 'Another SMTP plugin', 'mailweb' ), 'desc' => __( 'When one sends the site\'s email, MailWeb leaves From, limits and queue to it.', 'mailweb' ), 'status' => '' !== $other ? mailweb_pill( 'info', $other, 'plug', 'sm' ) : mailweb_pill( 'neutral', __( 'None found', 'mailweb' ), 'minus', 'sm' ), 'label' => __( 'Open Site sending', 'mailweb' ), 'url' => mailweb_settings_url( 'sending' ), 'admin' => true ),
+			array( 'icon' => 'refresh', 'brand' => 'fluentcrm', 'name' => 'FluentCRM', 'desc' => __( 'Note incoming email and replies on the sender\'s contact.', 'mailweb' ), 'status' => $crm_on ? mailweb_pill( 'success', __( 'On', 'mailweb' ), 'check', 'sm' ) : mailweb_pill( 'neutral', $crm_has ? __( 'Off', 'mailweb' ) : __( 'Not installed', 'mailweb' ), 'power', 'sm' ), 'label' => __( 'Open Settings', 'mailweb' ), 'url' => mailweb_settings_url( 'incoming', array(), 'fluentcrm' ), 'admin' => true ),
+			array( 'icon' => 'send', 'brand' => '' !== $other ? sanitize_title( $other ) : '', 'brand_name' => $other, 'name' => __( 'Another SMTP plugin', 'mailweb' ), 'desc' => __( 'When one sends the site\'s email, MailWeb leaves From, limits and queue to it.', 'mailweb' ), 'status' => '' !== $other ? mailweb_pill( 'info', $other, 'plug', 'sm' ) : mailweb_pill( 'neutral', __( 'None found', 'mailweb' ), 'minus', 'sm' ), 'label' => __( 'Open Site sending', 'mailweb' ), 'url' => mailweb_settings_url( 'sending' ), 'admin' => true ),
 			array( 'icon' => 'link', 'name' => __( 'Incoming mail webhook', 'mailweb' ), 'desc' => rest_url( 'mailweb/v1/mail-in' ), 'status' => mailweb_pill( 'neutral', __( 'Counts refresh on arrival', 'mailweb' ), 'sparkles', 'sm' ), 'label' => __( 'Open Settings', 'mailweb' ), 'url' => mailweb_settings_url( 'incoming' ), 'admin' => true ),
 		),
 	);
@@ -222,7 +222,8 @@ function mailweb_section_dashboard_areas(): void {
 		$list = '';
 		foreach ( $items as $it ) {
 			$act   = ! empty( $it['admin'] ) && ! $admin ? mailweb_pill( 'neutral', __( 'Administrators', 'mailweb' ), 'lock', 'sm' ) : mailweb_btn( $it['label'], 'arrow-right', array( 'href' => $it['url'], 'size' => 'sm' ) );
-			$list .= mailweb_row( mailweb_icon( $it['icon'] ), $it['name'], $it['desc'], $it['status'], $act );
+			$mark  = ! empty( $it['brand'] ) ? mailweb_brand_chip( (string) $it['brand'], (string) ( $it['brand_name'] ?? $it['name'] ) ) : mailweb_icon( $it['icon'] ); // a named brand or tool shows its logo (Settings → Logos), else its monogram
+			$list .= mailweb_row( $mark, $it['name'], $it['desc'], $it['status'], $act );
 		}
 		echo mailweb_section( $group, $icons[ $n ] ?? 'dot', '<ul class="mailweb-rows">' . $list . '</ul>', 'mailweb-home-' . sanitize_key( $group ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		++$n;

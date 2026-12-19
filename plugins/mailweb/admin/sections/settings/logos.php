@@ -40,6 +40,7 @@ function mailweb_logo_services(): array {
 			$list[ $id ] = array( (string) $p['label'], sprintf( __( 'SMTP server %s', 'mailweb' ), (string) $p['host'] ) );
 		}
 	}
+	$list['fluentcrm'] = array( 'FluentCRM', __( 'Contacts and newsletter lists', 'mailweb' ) );
 	$out = array();
 	foreach ( (array) apply_filters( 'mailweb_logo_services', $list ) as $id => $v ) {
 		$id = sanitize_key( (string) $id );

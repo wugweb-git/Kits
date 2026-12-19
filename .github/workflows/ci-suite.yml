@@ -60,6 +60,7 @@ jobs:
               - 'plugins/rankweb/**'
             mailweb:
               - 'plugins/mailweb/**'
+              - 'packages/kits-ui/**'
             planweb:
               - 'plugins/planweb/**'
             sourceweb:
@@ -286,7 +287,6 @@ jobs:
           php plugins/mailweb/tests/mail-presets-test.php
           php plugins/mailweb/tests/email-layout-test.php
           php plugins/mailweb/tests/logs-filter-test.php
-          node plugins/mailweb/tests/logs-filter-js-test.mjs
 
       - name: Test PlanWeb
         if: ${{ needs.changes.outputs.planweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
@@ -294,6 +294,16 @@ jobs:
           php plugins/planweb/tests/run.php
           php plugins/planweb/tests/uninstall-cron-test.php
           php plugins/planweb/tests/no-tenant-shipped-data-test.php
+
+      - name: MailWeb React build matches its source
+        if: ${{ needs.changes.outputs.mailweb == 'true' || github.event_name == 'push' }}
+        working-directory: plugins/mailweb
+        run: |
+          node tests/logs-filter-js-test.mjs
+          node tests/js-build-check.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- build || { echo "build/ is out of date: run npm run build in plugins/mailweb and commit it"; exit 1; }
 
       - name: Test SourceWeb
         if: ${{ needs.changes.outputs.sourceweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}

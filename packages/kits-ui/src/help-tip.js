@@ -2,7 +2,7 @@
  * A "?" button that shows one short sentence on hover, keyboard focus and tap (Radix Popover, opened on hover and focus too), and
  * names the sentence with aria-describedby on the control it explains.
  */
-import * as Popover from '@radix-ui/react-popover';
+import * as Popover from 'radix-ui/popover';
 import { useState, useId } from '@wordpress/element';
 
 /**
