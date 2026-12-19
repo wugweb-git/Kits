@@ -48,7 +48,7 @@ function rankweb_page_transport(): void {
 	$sel = '<select id="rankweb-transport-source" name="source">';
 	foreach ( RankWeb_Transport::sources() as $key => $name ) {
 		// The source's own logo, shown in the picker. Bundled with RankWeb; a source with no file gets its name only.
-		$logo_file = array( 'rankmath' => 'assets/admin/icons/rank-math.svg', 'aioseo' => 'assets/admin/logos/aioseo.png', 'tsf' => 'assets/admin/logos/tsf.png' )[ $key ] ?? '';
+		$logo_file = array( 'rankmath' => 'assets/admin/icons/rank-math.svg', 'aioseo' => 'assets/admin/logos/aioseo.png', 'tsf' => 'assets/admin/logos/tsf.png', 'yoast' => 'assets/admin/logos/yoast.svg', 'seopress' => 'assets/admin/logos/seopress.svg' )[ $key ] ?? '';
 		$logo     = '' !== $logo_file ? ' data-logo="' . esc_url( plugins_url( $logo_file, RANKWEB_DIR . 'rankweb.php' ) ) . '"' : '';
 		$sel .= '<option value="' . esc_attr( $key ) . '"' . $logo . selected( $chosen_source, $key, false ) . '>' . esc_html( $name ) . '</option>';
 	}
