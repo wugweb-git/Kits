@@ -208,3 +208,13 @@ Items from the sections above that cannot be settled from the code alone (a brow
 - **X** Yoast / SEOPress / AIOSEO coexistence with the real plugins; Google Search Console acceptance of the sitemap. (from: Standalone (no Rank Math, no Kits Core, no DirectoryWeb) — 25 Nov 2026)
 - Not seen: Transport against real Yoast, Rank Math and AIOSEO data; the block editor logged unrelated `core/separator` block-validation errors on the sample post (not RankWeb's). (from: Features from The SEO Framework, Rank Math Pro and Yoast — 26 Nov 2026)
 - Transport now also copies category, tag and user meta (**U** `TransportTest`; not run against real Yoast/Rank Math/AIOSEO data). Not done: a Search Console check of the image sitemap (**X**). (from: Features from The SEO Framework, Rank Math Pro and Yoast — 26 Nov 2026)
+
+- RankWeb screens not opened in the 28 Nov 2026 UX audit: the RankWeb sub-screens without Kits Core, and mobile for most RankWeb screens. From `docs/product/ux-audit-2026-11-28.md`, section 1 ("Not opened, so unseen").
+- The claim in `plugins/directoryweb/PENDING.md` that RankWeb's `includes/analysis.php` still lists `aw_reg_12a` and `aw_reg_80g`: checked 19 Dec 2026, the file is not on `main`, so the claim no longer applies. Not edited there (another plugin's lines); noted here for whoever cleans that file.
+- The 26 Nov 2026 RankWeb entries in `docs/history/claims-ledger-2026-11-28.md` (L8 and the "not built yet" claim): records, left as they are. Their open items are already in this file or struck.
+- WordPress.org submission, from `animalwrites docs/rankweb-plan.md` and `docs/org/rankweb-org-plan.md` (checklist). Checked 19 Dec 2026 against RankWeb on main:
+  - Still open: the `Update URI` header is present in the plugin's main file and must be removed before a .org submission.
+  - Still open: check that no CDN or remote script or style loads (`wp_remote_*` calls exist in `includes/settings/settings.php`, `includes/registry-updates.php` and `includes/modules/video/video.php`; confirm each is an explicit opt-in or an admin-only check).
+  - Needs a live check: Plugin Check clean and PHPCS clean on a clean WordPress install; `Tested up to: 7.2` against the released WordPress version at submission time.
+  - Owner step: the WordPress.org Contributors username (`readme.txt` names `wugweb`; the owner to confirm it is the account to use).
+  - Assets are in the plugin's `assets/` folder (icon and banner files present). The SVN `/assets/` upload is not checked here.
