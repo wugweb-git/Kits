@@ -46,6 +46,6 @@ if ( native && 'SELECT' === native.tagName ) {
 	native.parentNode.insertBefore( mount, native );
 	native.remove();
 	createRoot( mount ).render(
-		createElement( TransportSource, { options, initial: options[ 0 ] ? options[ 0 ].value : '', id: 'rankweb-transport-source' } )
+		createElement( TransportSource, { options, initial: native.value || ( options[ 0 ] ? options[ 0 ].value : '' ), id: 'rankweb-transport-source' } )
 	);
 }

@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** The tab's page: one form, dry run by default. */
 function rankweb_page_transport(): void {
 	$report = null;
+	// The choice made on this request, so the form still shows it after a run (works without a script).
+	$chosen_source = isset( $_POST['source'] ) ? sanitize_key( wp_unslash( $_POST['source'] ) ) : '';
+	$chosen_kind   = isset( $_POST['kind'] ) ? sanitize_key( wp_unslash( $_POST['kind'] ) ) : 'posts';
 	if ( 'POST' === ( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) && current_user_can( 'manage_options' ) && check_admin_referer( 'rankweb_transport' ) ) {
 		$apply  = ! empty( $_POST['apply'] );
 		$source = sanitize_key( wp_unslash( $_POST['source'] ?? '' ) );
@@ -44,10 +47,10 @@ function rankweb_page_transport(): void {
 	wp_nonce_field( 'rankweb_transport' );
 	$sel = '<select id="rankweb-transport-source" name="source">';
 	foreach ( RankWeb_Transport::sources() as $key => $name ) {
-		$sel .= '<option value="' . esc_attr( $key ) . '">' . esc_html( $name ) . '</option>';
+		$sel .= '<option value="' . esc_attr( $key ) . '"' . selected( $chosen_source, $key, false ) . '>' . esc_html( $name ) . '</option>';
 	}
 	$sel .= '</select>';
-	$kind = '<select id="rankweb-transport-kind" name="kind"><option value="posts">' . esc_html__( 'Posts and pages', 'rankweb' ) . '</option><option value="terms">' . esc_html__( 'Categories and tags (title, description, noindex)', 'rankweb' ) . '</option><option value="users">' . esc_html__( 'Authors (title, description, noindex)', 'rankweb' ) . '</option></select>';
+	$kind = '<select id="rankweb-transport-kind" name="kind"><option value="posts"' . selected( $chosen_kind, 'posts', false ) . '>' . esc_html__( 'Posts and pages', 'rankweb' ) . '</option><option value="terms"' . selected( $chosen_kind, 'terms', false ) . '>' . esc_html__( 'Categories and tags (title, description, noindex)', 'rankweb' ) . '</option><option value="users">' . esc_html__( 'Authors (title, description, noindex)', 'rankweb' ) . '</option></select>';
 	echo '<div class="rankweb-card">';
 	echo rankweb_field( 'rankweb-transport-source', __( 'Copy from', 'rankweb' ), $sel ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo rankweb_field( 'rankweb-transport-kind', __( 'What to copy', 'rankweb' ), $kind ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.

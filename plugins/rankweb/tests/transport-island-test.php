@@ -33,5 +33,6 @@ t( false !== strpos( $assets, "'rankweb-transport' === sanitize_key" ) && false 
 $transport = (string) file_get_contents( $root . '/admin/pages/transport.php' );
 t( false !== strpos( $transport, '<select id="rankweb-transport-source" name="source">' ), 'the server still prints the native source select (the no-script fallback)' );
 
+t( false !== strpos( $transport, "selected( \$chosen_source, \$key, false )" ), 'the posted source stays selected after a run, with or without a script' );
 echo "\n$ok ok, $fails failed\n";
 exit( $fails ? 1 : 0 );
