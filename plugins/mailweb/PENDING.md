@@ -178,3 +178,22 @@ Not verified
 
 Open when work resumes
 - Check against the owner's earlier MailWeb feedback in `docs/operations/owner-feedback-audit.md`.
+
+## Carried over from the docs cleanup, 19 Dec 2026
+
+Open MailWeb items lifted out of the retired animalwrites plans (`docs/mailweb-plan.md`, `docs/org/mailweb-org-plan.md`, both removed in animalwrites PR 205), each checked against the code on 19 Dec 2026.
+- Menu order is decided (owner, 19 Dec 2026: Dashboard first); it is built in Kits PR 123 and not on `main` until that merges. Then the "Menu order" line above is closed.
+- Plugin header `Description` in `mailweb.php` is 250 characters (the plan's limit was 140) and still ends "Own menu: Mail (Inbox, Overview, Settings)", which is out of date. Source: animalwrites mailweb-plan, section 6 A1. Blocked by: nothing.
+- `languages/mailweb.pot` header `Report-Msgid-Bugs-To` still points at wordpress.org/support/plugin/mailweb, though MailWeb is not on WordPress.org; the plan wanted the Wugweb plugin page (set it in the `composer make-pot` script). Source: mailweb-plan A4. Blocked by: nothing.
+- The sending-paused notice shows only on the WordPress Dashboard and MailWeb screens (filter `mailweb_pause_notice_always` widens it); the owner's 11 Nov decision was every admin screen. Widen it or keep it narrow. Source: mailweb-plan, section 10 decision 1. Blocked by: owner decision.
+- Tests missing: every `mailweb/v1/*` route refuses signed-out and subscriber requests; `GET /wp/v2/settings` as admin holds no `mailweb_smtp`, `mailweb_api_token` or `mailweb_secret_*`. Source: mailweb-plan, Tests and CI. Blocked by: nothing.
+- `readme.txt` and the header are still Hostinger-worded (tag `hostinger`) though generic IMAP is built; the provider-independent short description was never added. Check trademark wording (name MailWeb, Hostinger only as compatibility text). Source: org plan B4 and Listing copy. Blocked by: nothing.
+- The uninstall backup folder is still `wp-content/uploads/wugweb-backups` (`includes/core/uninstall-backup.php`); a standalone build wanted a plugin-owned `mailweb-backups`. Source: org plan B5. Blocked by: owner decision (the folder name is shared by Wugweb plugins).
+- WordPress.org: check the slug `mailweb` is free, set the Contributors username, then submit (the Plugin Check and submission lines above stay). Source: org plan OPEN block. Blocked by: owner decision.
+
+- The DKIM check (`mailweb_verify_dkim()`, includes/modules/sending/smtp.php) says "DKIM signature verified" for any TXT record that contains `v=DKIM1` or `p=`; it never compares the key with the expected value, so a wrong key reads as valid. Source: Kits docs/history/ledger-parts/part-1.md (c7fcd0c), 19 Dec 2026 check. Blocked by: nothing
+- `readme.txt` External services (and the description) do not name the Generic IMAP provider (a server the site admin enters, reached over TLS from the Inbox); a WordPress.org rejection reason. Source: Kits docs/history/mistakes-audit-2026-11-21-to-26.md (C6) and standalone-audit-2026-11-28.md, 19 Dec 2026 check. Blocked by: nothing
+- No test covers `uninstall.php` (what it deletes, the backup first) or the cron schedule and unschedule on activate and deactivate; `tests/run.php` only covers the backup helpers and lints the file. Source: Kits docs/history/mistakes-audit-2026-11-21-to-26.md (third pass), 19 Dec 2026 check. Blocked by: nothing
+- Confirm whether MailWeb 3.9.0 is a stable GitHub release (tag, registry, `gh release list`); no `mailweb-v3.9.0` tag exists in this clone (latest local tag is 3.7.3). Then correct the version line in docs/product/README.md (now struck, "3.7.0"). Source: Kits docs/product/README.md, 19 Dec 2026 check. Blocked by: a `gh` or registry check
+- MailWeb 3.9.0 is installed and active on test.wugweb.com and wugweb.com (18 Dec 2026) with no settings entered, no mail sent and the screens not seen in a browser. Source: Kits docs/operations/installs.md, 19 Dec 2026 check. Blocked by: owner browser pass (and a mailbox for the send test)
+- The MailWeb copy in the design system (`design-system/variations/v2-saas-software/mailweb/css/admin.css` and `dashboard.css`) differs from `plugins/mailweb/assets/`, and no rendered MailWeb pages are saved (InsightWeb, RankWeb, SourceWeb have them). MailWeb is on test.wugweb.com now, so they can be captured. Source: Kits design-system/variations/v2-saas-software/CONSISTENCY.md and README.md, 19 Dec 2026 check. Blocked by: a browser capture on test.wugweb.com

@@ -42,7 +42,7 @@ Comments are not read, and Kits Core keeps its own tests. SourceWeb's own test (
 
 ## Inside a plugin
 
-`<slug>.php` (header, version constant, loader), `includes/` (PHP), `assets/admin.css` (the shared admin layout; the React `src/` and `build/` were removed from RankWeb, InsightWeb, PlanWeb, DirectoryWeb and MailWeb on 29 Nov), `assets/`, `languages/`, `tests/`, `readme.txt`, `CHANGELOG.md`, `PENDING.md` (open work). Each plugin has its own REST namespace (`<slug>/v1`), its own admin menu (one item under Plugins, folded) and its own uninstall path.
+`<slug>.php` (header, version constant, loader), `includes/` (PHP), `assets/admin.css` (the shared admin layout; the React `src/` and `build/` were removed from RankWeb, InsightWeb, PlanWeb, DirectoryWeb and ~~MailWeb~~ (superseded: MailWeb has `src/` and `build/` again, for the React Email Logs screen, commit 33fcb8d4, `plugins/mailweb/CHANGELOG.md` 3.9.0, 19 Dec 2026) on 29 Nov), `assets/`, `languages/`, `tests/`, `readme.txt`, `CHANGELOG.md`, `PENDING.md` (open work). Each plugin has its own REST namespace (`<slug>/v1`), its own admin menu (one item under Plugins, folded) and its own uninstall path.
 
 ## Shared code is copied, not required
 
