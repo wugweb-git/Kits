@@ -71,6 +71,59 @@ function rankweb_media_control( string $id, string $name, int $value ): string {
 		. rankweb_btn( __( 'Remove', 'rankweb' ), 'trash', array( 'size' => 'sm', 'attrs' => ' data-rankweb-media="' . esc_attr( $id ) . '" data-act="remove"' ) ) . '</span>';
 }
 
+/**
+ * A module row's status column: what the module's own check last found, its next scheduled run and where it is set up.
+ * Stored results only (rankweb_module_cards()); nothing is counted here. The switch itself is the row's checkbox.
+ *
+ * @param string $key   Module key.
+ * @param bool   $is_on Saved state.
+ */
+function rankweb_module_row_status( string $key, bool $is_on ): string {
+	if ( ! $is_on ) {
+		return '<span class="rankweb-meta">' . esc_html__( 'Off', 'rankweb' ) . '</span>';
+	}
+	static $cards = null;
+	if ( null === $cards ) {
+		$cards = function_exists( 'rankweb_module_cards' ) ? rankweb_module_cards() : array(); // once per screen
+	}
+	$card = array();
+	if ( $cards ) {
+		foreach ( $cards as $c ) {
+			if ( $c['key'] === $key ) {
+				$card = $c;
+				break;
+			}
+		}
+	}
+	$lines = array();
+	if ( ! empty( $card['status']['text'] ) ) {
+		$lines[] = ( ! empty( $card['status']['warn'] ) ? rankweb_pill( 'warning', __( 'Check', 'rankweb' ) ) . ' ' : '' ) . esc_html( $card['status']['text'] );
+	}
+	if ( ! empty( $card['next'] ) ) {
+		/* translators: %s: date and time of the module's next scheduled run. */
+		$lines[] = esc_html( sprintf( __( 'Next run %s', 'rankweb' ), wp_date( 'j M, H:i', (int) $card['next'] ) ) );
+	}
+	$where = array();
+	if ( ! empty( $card['settingsUrl'] ) ) {
+		$where[] = '<a href="' . esc_url( $card['settingsUrl'] ) . '">' . esc_html__( 'RankWeb settings', 'rankweb' ) . '</a>';
+	}
+	foreach ( (array) ( $card['where'] ?? array() ) as $part ) {
+		if ( isset( $part['url'] ) ) {
+			if ( false !== strpos( (string) $part['url'], 'page=rank-math' ) && ! defined( 'RANK_MATH_VERSION' ) ) {
+				continue; // a Rank Math screen, without Rank Math
+			}
+			$where[] = '<a href="' . esc_url( $part['url'] ) . '">' . esc_html( $part['label'] ) . '</a>';
+		} elseif ( isset( $part['text'] ) && ! ( ! empty( $card['settingsUrl'] ) && 0 === strpos( (string) $part['text'], 'RankWeb → Settings' ) ) ) { // the settings link already says it
+			$where[] = esc_html( $part['text'] );
+		}
+	}
+	if ( $where ) {
+		/* translators: %s: links to where the module is set up. */
+		$lines[] = sprintf( esc_html__( 'Set up in %s', 'rankweb' ), implode( ' · ', $where ) );
+	}
+	return $lines ? '<span class="rankweb-module-status">' . implode( '<br>', $lines ) . '</span>' : '<span class="rankweb-meta">' . esc_html__( 'On', 'rankweb' ) . '</span>';
+}
+
 /** The Settings form: one group at a time (Settings tab), or the module switches (Modules tab). */
 function rankweb_section_settings_form( bool $modules_only ): void {
 	$tabs = rankweb_seo_setting_tabs();
@@ -105,8 +158,8 @@ function rankweb_section_settings_form( bool $modules_only ): void {
 				rankweb_icon( 'plug' ),
 				$label,
 				(string) ( $m['desc'] ?? '' ),
-				$is_on ? rankweb_pill( 'success', __( 'On', 'rankweb' ) ) : rankweb_pill( 'neutral', __( 'Off', 'rankweb' ), 'power' ),
-				'<label class="rankweb-check"><input type="checkbox" name="on[' . esc_attr( $key ) . ']" value="1"' . checked( $is_on, true, false ) . '><span class="screen-reader-text">' . esc_html( sprintf( /* translators: %s: module name. */ __( 'Switch on %s', 'rankweb' ), $label ) ) . '</span></label>'
+				rankweb_module_row_status( (string) $key, $is_on ),
+				'<label class="rankweb-check"><input type="checkbox" name="on[' . esc_attr( $key ) . ']" value="1"' . checked( $is_on, true, false ) . '> ' . esc_html__( 'On', 'rankweb' ) . '<span class="screen-reader-text"> ' . esc_html( $label ) . '</span></label>'
 			);
 		}
 		echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.

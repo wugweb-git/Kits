@@ -559,7 +559,10 @@ function rankweb_seo_settings_url( string $key = 'modules' ): string {
 	if ( ! isset( $tabs[ $key ] ) && isset( rankweb_seo_modules()[ $key ] ) ) {
 		$key = rankweb_seo_module_tab( $key );
 	}
-	return add_query_arg( 'page', 'rankweb-settings', admin_url( 'admin.php' ) ) . '#' . ( isset( $tabs[ $key ] ) ? $key : 'modules' );
+	if ( ! isset( $tabs[ $key ] ) || 'modules' === $key ) {
+		return add_query_arg( 'page', 'rankweb-modules', admin_url( 'admin.php' ) );
+	}
+	return add_query_arg( array( 'page' => 'rankweb-settings', 'tab' => $key ), admin_url( 'admin.php' ) ); // the Settings screen reads &tab=, not a #fragment
 }
 
 /** RankWeb → Settings on the Kits shell (tabs.php). */
