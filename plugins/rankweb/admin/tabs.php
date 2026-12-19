@@ -96,16 +96,17 @@ function rankweb_ui_url( string $screen ): string {
  * The working tools: screen => { label, desc, url }, the ones the current user can open. Read from the menu itself, so a screen
  * of a module switched off is not listed. They are the Tools drop-down of the navigation bar (rankweb_nav_tree()).
  *
- * @return array[] Keyed by screen ('links', 'images', 'csv', 'redirects', 'transport', 'webp').
+ * @return array[] Keyed by screen ('images', 'csv', 'transport', 'webp', 'links', 'redirects'); each has a group ('content' or 'site').
  */
 function rankweb_ui_tool_screens(): array {
+	// Grouped as the drop-down shows them: Content first, then Site (19 Dec 2026).
 	$tools = array(
-		'rankweb-links'     => array( 'links', __( 'Internal links', 'rankweb' ), __( 'The internal-link audit, anchor mix and silos.', 'rankweb' ) ),
-		'rankweb-images'    => array( 'images', __( 'Image SEO', 'rankweb' ), __( 'Find and replace alt text, titles and captions across the media library.', 'rankweb' ) ),
-		'rankweb-csv'       => array( 'csv', __( 'SEO CSV', 'rankweb' ), __( 'Export and import SEO fields as a CSV file.', 'rankweb' ) ),
-		'rankweb-redirects' => array( 'redirects', __( 'Redirect tools', 'rankweb' ), __( 'Redirect imports, exports and the 404 log.', 'rankweb' ) ),
-		'rankweb-transport' => array( 'transport', __( 'Transport', 'rankweb' ), __( 'Copy titles, descriptions and robots settings from Yoast, Rank Math or All in One SEO.', 'rankweb' ) ),
-		'rankweb-webp'      => array( 'webp', __( 'Convert to WebP', 'rankweb' ), __( 'Make WebP copies of the media library images.', 'rankweb' ) ),
+		'rankweb-images'    => array( 'images', __( 'Image SEO', 'rankweb' ), __( 'Find and replace alt text, titles and captions across the media library.', 'rankweb' ), 'content' ),
+		'rankweb-csv'       => array( 'csv', __( 'SEO CSV', 'rankweb' ), __( 'Export and import SEO fields as a CSV file.', 'rankweb' ), 'content' ),
+		'rankweb-transport' => array( 'transport', __( 'Transport', 'rankweb' ), __( 'Copy titles, descriptions and robots settings from Yoast, Rank Math or All in One SEO.', 'rankweb' ), 'content' ),
+		'rankweb-webp'      => array( 'webp', __( 'Convert to WebP', 'rankweb' ), __( 'Make WebP copies of the media library images.', 'rankweb' ), 'content' ),
+		'rankweb-links'     => array( 'links', __( 'Internal links', 'rankweb' ), __( 'The internal-link audit, anchor mix and silos.', 'rankweb' ), 'site' ),
+		'rankweb-redirects' => array( 'redirects', __( 'Redirect tools', 'rankweb' ), __( 'Redirect imports, exports and the 404 log.', 'rankweb' ), 'site' ),
 	);
 	$items = (array) ( $GLOBALS['submenu'][ RANKWEB_SEO_MENU ] ?? array() );
 	$out   = array();
@@ -116,6 +117,7 @@ function rankweb_ui_tool_screens(): array {
 					'label' => $t[1],
 					'desc'  => $t[2],
 					'url'   => add_query_arg( 'page', $slug, admin_url( 'admin.php' ) ),
+					'group' => $t[3],
 				);
 				break;
 			}

@@ -122,6 +122,7 @@ function rankweb_nav_tree( array $tabs, array $tools, array $sections, string $s
 					'url'     => (string) $tool['url'],
 					'current' => (string) $key === $screen,
 					'icon'    => true,
+					'head'    => 'content' === ( $tool['group'] ?? '' ) ? __( 'Content', 'rankweb' ) : __( 'Site', 'rankweb' ),
 				);
 			}
 		} elseif ( 'settings' === $slug ) {
@@ -164,7 +165,12 @@ function rankweb_nav_group_html( array $item ): string {
 	$slug = (string) $item['group'];
 	$id   = 'rankweb-topnav-sub-' . $slug;
 	$kids = '';
+	$head = null;
 	foreach ( $item['children'] as $c ) {
+		if ( isset( $c['head'] ) && $c['head'] !== $head ) {
+			$head  = $c['head'];
+			$kids .= '<li class="rankweb-topnav__sub-head" role="presentation">' . esc_html( (string) $head ) . '</li>';
+		}
 		$kids .= '<li>' . rankweb_nav_link_html( (string) $c['slug'], (string) $c['label'], (string) $c['url'], ! empty( $c['current'] ), ! empty( $c['icon'] ) ) . '</li>';
 	}
 	$parent_href = 'tools' === $slug ? (string) $item['children'][0]['url'] : (string) $item['url'];

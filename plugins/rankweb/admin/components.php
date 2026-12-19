@@ -205,6 +205,21 @@ function rankweb_why( string $value, string $sentence ): string {
 	return '<span class="rankweb-why" tabindex="0" title="' . esc_attr( $sentence ) . '">' . $value . '<span class="rankweb-why__text">' . esc_html( $sentence ) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $value is escaped by the caller.
 }
 
+/**
+ * A "?" help tip: one small button, its sentence shown on hover, keyboard focus and tap (the button takes focus), and linked to
+ * the button with aria-describedby. Explanatory text goes here, never as a paragraph on the page (owner rule, 19 Dec 2026).
+ *
+ * @param string $sentence The explanation, plain text.
+ */
+function rankweb_help( string $sentence ): string {
+	if ( '' === $sentence ) {
+		return '';
+	}
+	$id = wp_unique_id( 'rankweb-help-' );
+	return '<span class="rankweb-help"><button type="button" class="rankweb-help__btn" aria-label="' . esc_attr__( 'Help', 'rankweb' ) . '" aria-describedby="' . esc_attr( $id ) . '">?</button>'
+		. '<span class="rankweb-help__tip" role="tooltip" id="' . esc_attr( $id ) . '">' . esc_html( $sentence ) . '</span></span>';
+}
+
 /** A card of one figure: label with icon, value, optional delta markup. */
 function rankweb_kpi( string $label, string $icon, string $value, string $delta_html = '' ): string {
 	$word = ! preg_match( '/^[\d.,%\s\x{2026}+\x{2212}-]*$/u', $value ); // a word ("Not active") wraps instead of being cut
@@ -537,10 +552,11 @@ function rankweb_subnav( array $items, string $label ): string {
  * @param string   $label  The screen's name (the page title).
  * @param callable $body   Prints the body.
  * @param array[]  $extra  Optional sub-navigation (see rankweb_screen_header()).
+ * @param string   $help   Optional explanation, shown in a "?" tip beside the title.
  */
-function rankweb_screen( string $screen, string $label, callable $body, array $extra = array(), string $extra_label = '' ): void {
+function rankweb_screen( string $screen, string $label, callable $body, array $extra = array(), string $extra_label = '', string $help = '' ): void {
 	ob_start();
-	echo '<div class="wrap">' . rankweb_screen_header( $screen, $label, $extra, $extra_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+	echo '<div class="wrap">' . rankweb_screen_header( $screen, $label, $extra, $extra_label, $help ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 	$body();
 	echo rankweb_screen_footer_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</div>';

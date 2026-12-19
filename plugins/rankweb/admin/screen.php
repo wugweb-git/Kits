@@ -42,6 +42,12 @@ function rankweb_draw_screen( string $screen, string $title ): void {
 		$extra       = rankweb_settings_nav();
 		$extra_label = __( 'Settings groups', 'rankweb' );
 	}
+	// Explanatory text is a "?" tip beside the title, not a paragraph (owner rule, 19 Dec 2026). State notices stay on the page.
+	$help = array(
+		'csv'       => __( 'Upload a CSV with an "id" column. Only the columns in the file are written; a blank cell clears that field. The dry run reports what would change and writes nothing.', 'rankweb' ),
+		'transport' => __( 'Copy SEO titles, descriptions, focus keywords and robots settings from another SEO plugin. A field that already has a value is never overwritten. Nothing is deleted from the other plugin.', 'rankweb' ),
+		'webp'      => __( 'Makes a .webp copy next to each JPEG and PNG in the media library. Originals are never changed. Turn on "Serve WebP copies of images" in Settings → Page speed to use them.', 'rankweb' ),
+	)[ $screen ] ?? '';
 	rankweb_screen(
 		$screen,
 		$title,
@@ -87,7 +93,8 @@ function rankweb_draw_screen( string $screen, string $title ): void {
 			}
 		},
 		$extra,
-		$extra_label
+		$extra_label,
+		$help
 	);
 }
 

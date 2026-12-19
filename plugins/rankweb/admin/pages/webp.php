@@ -12,7 +12,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** The tab's page: one form, dry run by default. */
 function rankweb_page_webp(): void {
-	echo '<p>' . esc_html__( 'Makes a .webp copy next to each JPEG and PNG in the media library. Originals are never changed. Turn on "Serve WebP copies of images" in Settings → Page speed to use them.', 'rankweb' ) . '</p>';
 	if ( ! rankweb_webp_ready() ) {
 		wp_admin_notice( esc_html__( 'This server cannot write WebP files.', 'rankweb' ), array( 'type' => 'warning' ) );
 		return;

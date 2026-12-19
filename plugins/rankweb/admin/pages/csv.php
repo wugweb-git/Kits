@@ -29,7 +29,6 @@ function rankweb_page_csv(): void {
 	echo '</form>';
 
 	echo '<h2>' . esc_html__( 'Import', 'rankweb' ) . '</h2>';
-	echo '<p>' . esc_html__( 'Upload a CSV with an "id" column. Only the columns in the file are written; a blank cell clears that field. The dry run reports what would change and writes nothing.', 'rankweb' ) . '</p>';
 	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_bulk_import">';
 	wp_nonce_field( 'rankweb_bulk_import' );
 	echo '<div class="rankweb-card">';

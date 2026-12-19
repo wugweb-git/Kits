@@ -616,6 +616,13 @@ body.pw-ui .rankweb-topnav__toggle:hover, body.pw-ui .rankweb-topnav__toggle[ari
 body.pw-ui .rankweb-topnav__group { position: relative; display: flex; align-items: stretch; }
 body.pw-ui .rankweb-topnav__sub { display: none; margin: 0; padding: 0; list-style: none; }
 body.pw-ui .rankweb-topnav__sub > li { display: flex; margin: 0; }
+body.pw-ui .rankweb-topnav__sub > li.rankweb-topnav__sub-head { display: block; padding: var(--rankweb-gap-tight) var(--rankweb-gap-loose) 0; font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
+/* The "?" help tip beside a screen title: the sentence shows on hover, keyboard focus and tap (the button takes focus). */
+body.pw-ui .rankweb-help { position: relative; display: inline-flex; vertical-align: middle; margin-inline-start: var(--rankweb-gap-tight); }
+body.pw-ui .rankweb-help__btn { display: inline-flex; align-items: center; justify-content: center; width: var(--rankweb-h-control-sm); height: var(--rankweb-h-control-sm); padding: 0; border: var(--rankweb-bw) solid currentColor; border-radius: 50%; background: transparent; color: var(--rankweb-text-muted); font: var(--rankweb-text-meta); cursor: help; }
+body.pw-ui .rankweb-help__btn:hover, body.pw-ui .rankweb-help__btn:focus-visible { color: var(--rankweb-gray-0); }
+body.pw-ui .rankweb-help__tip { display: none; position: absolute; top: 100%; left: 0; z-index: 100; width: max-content; max-width: 22rem; margin-top: var(--rankweb-gap-tight); padding: var(--rankweb-gap-tight) var(--rankweb-gap); border-radius: var(--rankweb-radius-1); background: var(--rankweb-gray-900); color: var(--rankweb-gray-0); box-shadow: var(--rankweb-shadow-overlay); font: var(--rankweb-text-meta); text-align: start; }
+body.pw-ui .rankweb-help:hover .rankweb-help__tip, body.pw-ui .rankweb-help:focus-within .rankweb-help__tip { display: block; }
 body.pw-ui .rankweb-topnav__parent { display: none; align-items: center; gap: var(--rankweb-gap-icon); border: 0; border-radius: var(--rankweb-radius-btn); background: transparent; cursor: pointer; }
 body.pw-ui .rankweb-topnav__parent:hover { background: var(--rankweb-gray-800); }
 body.pw-ui .rankweb-topnav__parent .rankweb-ico { width: .75rem; height: .75rem; }
