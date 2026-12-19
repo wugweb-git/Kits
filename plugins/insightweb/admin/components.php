@@ -179,6 +179,17 @@ function insightweb_ibtn( string $icon, string $label, array $a = array() ): str
 }
 
 /**
+ * A "?" help button beside a label: one short sentence, shown on hover, keyboard focus and tap, linked to the button with
+ * aria-describedby. Shown with CSS only (.insightweb-help-tip, admin.css); the sentence is escaped here.
+ *
+ * @param string $text One short sentence.
+ */
+function insightweb_help_tip( string $text ): string {
+	$id = wp_unique_id( 'insightweb-help-' );
+	return '<span class="insightweb-help-tip"><button type="button" class="insightweb-help-tip__btn" aria-label="' . esc_attr__( 'Help', 'insightweb' ) . '" aria-describedby="' . esc_attr( $id ) . '">' . insightweb_icon( 'help' ) . '</button><span role="tooltip" id="' . esc_attr( $id ) . '" class="insightweb-help-tip__text">' . esc_html( $text ) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the icon is built by insightweb_icon().
+}
+
+/**
  * A table row's actions in one menu behind a "more" icon button (in place of WP_List_Table::row_actions(), which shows every
  * action as its own button). No "Show more details" toggle: a table never folds its columns. Each action is escaped markup.
  *
@@ -847,7 +858,7 @@ function insightweb_settings_groups(): array {
 		'import'      => array( __( 'Import', 'insightweb' ), array( __( 'Import', 'insightweb' ), __( 'Seeds for keyword tools', 'insightweb' ) ) ),
 		'reports'     => array( __( 'Reports and counting', 'insightweb' ), array( __( 'Monthly snapshot', 'insightweb' ), __( 'Search report by email', 'insightweb' ), __( 'Visitor counting', 'insightweb' ), __( '404 and search log', 'insightweb' ), __( 'Record site changes', 'insightweb' ) ) ),
 		'types'       => array( __( 'Content types', 'insightweb' ), array( __( 'Content types', 'insightweb' ) ) ),
-		'data'        => array( __( 'Data', 'insightweb' ), array( __( 'Keeping data', 'insightweb' ), __( 'Delete Search Insights data', 'insightweb' ) ) ),
+		'data'        => array( __( 'Data', 'insightweb' ), array( __( 'Keeping data', 'insightweb' ), __( 'Uninstall backups', 'insightweb' ), __( 'Delete Search Insights data', 'insightweb' ) ) ),
 	);
 }
 
@@ -874,9 +885,10 @@ function insightweb_settings_section(): string {
 		return 'connections';
 	}
 	$by_saved = array(
-		'keep'   => 'data',
-		'worker' => 'numbers',
-		'roles'  => 'types',
+		'keep'    => 'data',
+		'backups' => 'data',
+		'worker'  => 'numbers',
+		'roles'   => 'types',
 	);
 	if ( isset( $by_saved[ $saved ] ) ) {
 		return $by_saved[ $saved ];

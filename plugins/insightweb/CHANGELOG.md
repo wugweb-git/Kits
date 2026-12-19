@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Added: the uninstall backups in uploads/wugweb-backups can be kept for 30, 90 or 365 days instead of until deleted (Settings → Data, Keep backup files). While InsightWeb is installed, its own backups older than the period are deleted once a day; Delete backups now removes them all. Deleting the plugin still writes its backup as before, and the last one stays until the site owner removes it.
 - Fixed: the Recommendations list no longer scrolls the page sideways at 375 px in Firefox and Safari; a long status chip now wraps onto a second line, whole, instead of running past the screen.
 - Fixed: the row menu in the Keywords, Sourcing keywords and Check list tables printed the PHP warning "Undefined variable $toggle" in every row (a leftover of the table change of 18 Dec).
 - Added: the Pages tab shows RankWeb's SEO score beside Rank Math's, in a column "SEO score (RankWeb)" with the RankWeb icon, sortable like Rank Math's. It is read only (RankWeb's per-page score in post meta `_rankweb_score`); a page with no score shows the missing-value word, a real 0 shows 0. The column appears only while RankWeb is active; without RankWeb nothing changes. No filter for it yet: the low-score view stays on Rank Math.

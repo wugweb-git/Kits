@@ -76,6 +76,7 @@ foreach ( array(
 	'includes/functions/score-inputs.php', // the Keyword Rank input states and availability map (tests/kr-input-states-test.php)
 	'includes/functions/score-store.php', // the Keyword Rank score store columns and the model run (tests/kr-score-store-test.php)
 	'includes/db/retention.php',
+	'includes/core/backup-retention.php', // how long the uninstall backups in uploads/wugweb-backups are kept (tests/backup-retention-test.php)
 	'includes/cron/cron.php',
 	'includes/core/health.php',
 	'includes/db/psi-repair.php', // PageSpeed monthly repair (tests/psi-repair-test.php)

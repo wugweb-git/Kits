@@ -43,7 +43,23 @@ add_action(
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		insightweb_delete_data_save( ! empty( $_POST['delete_data'] ) );
+		if ( isset( $_POST['backup_keep'] ) ) { // The period of backup files (includes/core/backup-retention.php); an unoffered value is refused, nothing changes.
+			insightweb_backup_keep_save( (int) wp_unslash( $_POST['backup_keep'] ) );
+		}
 		wp_safe_redirect( add_query_arg( 'saved', 'keep', insightweb_si_return_url( 'settings' ) ) );
+		exit;
+	}
+);
+
+// Delete backups now: every finished InsightWeb backup in this site's folder. Nothing else in the folder is touched.
+add_action(
+	'admin_post_insightweb_backups_delete',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'insightweb_backups_delete' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+		}
+		$deleted = insightweb_backup_delete_all( insightweb_backup_dir() );
+		wp_safe_redirect( add_query_arg( array( 'saved' => 'backups', 'deleted' => $deleted ), insightweb_si_return_url( 'settings' ) ) );
 		exit;
 	}
 );
