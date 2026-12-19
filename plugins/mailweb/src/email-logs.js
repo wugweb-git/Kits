@@ -6,39 +6,10 @@
 import { createRoot, useEffect, useMemo, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { DataTable, Pill, HelpTip, ConfirmDialog } from './ui';
+import { DataTable, Pill, HelpTip, ConfirmDialog, RowActions, Toast, ToastRegion } from './ui';
 import { filterRows } from './filter-rows';
 
 const cfg = window.mailwebLogs || {};
-
-function Resend( { row, onDone } ) {
-	const [ busy, setBusy ] = useState( false );
-	const [ note, setNote ] = useState( '' );
-	if ( ! row.can_resend ) {
-		return null;
-	}
-	const go = async () => {
-		setBusy( true );
-		try {
-			const res = await apiFetch( { path: '/mailweb/v1/queue/resend', method: 'POST', data: { id: row.queue_id } } );
-			setNote( res.requeued ? __( 'Put back in the queue.', 'mailweb' ) : __( 'Not resent: it is no longer waiting to be retried.', 'mailweb' ) );
-			if ( res.requeued ) {
-				onDone( row );
-			}
-		} catch ( e ) {
-			setNote( __( 'Could not resend. Reload the page and try again.', 'mailweb' ) );
-		}
-		setBusy( false );
-	};
-	return (
-		<>
-			<button type="button" className="button button-small" onClick={ go } disabled={ busy } aria-label={ sprintf( /* translators: %s: the email's subject. */ __( 'Resend: %s', 'mailweb' ), row.subject ) }>
-				{ __( 'Resend', 'mailweb' ) }
-			</button>
-			<span role="status" className="mailweb-ui-note">{ note }</span>
-		</>
-	);
-}
 
 function Logs() {
 	const [ rows, setRows ] = useState( null );
@@ -49,7 +20,8 @@ function Logs() {
 	const shown = useMemo( () => filterRows( rows || [], cfg.query || {} ), [ rows ] );
 	const [ selected, setSelected ] = useState( () => new Set() );
 	const [ ask, setAsk ] = useState( false );
-	const [ note, setNote ] = useState( '' );
+	const [ toast, setToast ] = useState( { open: false, title: '', tone: 'success' } );
+	const say = ( title, tone = 'success' ) => setToast( { open: true, title, tone } );
 	const toggle = ( key ) => setSelected( ( s ) => {
 		const next = new Set( s );
 		next.has( key ) ? next.delete( key ) : next.add( key );
@@ -59,6 +31,23 @@ function Logs() {
 	const toggleAll = () => setSelected( allShown ? new Set() : new Set( shown.map( ( r ) => r.key ) ) );
 	const picked = ( rows || [] ).filter( ( r ) => selected.has( r.key ) );
 	const resendable = picked.filter( ( r ) => r.can_resend );
+	const resendOne = async ( row ) => {
+		try {
+			const res = await apiFetch( { path: '/mailweb/v1/queue/resend', method: 'POST', data: { id: row.queue_id } } );
+			if ( res.requeued ) {
+				gone( row );
+				say( __( 'Put back in the queue.', 'mailweb' ) );
+			} else {
+				say( __( 'Not resent: it is no longer waiting to be retried.', 'mailweb' ), 'warning' );
+			}
+		} catch ( e ) {
+			say( __( 'Could not resend. Reload the page and try again.', 'mailweb' ), 'error' );
+		}
+	};
+	const removeOne = ( row ) => {
+		setSelected( new Set( [ row.key ] ) );
+		setAsk( true );
+	};
 	const resendPicked = async () => {
 		let done = 0;
 		for ( const row of resendable ) {
@@ -72,7 +61,7 @@ function Logs() {
 				break;
 			}
 		}
-		setNote( sprintf( /* translators: %d: number of emails. */ __( '%d put back in the queue.', 'mailweb' ), done ) );
+		say( sprintf( /* translators: %d: number of emails. */ _n( '%d email put back in the queue.', '%d emails put back in the queue.', done, 'mailweb' ), done ), done ? 'success' : 'warning' );
 		setSelected( new Set() );
 	};
 	const deletePicked = async () => {
@@ -80,10 +69,10 @@ function Logs() {
 		try {
 			const res = await apiFetch( { path: '/mailweb/v1/logs/delete', method: 'POST', data: { keys: picked.map( ( r ) => r.key ) } } );
 			setRows( ( all ) => all.filter( ( r ) => ! selected.has( r.key ) ) );
-			setNote( sprintf( /* translators: %d: number of log rows. */ __( '%d removed from the log.', 'mailweb' ), res.removed ) );
+			say( sprintf( /* translators: %d: number of log rows. */ _n( '%d row removed from the log.', '%d rows removed from the log.', res.removed, 'mailweb' ), res.removed ) );
 			setSelected( new Set() );
 		} catch ( e ) {
-			setNote( __( 'Could not remove them. Reload the page and try again.', 'mailweb' ) );
+			say( __( 'Could not remove them. Reload the page and try again.', 'mailweb' ), 'error' );
 		}
 	};
 	const gone = ( row ) => setRows( ( all ) => all.map( ( r ) => ( r === row ? { ...r, can_resend: false, status: 'queued' } : r ) ) );
@@ -117,7 +106,26 @@ function Logs() {
 			},
 			{ accessorKey: 'provider', header: __( 'Sent through', 'mailweb' ) },
 			{ accessorKey: 'error', header: __( 'Error', 'mailweb' ) },
-			{ id: 'action', header: __( 'Action', 'mailweb' ), enableSorting: false, cell: ( { row } ) => <Resend row={ row.original } onDone={ gone } /> },
+			{
+				id: 'action',
+				header: __( 'Action', 'mailweb' ),
+				enableSorting: false,
+				cell: ( { row } ) => {
+					if ( ! cfg.admin ) {
+						return null;
+					}
+					const r = row.original;
+					return (
+						<RowActions
+							label={ sprintf( /* translators: %s: the email's subject. */ __( 'Actions for: %s', 'mailweb' ), r.subject ) }
+							items={ [
+								...( r.can_resend ? [ { label: __( 'Resend', 'mailweb' ), onSelect: () => resendOne( r ) } ] : [] ),
+								{ label: __( 'Remove from log', 'mailweb' ), onSelect: () => removeOne( r ), danger: true },
+							] }
+						/>
+					);
+				},
+			},
 		],
 		[ selected, allShown, shown ]
 	);
@@ -128,14 +136,15 @@ function Logs() {
 		return <p role="status">{ __( 'Loading the log…', 'mailweb' ) }</p>;
 	}
 	return (
-		<>
+		<ToastRegion label={ __( 'Notifications', 'mailweb' ) }>
+			<Toast open={ toast.open } onOpenChange={ ( open ) => setToast( ( t ) => ( { ...t, open } ) ) } title={ toast.title } tone={ toast.tone } closeLabel={ __( 'Close', 'mailweb' ) } />
 			<p className="mailweb-ui-count" role="status">
 				{ sprintf( /* translators: %d: number of emails. */ _n( '%d email', '%d emails', shown.length, 'mailweb' ), shown.length ) }{ ' ' }
 				<HelpTip label={ __( 'Help: what the log keeps', 'mailweb' ) } text={ __( 'The newest 200 emails. The text of an email is never logged.', 'mailweb' ) } />
 			</p>
-			{ cfg.admin && ( picked.length > 0 || note ) ? (
+			{ cfg.admin && picked.length > 0 ? (
 				<div className="mailweb-ui-bulk" role="group" aria-label={ __( 'Actions for the selected emails', 'mailweb' ) }>
-					<span role="status">{ picked.length ? sprintf( /* translators: %d: number of emails. */ __( '%d selected', 'mailweb' ), picked.length ) : note }</span>
+					<span role="status">{ sprintf( /* translators: %d: number of emails. */ __( '%d selected', 'mailweb' ), picked.length ) }</span>
 					{ picked.length > 0 ? (
 						<>
 							<button type="button" className="button button-small" onClick={ resendPicked } disabled={ ! resendable.length }>
@@ -170,7 +179,7 @@ function Logs() {
 					sortBy: ( c ) => sprintf( /* translators: %s: column name. */ __( 'Sort by %s', 'mailweb' ), c ),
 				} }
 			/>
-		</>
+		</ToastRegion>
 	);
 }
 

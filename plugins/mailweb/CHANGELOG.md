@@ -17,6 +17,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
   - Translation template (`languages/mailweb.pot`) regenerated: 826 strings, including the React screen's.
   - Email Logs: select rows (checkboxes, select all shown), then Resend the ones that can be retried, or Remove them from the log after a confirmation. Administrators only; the route is `POST /mailweb/v1/logs/delete` (capability checked, at most 200 keys). Test: `tests/logs-bulk-test.php`.
   - Settings: Logos is its own screen (Settings → Logos, also in the Settings drop-down) instead of the foot of the main page, which now ends with a link row to it.
+  - Email Logs: each row has a ⋯ menu (Resend when it can be retried, Remove from log), and results show as toasts instead of a line of text. First screen to use the Radix menu and Toast wrappers.
   - Brand marks: FluentCRM and a detected SMTP plugin show a brand chip on the Overview (Settings → Logos).
   - Tests added: `mail-presets-test.php`, `email-layout-test.php`, `logs-filter-test.php`, `dashboard-setup-test.php` (in CI), and draft checks in the IMAP simulator.
   - Dashboard: a "Needs attention" list that appears only when something is wrong (no provider, sending paused, held emails, no mailbox password), then the figures and mailboxes, then Mail, Sending and Integrations as short rows (state and one button each), in the order of the menu. It replaces the four-column feature table.
