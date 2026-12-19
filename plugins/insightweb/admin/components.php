@@ -204,7 +204,7 @@ function insightweb_row_menu( array $actions ): string {
 	foreach ( $items as $key => $html ) {
 		$list .= '<li class="insightweb-rowmenu__item insightweb-rowmenu__item--' . esc_attr( (string) $key ) . '">' . $html . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped by insightweb_btn().
 	}
-	return '<details class="insightweb-rowmenu"><summary class="insightweb-ibtn insightweb-ibtn--sm" aria-label="' . esc_attr__( 'Actions', 'insightweb' ) . '" data-tip="' . esc_attr__( 'Actions', 'insightweb' ) . '">' . insightweb_icon( 'more' ) . '</summary><ul class="insightweb-rowmenu__list" role="list">' . $list . '</ul></details>' . $toggle;
+	return '<details class="insightweb-rowmenu"><summary class="insightweb-ibtn insightweb-ibtn--sm" aria-label="' . esc_attr__( 'Actions', 'insightweb' ) . '" data-tip="' . esc_attr__( 'Actions', 'insightweb' ) . '">' . insightweb_icon( 'more' ) . '</summary><ul class="insightweb-rowmenu__list" role="list">' . $list . '</ul></details>';
 }
 
 /**
@@ -755,10 +755,16 @@ function insightweb_spark( array $values, string $label ): string {
  * @param float  $pct   Share of 100 (clamped to 0–100).
  * @param string $name  Accessible name, with the value in it.
  * @param string $class A series class (insightweb-s1 …) or a band class (insightweb-ring--hi …).
+ * @param string $centre Escaped text for the middle of the ring (the keyword score). Empty: the plain ring, with the figure beside it.
  */
-function insightweb_ring( float $pct, string $name, string $class = 'insightweb-s1' ): string {
-	$pct = max( 0, min( 100, $pct ) );
-	return '<svg class="insightweb-ring ' . esc_attr( $class ) . '" viewBox="0 0 36 36" role="img" aria-label="' . esc_attr( $name ) . '" focusable="false"><title>' . esc_html( $name ) . '</title><circle class="insightweb-ring__track" cx="18" cy="18" r="15.9155"/><circle class="insightweb-ring__arc" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="' . round( $pct, 1 ) . ' 100" transform="rotate(-90 18 18)"/></svg>';
+function insightweb_ring( float $pct, string $name, string $class = 'insightweb-s1', string $centre = '' ): string {
+	$pct  = max( 0, min( 100, $pct ) );
+	$draw = '<circle class="insightweb-ring__track" cx="18" cy="18" r="15.9155"/><circle class="insightweb-ring__arc" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="' . round( $pct, 1 ) . ' 100" transform="rotate(-90 18 18)"/>';
+	if ( '' === $centre ) {
+		return '<svg class="insightweb-ring ' . esc_attr( $class ) . '" viewBox="0 0 36 36" role="img" aria-label="' . esc_attr( $name ) . '" focusable="false"><title>' . esc_html( $name ) . '</title>' . $draw . '</svg>';
+	}
+	// With a centre (the keyword score): one image with one name; the number is real text in the middle of it and is not read a second time.
+	return '<span class="insightweb-ringnum ' . esc_attr( $class ) . '" role="img" aria-label="' . esc_attr( $name ) . '"><svg class="insightweb-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">' . $draw . '</svg><span class="insightweb-ringnum__text">' . $centre . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the caller escapes the centre text.
 }
 
 /** A share of 100 with a name, drawn as a ring (it used to be a bar). Kept under its old name: the crawler table calls it. */
@@ -804,7 +810,7 @@ function insightweb_service_canon( string $id ): string {
 /** Canonical service id => file of assets/admin/icons already shipped. */
 function insightweb_brand_files(): array {
 	return array(
-		'gsc' => 'search-console', 'ga4' => 'analytics', 'psi' => 'pagespeed', 'rankmath' => 'rank-math', 'sitekit' => 'site-kit',
+		'gsc' => 'search-console', 'ga4' => 'analytics', 'psi' => 'pagespeed', 'rankmath' => 'rank-math', 'rankweb' => 'rankweb', 'sitekit' => 'site-kit',
 		'bing' => 'bing', 'clarity' => 'clarity', 'adsense' => 'adsense', 'ahrefs' => 'ahrefs', 'semrush' => 'semrush', 'alerts' => 'alerts',
 	);
 }

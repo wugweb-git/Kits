@@ -108,7 +108,7 @@ foreach ( $classes as $c ) {
 	$src = file_get_contents( INSIGHTWEB_DIR . 'admin/tables/class-insightweb-' . $c . '-table.php' );
 	t( false !== strpos( $src, 'use InsightWeb_SI_Bulk_Export' ), $c . ': uses the shared bulk export' );
 	t( false !== strpos( $src, 'bulk_with_export(' ), $c . ': its bulk menu goes through bulk_with_export()' );
-	t( 1 === preg_match( '/function get_columns\(\)\s*\{\s*return array\(\s*\'cb\'\s*=>/', $src ) || 'simple' === $c, $c . ': get_columns() starts with cb' );
+	t( 1 === preg_match( '/function get_columns\(\)\s*\{\s*(?:\$\w+\s*=\s*)?(?:return\s+)?array\(\s*\'cb\'\s*=>/', $src ) || 'simple' === $c, $c . ': get_columns() starts with cb' );
 	t( false !== strpos( $src, 'function column_cb' ), $c . ': prints a named checkbox per row' );
 }
 $srcS = file_get_contents( INSIGHTWEB_DIR . 'admin/tables/class-insightweb-simple-table.php' );

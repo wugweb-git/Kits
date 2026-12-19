@@ -67,7 +67,7 @@ header_nav_load( $root . '/admin/tabs.php', array( 'rankweb_ui_url', 'rankweb_ui
 header_nav_load( $root . '/admin/screen.php', array( 'rankweb_admin_page_url' ) );
 header_nav_load( $root . '/admin/pages/settings.php', array( 'rankweb_settings_nav' ) );
 header_nav_load( $root . '/admin/components.php', array( 'rankweb_label', 'rankweb_btn', 'rankweb_subnav' ) );
-header_nav_load( $root . '/admin/tab-nav.php', array( 'rankweb_tab_icon', 'rankweb_ui_tabs', 'rankweb_nav_tree', 'rankweb_nav_class', 'rankweb_nav_link_html', 'rankweb_nav_group_html', 'rankweb_topnav_score_html', 'rankweb_topnav_html' ) );
+header_nav_load( $root . '/admin/tab-nav.php', array( 'rankweb_tab_icon', 'rankweb_skills_enabled', 'rankweb_ui_tabs', 'rankweb_nav_tree', 'rankweb_nav_class', 'rankweb_nav_link_html', 'rankweb_nav_group_html', 'rankweb_topnav_score_html', 'rankweb_topnav_html' ) );
 header_nav_load( $root . '/admin/header.php', array( 'rankweb_screen_footer_parts', 'rankweb_screen_footer_html', 'rankweb_screen_header' ) );
 
 $fails = 0;
@@ -81,11 +81,15 @@ function bar_tree( string $screen, bool $sections = true ): array {
 	return rankweb_nav_tree( rankweb_ui_tabs( $screen ), rankweb_ui_tool_screens(), $sections ? rankweb_settings_nav() : array(), $screen );
 }
 $h = function ( $url ) { return 'href="' . esc_url( $url ) . '"'; };
+if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $hook, $v ) { return 'rankweb_skills_enabled' === $hook ? ! empty( $GLOBALS['skills_on'] ) : $v; } }
 
 // The bar equals the tab list: the same top-level items, in the same order, with the same labels and addresses.
 $tabs = rankweb_ui_tabs( 'dashboard' );
 $tree = bar_tree( 'dashboard' );
-t( array( 'dashboard', 'insights', 'modules', 'faq', 'tools', 'settings', 'skills', 'more' ) === array_column( $tabs, 'slug' ), 'the tabs: Dashboard, Insights, Modules, FAQ, Tools, Settings, Skills, More from Kits' );
+t( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'tools', 'settings', 'more' ) === array_column( $tabs, 'slug' ), 'the tabs: Dashboard, Insights, SEO Score, Modules, FAQ, Tools, Settings, More from Kits (Skills is off, 19 Dec 2026)' );
+$GLOBALS['skills_on'] = true;
+t( in_array( 'skills', array_column( rankweb_ui_tabs( 'dashboard' ), 'slug' ), true ), 'the rankweb_skills_enabled filter turns the Skills tab back on' );
+$GLOBALS['skills_on'] = false;
 t( array_column( $tabs, 'slug' ) === array_column( $tree, 'slug' ) && array_column( $tabs, 'label' ) === array_column( $tree, 'label' ) && array_column( $tabs, 'url' ) === array_column( $tree, 'url' ), 'the bar\'s top level is the tab list: same slugs, order, labels and addresses' );
 $groups = array();
 foreach ( $tree as $item ) {
@@ -129,7 +133,7 @@ preg_match_all( '#<a class="rankweb-topnav__link rankweb-topnav__parent-link(?: 
 t( $fm[1] === array( esc_url( rankweb_ui_tool_screens()['links']['url'] ), esc_url( rankweb_ui_url( 'settings' ) ) ), 'without a script Tools is a link to its first tool and Settings to Settings' );
 
 // Exactly one aria-current in the bar, on every screen.
-foreach ( array( 'dashboard', 'insights', 'modules', 'faq', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'settings', 'skills', 'more' ) as $screen ) {
+foreach ( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'settings', 'more' ) as $screen ) {
 	t( 1 === substr_count( bar_for( $screen ), 'aria-current="page"' ), "exactly one aria-current in the bar on $screen" );
 }
 $bar_t = bar_for( 'redirects' );
@@ -156,12 +160,12 @@ t( 1 === preg_match( '#page=rankweb-links"><svg class="rankweb-ico rankweb-ico--
 t( 2 === substr_count( $bar, 'rankweb-ico--chevron-down' ), 'each parent carries a chevron' );
 
 // Skills starts the set-apart group on the right; More from Kits is the lighter promotional item, last.
-t( 1 === preg_match( '#<li class="rankweb-topnav__end"><a class="rankweb-topnav__link[^"]*" href="[^"]*page=rankweb-skills"#', $bar ), 'Skills starts the set-apart group on the right' );
+t( false === strpos( $bar, 'page=rankweb-skills' ), 'Skills is not in the bar while it is off' );
 t( 1 === preg_match( '#<li class="rankweb-topnav__promo"><a class="rankweb-topnav__link[^"]*" href="[^"]*page=rankweb-more"[^>]*>.*</a></li></ul></nav>$#', $bar ), 'More from Kits is the promotional item, last' );
-t( strpos( $bar, 'data-group="settings"' ) < strpos( $bar, 'rankweb-topnav__end' ), 'Settings comes before Skills' );
+
 
 // The title is the tab name, on every screen; the header holds no bar, no tab strip and no meta line.
-foreach ( array( 'dashboard', 'insights', 'modules', 'faq', 'settings', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'more' ) as $screen ) {
+foreach ( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'settings', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'more' ) as $screen ) {
 	$label = rankweb_ui_screen_label( $screen );
 	$head  = rankweb_screen_header( $screen, $label );
 	t( '' !== $label && 1 === substr_count( $head, '<h1 class="rankweb-head__title">' . esc_html( $label ) . '</h1>' ) && 1 === substr_count( $head, '<h1' ), "page title on $screen is its tab name ($label)" );

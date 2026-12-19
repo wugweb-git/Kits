@@ -344,6 +344,123 @@ function rankweb_seo_score_c6_inputs( WP_Post $post ): array {
 }
 
 /**
+ * The body the score reads, as visitors see it (the Notion page: "read from the rendered page"). A Page built at run time
+ * (the front page, a hub, or one made of patterns or shortcodes) and the rendered types use the published page's <main>,
+ * as Rank Math's analysis in RankWeb does (analysis.php, kept 12 hours). Anything else has its blocks rendered, so a
+ * pattern or a reusable block counts with its text, not as one comment. Until 19 Dec 2026 the stored text was read raw: the
+ * home page of wugweb.com (a pattern) counted 0 words, where visitors see about 750.
+ *
+ * @param WP_Post $post The item.
+ * @return string HTML.
+ */
+function rankweb_seo_score_body_html( WP_Post $post ): string {
+	if ( function_exists( 'rankweb_seo_analysis_content' ) && ! rankweb_seo_score_quick() ) {
+		$main = (string) rankweb_seo_analysis_content( $post );
+		if ( '' !== trim( $main ) ) {
+			return $main;
+		}
+	}
+	$content = (string) $post->post_content;
+	if ( function_exists( 'do_blocks' ) && function_exists( 'has_blocks' ) && has_blocks( $content ) ) {
+		$content = do_blocks( $content );
+	}
+	return strip_shortcodes( $content );
+}
+
+/**
+ * While on, scoring reads the saved content instead of fetching the page as visitors see it: a save must not wait for a
+ * request to the site (up to 30 seconds). The page itself is read a moment later by a scheduled rescore.
+ *
+ * @param bool|null $set Turn it on or off; null reads it.
+ */
+function rankweb_seo_score_quick( ?bool $set = null ): bool {
+	static $on = false;
+	if ( null !== $set ) {
+		$on = $set;
+	}
+	return $on;
+}
+
+/** Whether a post's score reads the page as visitors see it (a built Page or a rendered type), which takes a request to the site. */
+function rankweb_seo_score_needs_page( WP_Post $post ): bool {
+	if ( 'publish' !== $post->post_status || ! function_exists( 'rankweb_seo_analysis_content' ) ) {
+		return false;
+	}
+	$types = defined( 'RANKWEB_SEO_RENDERED_TYPES' ) ? (array) RANKWEB_SEO_RENDERED_TYPES : array();
+	return in_array( $post->post_type, $types, true ) || ( function_exists( 'rankweb_seo_page_is_built' ) && rankweb_seo_page_is_built( $post ) );
+}
+
+/**
+ * The schema type the item prints, and whether it is one a printer emits. RankWeb's own choice first; with Rank Math
+ * active, the types of the item's Rank Math schemas (post meta rank_math_schema_<Type>), else Rank Math's default for the
+ * post type (Titles & Meta). Rank Math prints whatever it stores, so its types count as valid. A type that is only FAQPage
+ * or HowTo is kept as such (the model scores it 0: those rich results are retired). Until 19 Dec 2026 only RankWeb's own field
+ * was read, so every page whose schema Rank Math prints scored 0 here.
+ *
+ * @param WP_Post $post The item.
+ * @return array{type:string,valid:bool}
+ */
+function rankweb_seo_score_schema_type( WP_Post $post ): array {
+	$id  = (int) $post->ID;
+	$own = rankweb_seo_score_own_head() ? (string) get_post_meta( $id, '_rankweb_schema_type', true ) : ''; // under Rank Math, RankWeb's choice is never printed
+	if ( '' !== $own ) {
+		$known = function_exists( 'rankweb_schema_types' ) ? (array) rankweb_schema_types() : array();
+		return array(
+			'type'  => $own,
+			'valid' => in_array( $own, $known, true ),
+		);
+	}
+	if ( ! defined( 'RANK_MATH_VERSION' ) ) {
+		return array(
+			'type'  => '',
+			'valid' => false,
+		);
+	}
+	$types = array();
+	foreach ( (array) get_post_custom_keys( $id ) as $key ) {
+		if ( 0 === strpos( (string) $key, 'rank_math_schema_' ) ) {
+			$types[] = substr( (string) $key, strlen( 'rank_math_schema_' ) );
+		}
+	}
+	if ( ! $types ) {
+		$titles  = (array) get_option( 'rank-math-options-titles', array() );
+		$default = strtolower( (string) ( $titles[ 'pt_' . $post->post_type . '_default_rich_snippet' ] ?? '' ) );
+		$map     = array(
+			'article'    => 'Article',
+			'blogposting' => 'BlogPosting',
+			'newsarticle' => 'NewsArticle',
+			'service'    => 'Service',
+			'product'    => 'Product',
+			'course'     => 'Course',
+			'event'      => 'Event',
+			'jobposting' => 'JobPosting',
+			'book'       => 'Book',
+			'recipe'     => 'Recipe',
+			'music'      => 'MusicGroup',
+			'person'     => 'Person',
+			'restaurant' => 'Restaurant',
+			'video'      => 'VideoObject',
+			'software'   => 'SoftwareApplication',
+		);
+		if ( '' !== $default && 'off' !== $default ) {
+			$types[] = $map[ $default ] ?? ucfirst( $default );
+		}
+	}
+	// A type beyond the retired FAQPage / HowTo, when there is one; WebPage only when nothing more specific is printed.
+	$specific = array_values( array_diff( $types, array( 'FAQPage', 'HowTo', 'WebPage' ) ) );
+	$type     = $specific ? $specific[0] : ( in_array( 'WebPage', $types, true ) ? 'WebPage' : ( $types[0] ?? '' ) );
+	return array(
+		'type'  => $type,
+		'valid' => '' !== $type,
+	);
+}
+
+/** Whether RankWeb writes the page head. Only then are its own robots, schema and share fields printed, and counted here. */
+function rankweb_seo_score_own_head(): bool {
+	return function_exists( 'rankweb_prints_head' ) && rankweb_prints_head();
+}
+
+/**
  * The inputs for the model, for one post. Anything not read stays Missing.
  *
  * @param WP_Post $post The page.
@@ -356,23 +473,26 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 	$desc     = (string) get_post_meta( $id, 'rank_math_description', true );
 	$desc     = '' !== trim( $desc ) ? $desc : (string) get_post_meta( $id, '_rankweb_description', true );
 	$focus    = trim( explode( ',', (string) get_post_meta( $id, 'rank_math_focus_keyword', true ) )[0] );
-	$content  = strip_shortcodes( (string) $post->post_content );
+	$content  = rankweb_seo_score_body_html( $post );
 	if ( function_exists( 'wp_filter_content_tags' ) ) {
 		$content = wp_filter_content_tags( $content, 'the_content' ); // width, height and loading as WordPress prints them
 	}
 	$facts    = RankWeb_Seo_Score_Facts::from_html( $content, rankweb_seo_score_host() );
 	$rendered = in_array( $post->post_type, rankweb_seo_score_rendered_types(), true );
-	$noindex  = rankweb_is_noindex_item( $id ) || '1' === (string) get_post_meta( $id, '_rankweb_noindex', true );
+	$own_head = rankweb_seo_score_own_head();
+	$noindex  = rankweb_is_noindex_item( $id ) || ( $own_head && '1' === (string) get_post_meta( $id, '_rankweb_noindex', true ) );
 
-	// Share text: RankWeb's own fields, then Rank Math's; an empty one falls back to the SEO title and description, as the page prints.
-	// The image is the first of: Rank Math's share image, the featured image. A share image given only as an address (no
+	// Share text: RankWeb's own fields (only when RankWeb writes the head, as only then are they printed), then Rank Math's;
+	// an empty one falls back to the SEO title and description, as the page prints. The image is the first of: RankWeb's
+	// share image (own head only), Rank Math's share image, the featured image. A share image given only as an address (no
 	// attachment to read its size from) cannot be measured: the check is then Missing, never a fail.
-	$og_title = trim( (string) get_post_meta( $id, '_rankweb_og_title', true ) );
-	$og_desc  = trim( (string) get_post_meta( $id, '_rankweb_og_description', true ) );
+	$og_title = $own_head ? trim( (string) get_post_meta( $id, '_rankweb_og_title', true ) ) : '';
+	$og_title = '' !== $og_title ? $og_title : trim( (string) get_post_meta( $id, 'rank_math_facebook_title', true ) );
+	$og_desc  = $own_head ? trim( (string) get_post_meta( $id, '_rankweb_og_description', true ) ) : '';
 	$og_desc  = '' !== $og_desc ? $og_desc : trim( (string) get_post_meta( $id, 'rank_math_facebook_description', true ) );
 	$att      = (int) get_post_meta( $id, 'rank_math_facebook_image_id', true );
 	$att      = $att ? $att : (int) get_post_thumbnail_id( $id );
-	$own_url  = trim( (string) get_post_meta( $id, '_rankweb_og_image', true ) );
+	$own_url  = $own_head ? trim( (string) get_post_meta( $id, '_rankweb_og_image', true ) ) : '';
 	$own_att  = '' !== $own_url ? (int) attachment_url_to_postid( $own_url ) : 0;
 	$att      = $own_att ? $own_att : $att;
 	$meta     = $att ? wp_get_attachment_metadata( $att ) : array();
@@ -403,8 +523,8 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 	);
 
 	// SEO-C2: what RankWeb knows. Core Web Vitals and indexed come from Search Insights when it has them; images come from the page's own images and the viewport from the home page's head.
-	$schema_type = (string) get_post_meta( $id, '_rankweb_schema_type', true );
-	$known       = function_exists( 'rankweb_schema_types' ) ? (array) rankweb_schema_types() : array();
+	$schema      = rankweb_seo_score_schema_type( $post );
+	$schema_type = $schema['type'];
 	$https       = 'https' === (string) wp_parse_url( home_url(), PHP_URL_SCHEME );
 	$reads       = rankweb_seo_score_reads( $id );
 	$c2          = array(
@@ -412,7 +532,7 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 		'indexed'         => null === $reads['indexed'] ? RankWeb_Seo_Score::MISSING : ( $reads['indexed'] ? 100.0 : 0.0 ),
 		'canonical'       => RankWeb_Seo_Score::canonical( rankweb_seo_score_site_canonical() ),
 		'sitemap'         => rankweb_seo_score_in_sitemap( $post, $noindex ),
-		'structured_data' => RankWeb_Seo_Score::structured_data( $schema_type, true, in_array( $schema_type, $known, true ) ),
+		'structured_data' => RankWeb_Seo_Score::structured_data( $schema_type, true, $schema['valid'] ),
 		'images'          => RankWeb_Seo_Score::images( $facts['img_tags'] ),
 		'https_mobile'    => RankWeb_Seo_Score::https_mobile( $https, rankweb_seo_score_viewport() ),
 	);
@@ -443,7 +563,7 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 		$takeaways = is_array( $decoded ) ? $decoded : preg_split( '/\r\n|\r|\n/', $takeaways );
 	}
 	$robots  = (array) get_post_meta( $id, 'rank_math_robots', true );
-	$blocked = in_array( 'nosnippet', $robots, true ) || '1' === (string) get_post_meta( $id, '_rankweb_nosnippet', true ) || '0' === (string) get_post_meta( $id, '_rankweb_max_snippet', true );
+	$blocked = in_array( 'nosnippet', $robots, true ) || ( $own_head && ( '1' === (string) get_post_meta( $id, '_rankweb_nosnippet', true ) || '0' === (string) get_post_meta( $id, '_rankweb_max_snippet', true ) ) );
 	$c5      = array(
 		'snippet'     => $blocked ? 0.0 : 100.0,
 		'citability'  => RankWeb_Seo_Score::stored_percent( get_post_meta( $id, '_rankweb_citability', true ) ),
@@ -473,6 +593,7 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 	$query  = (string) wp_parse_url( (string) get_permalink( $id ), PHP_URL_QUERY );
 	if ( 200 === $status ) {
 		$to = class_exists( 'RankWeb_Post_Overrides' ) ? RankWeb_Post_Overrides::redirect_to( (string) get_post_meta( $id, RankWeb_Post_Overrides::KEYS['redirect'], true ), (string) get_permalink( $id ) ) : '';
+		$to = ( '' !== $to && function_exists( 'rankweb_item_redirect_allowed' ) && ! rankweb_item_redirect_allowed( $to ) ) ? '' : $to; // a refused address does not redirect
 		if ( '' !== $to ) {
 			$status = 301;
 		} elseif ( function_exists( 'rankweb_redirect_resolve_uri' ) && function_exists( 'rankweb_redirect_store' ) && 'native' === rankweb_redirect_store() ) {
@@ -561,10 +682,14 @@ function rankweb_seo_score_site(): array {
 		return $kept;
 	}
 	global $wpdb;
-	$row = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one aggregate, kept an hour.
+	// The scored types only (the same as the SEO Score screen), so the Dashboard, the bar and the screen show one figure.
+	$types = function_exists( 'rankweb_sidebar_post_types' ) ? array_values( array_filter( array_map( 'strval', (array) rankweb_sidebar_post_types() ) ) ) : array();
+	$types = $types ? $types : array( 'post', 'page' );
+	$in    = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+	$row   = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one aggregate, kept an hour.
 		$wpdb->prepare(
-			"SELECT AVG( CAST( pm.meta_value AS UNSIGNED ) ) AS avg_score, COUNT(*) AS n FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = %s AND p.post_status = 'publish'", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- core table names.
-			'_rankweb_seo_score_n'
+			"SELECT AVG( CAST( pm.meta_value AS UNSIGNED ) ) AS avg_score, COUNT(*) AS n FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = %s AND p.post_status = 'publish' AND p.post_type IN ($in)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- core table names; $in is placeholders only.
+			array_merge( array( '_rankweb_seo_score_n' ), $types )
 		)
 	);
 	$n   = $row ? (int) $row->n : 0;
@@ -591,7 +716,46 @@ function rankweb_seo_score_store( int $post_id ): ?array {
 		delete_post_meta( $post_id, '_rankweb_seo_score_n' );
 	}
 	delete_transient( 'rankweb_seo_score_site' );
+	delete_transient( 'rankweb_seo_score_rows' );
 	return $res;
+}
+
+/**
+ * Every stored score, for the SEO Score screen: published items of the scored types, each with its stored result. One query;
+ * kept an hour and dropped whenever a score is stored. Nothing is worked out here: an item never scored has 'res' null.
+ *
+ * @return array[] [ { id, title, type, res } ], in title order.
+ */
+function rankweb_seo_score_rows(): array {
+	$kept = get_transient( 'rankweb_seo_score_rows' );
+	if ( is_array( $kept ) ) {
+		return $kept;
+	}
+	global $wpdb;
+	$types = array_values( array_filter( array_map( 'strval', (array) rankweb_sidebar_post_types() ) ) );
+	if ( ! $types ) {
+		return array();
+	}
+	$in   = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+	$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one read for the screen, kept an hour.
+		$wpdb->prepare(
+			"SELECT p.ID, p.post_title, p.post_type, m.meta_value FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.post_status = 'publish' AND p.post_type IN ($in) ORDER BY p.post_title", // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is placeholders only.
+			array_merge( array( RANKWEB_SEO_SCORE_META ), $types )
+		),
+		ARRAY_A
+	);
+	$out = array();
+	foreach ( $rows as $r ) {
+		$res   = null === $r['meta_value'] ? null : json_decode( (string) $r['meta_value'], true );
+		$out[] = array(
+			'id'    => (int) $r['ID'],
+			'title' => (string) $r['post_title'],
+			'type'  => (string) $r['post_type'],
+			'res'   => is_array( $res ) ? $res : null,
+		);
+	}
+	set_transient( 'rankweb_seo_score_rows', $out, HOUR_IN_SECONDS );
+	return $out;
 }
 
 /**
@@ -607,11 +771,113 @@ add_action(
 		if ( ! in_array( $post->post_type, rankweb_sidebar_post_types(), true ) ) {
 			return;
 		}
+		// Score now from the saved content, without a request to the site; a page that is read as visitors see it is
+		// scored again from that page a few seconds later, in the background.
+		rankweb_seo_score_quick( true );
 		rankweb_seo_score_store( (int) $post_id );
+		rankweb_seo_score_quick( false );
+		if ( rankweb_seo_score_needs_page( $post ) && ! wp_next_scheduled( 'rankweb_seo_score_refresh', array( (int) $post_id ) ) ) {
+			wp_schedule_single_event( time() + 10, 'rankweb_seo_score_refresh', array( (int) $post_id ) );
+		}
 	},
 	100,
 	2
 );
+
+/** The background rescore after a save: reads the page as visitors see it. */
+add_action(
+	'rankweb_seo_score_refresh',
+	function ( $post_id ) {
+		rankweb_seo_score_store( (int) $post_id );
+	}
+);
+
+/* ---------- Score all: every published page of the scored types, in the background ---------- */
+
+const RANKWEB_SEO_SCORE_RUN   = 'rankweb_seo_score_run';
+const RANKWEB_SEO_SCORE_BATCH = 5;
+
+/** The run's state: { ids[], done, total, started, finished } ('' when none has run). */
+function rankweb_seo_score_run(): array {
+	$run = get_option( RANKWEB_SEO_SCORE_RUN, array() );
+	return is_array( $run ) ? $run : array();
+}
+
+/** Whether a run is going. */
+function rankweb_seo_score_running(): bool {
+	$run = rankweb_seo_score_run();
+	return ! empty( $run['total'] ) && empty( $run['finished'] );
+}
+
+/**
+ * Start scoring every published page of the scored types: the IDs are listed now and scored RANKWEB_SEO_SCORE_BATCH at a time
+ * by a chain of scheduled events, so no request scores more than one batch. A run already going is left alone.
+ *
+ * @return int Pages queued (0 when a run is already going).
+ */
+function rankweb_seo_score_start_all(): int {
+	if ( rankweb_seo_score_running() ) {
+		return 0;
+	}
+	$ids = array_map( static fn( $r ) => (int) $r['id'], function_exists( 'rankweb_seo_score_rows' ) ? rankweb_seo_score_rows() : array() );
+	$ids = array_values( array_filter( $ids ) );
+	update_option(
+		RANKWEB_SEO_SCORE_RUN,
+		array(
+			'ids'      => $ids,
+			'done'     => 0,
+			'total'    => count( $ids ),
+			'started'  => time(),
+			'finished' => $ids ? 0 : time(),
+		),
+		false
+	);
+	if ( $ids && ! wp_next_scheduled( 'rankweb_seo_score_batch' ) ) {
+		wp_schedule_single_event( time(), 'rankweb_seo_score_batch' );
+	}
+	return count( $ids );
+}
+
+/**
+ * One batch of the run; schedules the next until every page is scored.
+ *
+ * @param int $size Pages in this batch (the screen's own nudge takes fewer than a scheduled batch).
+ */
+function rankweb_seo_score_batch( int $size = RANKWEB_SEO_SCORE_BATCH ): void {
+	$run = rankweb_seo_score_run();
+	if ( empty( $run['total'] ) || ! empty( $run['finished'] ) ) {
+		return;
+	}
+	$ids  = array_values( (array) ( $run['ids'] ?? array() ) );
+	$done = (int) ( $run['done'] ?? 0 );
+	foreach ( array_slice( $ids, $done, $size ) as $id ) {
+		rankweb_seo_score_store( (int) $id ); // reads the page as visitors see it: a request each
+		++$done;
+		$run['done']    = $done;
+		$run['touched'] = time();
+		update_option( RANKWEB_SEO_SCORE_RUN, $run, false ); // progress kept page by page, so a request cut short loses one page at most
+	}
+	if ( $done >= count( $ids ) ) {
+		$run['finished'] = time();
+		$run['ids']      = array(); // the list is not kept once the run is over
+	}
+	update_option( RANKWEB_SEO_SCORE_RUN, $run, false );
+	if ( empty( $run['finished'] ) ) {
+		wp_schedule_single_event( time() + 5, 'rankweb_seo_score_batch' );
+	}
+}
+add_action( 'rankweb_seo_score_batch', static fn() => rankweb_seo_score_batch() );
+
+/**
+ * A run whose scheduled batch has not come for a minute (WP-Cron needs visits, and some hosts block its loopback):
+ * the SEO Score screen runs the next batch itself when it is opened, so a run always finishes.
+ */
+function rankweb_seo_score_nudge(): void {
+	$run = rankweb_seo_score_run();
+	if ( rankweb_seo_score_running() && time() - (int) ( $run['touched'] ?? $run['started'] ?? 0 ) > 60 ) {
+		rankweb_seo_score_batch( 2 ); // a small step, so the screen still opens quickly
+	}
+}
 
 /** GET rankweb/v1/seo-score/<id>: the score worked out now (fresh=1, the default; nothing is written) or as stored on the last save. */
 add_action(

@@ -72,6 +72,18 @@ function rankweb_page_dashboard(): void {
 			echo '<div class="rankweb-more">' . rankweb_btn( __( 'Open the list behind each number', 'rankweb' ), 'list', array( 'attrs' => ' data-rankweb-toggle="rankweb-lists" aria-expanded="false" aria-controls="rankweb-lists"' ) ) . '<div id="rankweb-lists" class="rankweb-btn-group" hidden>' . implode( '', $links ) . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 	}
+	if ( function_exists( 'rankweb_seo_score_site' ) ) {
+		$site  = rankweb_seo_score_site();
+		$score = isset( $site['score'] ) && null !== $site['score'] ? (int) $site['score'] : null;
+		$count = (int) ( $site['count'] ?? 0 );
+		echo rankweb_h( 2, __( 'SEO Score', 'rankweb' ), 'gauge' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		/* translators: 1: the site score, 2: pages averaged. */
+		$label = null === $score ? __( 'No page scored yet. Scores appear as pages are saved.', 'rankweb' ) : sprintf( _n( 'The site scores %1$d out of 100, the average of %2$d page.', 'The site scores %1$d out of 100, the average of %2$d pages.', $count, 'rankweb' ), $score, $count );
+		$ring  = null === $score ? rankweb_icon( 'gauge' ) : rankweb_ring( (float) $score, $label, rankweb_ring_band( $score ) );
+		/* translators: %d: the site score, 0 to 100. */
+		$name = null === $score ? __( 'No score yet', 'rankweb' ) : sprintf( __( 'Site score %d / 100', 'rankweb' ), $score );
+		echo rankweb_rows( array( rankweb_row( $ring, $name, $label . ' ' . __( 'RankWeb\'s own score from six parts; the SEO Score screen shows each part, its checks and every page.', 'rankweb' ), '', rankweb_btn( __( 'Open SEO Score', 'rankweb' ), 'arrow-right', array( 'href' => rankweb_ui_url( 'score' ), 'size' => 'sm' ) ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
 	if ( function_exists( 'rankweb_ui_tool_screens' ) ) {
 		$tools = rankweb_ui_tool_screens();
 		if ( $tools ) {

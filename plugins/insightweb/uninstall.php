@@ -16,7 +16,7 @@
  * Options:
  *   every option named insightweb_… (insightweb_db, insightweb_runs, insightweb_off, insightweb_gdelt_on, insightweb_tool_seeds, insightweb_checklist,
  *   insightweb_psi_queue, insightweb_inspect_queue, insightweb_ref_icons, insightweb_link_dr, insightweb_links_gsc_pages, insightweb_links_imports,
- *   insightweb_amplitude (the Amplitude tag's region and switches; its key is in insightweb_keys), insightweb_gsc_coverage, insightweb_bing_cursor, insightweb_crawl_inside, insightweb_crawl_outside, insightweb_live_token, insightweb_vis_db,
+ *   insightweb_amplitude (the Amplitude tag's region and switches; its key is in insightweb_keys), the Hotjar Site ID is in insightweb_keys too, insightweb_gsc_coverage, insightweb_bing_cursor, insightweb_crawl_inside, insightweb_crawl_outside, insightweb_live_token, insightweb_vis_db,
  *   the daily server counts insightweb_srv_…, and the other run markers, insightweb_delete_data, insightweb_numbers).
  *   RankWeb's rankweb_seo_settings is RankWeb's and is never changed (an earlier version kept the numbers there).
  * Transients (and their timeouts):
@@ -43,8 +43,10 @@
  * addresses (insightweb_alerts_feeds, each with a feed token) are deleted but never written to the backup file: they are secrets,
  * pasted again (or set in wp-config.php) after a reinstall.
  *
- * On a network, WordPress runs this file once for the whole network. Each site is then cleaned in its own context (its own
- * tables, options, schedules and uploads), and the network's registry cache is deleted once (multisite, A27).
+ * On a network, each site is cleaned in its own context (its own tables, options, schedules and uploads), and the network's
+ * registry cache is deleted once (multisite, A27). One delete cleans as many sites as its time budget allows (20 seconds);
+ * then it stops between two sites with the plugin's files kept, and the next delete carries on from the saved progress
+ * (insightweb_uninstall_network()). WordPress deletes the files only when a delete runs to the end.
  * A site deleted from a network later is cleaned by includes/core/multisite.php (wpmu_drop_tables), with the same switch.
  *
  * Never deleted: the keyword tables {prefix}insightweb_keywords and {prefix}insightweb_kw_map (InsightWeb's since 18 Nov 2026 and
@@ -59,59 +61,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 require_once __DIR__ . '/includes/core/site-cleanup.php'; // insightweb_uninstall_site(), shared with the site-deletion hook.
+require_once __DIR__ . '/includes/core/uninstall-network.php'; // The network pass and the one-site clean-up (insightweb_uninstall_main()); the tests include it without running it.
 
-/**
- * Cleans every site of the network, 100 sites a page, each while it is the current site. WordPress does not run this file
- * again and deletes the plugin's files after it, so this one pass has to do it all. A site that fails is logged with
- * error_log() and the pass goes on; the current site is restored after every site, whatever happened. A page extends the
- * time limit where the host allows it. Each site's clean-up makes no remote calls.
- *
- * @return int[] The ids of the sites that were not cleaned.
- */
-function insightweb_uninstall_network(): array {
-	$failed = array();
-	$all    = array();
-	$page   = 0;
-	do { // Every site's id first: the decision below needs all of them before any site's options are deleted.
-		$ids = array_map( 'intval', (array) get_sites( array( 'number' => 100, 'offset' => 100 * $page, 'fields' => 'ids', 'orderby' => 'id', 'order' => 'ASC' ) ) );
-		$all = array_merge( $all, $ids );
-		++$page;
-	} while ( count( $ids ) === 100 );
-	// The user-wide dashboard range goes only when every site has the switch on (see includes/core/site-cleanup.php).
-	$user_wide = insightweb_delete_data_everywhere( $all );
-	$page      = 0;
-	do {
-		$ids = array_map( 'intval', (array) get_sites( array( 'number' => 100, 'offset' => 100 * $page, 'fields' => 'ids', 'orderby' => 'id', 'order' => 'ASC' ) ) );
-		if ( function_exists( 'set_time_limit' ) ) {
-			@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- where the host allows it; each page gets its own time.
-		}
-		foreach ( $ids as $insightweb_site ) {
-			try {
-				switch_to_blog( $insightweb_site );
-				try {
-					insightweb_uninstall_site( null, $user_wide );
-				} finally {
-					restore_current_blog();
-				}
-			} catch ( Throwable $insightweb_error ) {
-				$failed[] = $insightweb_site;
-				error_log( 'InsightWeb uninstall: site ' . $insightweb_site . ' was not cleaned: ' . $insightweb_error->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			}
-		}
-		++$page;
-	} while ( count( $ids ) === 100 );
-	wp_cache_flush(); // Once, after the last site: the object cache is shared by the network, and the deleted options may be in it.
-	if ( $failed ) {
-		error_log( 'InsightWeb uninstall: ' . count( $failed ) . ' site(s) not cleaned, ids ' . implode( ', ', $failed ) . '. See the readme (Multisite) for removing their tables by hand.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-	}
-	return $failed;
-}
-
-if ( function_exists( 'is_multisite' ) && is_multisite() ) {
-	insightweb_uninstall_network();
-	// The registry's cache is a network-wide transient (includes/registry-updates.php), so the per-site delete above does not reach it.
-	delete_site_transient( 'insightweb_reg_registry' );
-} else {
-	insightweb_uninstall_site( null, true ); // One site: its switch decides, and the function does nothing when the switch is off.
-	wp_cache_flush(); // The deleted options may still be in the object cache.
-}
+// WordPress runs this file once, for the plugin being deleted: a network, or one site.
+insightweb_uninstall_main();

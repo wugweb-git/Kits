@@ -35,8 +35,11 @@ add_action(
 		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb', 'Dashboard', RANKWEB_CAP, RANKWEB_SEO_MENU, 'rankweb_screen_dashboard' );
 		// The Dashboard's other two pages (trends and gaps; module switches and reference tables), so no page is long.
 		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb insights', 'Insights', RANKWEB_CAP, 'rankweb-insights', 'rankweb_screen_insights' );
+		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb SEO Score', 'SEO Score', RANKWEB_CAP, 'rankweb-score', 'rankweb_screen_score' );
 		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb modules', 'Modules', RANKWEB_CAP, 'rankweb-modules', 'rankweb_screen_modules' );
-		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb skills', 'Skills', RANKWEB_CAP, 'rankweb-skills', 'rankweb_screen_skills' );
+		if ( function_exists( 'rankweb_skills_enabled' ) && rankweb_skills_enabled() ) {
+			add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb skills', 'Skills', RANKWEB_CAP, 'rankweb-skills', 'rankweb_screen_skills' );
+		}
 	},
 	9 // Before FAQ (10), so Overview is the first item.
 );
@@ -49,6 +52,11 @@ function rankweb_screen_dashboard() {
 /** RankWeb → Insights: the trends, where the gaps are, what is kept out of search. */
 function rankweb_screen_insights() {
 	rankweb_ui_page( 'insights' );
+}
+
+/** RankWeb → SEO Score: the site's score, its six parts, the lowest pages and every page (pages/score.php). */
+function rankweb_screen_score() {
+	rankweb_ui_page( 'score' );
 }
 
 /** RankWeb → Skills: what RankWeb does, and the same list as a SKILL.md file. */

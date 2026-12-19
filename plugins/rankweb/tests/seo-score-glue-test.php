@@ -80,6 +80,9 @@ function wp_slash( $v ) { return $v; }
 function delete_transient( $k ) { unset( $GLOBALS['transients'][ $k ] ); return true; }
 function get_transient( $k ) { return $GLOBALS['transients'][ $k ] ?? false; }
 function set_transient( $k, $v, $t ) { $GLOBALS['transients'][ $k ] = $v; return true; }
+function get_post_custom_keys( $id ) { return array_keys( $GLOBALS['meta'][ $id ] ?? array() ); }
+function has_blocks( $c ) { return false !== strpos( (string) $c, '<!-- wp:' ); }
+function do_blocks( $c ) { return (string) preg_replace_callback( '#<!-- wp:pattern \{"slug":"([a-z-]+)"\} /-->#', fn( $m ) => $GLOBALS['patterns'][ $m[1] ] ?? '', (string) $c ); }
 function wp_cache_get( $k, $g = '' ) { return $GLOBALS['wpcache'][ $g ][ $k ] ?? false; }
 function wp_cache_set( $k, $v, $g = '', $t = 0 ) { $GLOBALS['wpcache'][ $g ][ $k ] = $v; return true; }
 function wp_cache_add_non_persistent_groups( $groups ) { $GLOBALS['wpcache_np'] = array_merge( $GLOBALS['wpcache_np'] ?? array(), (array) $groups ); }
@@ -377,6 +380,25 @@ t( '' === ob_get_clean(), 'an item never scored shows nothing (no number made up
 define( 'RANK_MATH_VERSION', '1.0' );
 t( 'missing' === rankweb_seo_score_compute( 1 )['checks']['C2']['sitemap'], 'sitemap with Rank Math active and no source: Missing' );
 
+// Schema that Rank Math prints (19 Dec 2026): before, only RankWeb's own field was read, so every such page scored 0 here.
+make( 5, array(), array( '_rankweb_schema_type' => '', 'rank_math_schema_WebPage' => 'a', 'rank_math_schema_Service' => 'b' ) );
+$sd = rankweb_seo_score_compute( 5 )['checks'];
+t( 100.0 === (float) $sd['C2']['structured_data'] && 100.0 === (float) $sd['C5']['schema_type'], "Rank Math's own schema on the item counts (Service over WebPage)" );
+make( 6, array(), array( '_rankweb_schema_type' => '' ) );
+$GLOBALS['options']['rank-math-options-titles'] = array( 'pt_page_default_rich_snippet' => 'service' );
+t( 100.0 === (float) rankweb_seo_score_compute( 6 )['checks']['C2']['structured_data'], "no schema on the item: Rank Math's default for the post type counts" );
+$GLOBALS['options']['rank-math-options-titles'] = array( 'pt_page_default_rich_snippet' => 'off' );
+t( 0.0 === (float) rankweb_seo_score_compute( 6 )['checks']['C2']['structured_data'], "Rank Math's default off and nothing on the item: 0" );
+make( 6, array(), array( '_rankweb_schema_type' => '', 'rank_math_schema_FAQPage' => 'a' ) );
+t( 0.0 === (float) rankweb_seo_score_compute( 6 )['checks']['C2']['structured_data'], 'only a FAQPage (a retired rich result): 0' );
+unset( $GLOBALS['options']['rank-math-options-titles'] );
+
+// A page made of a pattern is read with the pattern's text (19 Dec 2026): before, its stored comment counted 0 words.
+$GLOBALS['patterns']['landing'] = '<h2>Why a stray dog needs help</h2><p>Helping a stray dog starts with staying calm. ' . str_repeat( 'word ', 700 ) . '</p>';
+make( 7, array( 'post_content' => '<!-- wp:pattern {"slug":"landing"} /-->' ) );
+$pc = rankweb_seo_score_compute( 7 )['checks']['C1'];
+t( (float) $pc['length'] > 0 && (float) $pc['kw_early_body'] > 0, 'a pattern page is read with its text: length and keyword in the body count' );
+
 // The site average for the navigation bar reads the stored numbers only.
 $GLOBALS['wpdb'] = new class() extends Rw_Fake_Db {
 	public function prepare( $q, ...$a ) { return $q; }
@@ -389,6 +411,49 @@ t( 'rankweb_seo_score_site' !== '' && isset( $GLOBALS['transients']['rankweb_seo
 rankweb_seo_score_store( 1 );
 t( ! isset( $GLOBALS['transients']['rankweb_seo_score_site'] ) || false === ( $GLOBALS['transients']['rankweb_seo_score_site'] ?? false ), 'storing a score drops the kept average' );
 t( isset( $GLOBALS['meta'][1]['_rankweb_seo_score_n'] ), 'a scored item keeps its number for the average' );
+
+// RankWeb's own robots, schema and share fields count only when RankWeb writes the head; under Rank Math they are never printed.
+function rankweb_prints_head() { return ! empty( $GLOBALS['own_head'] ); }
+$GLOBALS['meta'][1]['_rankweb_nosnippet']   = '1';
+$GLOBALS['meta'][1]['_rankweb_schema_type'] = 'NotAType';
+$GLOBALS['own_head'] = false;
+$r = rankweb_seo_score_compute( 1 );
+t( 100.0 === (float) $r['checks']['C5']['snippet'], 'under Rank Math, RankWeb\'s own nosnippet is not counted (it is never printed)' );
+t( 'NotAType' !== rankweb_seo_score_schema_type( $GLOBALS['posts'][1] )['type'], 'under Rank Math, RankWeb\'s own schema type is not read' );
+$GLOBALS['own_head'] = true;
+$r = rankweb_seo_score_compute( 1 );
+t( 0.0 === (float) $r['checks']['C5']['snippet'], 'when RankWeb writes the head, its nosnippet is counted' );
+t( 'NotAType' === rankweb_seo_score_schema_type( $GLOBALS['posts'][1] )['type'], 'when RankWeb writes the head, its schema type is read' );
+$GLOBALS['own_head'] = false;
+unset( $GLOBALS['meta'][1]['_rankweb_nosnippet'], $GLOBALS['meta'][1]['_rankweb_schema_type'] );
+
+// A save scores from the saved content; only the background rescore fetches the page as visitors see it.
+$GLOBALS['fetches'] = 0;
+function rankweb_seo_analysis_content( $post ) { $GLOBALS['fetches'] = ( $GLOBALS['fetches'] ?? 0 ) + 1; return ''; }
+rankweb_seo_score_quick( true );
+rankweb_seo_score_compute( 1 );
+rankweb_seo_score_quick( false );
+t( 0 === $GLOBALS['fetches'], 'while saving, the score does not fetch the page' );
+rankweb_seo_score_compute( 1 );
+t( 1 === $GLOBALS['fetches'], 'the background rescore reads the page as visitors see it' );
+t( false === rankweb_seo_score_quick(), 'the quick mode is off again after a save' );
+
+// Score all: every published page of the scored types, five a batch, by a chain of scheduled events.
+function update_option( $k, $v, $a = null ) { $GLOBALS['options'][ $k ] = $v; return true; }
+function wp_next_scheduled( $h, $a = array() ) { return false; }
+function wp_schedule_single_event( $t, $h, $a = array() ) { $GLOBALS['scheduled'][] = $h; return true; }
+$GLOBALS['transients']['rankweb_seo_score_rows'] = array_map( static fn( $i ) => array( 'id' => 1, 'title' => 't' . $i, 'type' => 'page', 'res' => null ), range( 1, 23 ) );
+$GLOBALS['scheduled'] = array();
+t( 23 === rankweb_seo_score_start_all() && rankweb_seo_score_running(), 'Score all lists every page and starts a run' );
+t( 0 === rankweb_seo_score_start_all(), 'a second Score all while one runs starts nothing' );
+rankweb_seo_score_batch();
+t( 5 === rankweb_seo_score_run()['done'] && in_array( 'rankweb_seo_score_batch', $GLOBALS['scheduled'], true ), 'a batch scores five and schedules the next' );
+for ( $i = 0; $i < 4; $i++ ) {
+	rankweb_seo_score_batch();
+}
+$run = rankweb_seo_score_run();
+t( 23 === $run['done'] && ! empty( $run['finished'] ) && array() === $run['ids'] && ! rankweb_seo_score_running(), 'the last batch finishes the run and drops the list' );
+unset( $GLOBALS['transients']['rankweb_seo_score_rows'] );
 
 // The Cohort B setting.
 define( 'RANKWEB_SEO_SCORE_COHORT_B', 1 );

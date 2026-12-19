@@ -1,6 +1,6 @@
 <?php
 /**
- * The navigation bar under the WordPress admin bar: its tabs (Dashboard, Insights, Modules, FAQ, Tools, Settings, Skills, More from
+ * The navigation bar under the WordPress admin bar: its tabs (Dashboard, Insights, SEO Score, Modules, FAQ, Tools, Settings, Skills, More from
  * Kits), each tab's icon, the tree the bar draws (Tools and Settings as drop-downs) and the bar's markup.
  *
  * @package rankweb
@@ -15,6 +15,7 @@ function rankweb_tab_icon( string $key ): string {
 	return array(
 		'dashboard' => 'dashboard',
 		'insights'  => 'line-chart',
+		'score'     => 'gauge',
 		'modules'   => 'plug',
 		'faq'       => 'help',
 		'tools'     => 'zap',
@@ -31,7 +32,15 @@ function rankweb_tab_icon( string $key ): string {
 }
 
 /**
- * The plugin's tabs, in bar order: Dashboard, Insights, Modules, FAQ, Tools (a drop-down of the tool screens), Settings, Skills, then
+ * Whether the Skills screen is shown. Off since 19 Dec 2026 (owner: "disable skills"); a site turns it back on with
+ * add_filter( 'rankweb_skills_enabled', '__return_true' ).
+ */
+function rankweb_skills_enabled(): bool {
+	return (bool) apply_filters( 'rankweb_skills_enabled', false );
+}
+
+/**
+ * The plugin's tabs, in bar order: Dashboard, Insights, SEO Score, Modules, FAQ, Tools (a drop-down of the tool screens), Settings, Skills, then
  * More from Kits last (more-from-kits.php). The bar (rankweb_topnav_html()) draws these.
  *
  * @param string $screen The open screen's slug ('' when none of them is open).
@@ -50,6 +59,12 @@ function rankweb_ui_tabs( string $screen ): array {
 			'label'   => __( 'Insights', 'rankweb' ),
 			'url'     => rankweb_ui_url( 'insights' ),
 			'current' => 'insights' === $screen,
+		),
+		array(
+			'slug'    => 'score',
+			'label'   => __( 'SEO Score', 'rankweb' ),
+			'url'     => rankweb_ui_url( 'score' ),
+			'current' => 'score' === $screen,
 		),
 		array(
 			'slug'    => 'modules',
@@ -83,12 +98,14 @@ function rankweb_ui_tabs( string $screen ): array {
 			'current' => 'settings' === $screen,
 		);
 	}
-	$tabs[] = array(
-		'slug'    => 'skills',
-		'label'   => __( 'Skills', 'rankweb' ),
-		'url'     => rankweb_ui_url( 'skills' ),
-		'current' => 'skills' === $screen,
-	);
+	if ( function_exists( 'rankweb_skills_enabled' ) && rankweb_skills_enabled() ) { // the shared More-page test loads this function alone
+		$tabs[] = array(
+			'slug'    => 'skills',
+			'label'   => __( 'Skills', 'rankweb' ),
+			'url'     => rankweb_ui_url( 'skills' ),
+			'current' => 'skills' === $screen,
+		);
+	}
 	return function_exists( 'rankweb_more_tab' ) ? rankweb_more_tab( $tabs, 'more' === $screen ) : $tabs;
 }
 
@@ -218,14 +235,14 @@ function rankweb_topnav_score_html( ?array $site = null ): string {
 		? __( 'SEO Score: no item scored yet. Scores appear as items are saved.', 'rankweb' )
 		/* translators: 1: the SEO Score (0 to 100), 2: number of items scored. */
 		: sprintf( _n( 'SEO Score %1$d out of 100, the average of %2$d scored item', 'SEO Score %1$d out of 100, the average of %2$d scored items', $count, 'rankweb' ), $score, $count );
-	$html  = '<div class="rankweb-topnav__score rankweb-topnav__score--' . $band . '" role="img" aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '">';
+	$html  = '<a class="rankweb-topnav__score rankweb-topnav__score--' . $band . '" href="' . esc_url( rankweb_ui_url( 'score' ) ) . '" aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '">'; // opens the SEO Score screen (19 Dec 2026).
 	$html .= '<svg viewBox="0 0 36 36" width="40" height="40" aria-hidden="true" focusable="false">';
 	$html .= '<circle class="rankweb-topnav__score-track" cx="18" cy="18" r="15.9155" fill="none" stroke-width="3"/>';
 	if ( null !== $score && $score > 0 ) {
 		$html .= '<circle class="rankweb-topnav__score-arc" cx="18" cy="18" r="15.9155" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="' . $score . ' 100" transform="rotate(-90 18 18)"/>';
 	}
 	$html .= '<text class="rankweb-topnav__score-num" x="18" y="18" text-anchor="middle" dominant-baseline="central">' . ( null === $score ? '–' : $score ) . '</text>';
-	return $html . '</svg></div>';
+	return $html . '</svg></a>';
 }
 
 /** The open screen, for the bar: a screen from rankweb_ui_wanted(), 'more' on More from Kits, '' elsewhere. */

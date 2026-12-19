@@ -18,6 +18,7 @@ require_once __DIR__ . '/widgets/counts-cards.php'; // the stat cards and bar ch
 
 require_once __DIR__ . '/pages/dashboard.php'; // the Dashboard tab
 require_once __DIR__ . '/pages/insights.php'; // the Insights tab
+require_once __DIR__ . '/pages/score.php'; // the SEO Score tab
 require_once __DIR__ . '/pages/modules.php'; // the Modules tab
 require_once __DIR__ . '/pages/settings.php'; // the Settings tab
 require_once __DIR__ . '/sections/settings/form.php'; // the Settings and Modules form
@@ -78,6 +79,9 @@ function rankweb_draw_screen( string $screen, string $title ): void {
 					break;
 				case 'insights':
 					rankweb_page_insights();
+					break;
+				case 'score':
+					rankweb_page_score();
 					break;
 				case 'skills':
 					rankweb_page_skills();
