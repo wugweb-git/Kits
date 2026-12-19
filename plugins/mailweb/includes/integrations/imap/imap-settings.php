@@ -306,7 +306,7 @@ function mailweb_section_settings_provider(): void {
 		$pick .= '<option value="' . esc_attr( $k ) . '"' . selected( $kind, $k, false ) . '>' . esc_html( $label ) . '</option>';
 	}
 	$pick .= '</select>';
-	echo mailweb_field( 'mailweb-provider-kind', __( 'Provider', 'mailweb' ), $pick, __( 'The Hostinger Mail API token is saved on the Settings screen. Generic IMAP works with any mailbox that has IMAP.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo mailweb_field( 'mailweb-provider-kind', __( 'Provider', 'mailweb' ), $pick, __( 'Hostinger uses an API token. Generic IMAP works with any mailbox.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$presets = mailweb_imap_presets();
 	$pre     = '<select id="mailweb-imap-preset" aria-describedby="mailweb-imap-preset-hint"><option value="">' . esc_html__( 'Choose to fill in the server and port', 'mailweb' ) . '</option>';
 	foreach ( $presets as $pk => $p ) {

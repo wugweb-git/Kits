@@ -674,7 +674,7 @@ function mailweb_section_inbox_compose( $s, $mode ) {
 		$pick .= '<option value="' . esc_attr( $k ) . '"' . selected( $k, $from, false ) . '>' . esc_html( ( '' !== $p ? $p . ' – ' : '' ) . $a ) . '</option>';
 	}
 	$pick .= '</select>';
-	$card  = mailweb_field( 'awm-from', __( 'From', 'mailweb' ), $pick, $ref ? __( 'Sent from a different mailbox than the one the message is in, the reply carries no thread link (most mail apps still group it by subject).', 'mailweb' ) : '' );
+	$card  = mailweb_field( 'awm-from', __( 'From', 'mailweb' ), $pick, $ref ? __( 'A different mailbox drops the thread link; most mail apps still group it by subject.', 'mailweb' ) : '' );
 	$card .= mailweb_field( 'awm-to', __( 'To', 'mailweb' ), '<input type="text" id="awm-to" name="to" value="' . esc_attr( implode( ', ', $to ) ) . '" required autocomplete="email" placeholder="' . esc_attr__( 'name@example.com, …', 'mailweb' ) . '">', __( 'Separate several addresses with a comma.', 'mailweb' ) );
 	$show  = (bool) $cc;
 	$card .= '<div class="mailweb-field mailweb-field--inline">' . mailweb_btn( __( 'Add Cc / Bcc', 'mailweb' ), 'add', array( 'variant' => 'ghost', 'size' => 'sm', 'attrs' => ' data-mailweb-toggle="awm-ccbcc" aria-controls="awm-ccbcc" aria-expanded="' . ( $show ? 'true' : 'false' ) . '"' ) ) . '</div>';
