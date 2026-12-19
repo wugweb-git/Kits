@@ -12,7 +12,7 @@ SEO for WordPress, with or without Rank Math: titles, descriptions, share cards,
 
 == Description ==
 
-RankWeb works on its own, and next to Rank Math (free) when that is active. It is part of the Wugweb "Kits" suite and needs no other Kits plugin; where a feature belongs to another suite plugin, RankWeb hands it over: search analytics and Google data live in InsightWeb, not here.
+RankWeb works on its own, and next to Rank Math (free) when that is active. It is part of the Wugweb "Kits" suite and needs no other Kits plugin; where a feature belongs to another suite plugin, RankWeb hands it over: search analytics and Google data live in InsightWeb, not here. Without InsightWeb, RankWeb reads the Search Console data Rank Math's Analytics or Site Kit by Google already holds; it never connects to Google itself.
 
 On its own (no other SEO plugin): RankWeb prints the SEO title and meta description you type in the editor sidebar (else the excerpt or the start of the page), the Open Graph and Twitter share tags and the structured data (JSON-LD: Organization, WebSite and the item), adds noindex through WordPress's own robots tag, and leaves pages marked "Keep out of search results" out of WordPress's sitemap. The canonical address and the sitemap itself come from WordPress. The editor sidebar also sets a page's schema type (Article, BlogPosting, NewsArticle or WebPage) and noindex.
 
@@ -95,7 +95,7 @@ To delete the data too, an administrator ticks "Delete this plugin's data when i
 
 == Credits ==
 
-Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
+Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. Brand logos bundled: Rank Math's icon and InsightWeb's icon (shown beside the name of the service RankWeb reads Search Console data from); other sources and AI models get a neutral monogram.
 
 == Changelog ==
 

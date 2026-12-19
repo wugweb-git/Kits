@@ -462,8 +462,10 @@ function rankweb_brand_chip( string $slug, string $name = '', string $size = '',
 /** Service id => file of assets/admin/icons already shipped (RankWeb ships the Rank Math mark only). */
 function rankweb_brand_files(): array {
 	return array(
-		'rankmath'  => 'rank-math',
-		'rank-math' => 'rank-math',
+		'rankmath'   => 'rank-math',
+		'rank-math'  => 'rank-math',
+		'insightweb' => 'insightweb',
+		'sitekit'    => 'site-kit',
 	);
 }
 

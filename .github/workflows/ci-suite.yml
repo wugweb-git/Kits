@@ -260,6 +260,7 @@ jobs:
           php plugins/rankweb/tests/no-animal-writes-test.php
           php plugins/rankweb/tests/post-type-roles-test.php
           php plugins/rankweb/tests/seo-score-glue-test.php
+          php plugins/rankweb/tests/search-data-test.php
           php plugins/rankweb/tests/seo-score-screen-test.php
           php plugins/rankweb/tests/copy-test.php
           php plugins/rankweb/tests/phpunit-lite.php
