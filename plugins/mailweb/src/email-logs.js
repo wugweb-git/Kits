@@ -59,7 +59,11 @@ function Logs() {
 				cell: ( { getValue } ) => {
 					const st = getValue();
 					const t = ( cfg.status || {} )[ st ] || { label: st, tone: 'neutral' };
-					return <Pill className={ `mailweb-status mailweb-status--${ t.tone } mailweb-status--sm` }>{ t.label }</Pill>;
+					return (
+						<Pill className={ `mailweb-status mailweb-status--${ t.tone } mailweb-status--sm` }>
+							{ t.icon ? <span aria-hidden="true" dangerouslySetInnerHTML={ { __html: t.icon } } /> : null } { t.label }
+						</Pill>
+					);
 				},
 			},
 			{ accessorKey: 'provider', header: __( 'Sent through', 'mailweb' ) },

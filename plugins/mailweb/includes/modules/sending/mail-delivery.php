@@ -235,10 +235,10 @@ add_action( 'mailweb_mail_queued', 'mailweb_on_mail_queued', 10, 2 );
 /** The words for a logged status: said as what it is, not as "delivered". */
 function mailweb_log_status_label( string $status ): string {
 	$labels = array(
-		'sent'     => __( 'Accepted by the mail server', 'mailweb' ),
+		'sent'     => __( 'Accepted', 'mailweb' ),
 		'failed'   => __( 'Failed', 'mailweb' ),
-		'fallback' => __( 'Accepted by the fallback SMTP (primary failed)', 'mailweb' ),
-		'queued'   => __( 'Held in the queue (limit or pause)', 'mailweb' ),
+		'fallback' => __( 'Fallback', 'mailweb' ),
+		'queued'   => __( 'Queued', 'mailweb' ),
 	);
 	return $labels[ $status ] ?? $status;
 }

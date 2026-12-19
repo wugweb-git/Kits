@@ -35,7 +35,7 @@ function mailweb_page_logs(): void {
 		);
 	}
 	echo '<p class="mailweb-meta">' . mailweb_icon( 'refresh' ) . ' ' . esc_html( sprintf( /* translators: %s: fallback status */ __( 'Fallback SMTP: %s', 'mailweb' ), mailweb_fallback_active() ? $fb['host'] . ':' . $fb['port'] : __( 'not in use', 'mailweb' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo '<p class="mailweb-meta">' . esc_html__( 'Accepted means the mail server took the message; it does not say the message reached the inbox. The text of an email is never logged here.', 'mailweb' ) . '</p>';
+	echo '<p class="mailweb-meta">' . esc_html__( 'Accepted means the mail server took the message; it does not say it reached the inbox. Fallback means the backup SMTP took it after the main one failed. Queued means MailWeb is holding it for the daily limit or a pause. The text of an email is never logged here.', 'mailweb' ) . '</p>';
 
 	$want = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only filter.
 	$want = in_array( $want, array( 'sent', 'failed', 'fallback', 'queued' ), true ) ? $want : '';
@@ -99,7 +99,7 @@ function mailweb_page_logs(): void {
 				'query'   => array( 'status' => $want, 's' => $q, 'from' => $from, 'to' => $to ),
 				'perPage' => (int) $table->get_pagination_arg( 'per_page' ),
 				'status'  => array_map(
-					fn( $k ) => array( 'label' => mailweb_log_status_label( $k ), 'tone' => $tone[ $k ][0] ),
+					fn( $k ) => array( 'label' => mailweb_log_status_label( $k ), 'tone' => $tone[ $k ][0], 'icon' => mailweb_icon( $tone[ $k ][1] ) ),
 					array_combine( array_keys( $tone ), array_keys( $tone ) )
 				),
 			)
