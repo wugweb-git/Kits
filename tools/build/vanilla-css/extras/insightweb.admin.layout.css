@@ -151,6 +151,15 @@ body.pw-ui .insightweb-table-wrap {
 	scrollbar-width: thin;
 }
 body.pw-ui .insightweb-table-wrap .wp-list-table { min-width: 44rem; width: 100%; }
+/* The table shell (C2). The wrapper alone does this, so a table drawn later by script inside the same wrapper gets it too:
+   a fade on the edge where more columns wait (insightweb-screen.js cues() sets data-more), and a floor under every data column so none is squeezed
+   to a letter per line (w-col-xs for a number or chip, w-col-s for a short text). */
+body.pw-ui .insightweb-table-wrap[data-more~="right"] { -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--insightweb-space-6)), transparent); mask-image: linear-gradient(to right, black calc(100% - var(--insightweb-space-6)), transparent); }
+body.pw-ui .insightweb-table-wrap[data-more~="left"] { -webkit-mask-image: linear-gradient(to left, black calc(100% - var(--insightweb-space-6)), transparent); mask-image: linear-gradient(to left, black calc(100% - var(--insightweb-space-6)), transparent); }
+body.pw-ui .insightweb-table-wrap[data-more="left right"] { -webkit-mask-image: linear-gradient(to right, transparent, black var(--insightweb-space-6), black calc(100% - var(--insightweb-space-6)), transparent); mask-image: linear-gradient(to right, transparent, black var(--insightweb-space-6), black calc(100% - var(--insightweb-space-6)), transparent); }
+body.pw-ui .insightweb-table-wrap .wp-list-table :is(th, td):is(.column-cohort, .column-clicks28, .column-pos28, .column-impr28, .column-clicks, .column-pos, .column-organic, .column-rm_score, .column-status, .column-source, .column-pps, .column-scroll, .column-active, .column-dead, .column-rage, .column-quickback, .column-jserror, .column-flag) { min-width: var(--insightweb-w-col-xs); }
+body.pw-ui .insightweb-table-wrap .wp-list-table :is(th, td).column-topic { min-width: var(--insightweb-w-col-s); }
+body.pw-ui .insightweb-table-wrap .wp-list-table :is(th, td).check-column { vertical-align: middle; padding-block: 0; }
 /* Tables option A: every column stays at every width. A table is as wide as its columns need and the wrapper scrolls it sideways when the
    page is narrower; the page itself never scrolls sideways. A number or a date never wraps; the row's name keeps a readable width. */
 body.pw-ui .wp-list-table :is(td.column-score, td.column-priority, td.column-impr28, td.column-clicks28, td.column-pos28, td.column-change, td.column-bing, td.column-volume, td.column-ubersuggest, td.column-vidiq, td.column-openseo, td.column-openseo_pos, td.column-impr, td.column-clicks, td.column-pos, td.column-keywords, td.column-organic, td.column-ai, td.column-ref, td.column-rm_score, td.column-links, td.column-dr, td.column-first_seen, td.column-last_seen, td.column-sessions, td.column-pps, td.column-scroll, td.column-active, td.column-dead, td.column-rage, td.column-quickback, td.column-xscroll, td.column-jserror, td.column-bots, td.column-c4, td.column-c5, td.column-php, td.column-day, td.column-month, td.column-growth) { white-space: nowrap; }

@@ -278,6 +278,23 @@
 			b.setAttribute('aria-label', b.getAttribute(on ? 'data-hide-label' : 'data-show-label'));
 		});
 	}
-	function init() { saved(); keyFocus(); boxes(); nav(); manage(); search(); subtabs(); dialogs(); tips(); secrets(); }
+	// Table scroll cue: a wrapper that holds more columns than it shows says on which side (data-more="left", "right" or "left right", physical sides, so
+	// right-to-left pages work); the stylesheet fades that edge. Any .insightweb-table-wrap counts, whoever drew the table inside it.
+	function cues() {
+		var W = '.insightweb-table-wrap', pending = false;
+		function mark(w) {
+			var max = w.scrollWidth - w.clientWidth, x = Math.abs(w.scrollLeft), more = [];
+			if (max > 1) { if (x > 1) { more.push('left'); } if (x < max - 1) { more.push('right'); } }
+			var v = more.join(' ');
+			if (v) { if (w.getAttribute('data-more') !== v) { w.setAttribute('data-more', v); } } else if (w.hasAttribute('data-more')) { w.removeAttribute('data-more'); }
+		}
+		function all() { pending = false; [].forEach.call(d.querySelectorAll(W), mark); }
+		function soon() { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(all); } }
+		d.addEventListener('scroll', function (e) { if (e.target && e.target.matches && e.target.matches(W)) { mark(e.target); } }, true);
+		window.addEventListener('resize', soon);
+		if (window.MutationObserver) { new MutationObserver(soon).observe(d.body, { childList: true, subtree: true }); }
+		all();
+	}
+	function init() { saved(); keyFocus(); boxes(); nav(); manage(); search(); subtabs(); dialogs(); tips(); secrets(); cues(); }
 	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();
