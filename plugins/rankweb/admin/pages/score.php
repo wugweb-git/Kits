@@ -209,7 +209,7 @@ function rankweb_score_part_cell( array $res, string $c ): string {
 
 /**
  * Score all pages: the button, or the run's progress while it goes, and when the last run finished.
- * The run scores every published page in the background, ten at a time (rankweb_seo_score_start_all()).
+ * The run scores every published page in the background, five at a time (rankweb_seo_score_start_all()).
  */
 function rankweb_score_run_panel(): string {
 	if ( ! function_exists( 'rankweb_seo_score_run' ) ) {
@@ -244,7 +244,7 @@ add_action( // phpcs:ignore -- the Score all button's handler
 			wp_die( esc_html__( 'You cannot score pages here.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
 		if ( function_exists( 'rankweb_seo_score_start_all' ) && rankweb_seo_score_start_all() > 0 ) {
-			rankweb_seo_score_batch(); // the first ten now; the rest in the background
+			spawn_cron(); // the batches run in the background; the screen shows progress
 		}
 		wp_safe_redirect( rankweb_admin_page_url( 'rankweb-score' ) );
 		exit;

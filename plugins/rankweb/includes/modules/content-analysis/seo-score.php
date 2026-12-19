@@ -795,7 +795,7 @@ add_action(
 /* ---------- Score all: every published page of the scored types, in the background ---------- */
 
 const RANKWEB_SEO_SCORE_RUN   = 'rankweb_seo_score_run';
-const RANKWEB_SEO_SCORE_BATCH = 10;
+const RANKWEB_SEO_SCORE_BATCH = 5;
 
 /** The run's state: { ids[], done, total, started, finished } ('' when none has run). */
 function rankweb_seo_score_run(): array {
@@ -838,20 +838,25 @@ function rankweb_seo_score_start_all(): int {
 	return count( $ids );
 }
 
-/** One batch of the run; schedules the next until every page is scored. */
-function rankweb_seo_score_batch(): void {
+/**
+ * One batch of the run; schedules the next until every page is scored.
+ *
+ * @param int $size Pages in this batch (the screen's own nudge takes fewer than a scheduled batch).
+ */
+function rankweb_seo_score_batch( int $size = RANKWEB_SEO_SCORE_BATCH ): void {
 	$run = rankweb_seo_score_run();
 	if ( empty( $run['total'] ) || ! empty( $run['finished'] ) ) {
 		return;
 	}
 	$ids  = array_values( (array) ( $run['ids'] ?? array() ) );
 	$done = (int) ( $run['done'] ?? 0 );
-	foreach ( array_slice( $ids, $done, RANKWEB_SEO_SCORE_BATCH ) as $id ) {
-		rankweb_seo_score_store( (int) $id );
+	foreach ( array_slice( $ids, $done, $size ) as $id ) {
+		rankweb_seo_score_store( (int) $id ); // reads the page as visitors see it: a request each
 		++$done;
+		$run['done']    = $done;
+		$run['touched'] = time();
+		update_option( RANKWEB_SEO_SCORE_RUN, $run, false ); // progress kept page by page, so a request cut short loses one page at most
 	}
-	$run['done']    = $done;
-	$run['touched'] = time();
 	if ( $done >= count( $ids ) ) {
 		$run['finished'] = time();
 		$run['ids']      = array(); // the list is not kept once the run is over
@@ -861,7 +866,7 @@ function rankweb_seo_score_batch(): void {
 		wp_schedule_single_event( time() + 5, 'rankweb_seo_score_batch' );
 	}
 }
-add_action( 'rankweb_seo_score_batch', 'rankweb_seo_score_batch' );
+add_action( 'rankweb_seo_score_batch', static fn() => rankweb_seo_score_batch() );
 
 /**
  * A run whose scheduled batch has not come for a minute (WP-Cron needs visits, and some hosts block its loopback):
@@ -870,7 +875,7 @@ add_action( 'rankweb_seo_score_batch', 'rankweb_seo_score_batch' );
 function rankweb_seo_score_nudge(): void {
 	$run = rankweb_seo_score_run();
 	if ( rankweb_seo_score_running() && time() - (int) ( $run['touched'] ?? $run['started'] ?? 0 ) > 60 ) {
-		rankweb_seo_score_batch();
+		rankweb_seo_score_batch( 2 ); // a small step, so the screen still opens quickly
 	}
 }
 

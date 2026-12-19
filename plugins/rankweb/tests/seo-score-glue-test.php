@@ -438,7 +438,7 @@ rankweb_seo_score_compute( 1 );
 t( 1 === $GLOBALS['fetches'], 'the background rescore reads the page as visitors see it' );
 t( false === rankweb_seo_score_quick(), 'the quick mode is off again after a save' );
 
-// Score all: every published page of the scored types, ten a batch, by a chain of scheduled events.
+// Score all: every published page of the scored types, five a batch, by a chain of scheduled events.
 function update_option( $k, $v, $a = null ) { $GLOBALS['options'][ $k ] = $v; return true; }
 function wp_next_scheduled( $h, $a = array() ) { return false; }
 function wp_schedule_single_event( $t, $h, $a = array() ) { $GLOBALS['scheduled'][] = $h; return true; }
@@ -447,9 +447,10 @@ $GLOBALS['scheduled'] = array();
 t( 23 === rankweb_seo_score_start_all() && rankweb_seo_score_running(), 'Score all lists every page and starts a run' );
 t( 0 === rankweb_seo_score_start_all(), 'a second Score all while one runs starts nothing' );
 rankweb_seo_score_batch();
-t( 10 === rankweb_seo_score_run()['done'] && in_array( 'rankweb_seo_score_batch', $GLOBALS['scheduled'], true ), 'a batch scores ten and schedules the next' );
-rankweb_seo_score_batch();
-rankweb_seo_score_batch();
+t( 5 === rankweb_seo_score_run()['done'] && in_array( 'rankweb_seo_score_batch', $GLOBALS['scheduled'], true ), 'a batch scores five and schedules the next' );
+for ( $i = 0; $i < 4; $i++ ) {
+	rankweb_seo_score_batch();
+}
 $run = rankweb_seo_score_run();
 t( 23 === $run['done'] && ! empty( $run['finished'] ) && array() === $run['ids'] && ! rankweb_seo_score_running(), 'the last batch finishes the run and drops the list' );
 unset( $GLOBALS['transients']['rankweb_seo_score_rows'] );
