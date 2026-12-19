@@ -290,6 +290,7 @@ jobs:
           php plugins/mailweb/tests/dashboard-attention-test.php
           php plugins/mailweb/tests/dashboard-setup-test.php
           php plugins/mailweb/tests/mail-presets-test.php
+          php plugins/mailweb/tests/rest-permissions-test.php
           php plugins/mailweb/tests/email-layout-test.php
           php plugins/mailweb/tests/logs-filter-test.php
 

@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 3.9.0 (30 Nov 2026)
 
+- Housekeeping from the docs check (19 Dec 2026, no version change): the plugin header and readme short description are provider-neutral and 109 characters (was 250, Hostinger-only); the readme tag `hostinger` is now `imap`; the readme's External services names the Generic IMAP server; the `.pot` bug-report address is the Wugweb plugin page (and `composer make-pot` sets it); new `tests/rest-permissions-test.php` (every route has a permission, only the GET ready answer on /mail-in is open, no password, token or secret option is shown in `/wp/v2/settings`).
 - UI and information architecture (19 Dec 2026, no version change):
   - The bar is Inbox, Delivery (Overview, Email Logs), Settings, More from Kits. The Plugins screen link and the submenu say "Delivery".
   - Overview: a setup checklist (provider, mailbox password, test email, SPF and DKIM; shown until done, and SPF/DKIM is "Not checked" because MailWeb keeps no record of a check) and a 7-day table of sent against failed or held, drawn only from counts MailWeb already stores.

@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: MailWeb 3.9.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mailweb\n"
+"Report-Msgid-Bugs-To: https://wugweb.com/plugins/mailweb/\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -33,7 +33,7 @@ msgstr ""
 
 #. Description of the plugin
 #: mailweb.php
-msgid "Hostinger Mail inside WordPress: read, reply and send from your mailboxes, website form messages in the same inbox, plus SMTP sending with a daily limit and queue and a FluentCRM feed. Own menu: Mail (Inbox, Overview, Settings)."
+msgid "Read, reply to and send from your mailboxes inside WordPress, on Hostinger Mail or any IMAP and SMTP account."
 msgstr ""
 
 #. Author of the plugin
