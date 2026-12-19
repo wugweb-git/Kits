@@ -491,6 +491,9 @@ function mailweb_test_send( string $to, bool $html = true ): array {
 	$ok = wp_mail( $to, $subject, $body, $headers );
 	remove_action( 'wp_mail_failed', $cb );
 	// The test is logged like any other email, by the delivery log (only when its switch is on).
+	if ( $ok ) {
+		update_option( 'mailweb_test_sent_at', time(), false ); // the setup checklist's "send a test email" step
+	}
 	return array(
 		'sent'    => (bool) $ok,
 		'to'      => $to,

@@ -37,7 +37,9 @@ function mailweb_page_dashboard() {
 			array( 'type' => 'info', 'additional_classes' => array( 'inline' ) )
 		);
 	}
+	mailweb_section_dashboard_setup();
 	mailweb_section_dashboard_attention();
+	mailweb_section_dashboard_trend();
 	mailweb_section_dashboard_mailboxes();
 	mailweb_section_dashboard_areas();
 	mailweb_screen_close();
@@ -98,6 +100,7 @@ function mailweb_dashboard_facts(): array {
 		'held'        => $held,
 		'has_pass'    => '' !== (string) ( $smtp['pass'] ?? '' ),
 		'external'    => function_exists( 'mailweb_defer_to_external_smtp' ) && mailweb_defer_to_external_smtp(),
+		'tested'      => (int) get_option( 'mailweb_test_sent_at', 0 ) > 0,
 		'can_admin'   => current_user_can( 'manage_options' ),
 	);
 }
@@ -224,4 +227,111 @@ function mailweb_section_dashboard_areas(): void {
 		echo mailweb_section( $group, $icons[ $n ] ?? 'dot', '<ul class="mailweb-rows">' . $list . '</ul>', 'mailweb-home-' . sanitize_key( $group ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		++$n;
 	}
+}
+
+/**
+ * The setup steps, in order, each with what the plugin knows: [ { key, title, text, done, label, url, admin } ]. Only a step
+ * whose state is known is counted: the plugin keeps no record of a DNS check, so that step is a link, never "done". Pure: the
+ * facts come in.
+ *
+ * @param array $f Facts from mailweb_dashboard_facts().
+ */
+function mailweb_dashboard_setup( array $f ): array {
+	$steps   = array();
+	$steps[] = array(
+		'key'   => 'provider',
+		'title' => __( 'Connect your mail provider', 'mailweb' ),
+		'text'  => __( 'So the Inbox can read and file your mail.', 'mailweb' ),
+		'done'  => ! empty( $f['connected'] ),
+		'label' => __( 'Connect provider', 'mailweb' ),
+		'url'   => function_exists( 'mailweb_provider_url' ) ? mailweb_provider_url() : '',
+		'admin' => true,
+	);
+	$steps[] = array(
+		'key'   => 'mailbox',
+		'title' => __( 'Send site email through a mailbox', 'mailweb' ),
+		'text'  => __( 'Save the mailbox password so password resets and notices leave from your address.', 'mailweb' ),
+		'done'  => ! empty( $f['has_pass'] ) || ! empty( $f['external'] ),
+		'label' => __( 'Open Site sending', 'mailweb' ),
+		'url'   => function_exists( 'mailweb_settings_url' ) ? mailweb_settings_url( 'sending' ) : '',
+		'admin' => true,
+	);
+	$steps[] = array(
+		'key'   => 'test',
+		'title' => __( 'Send a test email', 'mailweb' ),
+		'text'  => __( 'Check that the mail server accepts a message from this site.', 'mailweb' ),
+		'done'  => ! empty( $f['tested'] ),
+		'label' => __( 'Open Email Logs', 'mailweb' ),
+		'url'   => function_exists( 'mailweb_ui_url' ) ? mailweb_ui_url( 'logs' ) : '',
+		'admin' => false,
+	);
+	$steps[] = array(
+		'key'   => 'dns',
+		'title' => __( 'Check SPF and DKIM', 'mailweb' ),
+		'text'  => __( 'These DNS records help your email reach the inbox instead of Spam.', 'mailweb' ),
+		'done'  => null, // not recorded: always a link
+		'label' => __( 'Check records', 'mailweb' ),
+		'url'   => function_exists( 'mailweb_settings_url' ) ? mailweb_settings_url( 'sending' ) : '',
+		'admin' => true,
+	);
+	return $steps;
+}
+
+/** Overview → Setup: shown until the steps the plugin can know are done; gone after that. */
+function mailweb_section_dashboard_setup(): void {
+	$f     = mailweb_dashboard_facts();
+	$steps = mailweb_dashboard_setup( $f );
+	$known = array_filter( $steps, fn( $s ) => null !== $s['done'] );
+	if ( ! array_filter( $known, fn( $s ) => ! $s['done'] ) ) {
+		return; // everything the plugin can know is done
+	}
+	$list = '';
+	foreach ( $steps as $s ) {
+		$done  = true === $s['done'];
+		$act   = $done ? '' : ( ! empty( $s['admin'] ) && empty( $f['can_admin'] ) ? mailweb_pill( 'neutral', __( 'Administrators', 'mailweb' ), 'lock', 'sm' ) : mailweb_btn( $s['label'], 'arrow-right', array( 'href' => $s['url'], 'size' => 'sm' ) ) );
+		$state = $done ? mailweb_pill( 'success', __( 'Done', 'mailweb' ) ) : ( null === $s['done'] ? mailweb_pill( 'neutral', __( 'Not checked', 'mailweb' ) ) : mailweb_pill( 'warning', __( 'To do', 'mailweb' ) ) );
+		$list .= mailweb_row( mailweb_icon( $done ? 'success' : 'circle' ), $s['title'], $s['text'], $state, $act );
+	}
+	$left = count( array_filter( $known, fn( $s ) => ! $s['done'] ) );
+	/* translators: %d: steps left. */
+	$title = $left ? sprintf( _n( 'Setup: %d step left', 'Setup: %d steps left', $left, 'mailweb' ), $left ) : __( 'Setup', 'mailweb' );
+	echo mailweb_section( $title, 'checklist', '<ul class="mailweb-rows">' . $list . '</ul>', 'mailweb-home-setup' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the rows escape their parts.
+}
+
+/**
+ * The last days, oldest first: [ { day (Y-m-d), label, sent, lost } ]. Pure: the stored per-day counts and "now" come in.
+ *
+ * @param array $sent Sent per day, Y-m-d => n.
+ * @param array $lost Failed or held per day, Y-m-d => n.
+ * @param int   $now  Unix time.
+ * @param int   $span Days to show, today included.
+ */
+function mailweb_dashboard_trend( array $sent, array $lost, int $now, int $span = 7 ): array {
+	$out = array();
+	for ( $i = $span - 1; $i >= 0; $i-- ) {
+		$day   = wp_date( 'Y-m-d', $now - $i * DAY_IN_SECONDS );
+		$out[] = array(
+			'day'   => $day,
+			'label' => wp_date( 'D j M', $now - $i * DAY_IN_SECONDS ),
+			'sent'  => (int) ( $sent[ $day ] ?? 0 ),
+			'lost'  => (int) ( $lost[ $day ] ?? 0 ),
+		);
+	}
+	return $out;
+}
+
+/** Overview → Sending, last 7 days: from the counts the hourly job keeps (no mail server is called). */
+function mailweb_section_dashboard_trend(): void {
+	$c = get_transient( MAILWEB_DASH );
+	if ( ! is_array( $c ) || empty( $c['perDay'] ) && empty( $c['lostDay'] ) ) {
+		return; // nothing recorded yet: the areas below say what to turn on
+	}
+	$rows = mailweb_dashboard_trend( (array) ( $c['perDay'] ?? array() ), (array) ( $c['lostDay'] ?? array() ), time() );
+	$max  = max( 1, max( array_column( $rows, 'sent' ) ) );
+	$body = '';
+	foreach ( $rows as $r ) {
+		$body .= '<tr><th scope="row">' . esc_html( $r['label'] ) . '</th><td><progress class="mailweb-bar" max="' . (int) $max . '" value="' . (int) $r['sent'] . '" aria-label="' . esc_attr( $r['label'] ) . '">' . (int) $r['sent'] . '</progress> ' . esc_html( number_format_i18n( $r['sent'] ) ) . '</td><td>' . esc_html( number_format_i18n( $r['lost'] ) ) . '</td></tr>';
+	}
+	$table = '<table class="widefat striped mailweb-trend"><thead><tr><th scope="col">' . esc_html__( 'Day', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'Sent', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'Failed or on hold', 'mailweb' ) . '</th></tr></thead><tbody>' . $body . '</tbody></table>';
+	echo mailweb_section( __( 'Sending, last 7 days', 'mailweb' ), 'bar-chart', $table, 'mailweb-home-trend' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 }

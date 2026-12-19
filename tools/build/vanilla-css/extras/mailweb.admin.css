@@ -209,3 +209,6 @@ body.pw-ui .mailweb-help__btn { display: inline-flex; align-items: center; justi
 body.pw-ui .mailweb-help__btn:hover { background: var(--mailweb-surface-hover); }
 body.pw-ui .mailweb-help__text { position: absolute; inset-block-start: calc(100% + var(--mailweb-gap-icon)); inset-inline-start: 0; z-index: var(--mailweb-z-overlay); inline-size: max-content; max-inline-size: var(--mailweb-w-field-m); padding: var(--mailweb-gap-icon) var(--mailweb-gap-tight); border-radius: var(--mailweb-radius-btn); background: var(--mailweb-accent); color: var(--mailweb-accent-text); font: var(--mailweb-text-caption); font-weight: var(--mailweb-fw-regular); white-space: normal; visibility: hidden; opacity: 0; pointer-events: none; }
 body.pw-ui .mailweb-help:hover .mailweb-help__text, body.pw-ui .mailweb-help:focus-within .mailweb-help__text, body.pw-ui .mailweb-help.is-open .mailweb-help__text { visibility: visible; opacity: 1; }
+
+/* Overview, Sending last 7 days: one bar per day for the emails sent (a native progress element, read out with its number). */
+body.pw-ui .mailweb-bar { inline-size: var(--mailweb-w-field-m); max-inline-size: 60%; block-size: var(--mailweb-space-2); vertical-align: middle; accent-color: var(--mailweb-accent); }
