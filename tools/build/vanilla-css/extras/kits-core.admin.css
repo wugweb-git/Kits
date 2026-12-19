@@ -1,0 +1,60 @@
+/* ---------- Navigation bar (the same bar as MailWeb's) ---------- */
+/* One dark bar under the WordPress admin bar on Kits Core's own screens (includes/tab-nav.php): the wordmark ("kits" white, "core" grey),
+   then every tab with its icon. The tabs never wrap or scroll sideways. --kits-fs-brand is the wordmark size, MailWeb's (1.07rem). Kits Core
+   has six tabs at most, so there are no drop-downs. Only the bar is styled: the screens below it keep WordPress's own look. */
+body.kits-ui .kits-topnav { --kits-fs-brand: 1.07rem; --kits-h-topnav: 3.6rem; position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0 var(--kits-gap); box-sizing: border-box; min-height: var(--kits-h-topnav); margin: 0; padding: 0 var(--kits-gap-loose); background: var(--kits-gray-900); color: var(--kits-gray-0); }
+body.kits-ui .kits-topnav__wordmark { display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: var(--kits-gap-tight) var(--kits-gap-icon); border-radius: var(--kits-radius-btn); color: var(--kits-gray-0); font: var(--kits-fw-bold) var(--kits-fs-brand)/1 var(--kits-font-sans); text-decoration: none; }
+body.kits-ui .kits-topnav__wordmark:hover { color: var(--kits-gray-0); text-decoration: none; }
+body.kits-ui .kits-topnav__kits { color: var(--kits-gray-0); }
+body.kits-ui .kits-topnav__core { color: var(--kits-gray-400); }
+body.kits-ui .kits-topnav__list { display: flex; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; align-items: stretch; min-width: 0; margin: 0; padding: 0; list-style: none; }
+body.kits-ui .kits-topnav__list > li { display: flex; margin: 0; }
+body.kits-ui .kits-topnav__link { display: inline-flex; align-items: center; gap: var(--kits-gap-icon); min-height: var(--kits-h-control-lg); padding: 0 var(--kits-gap-tight); white-space: nowrap; color: var(--kits-gray-200); font: var(--kits-text-button); text-decoration: none; box-shadow: inset 0 calc(-1 * var(--kits-space-half)) 0 transparent; }
+body.kits-ui .kits-topnav__link:hover { color: var(--kits-gray-0); background: var(--kits-gray-800); text-decoration: none; }
+body.kits-ui .kits-topnav__link.is-current, body.kits-ui .kits-topnav__link[aria-current="page"] { color: var(--kits-gray-0); font-weight: var(--kits-fw-semibold); box-shadow: inset 0 calc(-1 * var(--kits-space-half)) 0 var(--kits-gray-0); }
+body.kits-ui .kits-topnav a:focus-visible, body.kits-ui .kits-topnav button:focus-visible { outline: var(--kits-space-half) solid var(--kits-gray-0); outline-offset: calc(-1 * var(--kits-space-half)); box-shadow: none; }
+body.kits-ui .kits-topnav__toggle { display: none; align-items: center; gap: var(--kits-gap-icon); min-height: var(--kits-h-control-lg); margin-left: auto; padding: 0 var(--kits-gap); border: 0; border-radius: var(--kits-radius-btn); background: transparent; color: var(--kits-gray-0); font: var(--kits-text-button); cursor: pointer; }
+body.kits-ui .kits-topnav__toggle:hover, body.kits-ui .kits-topnav__toggle[aria-expanded="true"] { background: var(--kits-gray-800); }
+/* Narrow: Kits Core's row needs 898 px on one line at 783 px and up (measured in the browser on a static render with all six tabs and the widest
+   tab current, Brand Customizer: the wordmark 75 px, the six tabs 777 px with their icons, the 12 px gap, and 34 px of bar padding, 18 left and
+   16 right), and 886 px at 782 px and below (6 px left padding there). The bar is the plugin area: W - 160 px with the WordPress menu open
+   (WordPress folds the menu itself at 960 px and below), W - 36 px with the menu folded, and W at 782 px and below, where the menu is hidden.
+   So it never fits at 782 px and below; with the menu open it fits from 1073 px (913 px, 15 px to spare as MailWeb's). At 1072 px and below
+   the bar shows the wordmark and a Menu button. With no script the tabs stay on the bar, wrapped onto a second line. */
+@media (max-width: 1072px) {
+  body.kits-ui .kits-topnav { flex-wrap: wrap; }
+  body.kits-ui .kits-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
+  body.kits-ui .kits-topnav.is-js { flex-wrap: nowrap; }
+  body.kits-ui .kits-topnav.is-js .kits-topnav__list { display: none; }
+  body.kits-ui .kits-topnav.is-js .kits-topnav__toggle { display: inline-flex; }
+  body.kits-ui .kits-topnav.is-js.is-open .kits-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--kits-gap-icon); padding: var(--kits-gap-tight) 0; background: var(--kits-gray-900); border-radius: var(--kits-radius-1); box-shadow: var(--kits-shadow-overlay); }
+  body.kits-ui .kits-topnav.is-js.is-open .kits-topnav__list > li { width: 100%; }
+  body.kits-ui .kits-topnav.is-js.is-open .kits-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--kits-gap-loose); box-shadow: none; }
+  body.kits-ui .kits-topnav.is-js.is-open .kits-topnav__link.is-current, body.kits-ui .kits-topnav.is-js.is-open .kits-topnav__link[aria-current="page"] { box-shadow: inset calc(var(--kits-space-half) + var(--kits-bw)) 0 0 var(--kits-gray-0); }
+}
+/* The bar runs the full width of the plugin area, from the WordPress menu to the window edge (as MailWeb's): it bleeds out of WordPress's 20 px
+   (10 px at 782 px and below) content padding. Every length here is written with the space and border tokens (20 = 16 + 4, 10 = 8 + 2,
+   18 = 16 + 2, 6 = 4 + 2, 46 = 48 - 2). */
+@media (min-width: 783px) { body.kits-ui .kits-topnav { margin-left: calc(-1 * (var(--kits-space-4) + var(--kits-space-1))); margin-right: 0; } }
+@media (max-width: 782px) { body.kits-ui .kits-topnav { margin-left: calc(-1 * (var(--kits-space-2) + var(--kits-space-half))); margin-right: 0; } }
+/* The wordmark's text starts where the page title starts: 22 px in from the bar's left edge at 783 px and up (WordPress's 20 px padding and the
+   2 px .wrap margin), less the wordmark's own 4 px padding: 18 px. At 782 px and below the title is 10 px in: 6 px. */
+@media (min-width: 783px) { body.kits-ui .kits-topnav { padding-left: calc(var(--kits-space-4) + var(--kits-space-half)); } }
+@media (max-width: 782px) { body.kits-ui .kits-topnav { padding-left: calc(var(--kits-space-1) + var(--kits-space-half)); } }
+/* At 600 px and below WordPress makes the admin bar absolute and pads #wpbody by its 46 px height. The bar sits before #wpbody, so it takes
+   that offset itself, and #wpbody's padding is dropped on this screen, so the content lands where it did before. */
+@media (max-width: 600px) {
+  body.kits-ui .kits-topnav { margin-top: calc(var(--kits-space-7) - var(--kits-space-half)); }
+  body.kits-ui #wpcontent:has(> .kits-topnav) > #wpbody { padding-top: 0; }
+  /* The bar's own top margin must not collapse out of #wpcontent: that would move #wpcontent, and the absolute admin bar inside it, down by 46 px. */
+  body.kits-ui #wpcontent:has(> .kits-topnav) { display: flow-root; }
+  /* Sticky bar: the bar stays at the top while the page scrolls; the admin bar is absolute here, so it has scrolled away before the bar sticks.
+     The open Menu scrolls inside the screen. Focus and in-page anchors clear the bar. */
+  body.kits-ui .kits-topnav { position: sticky; top: 0; z-index: 50; }
+  body.kits-ui .kits-topnav.is-js.is-open .kits-topnav__list { flex-wrap: nowrap; max-height: calc(100vh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
+  html:has(body.kits-ui) { scroll-padding-top: 3.6rem; }
+  body.kits-ui [id] { scroll-margin-top: 3.6rem; }
+}
+/* Tab icons 14 px (as MailWeb's). The template's component rules are not in Kits Core's layer, so the icon's own box is set here. */
+body.kits-ui .kits-topnav .kits-ico { display: inline-block; flex: none; width: .875rem; height: .875rem; }
+@media (prefers-reduced-motion: reduce) { body.kits-ui .kits-topnav * { transition: none; animation: none; } }
