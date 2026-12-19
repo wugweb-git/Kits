@@ -39,7 +39,7 @@ function insightweb_section_settings_schedule_and_data(): void {
 		90  => __( '90 days', 'insightweb' ),
 		365 => __( '365 days', 'insightweb' ),
 	);
-	echo '<p><label for="insightweb-backup-keep">' . esc_html__( 'Keep backup files', 'insightweb' ) . '</label> ' . insightweb_help_tip( __( 'While InsightWeb is installed, backups older than this are deleted once a day; once it is deleted, nothing can delete its last backup, which stays in the folder below until you remove it.', 'insightweb' ) ) . ' <select id="insightweb-backup-keep" class="insightweb-backup-keep" name="backup_keep">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the help tip is escaped where built.
+	echo '<p><label for="insightweb-backup-keep">' . esc_html__( 'Keep backup files', 'insightweb' ) . '</label> ' . insightweb_help_tip( __( 'Backups older than this are deleted once a day while InsightWeb is installed.', 'insightweb' ) ) . ' <select id="insightweb-backup-keep" class="insightweb-backup-keep" name="backup_keep">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the help tip is escaped where built.
 	foreach ( $insightweb_names as $insightweb_value => $insightweb_label ) {
 		echo '<option value="' . (int) $insightweb_value . '"' . selected( $insightweb_keep, $insightweb_value, false ) . '>' . esc_html( $insightweb_label ) . '</option>';
 	}
@@ -47,10 +47,15 @@ function insightweb_section_settings_schedule_and_data(): void {
 	echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Save', 'insightweb' ), 'save', array( 'type' => 'submit', 'variant' => 'primary', 'size' => 'sm' ) ) . '</p></form></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$insightweb_sum = insightweb_backup_summary( $insightweb_dir );
 	echo '<tr><th scope="row">' . esc_html__( 'Uninstall backups', 'insightweb' ) . '</th><td>';
-	echo '<p>' . esc_html( sprintf( /* translators: 1: number of backup files, 2: their total size, e.g. 2 MB. */ __( '%1$d backup file(s), %2$s in total.', 'insightweb' ), $insightweb_sum['count'], size_format( $insightweb_sum['bytes'] ) ) ) . '</p>';
+	if ( $insightweb_sum['count'] > 0 ) {
+		echo '<p>' . esc_html( sprintf( /* translators: 1: number of backup files, 2: their total size, e.g. 2 MB. */ _n( '%1$d backup file, %2$s in total.', '%1$d backup files, %2$s in total.', $insightweb_sum['count'], 'insightweb' ), $insightweb_sum['count'], size_format( $insightweb_sum['bytes'] ) ) ) . '</p>';
+	} else {
+		echo '<p>' . esc_html__( 'No backup files.', 'insightweb' ) . '</p>';
+	}
+	echo '<p>' . esc_html__( 'A backup made when InsightWeb is deleted stays here until you remove it.', 'insightweb' ) . '</p>';
 	echo '<p>' . esc_html__( 'Folder:', 'insightweb' ) . ' <code>' . esc_html( '' === $insightweb_dir ? __( 'no uploads folder', 'insightweb' ) : $insightweb_dir ) . '</code></p>';
 	if ( $insightweb_sum['count'] > 0 ) {
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-insightweb-confirm="' . esc_attr( sprintf( /* translators: %d: number of backup files. */ __( 'Delete %d InsightWeb backup file(s) now? This cannot be undone.', 'insightweb' ), $insightweb_sum['count'] ) ) . '">';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-insightweb-confirm="' . esc_attr( sprintf( /* translators: %d: number of backup files. */ _n( 'Delete %d InsightWeb backup file now? This cannot be undone.', 'Delete %d InsightWeb backup files now? This cannot be undone.', $insightweb_sum['count'], 'insightweb' ), $insightweb_sum['count'] ) ) . '">';
 		echo '<input type="hidden" name="action" value="insightweb_backups_delete">';
 		wp_nonce_field( 'insightweb_backups_delete' );
 		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Delete backups now', 'insightweb' ), 'delete', array( 'type' => 'submit', 'variant' => 'danger', 'size' => 'sm' ) ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.

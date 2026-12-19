@@ -194,8 +194,9 @@ function insightweb_screen_action_notices(): void {
 		wp_admin_notice( esc_html__( 'Keeping data saved.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
 	}
 	if ( isset( $_GET['saved'] ) && 'backups' === $_GET['saved'] ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
+		$insightweb_deleted = (int) ( $_GET['deleted'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification -- message only.
 		/* translators: %d: number of backup files deleted. */
-		wp_admin_notice( sprintf( esc_html__( 'Deleted %d backup file(s).', 'insightweb' ), (int) ( $_GET['deleted'] ?? 0 ) ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification -- message only.
+		wp_admin_notice( sprintf( esc_html( _n( 'Deleted %d backup file.', 'Deleted %d backup files.', $insightweb_deleted, 'insightweb' ) ), $insightweb_deleted ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification -- message only.
 	}
 	if ( isset( $_GET['ran'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
 		wp_admin_notice( esc_html__( 'Run finished. See Settings → Schedule for each source.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
