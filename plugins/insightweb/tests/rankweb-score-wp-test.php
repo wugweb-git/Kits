@@ -67,7 +67,7 @@ $sort  = $table->get_sortable_columns();
 
 if ( 'on' === $mode ) {
 	$ok( true === insightweb_si_rankweb_active(), 'on: RankWeb is reported active' );
-	$ok( array_key_exists( 'rw_score', $cols ), 'on: the SEO Score (RankWeb) column is present' );
+	$ok( array_key_exists( 'rw_score', $cols ), 'on: the SEO score (RankWeb) column is present' );
 	$ok( array_key_exists( 'rw_score', $sort ), 'on: the RankWeb column is sortable, as Rank Math is' );
 	$ok( array_key_exists( 'rm_score', $cols ) && array_key_exists( 'rm_score', $sort ), 'on: the Rank Math column and its sort are unchanged' );
 	$scores = insightweb_si_rankweb_scores();
@@ -81,7 +81,6 @@ if ( 'on' === $mode ) {
 	$num_cell   = (string) $cell->invoke( $table, array( 'rw_score' => 72 ), 'rw_score' );
 	$none_cell  = (string) $cell->invoke( $table, array( 'path' => '/x' ), 'rw_score' );
 	$missing    = insightweb_missing( 'not_yet' );
-	echo 'debug cells: ' . var_export( array( $zero_cell, $num_cell, $none_cell, $missing ), true ) . "\n";
 	$ok( '0' === $zero_cell, 'on: a real 0 prints 0' );
 	$ok( '72' === $num_cell, 'on: a score prints its number' );
 	$ok( $missing === $none_cell, 'on: no score prints the missing word, not 0' );
@@ -89,12 +88,11 @@ if ( 'on' === $mode ) {
 	// Titles: each brand's icon with its name as text; the icon is decorative (aria-hidden).
 	$rw = (string) $cols['rw_score'];
 	$rm = (string) $cols['rm_score'];
-	$ok( false !== strpos( $rw, 'SEO Score (RankWeb)' ) && false !== strpos( $rw, 'insightweb-brand' ) && false !== strpos( $rw, 'aria-hidden="true"' ), 'on: the RankWeb title has its icon and the name' );
+	$ok( false !== strpos( $rw, 'SEO score (RankWeb)' ) && false !== strpos( $rw, 'insightweb-brand' ) && false !== strpos( $rw, 'aria-hidden="true"' ), 'on: the RankWeb title has its icon and the name' );
 	$ok( false !== strpos( $rm, 'SEO score (Rank Math)' ) && false !== strpos( $rm, 'insightweb-brand' ), 'on: the Rank Math title has its icon and the name' );
 	// Export: the icon is not part of the column's name.
 	$labels = $table->export_columns();
-	echo 'debug export: ' . var_export( $labels['rw_score'] ?? null, true ) . "\n";
-	$ok( 'SEO Score (RankWeb)' === ( $labels['rw_score'] ?? '' ), 'on: the export names the RankWeb column without icon letters' );
+	$ok( 'SEO score (RankWeb)' === ( $labels['rw_score'] ?? '' ), 'on: the export names the RankWeb column without icon letters' );
 	$ok( 'SEO score (Rank Math)' === ( $labels['rm_score'] ?? '' ), 'on: the export names the Rank Math column without its icon' );
 } else {
 	$ok( false === insightweb_si_rankweb_active(), 'off: RankWeb is reported inactive' );

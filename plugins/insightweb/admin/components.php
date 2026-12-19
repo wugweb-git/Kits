@@ -793,7 +793,7 @@ function insightweb_service_canon( string $id ): string {
 /** Canonical service id => file of assets/admin/icons already shipped. */
 function insightweb_brand_files(): array {
 	return array(
-		'gsc' => 'search-console', 'ga4' => 'analytics', 'psi' => 'pagespeed', 'rankmath' => 'rank-math', 'sitekit' => 'site-kit',
+		'gsc' => 'search-console', 'ga4' => 'analytics', 'psi' => 'pagespeed', 'rankmath' => 'rank-math', 'rankweb' => 'rankweb', 'sitekit' => 'site-kit',
 		'bing' => 'bing', 'clarity' => 'clarity', 'adsense' => 'adsense', 'ahrefs' => 'ahrefs', 'semrush' => 'semrush', 'alerts' => 'alerts',
 	);
 }

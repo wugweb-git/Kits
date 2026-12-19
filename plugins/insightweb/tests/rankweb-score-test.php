@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests (no WordPress) for the RankWeb SEO score read (SEO Score (RankWeb) column, Pages tab):
+ * Tests (no WordPress) for the RankWeb SEO score read (SEO score (RankWeb) column, Pages tab):
  *
  * 1. With RankWeb inactive the reader returns nothing and makes no query at all (InsightWeb works standalone).
  * 2. With RankWeb active it reads the per-page integer _rankweb_score, keyed by the page's address.
@@ -105,6 +105,13 @@ $before = $GLOBALS['Q'];
 insightweb_si_rankweb_scores();
 $check( $before === $GLOBALS['Q'], 'the second call is served from the cache (no query)' );
 $check( isset( $GLOBALS['T']['insightweb_rw_scores'] ), 'the result is cached under insightweb_rw_scores' );
+
+// The brand icon: a copy of RankWeb's icon is shipped in InsightWeb's own icon folder and registered beside the Rank Math tile.
+$root = dirname( __DIR__ );
+$check( is_file( $root . '/assets/admin/icons/rankweb.svg' ), 'the RankWeb tile is shipped in assets/admin/icons (no read from RankWeb at run time)' );
+$comp = file_get_contents( $root . '/admin/components.php' );
+$check( 1 === preg_match( "/'rankweb' => 'rankweb'/", $comp ), 'the RankWeb tile is registered in insightweb_brand_files()' );
+$check( 1 === preg_match( "/'rankmath' => 'rank-math'/", $comp ), 'the Rank Math tile is registered beside it' );
 
 echo $fail ? "\n$fail FAILED\n" : "\nall ok\n";
 exit( $fail ? 1 : 0 );
