@@ -1,0 +1,22 @@
+{
+  "name": "mailweb-admin",
+  "private": true,
+  "description": "MailWeb's React screens (built with @wordpress/scripts; build/ is committed because the deploy does not run npm). React comes from WordPress (wp-element); Radix and TanStack Table are bundled.",
+  "scripts": {
+    "build": "wp-scripts build email-logs=./src/email-logs.js --output-path=build",
+    "lint:js": "wp-scripts lint-js src ../../packages/kits-ui/src"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "32.6.0"
+  },
+  "dependencies": {
+    "@radix-ui/react-popover": "^1.1.6",
+    "@tanstack/react-table": "^8.21.0",
+    "@wordpress/api-fetch": "^8.1.0",
+    "@wordpress/element": "^10.1.0",
+    "@wordpress/i18n": "^7.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

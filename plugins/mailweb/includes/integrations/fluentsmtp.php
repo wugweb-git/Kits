@@ -143,6 +143,23 @@ function mailweb_logs_list( int $limit = 50 ): array {
 }
 
 /**
+ * Log rows for the REST route: each row also says whether the current user can send it again (an administrator, and the queued
+ * message still waiting to be retried), so a screen can show the Resend button without a second request.
+ *
+ * @param array<int, array<string, mixed>> $rows Log rows.
+ * @return array<int, array<string, mixed>>
+ */
+function mailweb_logs_rest_rows( array $rows ): array {
+	$admin = current_user_can( 'manage_options' );
+	foreach ( $rows as $i => $row ) {
+		$qid                     = (int) ( $row['queue_id'] ?? 0 );
+		$rows[ $i ]['queue_id']  = $qid;
+		$rows[ $i ]['can_resend'] = $admin && $qid > 0 && mailweb_resend_allowed( mailweb_queue_row_status( $qid ) );
+	}
+	return $rows;
+}
+
+/**
  * The log rows that match a status, a word and a date range. Pure, so it can be tested.
  *
  * @param array<int, array<string, mixed>> $rows   Log rows (each has at, to, subject, status, provider, error).
@@ -380,7 +397,7 @@ add_action(
 			array(
 				'methods'             => 'GET',
 				'permission_callback' => $cap,
-				'callback'            => fn( WP_REST_Request $r ) => rest_ensure_response( array( 'logs' => mailweb_logs_list( (int) ( $r->get_param( 'limit' ) ?? 50 ) ) ) ),
+				'callback'            => fn( WP_REST_Request $r ) => rest_ensure_response( array( 'logs' => mailweb_logs_rest_rows( mailweb_logs_list( (int) ( $r->get_param( 'limit' ) ?? 50 ) ) ) ) ),
 			)
 		);
 

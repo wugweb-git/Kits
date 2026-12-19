@@ -716,3 +716,16 @@
 
 /* Overview, Sending last 7 days: one bar per day for the emails sent (a native progress element, read out with its number). */
 #mailweb_widget .mailweb-bar { inline-size: var(--mailweb-w-field-m); max-inline-size: 60%; block-size: var(--mailweb-space-2); vertical-align: middle; accent-color: var(--mailweb-accent); }
+
+/* Shared Kits UI (packages/kits-ui) as MailWeb styles it: the "?" help button and its popover, the sortable table and its pager. */
+#mailweb_widget .kits-ui-help { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--mailweb-space-4); block-size: var(--mailweb-space-4); padding: 0; border: var(--mailweb-bw) solid var(--mailweb-border-strong); border-radius: var(--mailweb-radius-full); background: var(--mailweb-surface); color: var(--mailweb-text-muted); font: var(--mailweb-text-caption); font-weight: var(--mailweb-fw-semibold); line-height: var(--mailweb-lh-none); cursor: help; }
+#mailweb_widget .kits-ui-help:hover { background: var(--mailweb-surface-hover); }
+#mailweb_widget .kits-ui-help:focus-visible { outline: var(--mailweb-space-half) solid var(--mailweb-focus); outline-offset: var(--mailweb-space-half); }
+.kits-ui-help__content { z-index: var(--mailweb-z-overlay); max-inline-size: var(--mailweb-w-field-m); padding: var(--mailweb-gap-icon) var(--mailweb-gap-tight); border-radius: var(--mailweb-radius-btn); background: var(--mailweb-accent); color: var(--mailweb-accent-text); font: var(--mailweb-text-caption); font-weight: var(--mailweb-fw-regular); }
+.kits-ui-help__arrow { fill: var(--mailweb-accent); }
+#mailweb_widget .kits-ui-table__scroll { overflow-x: auto; }
+#mailweb_widget .kits-ui-table__sort { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: var(--mailweb-fw-semibold); cursor: pointer; }
+#mailweb_widget .kits-ui-table__sort:focus-visible { outline: var(--mailweb-space-half) solid var(--mailweb-focus); outline-offset: var(--mailweb-space-half); }
+#mailweb_widget .kits-ui-table__pager { display: flex; align-items: center; gap: var(--mailweb-gap-tight); margin-block-start: var(--mailweb-gap-tight); font: var(--mailweb-text-meta); }
+#mailweb_widget .kits-ui-table__empty, #mailweb_widget .kits-ui-count { font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
+#mailweb_widget .kits-ui-note { margin-inline-start: var(--mailweb-gap-icon); font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }

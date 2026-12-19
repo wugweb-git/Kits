@@ -389,7 +389,7 @@ function mailweb_per_page_arg( $default ): int {
  * @param string[]      $filter_keys  Request fields that filter this list (a value of '' or 'all' is no filter).
  * @param string        $extra        Escaped markup of more controls (a mailbox choice), printed after the search box.
  */
-function mailweb_table_toolbar( $table, string $search_label, string $search_id, array $filter_keys = array(), string $extra = '' ): void {
+function mailweb_table_toolbar( $table, string $search_label, string $search_id, array $filter_keys = array(), string $extra = '', string $table_root = '' ): void {
 	$active = 0;
 	foreach ( array_merge( $filter_keys, array( 's' ) ) as $k ) {
 		$v = isset( $_REQUEST[ $k ] ) ? trim( sanitize_text_field( wp_unslash( (string) $_REQUEST[ $k ] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only.
@@ -419,7 +419,13 @@ function mailweb_table_toolbar( $table, string $search_label, string $search_id,
 		echo '<span class="mailweb-toolbar__count" role="status">' . esc_html( sprintf( __( 'Rows %1$s to %2$s of %3$s', 'mailweb' ), number_format_i18n( $from ), number_format_i18n( min( $total, $from + $per - 1 ) ), number_format_i18n( $total ) ) ) . '</span>';
 	}
 	echo '</div>';
+	if ( '' !== $table_root ) {
+		echo '<div id="' . esc_attr( $table_root ) . '">'; // a script may replace the table inside this (the PHP table stays as the fallback)
+	}
 	$table->display();
+	if ( '' !== $table_root ) {
+		echo '</div>';
+	}
 }
 
 /* ---------- Brand marks ---------- */
@@ -524,3 +530,21 @@ add_filter(
 	},
 	20
 );
+
+/**
+ * Load a React screen built into build/<name>.js (npm run build; the dependencies come from the .asset.php next to it, so React and
+ * the WordPress packages are WordPress's own). Does nothing when the build is not there, so the PHP screen stays.
+ *
+ * @param string $name   Entry name (build/<name>.js).
+ * @param string $handle Script handle.
+ */
+function mailweb_enqueue_react( string $name, string $handle ): void {
+	$name  = sanitize_file_name( $name );
+	$asset = MAILWEB_DIR . 'build/' . $name . '.asset.php';
+	if ( ! is_readable( $asset ) ) {
+		return;
+	}
+	$meta = include $asset;
+	wp_enqueue_script( $handle, plugins_url( 'build/' . $name . '.js', MAILWEB_DIR . 'mailweb.php' ), (array) ( $meta['dependencies'] ?? array() ), (string) ( $meta['version'] ?? MAILWEB_VERSION ), true );
+	wp_set_script_translations( $handle, 'mailweb', MAILWEB_DIR . 'languages' );
+}

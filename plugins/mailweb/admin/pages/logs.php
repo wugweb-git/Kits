@@ -91,8 +91,23 @@ function mailweb_page_logs(): void {
 	$pick .= '</select></label>';
 	$pick .= '<label class="mailweb-toolbar__per" for="mailweb-log-from">' . esc_html__( 'From', 'mailweb' ) . ' <input type="date" id="mailweb-log-from" name="from" value="' . esc_attr( $from ) . '"></label>';
 	$pick .= '<label class="mailweb-toolbar__per" for="mailweb-log-to">' . esc_html__( 'To', 'mailweb' ) . ' <input type="date" id="mailweb-log-to" name="to" value="' . esc_attr( $to ) . '"></label>';
+	mailweb_enqueue_react( 'email-logs', 'mailweb-logs-ui' );
+	wp_add_inline_script(
+		'mailweb-logs-ui',
+		'window.mailwebLogs = ' . wp_json_encode(
+			array(
+				'query'   => array( 'status' => $want, 's' => $q, 'from' => $from, 'to' => $to ),
+				'perPage' => (int) $table->get_pagination_arg( 'per_page' ),
+				'status'  => array_map(
+					fn( $k ) => array( 'label' => mailweb_log_status_label( $k ), 'tone' => $tone[ $k ][0] ),
+					array_combine( array_keys( $tone ), array_keys( $tone ) )
+				),
+			)
+		) . ';',
+		'before'
+	);
 	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><input type="hidden" name="page" value="mailweb-logs">';
-	mailweb_table_toolbar( $table, __( 'Search the log', 'mailweb' ), 'mailweb-log-q', array( 'status', 'from', 'to' ), $pick );
+	mailweb_table_toolbar( $table, __( 'Search the log', 'mailweb' ), 'mailweb-log-q', array( 'status', 'from', 'to' ), $pick, 'mailweb-logs-root' );
 	echo '</form>';
 	if ( $cells ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mailweb-inline-form"><input type="hidden" name="action" value="mailweb_logs_export"><input type="hidden" name="status" value="' . esc_attr( $want ) . '"><input type="hidden" name="s" value="' . esc_attr( $q ) . '"><input type="hidden" name="from" value="' . esc_attr( $from ) . '"><input type="hidden" name="to" value="' . esc_attr( $to ) . '">' . wp_nonce_field( 'mailweb_logs_export', '_wpnonce', true, false ) . mailweb_btn( __( 'Download as CSV', 'mailweb' ), 'download', array( 'type' => 'submit', 'size' => 'sm' ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
