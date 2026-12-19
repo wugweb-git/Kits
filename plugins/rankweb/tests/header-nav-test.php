@@ -63,10 +63,10 @@ function header_nav_load( string $file, array $names ): void {
 $root = dirname( __DIR__ );
 header_nav_load( $root . '/includes/more-from-kits.php', array( 'rankweb_more_allowed', 'rankweb_more_rel', 'rankweb_more_tab' ) );
 header_nav_load( $root . '/includes/settings/settings.php', array( 'rankweb_seo_setting_tabs' ) );
-header_nav_load( $root . '/admin/tabs.php', array( 'rankweb_ui_url', 'rankweb_ui_tool_screens', 'rankweb_ui_screen_label' ) );
+header_nav_load( $root . '/admin/tabs.php', array( 'rankweb_screen_registry', 'rankweb_ui_url', 'rankweb_ui_tool_screens', 'rankweb_ui_screen_label' ) );
 header_nav_load( $root . '/admin/screen.php', array( 'rankweb_admin_page_url' ) );
 header_nav_load( $root . '/admin/pages/settings.php', array( 'rankweb_settings_nav' ) );
-header_nav_load( $root . '/admin/components.php', array( 'rankweb_label', 'rankweb_btn', 'rankweb_subnav' ) );
+header_nav_load( $root . '/admin/components.php', array( 'rankweb_label', 'rankweb_btn', 'rankweb_subnav', 'rankweb_score_level' ) );
 header_nav_load( $root . '/admin/tab-nav.php', array( 'rankweb_tab_icon', 'rankweb_ui_tabs', 'rankweb_nav_tree', 'rankweb_nav_class', 'rankweb_nav_link_html', 'rankweb_nav_group_html', 'rankweb_topnav_score_html', 'rankweb_topnav_html' ) );
 header_nav_load( $root . '/admin/header.php', array( 'rankweb_screen_footer_parts', 'rankweb_screen_footer_html', 'rankweb_screen_header' ) );
 
@@ -85,7 +85,7 @@ $h = function ( $url ) { return 'href="' . esc_url( $url ) . '"'; };
 // The bar equals the tab list: the same top-level items, in the same order, with the same labels and addresses.
 $tabs = rankweb_ui_tabs( 'dashboard' );
 $tree = bar_tree( 'dashboard' );
-t( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'tools', 'settings', 'skills', 'more' ) === array_column( $tabs, 'slug' ), 'the tabs: Dashboard, Insights, SEO Score, Modules, FAQ, Tools, Settings, Skills, More from Kits' );
+t( array( 'dashboard', 'insights', 'score', 'faq', 'tools', 'settings', 'skills', 'more' ) === array_column( $tabs, 'slug' ), 'the tabs: Dashboard, Insights, SEO Score, FAQ, Tools, Settings, Skills, More from Kits (Modules is a Settings tab)' );
 t( array_column( $tabs, 'slug' ) === array_column( $tree, 'slug' ) && array_column( $tabs, 'label' ) === array_column( $tree, 'label' ) && array_column( $tabs, 'url' ) === array_column( $tree, 'url' ), 'the bar\'s top level is the tab list: same slugs, order, labels and addresses' );
 $groups = array();
 foreach ( $tree as $item ) {
@@ -129,7 +129,7 @@ preg_match_all( '#<a class="rankweb-topnav__link rankweb-topnav__parent-link(?: 
 t( $fm[1] === array( esc_url( rankweb_ui_tool_screens()['links']['url'] ), esc_url( rankweb_ui_url( 'settings' ) ) ), 'without a script Tools is a link to its first tool and Settings to Settings' );
 
 // Exactly one aria-current in the bar, on every screen.
-foreach ( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'settings', 'skills', 'more' ) as $screen ) {
+foreach ( array( 'dashboard', 'insights', 'score', 'faq', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'settings', 'skills', 'more' ) as $screen ) {
 	t( 1 === substr_count( bar_for( $screen ), 'aria-current="page"' ), "exactly one aria-current in the bar on $screen" );
 }
 $bar_t = bar_for( 'redirects' );
@@ -161,7 +161,7 @@ t( 1 === preg_match( '#<li class="rankweb-topnav__promo"><a class="rankweb-topna
 t( strpos( $bar, 'data-group="settings"' ) < strpos( $bar, 'rankweb-topnav__end' ), 'Settings comes before Skills' );
 
 // The title is the tab name, on every screen; the header holds no bar, no tab strip and no meta line.
-foreach ( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'settings', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'more' ) as $screen ) {
+foreach ( array( 'dashboard', 'insights', 'score', 'faq', 'settings', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'more' ) as $screen ) {
 	$label = rankweb_ui_screen_label( $screen );
 	$head  = rankweb_screen_header( $screen, $label );
 	t( '' !== $label && 1 === substr_count( $head, '<h1 class="rankweb-head__title">' . esc_html( $label ) . '</h1>' ) && 1 === substr_count( $head, '<h1' ), "page title on $screen is its tab name ($label)" );
@@ -231,3 +231,6 @@ t( '' === rankweb_topnav_score_html(), 'nothing prints when the SEO Score is not
 t( false === strpos( rankweb_topnav_score_html( array( 'score' => 250, 'count' => 1 ) ), 'dasharray="250' ), 'a score above 100 is held at 100' );
 
 exit( $fails ? 1 : 0 );
+
+// Modules is a tab of Settings (19 Dec 2026): the old address opens it, and the Settings tab bar lists it.
+t( false !== strpos( bar_for( 'settings' ), 'tab=modules' ), 'Settings\' drop-down lists Modules' );

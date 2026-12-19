@@ -172,9 +172,23 @@ function rankweb_ring( float $pct, string $name, string $class = 'rankweb-s1' ):
 	return '<svg class="rankweb-ring ' . esc_attr( $class ) . '" viewBox="0 0 36 36" role="img" aria-label="' . esc_attr( $name ) . '" focusable="false"><title>' . esc_html( $name ) . '</title><circle class="rankweb-ring__track" cx="18" cy="18" r="15.9155"/><circle class="rankweb-ring__arc" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="' . round( $pct, 1 ) . ' 100" transform="rotate(-90 18 18)"/></svg>';
 }
 
-/** The ring band class for a score: hi from 80, mid 50 to 79, lo under 50 (the navigation bar's bands). */
+/**
+ * The band of a score, the one place its thresholds live: 'hi' from 80, 'mid' from 50, 'lo' under 50, 'none' with no score.
+ * The navigation bar's ring and the screen's rings both read it, so they cannot drift apart.
+ *
+ * @param ?int $score A score from 0 to 100, or null.
+ * @return string 'hi', 'mid', 'lo' or 'none'.
+ */
+function rankweb_score_level( ?int $score ): string {
+	if ( null === $score ) {
+		return 'none';
+	}
+	return $score >= 80 ? 'hi' : ( $score >= 50 ? 'mid' : 'lo' );
+}
+
+/** The ring band class for a score (rankweb_score_level()). */
 function rankweb_ring_band( ?int $score ): string {
-	return null === $score ? 'rankweb-ring--lo' : ( $score >= 80 ? 'rankweb-ring--hi' : ( $score >= 50 ? 'rankweb-ring--mid' : 'rankweb-ring--lo' ) );
+	return 'rankweb-ring--' . ( 'none' === rankweb_score_level( $score ) ? 'lo' : rankweb_score_level( $score ) );
 }
 
 /**

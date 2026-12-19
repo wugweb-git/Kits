@@ -14,25 +14,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * The top-level screens, one entry each: the screen's name, its menu page, its title and the capability it needs. The page slug,
+ * the address, the title and the capability are read from here, so a screen is named once. The tools and More from Kits are
+ * listed where they are built (rankweb_ui_tool_screens(), more-from-kits.php).
+ *
+ * @return array<string,array{page:string,label:string,cap:string}>
+ */
+function rankweb_screen_registry(): array {
+	return array(
+		'dashboard' => array( 'page' => RANKWEB_SEO_MENU, 'label' => __( 'Dashboard', 'rankweb' ), 'cap' => RANKWEB_CAP ),
+		'insights'  => array( 'page' => 'rankweb-insights', 'label' => __( 'Insights', 'rankweb' ), 'cap' => RANKWEB_CAP ),
+		'score'     => array( 'page' => 'rankweb-score', 'label' => __( 'SEO Score', 'rankweb' ), 'cap' => RANKWEB_CAP ),
+		'faq'       => array( 'page' => 'rankweb-faq', 'label' => __( 'FAQ', 'rankweb' ), 'cap' => RANKWEB_CAP ),
+		'settings'  => array( 'page' => 'rankweb-settings', 'label' => __( 'Settings', 'rankweb' ), 'cap' => 'manage_options' ),
+		'skills'    => array( 'page' => 'rankweb-skills', 'label' => __( 'Skills', 'rankweb' ), 'cap' => RANKWEB_CAP ),
+	);
+}
+
+/**
  * Which screen this request asks for: 'dashboard', 'insights', 'modules', 'faq', 'settings', 'links', 'images', 'csv', 'redirects', 'transport', 'webp' or ''.
  */
 function rankweb_ui_wanted(): string {
 	$page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen to show; nothing is saved here
-	return array(
-		RANKWEB_SEO_MENU    => 'dashboard',
-		'rankweb-insights'  => 'insights',
-		'rankweb-score'     => 'score',
-		'rankweb-modules'   => 'modules',
-		'rankweb-faq'       => 'faq',
-		'rankweb-settings'  => 'settings',
+	foreach ( rankweb_screen_registry() as $screen => $r ) {
+		if ( $r['page'] === $page ) {
+			return $screen;
+		}
+	}
+	$screens = array(
 		'rankweb-links'     => 'links',
 		'rankweb-images'    => 'images',
 		'rankweb-csv'       => 'csv',
 		'rankweb-redirects' => 'redirects',
 		'rankweb-transport' => 'transport',
 		'rankweb-webp'      => 'webp',
-		'rankweb-skills'    => 'skills',
-	)[ $page ] ?? '';
+	);
+	return $screens[ $page ] ?? '';
 }
 
 /**
@@ -70,13 +87,8 @@ function rankweb_ui_link_views(): array {
  * @param string $screen 'dashboard', 'insights', 'modules' or 'settings'.
  */
 function rankweb_ui_url( string $screen ): string {
-	$page = array(
-		'settings' => 'rankweb-settings',
-		'insights' => 'rankweb-insights',
-		'score'    => 'rankweb-score',
-		'modules'  => 'rankweb-modules',
-		'skills'   => 'rankweb-skills',
-	)[ $screen ] ?? RANKWEB_SEO_MENU;
+	$r    = rankweb_screen_registry()[ $screen ] ?? null;
+	$page = $r ? $r['page'] : RANKWEB_SEO_MENU;
 	return add_query_arg( 'page', $page, admin_url( 'admin.php' ) );
 }
 
@@ -131,13 +143,11 @@ function rankweb_ui_screen_label( string $screen ): string {
 	if ( isset( $tools[ $screen ] ) ) {
 		return $tools[ $screen ]['label'];
 	}
+	$r = rankweb_screen_registry()[ $screen ] ?? null;
+	if ( $r ) {
+		return $r['label'];
+	}
 	return array(
-		'dashboard' => __( 'Dashboard', 'rankweb' ),
-		'insights'  => __( 'Insights', 'rankweb' ),
-		'score'     => __( 'SEO Score', 'rankweb' ),
-		'modules'   => __( 'Modules', 'rankweb' ),
-		'faq'       => __( 'FAQ', 'rankweb' ),
-		'settings'  => __( 'Settings', 'rankweb' ),
 		'more'      => __( 'More from Kits', 'rankweb' ),
 		'links'     => __( 'Internal links', 'rankweb' ),
 		'images'    => __( 'Image SEO', 'rankweb' ),

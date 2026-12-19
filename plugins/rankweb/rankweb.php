@@ -35,6 +35,10 @@ if ( ! defined( 'RANKWEB_DIR' ) ) {
 if ( ! defined( 'RANKWEB_FILE' ) ) {
 	define( 'RANKWEB_FILE', __FILE__ );
 }
+// The maker's address: the help sidebar, the plugin details and the author line read it from here, so it is written once.
+if ( ! defined( 'RANKWEB_AUTHOR_URL' ) ) {
+	define( 'RANKWEB_AUTHOR_URL', 'https://wugweb.com' );
+}
 
 require_once RANKWEB_DIR . 'includes/core/icons.php'; // RankWeb's own icon set and brand marks (generated).
 require_once RANKWEB_DIR . 'admin/components.php'; // the screen components: page top, buttons, pills, states, rows, charts, brand chips.

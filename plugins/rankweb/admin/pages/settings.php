@@ -14,12 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 function rankweb_settings_nav(): array {
 	$tab  = sanitize_key( wp_unslash( $_GET['tab'] ?? 'titles' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- which group; nothing is saved here.
 	$tabs = rankweb_seo_setting_tabs();
-	$tab  = isset( $tabs[ $tab ] ) && 'modules' !== $tab ? $tab : 'titles';
+	$tab  = isset( $tabs[ $tab ] ) ? $tab : 'titles';
 	$out  = array();
 	foreach ( $tabs as $k => $t ) {
-		if ( 'modules' === $k ) {
-			continue;
-		}
 		$out[] = array(
 			'url'     => rankweb_admin_page_url( 'rankweb-settings', array( 'tab' => $k ) ),
 			'label'   => (string) $t['label'],

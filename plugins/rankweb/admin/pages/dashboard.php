@@ -84,17 +84,6 @@ function rankweb_page_dashboard(): void {
 		$name = null === $score ? __( 'No score yet', 'rankweb' ) : sprintf( __( 'Site score %d / 100', 'rankweb' ), $score );
 		echo rankweb_rows( array( rankweb_row( $ring, $name, $label . ' ' . __( 'RankWeb\'s own score from six parts; the SEO Score screen shows each part, its checks and every page.', 'rankweb' ), '', rankweb_btn( __( 'Open SEO Score', 'rankweb' ), 'arrow-right', array( 'href' => rankweb_ui_url( 'score' ), 'size' => 'sm' ) ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	if ( function_exists( 'rankweb_ui_tool_screens' ) ) {
-		$tools = rankweb_ui_tool_screens();
-		if ( $tools ) {
-			echo '<h2 id="rankweb-tools">' . rankweb_icon( 'zap' ) . ' ' . esc_html__( 'Tools', 'rankweb' ) . '</h2>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup.
-			$rows = array();
-			foreach ( $tools as $slug => $tool ) {
-				$rows[] = rankweb_row( rankweb_icon( rankweb_tab_icon( $slug ) ), $tool['label'], $tool['desc'], '', rankweb_btn( __( 'Open', 'rankweb' ), 'arrow-right', array( 'href' => $tool['url'], 'size' => 'sm', 'aria_label' => sprintf( /* translators: %s: tool name. */ __( 'Open %s', 'rankweb' ), $tool['label'] ) ) ) );
-			}
-			echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		}
-	}
 	echo rankweb_h( 2, __( 'Search files and page head', 'rankweb' ), 'shield-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	$rows = array();
 	foreach ( rankweb_dashboard_diagnostics() as $row ) {
@@ -116,7 +105,7 @@ function rankweb_page_dashboard(): void {
 		$on += rankweb_seo_module_on( $key ) ? 1 : 0;
 	}
 	echo rankweb_h( 2, __( 'Modules', 'rankweb' ), 'plug' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-	echo '<p>' . esc_html( sprintf( /* translators: 1: modules on, 2: modules */ __( '%1$d of %2$d switchable modules are on.', 'rankweb' ), $on, $sw ) ) . '</p><div class="rankweb-btn-group">' . rankweb_btn( __( 'Manage modules', 'rankweb' ), 'plug', array( 'href' => rankweb_admin_page_url( 'rankweb-modules' ) ) ) . ( current_user_can( 'manage_options' ) ? rankweb_btn( __( 'Settings', 'rankweb' ), 'settings', array( 'href' => rankweb_admin_page_url( 'rankweb-settings' ) ) ) : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<p>' . esc_html( sprintf( /* translators: 1: modules on, 2: modules */ __( '%1$d of %2$d switchable modules are on.', 'rankweb' ), $on, $sw ) ) . '</p><div class="rankweb-btn-group">' . rankweb_btn( __( 'Manage modules', 'rankweb' ), 'plug', array( 'href' => rankweb_admin_page_url( 'rankweb-settings', array( 'tab' => 'modules' ) ) ) ) . ( current_user_can( 'manage_options' ) ? rankweb_btn( __( 'Settings', 'rankweb' ), 'settings', array( 'href' => rankweb_admin_page_url( 'rankweb-settings' ) ) ) : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$where = (array) ( $p['where'] ?? array() );
 	if ( $where ) {
 		echo rankweb_h( 2, __( 'Where things are', 'rankweb' ), 'map-pin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
