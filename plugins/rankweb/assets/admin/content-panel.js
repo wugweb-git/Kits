@@ -109,13 +109,24 @@
 				: el( 'p', null, __( 'No focus keyphrase yet. Set one in Rank Math.', 'rankweb' ) )
 		);
 
+		var sourceNote =
+			d.insights && d.source && d.source.label
+				? el(
+						'p',
+						{ className: 'rankweb-source-note' },
+						d.source.icon ? el( 'span', { className: 'rankweb-source-note__logo', dangerouslySetInnerHTML: { __html: d.source.icon } } ) : null,
+						/* translators: %s: where the Search Console data comes from (InsightWeb, Rank Math Analytics or Site Kit by Google). */
+						sprintf( __( 'From %s', 'rankweb' ), d.source.label )
+				  )
+				: null;
+
 		var linkKws = d.link_kws ? el( LinkKeywords, { postId: postId, data: d.link_kws } ) : null;
 
 		var queries = el(
 			C.PanelBody,
 			{ title: __( 'Searches it shows for (28 days)', 'rankweb' ), initialOpen: true },
 			! d.insights
-				? el( 'p', null, __( 'Turn on InsightWeb (Search Insights) to see the searches this page appears for.', 'rankweb' ) )
+				? el( 'p', null, d.source && d.source.next ? d.source.next : __( 'Connect Search Console through InsightWeb, Rank Math or Site Kit to see the searches this page appears for.', 'rankweb' ) )
 				: d.queries.length
 				? el(
 						'ul',
@@ -140,7 +151,8 @@
 							);
 						} )
 				  )
-				: el( 'p', null, __( 'No searches recorded for this page in the last 28 days.', 'rankweb' ) )
+				: el( 'p', null, __( 'No searches recorded for this page in the last 28 days.', 'rankweb' ) ),
+			sourceNote
 		);
 
 		var links = el(
