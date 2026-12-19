@@ -155,8 +155,40 @@ function mailweb_logs_rest_rows( array $rows ): array {
 		$qid                     = (int) ( $row['queue_id'] ?? 0 );
 		$rows[ $i ]['queue_id']  = $qid;
 		$rows[ $i ]['can_resend'] = $admin && $qid > 0 && mailweb_resend_allowed( mailweb_queue_row_status( $qid ) );
+		$rows[ $i ]['key']        = mailweb_log_key( (array) $row );
 	}
 	return $rows;
+}
+
+/** A short stable key for one log row (time, recipient, subject, provider, queue id), so a screen can name rows to remove. Pure. */
+function mailweb_log_key( array $row ): string {
+	return substr( sha1( implode( '|', array( (string) ( $row['at'] ?? '' ), (string) ( $row['to'] ?? '' ), (string) ( $row['subject'] ?? '' ), (string) ( $row['provider'] ?? '' ), (string) (int) ( $row['queue_id'] ?? 0 ) ) ) ), 0, 16 );
+}
+
+/**
+ * The log without the rows whose keys are named. Pure.
+ *
+ * @param array<int, array<string, mixed>> $logs Stored log rows.
+ * @param array<int, string>               $keys Keys from mailweb_log_key().
+ * @return array{0: array<int, array<string, mixed>>, 1: int} The kept rows and how many were removed.
+ */
+function mailweb_logs_without( array $logs, array $keys ): array {
+	$keys = array_flip( array_filter( array_map( 'strval', $keys ) ) );
+	$kept = array_values( array_filter( $logs, fn( $row ) => ! isset( $keys[ mailweb_log_key( (array) $row ) ] ) ) );
+	return array( $kept, count( $logs ) - count( $kept ) );
+}
+
+/** Remove the named log rows from the stored log (administrators only: the route checks). Returns how many went. */
+function mailweb_logs_delete( array $keys ): int {
+	$logs = get_option( 'mailweb_email_logs', array() );
+	if ( ! is_array( $logs ) || empty( $keys ) ) {
+		return 0;
+	}
+	list( $kept, $removed ) = mailweb_logs_without( $logs, array_slice( $keys, 0, 200 ) );
+	if ( $removed > 0 ) {
+		update_option( 'mailweb_email_logs', $kept, false );
+	}
+	return $removed;
 }
 
 /**
@@ -398,6 +430,16 @@ add_action(
 				'methods'             => 'GET',
 				'permission_callback' => $cap,
 				'callback'            => fn( WP_REST_Request $r ) => rest_ensure_response( array( 'logs' => mailweb_logs_rest_rows( mailweb_logs_list( (int) ( $r->get_param( 'limit' ) ?? 50 ) ) ) ) ),
+			)
+		);
+
+		register_rest_route(
+			'mailweb/v1',
+			'/logs/delete',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $admin,
+				'callback'            => fn( WP_REST_Request $r ) => rest_ensure_response( array( 'removed' => mailweb_logs_delete( array_map( 'sanitize_key', (array) $r->get_param( 'keys' ) ) ) ) ),
 			)
 		);
 

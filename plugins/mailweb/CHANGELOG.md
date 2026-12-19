@@ -15,6 +15,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
   - Email Logs status pills are short with an icon: Accepted (tick), Fallback, Queued, Failed. The longer meaning moved into the line above the table.
   - Five long help texts are one short sentence each (failure alerts, fallback SMTP, keep email text, reply From, provider).
   - Translation template (`languages/mailweb.pot`) regenerated: 826 strings, including the React screen's.
+  - Email Logs: select rows (checkboxes, select all shown), then Resend the ones that can be retried, or Remove them from the log after a confirmation. Administrators only; the route is `POST /mailweb/v1/logs/delete` (capability checked, at most 200 keys). Test: `tests/logs-bulk-test.php`.
   - Brand marks: FluentCRM and a detected SMTP plugin show a brand chip on the Overview (Settings → Logos).
   - Tests added: `mail-presets-test.php`, `email-layout-test.php`, `logs-filter-test.php`, `dashboard-setup-test.php` (in CI), and draft checks in the IMAP simulator.
   - Dashboard: a "Needs attention" list that appears only when something is wrong (no provider, sending paused, held emails, no mailbox password), then the figures and mailboxes, then Mail, Sending and Integrations as short rows (state and one button each), in the order of the menu. It replaces the four-column feature table.
