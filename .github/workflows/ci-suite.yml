@@ -192,6 +192,7 @@ jobs:
             php "$f"
           done
           php plugins/kits-core/tests/no-tenant-shipped-data-test.php
+          php plugins/kits-core/tests/header-nav-test.php
 
       - name: Test DirectoryWeb
         if: ${{ needs.changes.outputs.directoryweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
