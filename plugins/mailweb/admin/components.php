@@ -154,7 +154,7 @@ function mailweb_kpi( string $label, string $icon, string $value, string $note_h
  * @param string $actions Escaped markup (buttons).
  */
 function mailweb_row( string $mark, string $name, string $desc, string $status = '', string $actions = '' ): string {
-	return '<li class="mailweb-row"><span class="mailweb-row__mark">' . $mark . '</span><div class="mailweb-row__main"><h3 class="mailweb-row__name">' . esc_html( $name ) . '</h3>' . ( '' !== $desc ? '<p class="mailweb-row__desc" title="' . esc_attr( $desc ) . '">' . esc_html( $desc ) . '</p>' : '' ) . '</div><div class="mailweb-row__status">' . $status . '</div><div class="mailweb-row__actions">' . $actions . '</div></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part arrives escaped.
+	return '<li class="mailweb-row"><span class="mailweb-row__mark">' . $mark . '</span><div class="mailweb-row__main"><h3 class="mailweb-row__name">' . esc_html( $name ) . '</h3>' . ( '' !== $desc ? '<p class="mailweb-row__desc">' . esc_html( $desc ) . '</p>' : '' ) . '</div><div class="mailweb-row__status">' . $status . '</div><div class="mailweb-row__actions">' . $actions . '</div></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part arrives escaped.
 }
 
 /** A titled section of a screen: a real h2 with an icon, then the content at full width. */
@@ -317,8 +317,44 @@ function mailweb_wrap_tables( string $html ): string {
  * @param string $hint    Hint text (plain, escaped here).
  */
 function mailweb_field( string $id, string $label, string $control, string $hint = '' ): string {
-	$l = '' !== $id ? '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' : '<span class="mailweb-label">' . esc_html( $label ) . '</span>';
-	return '<div class="mailweb-field">' . $l . '<div class="mailweb-field__body">' . $control . ( '' !== $hint ? '<span class="mailweb-hint"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '-hint"' : '' ) . '>' . esc_html( $hint ) . '</span>' : '' ) . '</div></div>';
+	$l   = '' !== $id ? '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' : '<span class="mailweb-label">' . esc_html( $label ) . '</span>';
+	$tip = '';
+	if ( '' !== $hint ) {
+		$tip_id  = ( '' !== $id ? $id : 'mailweb-field-' . substr( md5( $label ), 0, 8 ) ) . '-hint'; // the id the controls already name in aria-describedby.
+		$tip     = mailweb_help_tip( $tip_id, $hint, $label );
+		$control = mailweb_describe_control( $control, $tip_id );
+	}
+	return '<div class="mailweb-field"><span class="mailweb-field__label">' . $l . $tip . '</span><div class="mailweb-field__body">' . $control . '</div></div>';
+}
+
+/**
+ * A "?" beside a label: one sentence of help, shown on hover, keyboard focus and tap (assets/js/mailweb-nav.js), and tied to the
+ * control through aria-describedby. Help goes here, never as a paragraph under the field (owner, 19 Dec 2026). Same markup and
+ * behaviour as RankWeb's rankweb_help_tip().
+ *
+ * @param string $id    The tooltip's id (the control's aria-describedby).
+ * @param string $text  The help, one short sentence.
+ * @param string $about The label it explains, for the button's name.
+ */
+function mailweb_help_tip( string $id, string $text, string $about = '' ): string {
+	/* translators: %s: a field's label. */
+	$name = '' !== $about ? sprintf( __( 'About %s', 'mailweb' ), $about ) : __( 'Help', 'mailweb' );
+	return '<span class="mailweb-help"><button type="button" class="mailweb-help__btn" aria-label="' . esc_attr( $name ) . '" aria-describedby="' . esc_attr( $id ) . '" aria-expanded="false">?</button><span class="mailweb-help__text" role="tooltip" id="' . esc_attr( $id ) . '">' . esc_html( $text ) . '</span></span>';
+}
+
+/** The control's first input, select or textarea (not a hidden input) gets aria-describedby, so the help is read with it. */
+function mailweb_describe_control( string $control, string $tip_id ): string {
+	return (string) preg_replace_callback(
+		'#<(input|select|textarea)\b(?![^>]*type="hidden")([^>]*)>#i',
+		static function ( $m ) use ( $tip_id ) {
+			if ( false !== stripos( $m[2], 'aria-describedby=' ) ) {
+				return $m[0];
+			}
+			return '<' . $m[1] . ' aria-describedby="' . esc_attr( $tip_id ) . '"' . $m[2] . '>';
+		},
+		$control,
+		1
+	);
 }
 
 /** A checkbox with its label as one control (the label is the click target). */

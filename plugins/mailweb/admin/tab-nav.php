@@ -259,9 +259,9 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( mailweb_is_own_screen() ) {
-			wp_enqueue_style( 'mailweb-admin-ui', plugins_url( 'assets/admin.css', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui4' ); // -ui4: the navigation bar's rules (no version change).
+			wp_enqueue_style( 'mailweb-admin-ui', plugins_url( 'assets/admin.css', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui5' ); // -ui5: the "?" help tip's rules (no version change).
 			wp_enqueue_script( 'mailweb-ui', plugins_url( 'assets/js/mailweb-ui.js', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui3', array( 'in_footer' => true, 'strategy' => 'defer' ) );
-			wp_enqueue_script( 'mailweb-nav', plugins_url( 'assets/js/mailweb-nav.js', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui4', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_script( 'mailweb-nav', plugins_url( 'assets/js/mailweb-nav.js', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui5', array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

@@ -705,3 +705,11 @@
 /* Tab icons 14 px, the chevron 12 px (as InsightWeb's). */
 #mailweb_widget .mailweb-topnav__link .mailweb-ico { width: .875rem; height: .875rem; }
 #mailweb_widget .mailweb-topnav__link .mailweb-ico--chevron-down { width: .75rem; height: .75rem; }
+
+/* A field's label with its "?" help (mailweb_help_tip): the sentence shows on hover, keyboard focus and tap. */
+#mailweb_widget .mailweb-field__label { display: inline-flex; align-items: center; gap: var(--mailweb-gap-icon); }
+#mailweb_widget .mailweb-help { position: relative; display: inline-flex; }
+#mailweb_widget .mailweb-help__btn { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--mailweb-space-4); block-size: var(--mailweb-space-4); padding: 0; border: var(--mailweb-bw) solid var(--mailweb-border-strong); border-radius: var(--mailweb-radius-full); background: var(--mailweb-surface); color: var(--mailweb-text-muted); font: var(--mailweb-text-caption); font-weight: var(--mailweb-fw-semibold); line-height: var(--mailweb-lh-none); cursor: help; }
+#mailweb_widget .mailweb-help__btn:hover { background: var(--mailweb-surface-hover); }
+#mailweb_widget .mailweb-help__text { position: absolute; inset-block-start: calc(100% + var(--mailweb-gap-icon)); inset-inline-start: 0; z-index: var(--mailweb-z-overlay); inline-size: max-content; max-inline-size: var(--mailweb-w-field-m); padding: var(--mailweb-gap-icon) var(--mailweb-gap-tight); border-radius: var(--mailweb-radius-btn); background: var(--mailweb-accent); color: var(--mailweb-accent-text); font: var(--mailweb-text-caption); font-weight: var(--mailweb-fw-regular); white-space: normal; visibility: hidden; opacity: 0; pointer-events: none; }
+#mailweb_widget .mailweb-help:hover .mailweb-help__text, #mailweb_widget .mailweb-help:focus-within .mailweb-help__text, #mailweb_widget .mailweb-help.is-open .mailweb-help__text { visibility: visible; opacity: 1; }
