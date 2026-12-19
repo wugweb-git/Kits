@@ -98,7 +98,7 @@ function rankweb_ui_tabs( string $screen ): array {
 			'current' => 'settings' === $screen,
 		);
 	}
-	if ( rankweb_skills_enabled() ) {
+	if ( function_exists( 'rankweb_skills_enabled' ) && rankweb_skills_enabled() ) { // the shared More-page test loads this function alone
 		$tabs[] = array(
 			'slug'    => 'skills',
 			'label'   => __( 'Skills', 'rankweb' ),
