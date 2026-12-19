@@ -5,6 +5,13 @@ Each version's notes also sit in `readme.txt`. Newest first.
 ## 3.9.0 (30 Nov 2026)
 
 - UI and information architecture (19 Dec 2026, no version change):
+  - The bar is Inbox, Delivery (Overview, Email Logs), Settings, More from Kits. The Plugins screen link and the submenu say "Delivery".
+  - Overview: a setup checklist (provider, mailbox password, test email, SPF and DKIM; shown until done, and SPF/DKIM is "Not checked" because MailWeb keeps no record of a check) and a 7-day table of sent against failed or held, drawn only from counts MailWeb already stores.
+  - Drafts: the folder shows in the Inbox, a draft opens with Edit draft, and on a generic IMAP mailbox Save draft keeps the message in the Drafts folder (sending a draft removes it, one UID only). The Hostinger Mail API has no draft route here, so it shows no Save draft button.
+  - Provider servers and DNS records (SPF, DKIM, selector, IMAP and SMTP names) are in one file, `includes/core/mail-presets.php`, with the `mailweb_mail_presets` filter. DNS records show only for a provider that publishes them. A test fails if one is written anywhere else.
+  - The site-email shell is `templates/emails/base.php`; its colours, font and width come from the `mailweb_email_style` filter. The markup is unchanged.
+  - Email Logs: a date range (from, to) beside status and word, and Download as CSV (same capability, a nonce, every cell quoted, cells starting with = + - @ made text).
+  - Tests added: `mail-presets-test.php`, `email-layout-test.php`, `logs-filter-test.php`, `dashboard-setup-test.php` (in CI), and draft checks in the IMAP simulator.
   - Dashboard: a "Needs attention" list that appears only when something is wrong (no provider, sending paused, held emails, no mailbox password), then the figures and mailboxes, then Mail, Sending and Integrations as short rows (state and one button each), in the order of the menu. It replaces the four-column feature table.
   - Field help is one "?" button beside the label (hover, keyboard focus, tap; Escape closes), tied to the control with aria-describedby, as RankWeb does. Paragraphs under fields and the bare title attribute on row descriptions are gone.
   - The Skills tab is off for now (no menu item, no tab, its handlers refuse). The code stays; the filter `mailweb_skills_enabled` turns it on.
