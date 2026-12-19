@@ -45,6 +45,7 @@ SETUP: dict[str, dict] = {
     "rec-handler-wp-test.php": {"script": SEED_SCRIPT, "label": SEED_SCRIPT},
     "rec-preview-wp-test.php": {"script": SEED_SCRIPT, "label": SEED_SCRIPT},
     "uninstall-site-delete-wp-test.php": {"multisite": True, "label": "multisite network, plugin network-active (set in this runner)"},
+    "uninstall-resume-wp-test.php": {"multisite": True, "label": "multisite network, plugin network-active (set in this runner)"},
 }
 
 FATAL = re.compile(r"Fatal error|PHP Fatal|Uncaught |Parse error")

@@ -1,14 +1,16 @@
-// Runs assets/admin/editor-sidebar.js against a stubbed `wp` and checks the score engine. Usage: node plugins/rankweb/tests/sidebar-score.test.js
+// Runs assets/admin/editor-sidebar.js against a stubbed `wp` and checks the score breakdown it builds from the server's
+// result. Usage: node plugins/rankweb/tests/sidebar-score.test.js
 const fs = require( 'fs' );
 const path = require( 'path' );
 const vm = require( 'vm' );
 
+const source = fs.readFileSync( path.join( __dirname, '../assets/admin/editor-sidebar.js' ), 'utf8' );
 const wp = {
 	plugins: { registerPlugin() {} },
 	editPost: { PluginSidebar: {}, PluginSidebarMoreMenuItem: {} },
-	components: { PanelBody: {}, TextControl: {}, SelectControl: {}, ButtonGroup: {}, Button: {} },
+	components: { TextControl: {}, TextareaControl: {}, ToggleControl: {}, SelectControl: {}, Button: {} },
 	data: { useSelect() {}, useDispatch() {} },
-	element: { useState() {}, useEffect() {}, createElement() {}, Fragment: {} },
+	element: { useState() {}, useEffect() {}, useRef() {}, createElement() {}, Fragment: {} },
 	i18n: {
 		__: ( s ) => s,
 		sprintf: ( f, ...a ) => { let i = 0; return f.replace( /%d|%s/g, () => String( a[ i++ ] ) ); },
@@ -16,33 +18,38 @@ const wp = {
 };
 const ctx = { wp, window: { wp, rankwebEditorData: { siteUrl: 'https://example.org' }, location: { origin: 'https://example.org', hostname: 'example.org' } }, URL, console };
 vm.createContext( ctx );
-vm.runInContext( fs.readFileSync( path.join( __dirname, '../assets/admin/editor-sidebar.js' ), 'utf8' ), ctx );
-const score = wp.rankweb.calculateSeoScore;
+vm.runInContext( source, ctx );
+const breakdown = wp.rankweb.breakdown;
 
 let pass = 0, fail = 0;
 const check = ( ok, name ) => { ok ? pass++ : fail++; console.log( ( ok ? '  ok  ' : 'FAIL  ' ) + name ); };
-const words = ( n ) => Array( n ).fill( 'word' ).join( ' ' );
 
-check( typeof score === 'function', 'score engine is exposed' );
-check( score( 'T', '', '' ).score === 15, 'no keyword gives the base score of 15' );
+check( typeof breakdown === 'function', 'the breakdown builder is exposed' );
+check( breakdown( null, {} ).length === 0, 'no result gives no rows' );
 
-// The original defect: sprintf was used without being imported, which threw once a keyword was set.
-let r;
-try { r = score( 'Dog adoption guide', '<p>' + words( 650 ) + '</p>', 'dog' ); check( true, 'a keyword no longer throws (sprintf imported)' ); } catch ( e ) { check( false, 'a keyword no longer throws: ' + e.message ); r = { score: 0, checks: [] }; }
-check( r.checks.some( ( c ) => /650 words/.test( c.text ) ), 'word count is formatted into the message' );
+const labels = { parts: { C1: 'Content and on-page', C2: 'Technical and indexing', C6: 'AI-made content' }, checks: { title: 'Title', length: 'Length', cwv: 'Core Web Vitals' } };
+const model = {
+	cohorts: { C1: { score: 72.4 }, C2: { score: null }, C3: { score: null } },
+	checks: { C1: { title: 100, length: 'missing', readability: 'na' }, C2: { cwv: 30 } },
+	governance: { score: 88 },
+};
+const rows = breakdown( model, labels );
+check( rows.map( ( r ) => r.key ).join( ',' ) === 'C1,C2,C6', 'parts with a score or checks are listed in order; an empty part (C3) is left out' );
+check( rows[ 0 ].name === 'Content and on-page' && rows[ 0 ].score === 72, 'a part has its name and its rounded score' );
+check( rows[ 1 ].score === null && rows[ 1 ].checks.length === 1, 'a part with checks but no score still lists its checks' );
+const c1 = rows[ 0 ].checks;
+check( c1[ 0 ].name === 'Title' && c1[ 0 ].state === 'good' && c1[ 0 ].value === 100, 'a check gets its name, value and band' );
+check( c1[ 1 ].state === 'missing' && c1[ 1 ].value === null, 'a check with no data reads as missing' );
+check( c1[ 2 ].state === 'na' && c1[ 2 ].name === 'readability', 'a check that does not apply reads as na; an unnamed check keeps its key' );
+check( rows[ 1 ].checks[ 0 ].state === 'bad', 'a check under 50 is bad' );
+check( rows[ 2 ].score === 88, 'Governance (C6) shows its own figure' );
 
-const html = '<h2>All about dog care</h2><p>dog ' + words( 650 ) + ' <a href="/other/">a</a> <a href="https://example.org/x">b</a> <a href="https://other.test/y">c</a></p>';
-r = score( 'Dog care', html, 'dog' );
-check( r.checks.find( ( c ) => /subheading/.test( c.text ) ).pass, 'keyword inside an H2 counts' );
-check( r.checks.find( ( c ) => /internal links/.test( c.text ) ).pass, 'relative and same-host links count as internal (2)' );
-check( r.checks.find( ( c ) => /external links/.test( c.text ) ).pass, 'a different host counts as external' );
-
-r = score( 'Dog care', '<h2>Unrelated heading</h2><p>dog ' + words( 650 ) + '</p>', 'dog' );
-check( ! r.checks.find( ( c ) => /subheading/.test( c.text ) ).pass, 'keyword only in body text does not satisfy the subheading check (was loose before)' );
-
-r = score( 'x', '<p>' + words( 10 ) + ' <a href="https://examplesite.test/a">a</a></p>', 'zzz' );
-check( r.checks.find( ( c ) => /external link/.test( c.text ) ).pass === true, 'examplesite.test is just another external host now (no site name hard-coded)' );
-check( r.score >= 0 && r.score <= 100, 'score stays within 0-100' );
+// The old client-side score (a 600-word rule, a base of 10) is gone: the server's six parts are the only score.
+check( ! /calculateSeoScore|600\+? words/.test( source ), 'the old client-side score rules are gone' );
+// Under Rank Math, the fields only RankWeb's own head prints are not offered.
+check( /printsHead \? \[/.test( source ) && /_rankweb_noindex/.test( source.split( 'printsHead ? [' )[ 1 ].split( '] : [' )[ 0 ] ), 'robots, canonical, schema and share fields sit behind printsHead' );
+check( /\?fresh=0/.test( source ), 'the sidebar reads the stored score; saving works it out once' );
+check( ! /help: __\(/.test( source ), 'help text sits in a "?" tip, not under the field' );
 
 console.log( `\n${ pass } passed, ${ fail } failed` );
 process.exit( fail ? 1 : 0 );

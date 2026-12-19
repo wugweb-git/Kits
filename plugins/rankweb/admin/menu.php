@@ -36,7 +36,9 @@ add_action(
 		// The Dashboard's other two pages (trends and gaps; module switches and reference tables), so no page is long.
 		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb insights', 'Insights', RANKWEB_CAP, 'rankweb-insights', 'rankweb_screen_insights' );
 		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb SEO Score', 'SEO Score', RANKWEB_CAP, 'rankweb-score', 'rankweb_screen_score' );
-		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb skills', 'Skills', RANKWEB_CAP, 'rankweb-skills', 'rankweb_screen_skills' );
+		if ( function_exists( 'rankweb_skills_enabled' ) && rankweb_skills_enabled() ) {
+			add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb skills', 'Skills', RANKWEB_CAP, 'rankweb-skills', 'rankweb_screen_skills' );
+		}
 	},
 	9 // Before FAQ (10), so Overview is the first item.
 );

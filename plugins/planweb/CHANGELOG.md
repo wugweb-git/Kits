@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Navigation bar, the same as MailWeb's: one dark bar under the WordPress admin bar, printed in the admin header so WordPress's notices print below it, full width. It holds the wordmark (plan in white, web in grey, to the Dashboard) and the tabs in their order (Dashboard, Entries, Skills, Settings, Calendar, More from Kits), each with its icon; More from Kits is the lighter item, last. PlanWeb has no parent tabs, so there are no drop-downs. At 671 px and below the tabs move into a Menu button (aria-expanded, aria-controls; Escape or a click outside closes it), measured for PlanWeb's own row: it needs 657 px there and 669 px from 783 px, where the plugin area is always wider. On phones the bar stays at the top. The WordPress tab row under the header is gone (the bar replaces it). Every address, page slug and tab key is unchanged. Styles in `tools/build/vanilla-css/extras/planweb.admin.css`, tokens only; script `assets/js/planweb-nav.js`. Test: `tests/header-nav-test.php`.
 - A PlanWeb taxonomy that is already registered (for example by SCF Local JSON or the SCF screen) is left as it is; PlanWeb registers only the ones missing (`includes/core/store.php`). Taken from the hand edit on staging.animalwrites.in (1 Dec 2026).
 
 ## 0.9.0 (30 Nov 2026)

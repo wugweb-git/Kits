@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// The shared page top on every DirectoryWeb screen (H1 = plugin name, meta line, one row of icon tabs, the Setup sub-row).
+// The shared page top on every DirectoryWeb screen (the navigation bar, then H1 = plugin name and the meta line).
 add_action(
 	'in_admin_header',
 	function () {

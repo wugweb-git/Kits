@@ -64,6 +64,12 @@ if ( ! function_exists( 'rankweb_seo_extras_rank_math' ) ) {
 	}
 }
 
+if ( ! function_exists( 'home_url' ) ) {
+	function home_url( $path = '' ) { // phpcs:ignore
+		return 'https://example.org' . $path;
+	}
+}
+
 require_once dirname( __DIR__ ) . '/includes/modules/titles-meta/standalone-seo.php';
 
 /** Standalone SEO module. */
@@ -130,5 +136,15 @@ final class StandaloneSeoTest extends PHPUnit\Framework\TestCase {
 		$this->assertTrue( mb_strlen( $cut ) <= 160 );
 		$this->assertTrue( '…' === mb_substr( $cut, -1 ) );
 		$this->assertSame( 'Short text.', rankweb_cut_text( 'Short text.', 160 ) );
+	}
+
+	public function testItemRedirectGoesOnlyToThisSiteOrAListedHost(): void {
+		$home = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		$this->assertTrue( rankweb_item_redirect_allowed( 'https://' . $home . '/new-page/' ), 'this site' );
+		$this->assertFalse( rankweb_item_redirect_allowed( 'https://elsewhere.test/page/' ), 'a host not on the list is refused' );
+		$this->assertFalse( rankweb_item_redirect_allowed( 'not a url' ), 'no host is refused' );
+		$GLOBALS['rw_filters']['rankweb_redirect_allowed_hosts'][] = static fn( $h ) => array_merge( (array) $h, array( 'shop.example.net' ) );
+		$this->assertTrue( rankweb_item_redirect_allowed( 'https://shop.example.net/sale/' ), 'a listed host is allowed' );
+		unset( $GLOBALS['rw_filters']['rankweb_redirect_allowed_hosts'] );
 	}
 }

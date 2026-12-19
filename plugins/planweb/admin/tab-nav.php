@@ -11,6 +11,9 @@
  * A month (m), an edit form (edit) or a notice after a save (done, error) shows the Calendar (admin.php). The four
  * tabs are drawn by WordPress (admin/pages/{tab}.php, through admin/screen.php). The planweb/v1 routes (includes/rest/rest.php) stay for API clients.
  *
+ * The navigation bar (planweb_ui_tab_nav_html()) prints in the admin header, under the WordPress admin bar and above the
+ * notices: the wordmark, then these tabs with their icons (assets/js/planweb-nav.js opens the Menu on narrow screens).
+ *
  * @package planweb
  */
 
@@ -88,6 +91,78 @@ function planweb_ui_tabs( string $screen ): array {
 	return function_exists( 'planweb_more_tab' ) ? planweb_more_tab( $tabs ) : $tabs;
 }
 
+/**
+ * The open tab, from the address: the same slugs planweb_ui_tabs() uses. A month, an edit form or a notice is the Calendar.
+ *
+ * @return string 'dashboard', 'entries', 'skills', 'settings', 'calendar', 'more', or '' for none.
+ */
+function planweb_ui_current(): string {
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
+	if ( 'planweb-more' === $page ) {
+		return 'more';
+	}
+	if ( PLANWEB_MENU !== $page ) {
+		return '';
+	}
+	$wanted = planweb_ui_wanted();
+	return '' !== $wanted ? $wanted : 'calendar';
+}
+
+/**
+ * The bar's items, in the order of planweb_ui_tabs(). Pure: $tabs is the list planweb_ui_tabs() returns.
+ *
+ * @param array $tabs [ { slug, label, url, current } ].
+ * @return array Items: { key, label, url }.
+ */
+function planweb_ui_nav_tree( array $tabs ): array {
+	$out = array();
+	foreach ( $tabs as $t ) {
+		$key = (string) ( $t['slug'] ?? '' );
+		if ( '' !== $key ) {
+			$out[] = array(
+				'key'   => $key,
+				'label' => (string) ( $t['label'] ?? '' ),
+				'url'   => (string) ( $t['url'] ?? '' ),
+			);
+		}
+	}
+	return $out;
+}
+
+/**
+ * The navigation bar: the wordmark (to the Dashboard, PlanWeb's first screen), a Menu button for when the tabs do not fit, and
+ * each tab as one link with its icon and label. The open tab is marked aria-current; More from Kits is the lighter item, last.
+ *
+ * @param array  $tree The items from planweb_ui_nav_tree().
+ * @param string $tab  The open tab.
+ */
+function planweb_ui_tab_nav_html( array $tree, string $tab ): string {
+	$html  = '<nav class="planweb-topnav" aria-label="' . esc_attr__( 'PlanWeb', 'planweb' ) . '">';
+	$html .= '<a class="planweb-topnav__wordmark" href="' . esc_url( planweb_ui_url( 'dashboard' ) ) . '"><span class="planweb-topnav__plan">plan</span><span class="planweb-topnav__web">web</span></a>';
+	$html .= '<button type="button" class="planweb-topnav__toggle" aria-expanded="false" aria-controls="planweb-topnav-menu">' . planweb_icon( 'list' ) . '<span>' . esc_html__( 'Menu', 'planweb' ) . '</span></button>';
+	$html .= '<ul class="planweb-topnav__list" id="planweb-topnav-menu">';
+	foreach ( $tree as $item ) {
+		$key   = (string) $item['key'];
+		$on    = $key === $tab;
+		$html .= '<li' . ( 'more' === $key ? ' class="planweb-topnav__promo"' : '' ) . '><a class="planweb-topnav__link' . ( $on ? ' is-current' : '' ) . '" href="' . esc_url( (string) $item['url'] ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . planweb_label( planweb_tab_icon( $key ), (string) $item['label'] ) . '</a></li>';
+	}
+	$html .= '</ul></nav>';
+	return $html;
+}
+
+/** The navigation bar, printed in the admin header (the first thing under the WordPress admin bar, above the notices). */
+function planweb_ui_bar(): void {
+	if ( ! planweb_is_own_screen() ) {
+		return;
+	}
+	$tab = planweb_ui_current();
+	if ( '' === $tab || ! ( current_user_can( 'edit_planweb_entries' ) || ( 'more' === $tab && function_exists( 'planweb_more_allowed' ) && planweb_more_allowed() ) ) ) {
+		return;
+	}
+	echo planweb_ui_tab_nav_html( planweb_ui_nav_tree( planweb_ui_tabs( $tab ) ), $tab ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+}
+add_action( 'in_admin_header', 'planweb_ui_bar' );
+
 /** PlanWeb's own screens: the shared admin layout loads on them alone. */
 function planweb_is_own_screen(): bool {
 	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
@@ -103,8 +178,9 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( planweb_is_own_screen() ) {
-			wp_enqueue_style( 'planweb-admin-ui', plugins_url( 'assets/admin.css', PLANWEB_FILE ), array(), PLANWEB_VERSION . '-ui5' );
+			wp_enqueue_style( 'planweb-admin-ui', plugins_url( 'assets/admin.css', PLANWEB_FILE ), array(), PLANWEB_VERSION . '-ui6' ); // -ui6: the navigation bar's rules (no version change).
 			wp_enqueue_script( 'planweb-ui', plugins_url( 'assets/js/planweb-ui.js', PLANWEB_FILE ), array(), PLANWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_script( 'planweb-nav', plugins_url( 'assets/js/planweb-nav.js', PLANWEB_FILE ), array(), PLANWEB_VERSION . '-ui6', array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

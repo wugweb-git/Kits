@@ -2,6 +2,10 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## Unreleased
+
+- Navigation bar, the same as MailWeb's: one dark bar under the WordPress admin bar, printed first in the page top on the admin header hook so WordPress's notices print below it, full width. It holds the wordmark (directory in white, web in grey, to the Dashboard) and the tabs in their order (Dashboard, Listings, Setup, Claims, Import / Export, Skills, Settings, More from Kits), each with its icon; More from Kits is the lighter item, last. Setup is a drop-down of Listing Types, Schema & Fields, Form Integrations and Place intros: a button with aria-expanded and aria-controls, opened by click, Enter, Space or the arrow keys, closed by Escape (focus returns to it) or a click outside; without a script it is a link to Listing Types. Exactly one aria-current, on the open tab or Setup screen. At 1088 px and below the tabs move into a Menu button, measured for DirectoryWeb's row: it needs 914 px from 783 px, so it fits from 1089 px with the WordPress menu open and never below. On phones the bar stays at the top. The WordPress tab row and the Setup sub-row under the header are gone (the bar replaces them). Every address, page slug and tab key is unchanged. Styles in `tools/build/vanilla-css/extras/directoryweb.admin.css`, tokens only; script `assets/admin/directoryweb-nav.js`; stylesheet version -ui3 to -ui4. Test: `tests/header-nav-test.php`.
+
 ## 1.7.0 (30 Nov 2026)
 
 - Skills tab (DirectoryWeb → Skills, `manage_directoryweb`): one plain list of everything DirectoryWeb does by itself or when asked, grouped as Listings and their data; Directory pages, places and the map; Claims; People and CRM; Scheduled jobs and counts; Admin screens and routes; Access, updates and clean-up. Each entry says what happens, why, when, what it reads, what it stores and what leaves the site, and names the file. 31 built-in entries written by hand from the code (`admin/pages/skills-entries.php`). It describes and runs nothing.

@@ -264,8 +264,43 @@ function rankweb_wrap_tables( string $html ): string {
  * @param string $hint    Hint text (plain, escaped here).
  */
 function rankweb_field( string $id, string $label, string $control, string $hint = '' ): string {
-	$l = '' !== $id ? '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' : '<span class="rankweb-label">' . esc_html( $label ) . '</span>';
-	return '<div class="rankweb-field">' . $l . '<div class="rankweb-field__body">' . $control . ( '' !== $hint ? '<span class="rankweb-hint">' . esc_html( $hint ) . '</span>' : '' ) . '</div></div>';
+	$l   = '' !== $id ? '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' : '<span class="rankweb-label">' . esc_html( $label ) . '</span>';
+	$tip = '';
+	if ( '' !== $hint ) {
+		$tip_id  = ( '' !== $id ? $id : 'rankweb-field-' . substr( md5( $label ), 0, 8 ) ) . '-help';
+		$tip     = rankweb_help_tip( $tip_id, $hint, $label );
+		$control = rankweb_describe_control( $control, $tip_id );
+	}
+	return '<div class="rankweb-field"><span class="rankweb-field__label">' . $l . $tip . '</span><div class="rankweb-field__body">' . $control . '</div></div>';
+}
+
+/**
+ * A "?" beside a label: one sentence of help, shown on hover, keyboard focus and tap (rankweb-nav.js), and tied to the control
+ * through aria-describedby. Help goes here, never as a paragraph under the field (owner, 19 Dec 2026).
+ *
+ * @param string $id    The tooltip's id (the control's aria-describedby).
+ * @param string $text  The help, one short sentence.
+ * @param string $about The label it explains, for the button's name.
+ */
+function rankweb_help_tip( string $id, string $text, string $about = '' ): string {
+	/* translators: %s: a field's label. */
+	$name = '' !== $about ? sprintf( __( 'About %s', 'rankweb' ), $about ) : __( 'Help', 'rankweb' );
+	return '<span class="rankweb-help"><button type="button" class="rankweb-help__btn" aria-label="' . esc_attr( $name ) . '" aria-describedby="' . esc_attr( $id ) . '" aria-expanded="false">?</button><span class="rankweb-help__text" role="tooltip" id="' . esc_attr( $id ) . '">' . esc_html( $text ) . '</span></span>';
+}
+
+/** The control's first input, select or textarea (not a hidden input) gets aria-describedby, so the help is read with it. */
+function rankweb_describe_control( string $control, string $tip_id ): string {
+	return (string) preg_replace_callback(
+		'#<(input|select|textarea)\b(?![^>]*type="hidden")([^>]*)>#i',
+		static function ( $m ) use ( $tip_id ) {
+			if ( false !== stripos( $m[2], 'aria-describedby=' ) ) {
+				return $m[0];
+			}
+			return '<' . $m[1] . ' aria-describedby="' . esc_attr( $tip_id ) . '"' . $m[2] . '>';
+		},
+		$control,
+		1
+	);
 }
 
 /* ---------- Table toolbar ---------- */

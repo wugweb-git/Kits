@@ -40,6 +40,7 @@ require $root . '/includes/modules/content-analysis/class-rankweb-seo-score.php'
 score_load( $root . '/includes/modules/content-analysis/seo-score.php', array( 'rankweb_seo_score_option' ) );
 score_load( $root . '/admin/tabs.php', array( 'rankweb_ui_url' ) );
 score_load( $root . '/admin/components.php', array( 'rankweb_h', 'rankweb_pill', 'rankweb_state_icon', 'rankweb_state', 'rankweb_ring', 'rankweb_score_level', 'rankweb_ring_band', 'rankweb_why', 'rankweb_kpi' ) );
+if ( ! function_exists( 'add_action' ) ) { function add_action() {} }
 require $root . '/admin/pages/score.php';
 
 $fails = 0;

@@ -48,6 +48,17 @@ body.pw-ui #wpcontent, body.pw-ui #wpbody, body.pw-ui #wpbody-content { box-sizi
 body.pw-ui .rankweb-card { box-sizing: border-box; min-width: 0; max-width: 100%; }
 body.pw-ui .rankweb-field > label, body.pw-ui .rankweb-field > .rankweb-label { overflow-wrap: break-word; }
 body.pw-ui .rankweb-field__body .rankweb-hint { display: block; max-width: var(--rankweb-w-prose); overflow-wrap: anywhere; }
+/* A field's label with its "?" help (rankweb_help_tip): the sentence shows on hover, keyboard focus and tap. */
+body.pw-ui .rankweb-field__label { display: inline-flex; align-items: center; gap: var(--rankweb-gap-icon); }
+body.pw-ui .rankweb-help { position: relative; display: inline-flex; }
+body.pw-ui .rankweb-help__btn { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--rankweb-space-4); block-size: var(--rankweb-space-4); padding: 0; border: var(--rankweb-bw) solid var(--rankweb-border-strong); border-radius: var(--rankweb-radius-full); background: var(--rankweb-surface); color: var(--rankweb-text-muted); font: var(--rankweb-text-caption); font-weight: var(--rankweb-fw-semibold); line-height: var(--rankweb-lh-none); cursor: help; }
+body.pw-ui .rankweb-help__btn:hover { background: var(--rankweb-surface-hover); }
+body.pw-ui .rankweb-help__text { position: absolute; inset-block-start: calc(100% + var(--rankweb-gap-icon)); inset-inline-start: 0; z-index: var(--rankweb-z-overlay); inline-size: max-content; max-inline-size: var(--rankweb-w-field-m); padding: var(--rankweb-gap-icon) var(--rankweb-gap-tight); border-radius: var(--rankweb-radius-btn); background: var(--rankweb-accent); color: var(--rankweb-accent-text); font: var(--rankweb-text-caption); font-weight: var(--rankweb-fw-regular); white-space: normal; visibility: hidden; opacity: 0; pointer-events: none; }
+body.pw-ui .rankweb-media { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--rankweb-gap-tight); }
+body.pw-ui .rankweb-media__preview { inline-size: var(--rankweb-h-control-lg); block-size: var(--rankweb-h-control-lg); object-fit: cover; border: var(--rankweb-bw) solid var(--rankweb-border); border-radius: var(--rankweb-radius-1); }
+body.pw-ui .rankweb-media__preview[hidden] { display: none; }
+body.pw-ui .rankweb-media__id { inline-size: var(--rankweb-w-field-s); }
+body.pw-ui .rankweb-help:hover .rankweb-help__text, body.pw-ui .rankweb-help:focus-within .rankweb-help__text, body.pw-ui .rankweb-help.is-open .rankweb-help__text { visibility: visible; opacity: 1; }
 body.pw-ui .rankweb-seo-field { box-sizing: border-box; width: 100%; }
 
 /* Ratio bars in the WordPress Dashboard box. */
@@ -251,3 +262,7 @@ body.pw-ui .rankweb-why:hover .rankweb-why__text, body.pw-ui .rankweb-why:focus 
 body.pw-ui a.rankweb-topnav__score { text-decoration: none; border-radius: 50%; }
 /* The source logo in the Copy from picker (Transport). */
 body.pw-ui .rankweb-select__logo { display: inline-block; inline-size: 1.25rem; block-size: 1.25rem; margin-inline-end: var(--rankweb-gap-icon); vertical-align: middle; }
+/* The SEO Score run line (admin/pages/score.php) and the module status line (admin/sections/settings/form.php). */
+body.pw-ui .rankweb-score-run { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rankweb-gap-icon); margin: var(--rankweb-gap-loose) 0; }
+body.pw-ui .rankweb-score-run progress { inline-size: 12rem; }
+body.pw-ui .rankweb-module-status { font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }

@@ -16,12 +16,13 @@ RankWeb works on its own, and next to Rank Math (free) when that is active. It i
 
 On its own (no other SEO plugin): RankWeb prints the SEO title and meta description you type in the editor sidebar (else the excerpt or the start of the page), the Open Graph and Twitter share tags and the structured data (JSON-LD: Organization, WebSite and the item), adds noindex through WordPress's own robots tag, and leaves pages marked "Keep out of search results" out of WordPress's sitemap. The canonical address and the sitemap itself come from WordPress. The editor sidebar also sets a page's schema type (Article, BlogPosting, NewsArticle or WebPage) and noindex.
 
-Beside Rank Math: Rank Math prints the page head and RankWeb prints none of it again; it reads Rank Math's own fields and tables and adds what Rank Math keeps for its Premium plan. Beside Yoast SEO, SEOPress or All in One SEO: RankWeb leaves the page head to them and says so on its screens; its own tools keep working.
+Beside Rank Math: Rank Math prints the page head and RankWeb prints none of it again; it reads Rank Math's own fields and tables and adds what Rank Math keeps for its Premium plan. The editor sidebar then leaves out its robots, canonical, schema and share fields, which only RankWeb's own head prints, and points to Rank Math's panel for them. Beside Yoast SEO, SEOPress or All in One SEO: RankWeb leaves the page head to them and says so on its screens; its own tools keep working.
 
 * FAQ system: an FAQ box on every public post type and taxonomy, questions filled in automatically and kept once edited, an accordion and FAQPage structured data.
 * Canonical addresses Rank Math cannot work out: hub pages, directory places and filtered or sorted lists.
 * One breadcrumb trail per page, given to search engines as one BreadcrumbList.
 * Rank Math's content analysis run on the page visitors see, with stored scores.
+* An SEO Score for every page: six parts (content, technical, accessibility, links, AI readiness, and governance shown beside it), worked out when a page is saved, with the site's score on the SEO Score screen and the parts in the editor sidebar.
 * Focus keywords with a one-page-per-keyphrase guard.
 * The RankWeb content panel in the block editor: keyphrases, the searches a page showed for, internal links to add, and the item's link keywords (the only thing it saves, with its own button).
 * Internal links: an auto-linker that links items to each other from their link keywords (off until a post type is chosen in Settings → Internal links), a link audit (orphans, click depth, broken links, redirects, nofollow, canonical elsewhere), an anchor-type mix with warnings, and silos (hub and supporting items, virtual or circle).
@@ -32,7 +33,7 @@ Beside Rank Math: Rank Math prints the page head and RankWeb prints none of it a
 * Agent tools: RankWeb's work as WordPress abilities (the Abilities API) for AI agents through the MCP adapter; reads by default, writes opt-in.
 * A password-protected item is kept out of search.
 * llms.txt, Open Graph details, share images and a watchdog for the sitemap.
-* Settings for every rule, grouped by module, with their defaults. Every switchable module has an on/off switch on the dashboard.
+* Settings for every rule, grouped by module, with their defaults. Every switchable module has an on/off switch on the Modules screen (RankWeb → Modules); only an administrator can change them.
 
 = Source code =
 
@@ -42,7 +43,7 @@ The JavaScript in `build/` is compiled with `@wordpress/scripts`. Its unminified
 
 1. Upload the plugin to wp-content/plugins, or install the zip from Plugins → Add New.
 2. Activate RankWeb. (Rank Math SEO is optional: install it if you want its own fields and screens next to RankWeb.)
-3. Open an item in the block editor to use the RankWeb SEO sidebar. RankWeb's settings are under the RankWeb menu; each module has an on/off switch on the RankWeb dashboard.
+3. Open an item in the block editor to use the RankWeb SEO sidebar. RankWeb's settings are under the RankWeb menu; each module has an on/off switch under RankWeb → Modules.
 
 == Frequently Asked Questions ==
 
@@ -82,7 +83,7 @@ RankWeb's link audit, content analysis, sitemap check, llms.txt check and addres
 
 By default, deleting the plugin deletes no data: settings, FAQ records, focus keywords and the scores it has stored stay, so reinstalling finds everything as it was. Deactivating the plugin always removes its scheduled jobs.
 
-There is no tick box for this on any screen. The setting "Delete this plugin's data when it is deleted" (option `rankweb_seo_delete_data`, off by default) can only be switched on through RankWeb's settings REST route (`POST /wp-json/rankweb/v1/settings/modules` with `delete_data` set to true, by an administrator). When it is on, deleting the plugin removes its settings, stored scores and counts, link tables, scheduled jobs, the manage_rankweb capability, the page cache folder (wp-content/cache/rankweb) and the local font folder (wp-content/uploads/rankweb-fonts). A backup of the options and tables is first written to wp-content/uploads/wugweb-backups/; if it cannot be written, nothing is deleted. Posts, pages, post meta, Rank Math's data and the .webp copies in your media library are never deleted.
+To delete the data too, an administrator ticks "Delete this plugin's data when it is deleted" at the foot of RankWeb → Modules (option `rankweb_seo_delete_data`, off by default; Restore defaults turns it off again). When it is on, deleting the plugin removes its settings, stored scores and counts, link tables, scheduled jobs, the manage_rankweb capability, the page cache folder (wp-content/cache/rankweb) and the local font folder (wp-content/uploads/rankweb-fonts). A backup of the options and tables is first written to wp-content/uploads/wugweb-backups/; if it cannot be written, nothing is deleted. Posts, pages, post meta, Rank Math's data and the .webp copies in your media library are never deleted.
 
 == Screenshots ==
 
