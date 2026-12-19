@@ -30,6 +30,13 @@ add_action(
 			wp_enqueue_script( 'rankweb-ui', plugins_url( 'assets/js/rankweb-ui.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 			// The navigation bar's drop-downs and Menu (admin/tab-nav.php); without it every tab is still a link.
 			wp_enqueue_script( 'rankweb-nav', plugins_url( 'assets/admin/rankweb-nav.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-nav2', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			// The Transport "Copy from" picker: a Radix Select built from src/admin/transport-select.js into build/admin. Transport only; the
+			// server's own <select> is the fallback without a script. React comes from WordPress's react and react-dom handles.
+			if ( 'rankweb-transport' === sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ) && file_exists( RANKWEB_DIR . 'build/admin/transport-select.asset.php' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
+				$asset = include RANKWEB_DIR . 'build/admin/transport-select.asset.php';
+				wp_enqueue_script( 'rankweb-transport-select', plugins_url( 'build/admin/transport-select.js', RANKWEB_DIR . 'rankweb.php' ), $asset['dependencies'], $asset['version'], array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			}
+
 			$page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
 			$tab  = sanitize_key( wp_unslash( $_GET['tab'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which group
 			if ( 'rankweb-settings' === $page && 'share' === $tab && current_user_can( 'upload_files' ) ) { // the image settings' Media Library picker

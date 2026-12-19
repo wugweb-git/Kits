@@ -124,6 +124,15 @@ body.pw-ui .rankweb-topnav__group { position: relative; display: flex; align-ite
 body.pw-ui .rankweb-topnav__sub { display: none; margin: 0; padding: 0; list-style: none; }
 body.pw-ui .rankweb-topnav__sub > li { display: flex; margin: 0; }
 body.pw-ui .rankweb-topnav__sub > li.rankweb-topnav__sub-head { display: block; padding: var(--rankweb-gap-tight) var(--rankweb-gap-loose) 0; font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
+/* The Radix Select of the Transport screen (src/admin/transport-select.js): a trigger, and a list in a portal. */
+body.pw-ui .rankweb-select { display: block; max-width: 28rem; }
+body.pw-ui .rankweb-select__trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--rankweb-gap-icon); width: 100%; min-height: var(--rankweb-h-control); padding: 0 var(--rankweb-gap); border: var(--rankweb-bw) solid var(--rankweb-gray-600); border-radius: var(--rankweb-radius-btn); background: var(--rankweb-gray-0); color: inherit; font: var(--rankweb-text-body); cursor: pointer; }
+body.pw-ui .rankweb-select__trigger:focus-visible { outline: var(--rankweb-bw) solid currentColor; outline-offset: var(--rankweb-gap-tight); }
+body.pw-ui .rankweb-select__icon { color: var(--rankweb-text-muted); }
+body.pw-ui .rankweb-select__content { z-index: 100000; min-width: 12rem; max-height: 60vh; overflow: auto; padding: var(--rankweb-gap-tight) 0; border-radius: var(--rankweb-radius-1); background: var(--rankweb-gray-0); box-shadow: var(--rankweb-shadow-overlay); }
+body.pw-ui .rankweb-select__item { display: flex; align-items: center; min-height: var(--rankweb-h-control-sm); padding: 0 var(--rankweb-gap); cursor: pointer; font: var(--rankweb-text-body); }
+body.pw-ui .rankweb-select__item[data-highlighted] { background: var(--rankweb-gray-800); color: var(--rankweb-gray-0); }
+body.pw-ui .rankweb-select__item[data-state="checked"] { font-weight: var(--rankweb-fw-semibold); }
 /* The "?" help tip beside a screen title: the sentence shows on hover, keyboard focus and tap (the button takes focus). */
 body.pw-ui .rankweb-help { position: relative; display: inline-flex; vertical-align: middle; margin-inline-start: var(--rankweb-gap-tight); }
 body.pw-ui .rankweb-help__btn { display: inline-flex; align-items: center; justify-content: center; width: var(--rankweb-h-control-sm); height: var(--rankweb-h-control-sm); padding: 0; border: var(--rankweb-bw) solid currentColor; border-radius: 50%; background: transparent; color: var(--rankweb-text-muted); font: var(--rankweb-text-meta); cursor: help; }
@@ -251,6 +260,8 @@ body.pw-ui .rankweb-why__text { position: absolute; width: var(--rankweb-bw); he
 body.pw-ui .rankweb-why:hover .rankweb-why__text, body.pw-ui .rankweb-why:focus .rankweb-why__text { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: normal; display: block; color: var(--rankweb-text-muted); font: var(--rankweb-text-meta); }
 /* The bar's score ring opens the SEO Score screen (19 Dec 2026); its focus ring is the bar's own (.rankweb-topnav a:focus-visible). */
 body.pw-ui a.rankweb-topnav__score { text-decoration: none; border-radius: 50%; }
+/* The source logo in the Copy from picker (Transport). */
+body.pw-ui .rankweb-select__logo { display: inline-block; inline-size: 1.25rem; block-size: 1.25rem; margin-inline-end: var(--rankweb-gap-icon); vertical-align: middle; }
 /* The SEO Score run line (admin/pages/score.php) and the module status line (admin/sections/settings/form.php). */
 body.pw-ui .rankweb-score-run { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rankweb-gap-icon); margin: var(--rankweb-gap-loose) 0; }
 body.pw-ui .rankweb-score-run progress { inline-size: 12rem; }
