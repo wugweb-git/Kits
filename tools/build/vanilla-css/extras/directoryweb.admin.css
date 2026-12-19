@@ -13,3 +13,107 @@ body.pw-ui .directoryweb-skill-add summary { cursor: pointer; font: var(--direct
 body.pw-ui .directoryweb-skill-add[open] summary { margin-bottom: var(--directoryweb-gap-tight); }
 body.pw-ui .directoryweb-skill-add .directoryweb-skill__facts { margin-bottom: var(--directoryweb-gap); }
 body.pw-ui .directoryweb-skill__remove { margin-top: var(--directoryweb-gap-tight); }
+
+/* ---------- Navigation bar (the same bar as MailWeb's) ---------- */
+/* One dark bar under the WordPress admin bar: the wordmark ("directory" white, "web" grey), then every tab with its icon. The tabs never
+   wrap or scroll sideways. --directoryweb-fs-brand is the wordmark size, MailWeb's (1.07rem). */
+body.pw-ui .directoryweb-topnav { --directoryweb-fs-brand: 1.07rem; --directoryweb-h-topnav: 3.6rem; position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0 var(--directoryweb-gap); box-sizing: border-box; min-height: var(--directoryweb-h-topnav); margin: 0; padding: 0 var(--directoryweb-gap-loose); background: var(--directoryweb-gray-900); color: var(--directoryweb-gray-0); }
+body.pw-ui .directoryweb-topnav__wordmark { display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: var(--directoryweb-gap-tight) var(--directoryweb-gap-icon); border-radius: var(--directoryweb-radius-btn); color: var(--directoryweb-gray-0); font: var(--directoryweb-fw-bold) var(--directoryweb-fs-brand)/1 var(--directoryweb-font-sans); text-decoration: none; }
+body.pw-ui .directoryweb-topnav__wordmark:hover { color: var(--directoryweb-gray-0); text-decoration: none; }
+body.pw-ui .directoryweb-topnav__directory { color: var(--directoryweb-gray-0); }
+body.pw-ui .directoryweb-topnav__web { color: var(--directoryweb-gray-400); }
+body.pw-ui .directoryweb-topnav__list { display: flex; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; align-items: stretch; min-width: 0; margin: 0; padding: 0; list-style: none; }
+body.pw-ui .directoryweb-topnav__list > li { display: flex; margin: 0; }
+body.pw-ui .directoryweb-topnav__link { display: inline-flex; align-items: center; gap: var(--directoryweb-gap-icon); min-height: var(--directoryweb-h-control-lg); padding: 0 var(--directoryweb-gap-tight); white-space: nowrap; color: var(--directoryweb-gray-200); font: var(--directoryweb-text-button); text-decoration: none; box-shadow: inset 0 calc(-1 * var(--directoryweb-space-half)) 0 transparent; }
+body.pw-ui .directoryweb-topnav__link:hover { color: var(--directoryweb-gray-0); background: var(--directoryweb-gray-800); text-decoration: none; }
+body.pw-ui .directoryweb-topnav__link.is-current, body.pw-ui .directoryweb-topnav__link[aria-current="page"] { color: var(--directoryweb-gray-0); font-weight: var(--directoryweb-fw-semibold); box-shadow: inset 0 calc(-1 * var(--directoryweb-space-half)) 0 var(--directoryweb-gray-0); }
+body.pw-ui .directoryweb-topnav a:focus-visible, body.pw-ui .directoryweb-topnav button:focus-visible { outline: var(--directoryweb-space-half) solid var(--directoryweb-gray-0); outline-offset: calc(-1 * var(--directoryweb-space-half)); box-shadow: none; }
+body.pw-ui .directoryweb-topnav__toggle { display: none; align-items: center; gap: var(--directoryweb-gap-icon); min-height: var(--directoryweb-h-control-lg); margin-left: auto; padding: 0 var(--directoryweb-gap); border: 0; border-radius: var(--directoryweb-radius-btn); background: transparent; color: var(--directoryweb-gray-0); font: var(--directoryweb-text-button); cursor: pointer; }
+body.pw-ui .directoryweb-topnav__toggle:hover, body.pw-ui .directoryweb-topnav__toggle[aria-expanded="true"] { background: var(--directoryweb-gray-800); }
+/* Drop-downs: a group (Setup: Listing Types, Schema & Fields, Form Integrations, Place intros) is a parent with its children. With a script the parent is a button, and its children
+   open below it on click, Enter or Space; without one the parent is a link to its first child and the children stay in the bar. */
+body.pw-ui .directoryweb-topnav__group { position: relative; display: flex; align-items: stretch; }
+body.pw-ui .directoryweb-topnav__sub { display: none; margin: 0; padding: 0; list-style: none; }
+body.pw-ui .directoryweb-topnav__sub > li { display: flex; margin: 0; }
+body.pw-ui .directoryweb-topnav__parent { display: none; align-items: center; gap: var(--directoryweb-gap-icon); border: 0; border-radius: var(--directoryweb-radius-btn); background: transparent; cursor: pointer; }
+body.pw-ui .directoryweb-topnav__parent:hover { background: var(--directoryweb-gray-800); }
+body.pw-ui .directoryweb-topnav__parent .directoryweb-ico--chevron-down { width: .75rem; height: .75rem; }
+body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__parent-link { display: none; }
+body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__parent { display: inline-flex; }
+body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__sub { display: none; }
+body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__group.is-open .directoryweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin-top: var(--directoryweb-gap-icon); padding: var(--directoryweb-gap-tight) 0; background: var(--directoryweb-gray-900); border-radius: var(--directoryweb-radius-1); box-shadow: var(--directoryweb-shadow-overlay); animation: directoryweb-nav-in 150ms ease-out; }
+body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__group.is-open .directoryweb-topnav__sub > li { width: 100%; }
+body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__group.is-open .directoryweb-topnav__sub .directoryweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--directoryweb-gap-loose); box-shadow: none; }
+body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__group.is-open .directoryweb-topnav__sub .directoryweb-topnav__link.is-current { box-shadow: inset calc(var(--directoryweb-space-half) + var(--directoryweb-bw)) 0 0 var(--directoryweb-gray-0); }
+/* Without a script the bar shows the same top-level items, and each group's children are hidden until the group has focus or the pointer is over
+   it: then they show in a panel under the parent (the parent is a link to the group's first child, so a click still lands somewhere). */
+body.pw-ui .directoryweb-topnav:not(.is-js) .directoryweb-topnav__group:focus-within .directoryweb-topnav__sub, body.pw-ui .directoryweb-topnav:not(.is-js) .directoryweb-topnav__group:hover .directoryweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin: 0; padding: var(--directoryweb-gap-tight) 0; background: var(--directoryweb-gray-900); border-radius: var(--directoryweb-radius-1); box-shadow: var(--directoryweb-shadow-overlay); }
+body.pw-ui .directoryweb-topnav:not(.is-js) .directoryweb-topnav__sub > li { width: 100%; }
+body.pw-ui .directoryweb-topnav:not(.is-js) .directoryweb-topnav__sub .directoryweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--directoryweb-gap-loose); box-shadow: none; }
+body.pw-ui .directoryweb-topnav:not(.is-js) .directoryweb-topnav__sub .directoryweb-topnav__link.is-current { box-shadow: inset calc(var(--directoryweb-space-half) + var(--directoryweb-bw)) 0 0 var(--directoryweb-gray-0); }
+@media (max-width: 600px) {
+  body.pw-ui .directoryweb-topnav:not(.is-js) .directoryweb-topnav__group { position: static; }
+  body.pw-ui .directoryweb-topnav:not(.is-js) .directoryweb-topnav__sub { left: 0; right: 0; min-width: 0; }
+}
+@keyframes directoryweb-nav-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__group.is-open .directoryweb-topnav__sub { animation: none; } }
+/* More from Kits is the lighter, promotional item, last. */
+body.pw-ui .directoryweb-topnav__promo .directoryweb-topnav__link { font-weight: var(--directoryweb-fw-regular); color: var(--directoryweb-gray-400); }
+body.pw-ui .directoryweb-topnav__promo .directoryweb-topnav__link:hover { color: var(--directoryweb-gray-0); }
+/* Narrow: DirectoryWeb's row needs 914 px on one line at 783 px and up (measured in the browser with the drop-down closed and the widest tab
+   current, Import / Export: the wordmark 117 px, the eight tabs 750 px with their icons and Setup's chevron, the 12 px gap, and 34 px of bar
+   padding, 18 left and 16 right), and 902 px at 782 px and below (6 px left padding there). The bar is the plugin area: W - 160 px with the
+   WordPress menu open (WordPress folds the menu itself at 960 px and below), W - 36 px with the menu folded, and W at 782 px and below, where
+   the menu is hidden. At 782 px and below the row never fits, nor with the menu folded at 960 px and below (924 px or less, short of 914 px
+   with 15 px to spare, as MailWeb's); with the menu open it fits from 1089 px (929 px). So at 1088 px and below the bar shows the wordmark
+   and a Menu button, and Setup opens in the Menu as an accordion. One breakpoint serves the menu open and folded: above it the plugin area is
+   929 px or more either way. With no script the tabs stay on the bar, wrapped onto a second line. */
+@media (max-width: 1088px) {
+  body.pw-ui .directoryweb-topnav { flex-wrap: wrap; }
+  body.pw-ui .directoryweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
+  body.pw-ui .directoryweb-topnav.is-js { flex-wrap: nowrap; }
+  body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__list { display: none; }
+  body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__toggle { display: inline-flex; }
+  body.pw-ui .directoryweb-topnav.is-js.is-open .directoryweb-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--directoryweb-gap-icon); padding: var(--directoryweb-gap-tight) 0; background: var(--directoryweb-gray-900); border-radius: var(--directoryweb-radius-1); box-shadow: var(--directoryweb-shadow-overlay); }
+  body.pw-ui .directoryweb-topnav.is-js.is-open .directoryweb-topnav__list > li { width: 100%; }
+  body.pw-ui .directoryweb-topnav.is-js.is-open .directoryweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--directoryweb-gap-loose); box-shadow: none; }
+  body.pw-ui .directoryweb-topnav.is-js.is-open .directoryweb-topnav__link.is-current, body.pw-ui .directoryweb-topnav.is-js.is-open .directoryweb-topnav__link[aria-current="page"] { box-shadow: inset calc(var(--directoryweb-space-half) + var(--directoryweb-bw)) 0 0 var(--directoryweb-gray-0); }
+}
+
+/* The Menu (narrow screens, where the tabs do not fit on the bar): the same groups as an accordion inside it; no fly-outs. Its targets
+   are the control height (44 px) or more. */
+@media (max-width: 1088px) {
+  body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__group { flex-direction: column; width: 100%; }
+  body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: flex-start; padding: 0 var(--directoryweb-gap-loose); }
+  body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__parent .directoryweb-ico--chevron-down { margin-left: auto; }
+  body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__group.is-open .directoryweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
+  body.pw-ui .directoryweb-topnav.is-js .directoryweb-topnav__group.is-open .directoryweb-topnav__sub .directoryweb-topnav__link { padding-left: calc(var(--directoryweb-gap-loose) * 2); }
+}
+
+/* The bar runs the full width of the plugin area, from the WordPress menu to the window edge (as MailWeb's): it bleeds out of WordPress's 20 px
+   (10 px at 782 px and below) content padding. Every length here is written with the space and border tokens (20 = 16 + 4, 10 = 8 + 2,
+   18 = 16 + 2, 6 = 4 + 2, 46 = 48 - 2, 3 = 2 + 1), as the rest of this file. */
+@media (min-width: 783px) { body.pw-ui .directoryweb-topnav { margin-left: calc(-1 * (var(--directoryweb-space-4) + var(--directoryweb-space-1))); margin-right: 0; } }
+@media (max-width: 782px) { body.pw-ui .directoryweb-topnav { margin-left: calc(-1 * (var(--directoryweb-space-2) + var(--directoryweb-space-half))); margin-right: 0; } }
+/* The wordmark's text starts where the page title starts. The page top keeps WordPress's own .wrap margin, so the title is 22 px in from the bar's
+   left edge at 783 px and up (WordPress's 20 px padding and the 2 px .wrap margin), less the wordmark's own 4 px padding: 18 px. At 782 px and
+   below the title is 10 px in (the .wrap has no left margin there): 6 px. */
+@media (min-width: 783px) { body.pw-ui .directoryweb-topnav { padding-left: calc(var(--directoryweb-space-4) + var(--directoryweb-space-half)); } }
+@media (max-width: 782px) { body.pw-ui .directoryweb-topnav { padding-left: calc(var(--directoryweb-space-1) + var(--directoryweb-space-half)); } }
+/* At 600 px and below WordPress makes the admin bar absolute and pads #wpbody by its 46 px height. The bar now sits before #wpbody,
+   so it takes that offset itself, and #wpbody's padding is dropped on this screen, so the content lands where it did before. */
+@media (max-width: 600px) {
+  body.pw-ui .directoryweb-topnav { margin-top: calc(var(--directoryweb-space-7) - var(--directoryweb-space-half)); }
+  body.pw-ui #wpcontent:has(> .directoryweb-topnav) > #wpbody { padding-top: 0; }
+  /* The bar's own top margin must not collapse out of #wpcontent: that would move #wpcontent, and the absolute admin bar inside it, down by 46 px. */
+  body.pw-ui #wpcontent:has(> .directoryweb-topnav) { display: flow-root; }
+  /* Sticky bar: the bar stays at the top while the page scrolls. The admin bar is absolute here, so it has scrolled away before the bar
+     sticks and the bar never covers it. The open Menu scrolls inside the screen. Focus and in-page anchors clear the bar. */
+  body.pw-ui .directoryweb-topnav { position: sticky; top: 0; z-index: 50; }
+  body.pw-ui .directoryweb-topnav.is-js.is-open .directoryweb-topnav__list { flex-wrap: nowrap; max-height: calc(100vh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
+  html:has(body.pw-ui) { scroll-padding-top: 3.6rem; }
+  body.pw-ui [id] { scroll-margin-top: 3.6rem; }
+}
+/* Tab icons 14 px, the chevron 12 px (as MailWeb's). */
+body.pw-ui .directoryweb-topnav__link .directoryweb-ico { width: .875rem; height: .875rem; }
+body.pw-ui .directoryweb-topnav__link .directoryweb-ico--chevron-down { width: .75rem; height: .75rem; }
