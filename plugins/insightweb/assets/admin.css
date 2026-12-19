@@ -1333,6 +1333,7 @@ body.pw-ui .insightweb-help-tip__btn .insightweb-ico { width: 1rem; height: 1rem
 body.pw-ui .insightweb-help-tip__text { position: absolute; left: 0; bottom: calc(100% + var(--insightweb-gap-icon)); width: max-content; max-width: 22rem; padding: var(--insightweb-gap-icon) var(--insightweb-gap-tight); border-radius: var(--insightweb-radius-btn); background: var(--insightweb-accent); color: var(--insightweb-accent-text); font: var(--insightweb-text-caption); opacity: 0; visibility: hidden; pointer-events: none; z-index: var(--insightweb-z-overlay); }
 body.pw-ui .insightweb-help-tip:hover .insightweb-help-tip__text, body.pw-ui .insightweb-help-tip:focus-within .insightweb-help-tip__text { opacity: 1; visibility: visible; }
 body.pw-ui select.insightweb-backup-keep { width: auto; min-width: 12rem; }
+@media (max-width: 600px) { body.pw-ui .insightweb-help-tip__text { left: 50%; transform: translateX(-50%); max-width: min(16rem, calc(100vw - 2rem)); } }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 body.pw-ui .insightweb-jobs { max-width: var(--insightweb-w-page); }
 
