@@ -27,7 +27,7 @@ function admin_url( $p = '' ) { return 'https://site.test/wp-admin/' . $p; }
 function add_query_arg( $args, $url = null ) { if ( ! is_array( $args ) ) { $args = array( $args => $url ); $url = func_get_arg( 2 ); } return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . http_build_query( $args ); }
 function wp_unslash( $s ) { return $s; }
 function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $k ) ); }
-function apply_filters( $tag, $value ) { return 'insightweb_si_tabs' === $tag ? $GLOBALS['TABS'] : $value; }
+function apply_filters( $tag, $value ) { if ( 'insightweb_skills_enabled' === $tag ) { return ! empty( $GLOBALS['SKILLS_ON'] ); } return 'insightweb_si_tabs' === $tag ? $GLOBALS['TABS'] : $value; }
 function wp_date( $format, $ts ) { return date( $format, $ts ); }
 function insightweb_icon( $name, $args = array() ) { return '<svg class="insightweb-ico insightweb-ico--' . $name . '" aria-hidden="true"></svg>'; }
 function insightweb_si_runs() { return $GLOBALS['RUNS']; }
@@ -49,12 +49,15 @@ header_nav_load( $root . '/includes/more-from-kits.php', array( 'insightweb_more
 header_nav_load( $root . '/admin/components.php', array( 'insightweb_label', 'insightweb_tab_icon', 'insightweb_head_connected', 'insightweb_settings_groups' ) );
 header_nav_load( $root . '/admin/tab-nav.php', array( 'insightweb_si_url', 'insightweb_si_extra_tabs', 'insightweb_si_tab_all', 'insightweb_si_nav_tree', 'insightweb_si_tab_labels', 'insightweb_si_nav_class', 'insightweb_si_nav_link_html', 'insightweb_si_nav_group_html', 'insightweb_si_tab_nav_html' ) );
 header_nav_load( $root . '/admin/header.php', array( 'insightweb_si_header_html', 'insightweb_si_footer_html' ) );
+header_nav_load( $root . '/admin/pages/skills.php', array( 'insightweb_skills_enabled', 'insightweb_skills_tab_label' ) );
 
 $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 
 // The bar's tree: its groups, their order and their children. The tabs come from the same filter the screen reads.
-$GLOBALS['TABS'] = array( 'recommendations' => 'Recommendations', 'rising' => 'Trending', 'pages' => 'Pages', 'links' => 'Backlinks', 'clarity' => 'Clarity', 'server' => 'Server', 'checklist' => 'Check list', 'skills' => 'Skills', 'extra_tab' => 'Extra tab', 'more' => 'More from Kits' );
+// The switch on: the tab list is the other sources' tabs plus Skills, added by its own registration (the same call the filter makes).
+$GLOBALS['SKILLS_ON'] = true;
+$GLOBALS['TABS'] = insightweb_skills_tab_label( array( 'recommendations' => 'Recommendations', 'rising' => 'Trending', 'pages' => 'Pages', 'links' => 'Backlinks', 'clarity' => 'Clarity', 'server' => 'Server', 'checklist' => 'Check list', 'extra_tab' => 'Extra tab', 'more' => 'More from Kits' ) );
 $tree = insightweb_si_nav_tree( insightweb_si_tab_all() );
 $top  = array();
 foreach ( $tree as $item ) { $top[] = $item['group'] ?? $item['key']; }
@@ -205,6 +208,26 @@ t( 1 === preg_match( '/body\.pw-ui \.insightweb-topnav__brand \{[^}]*direction: 
 t( false !== strpos( $css, '@media (min-width: 783px) { body.pw-ui.rtl .insightweb-topnav { margin-right: -20px; margin-left: 0; padding-right: 36px; padding-left: var(--insightweb-gap-loose); } }' ) && false !== strpos( $css, '@media (max-width: 782px) { body.pw-ui.rtl .insightweb-topnav { margin-right: -10px; margin-left: 0; padding-right: 18px; padding-left: var(--insightweb-gap-loose); } }' ), 'right to left: the bar takes WordPress\'s right padding offset (20 px, 10 px at 782 px and below) and the wordmark inset on the right' );
 $built = (string) file_get_contents( $root . '/assets/admin.css' );
 t( false !== strpos( $built, 'unicode-bidi: isolate' ) && false !== strpos( $built, '@keyframes insightweb-nav-wait' ) && false !== strpos( $built, '@media (forced-colors: active)' ) && false !== strpos( $built, 'body.pw-ui.rtl .insightweb-topnav__toggle' ), 'the built admin.css carries the same rules (gen-vanilla-css.py --check)' );
+
+// The switch off (its default): the bar, the title list and the Settings drop-down hold no Skills; everything else is as it was.
+$on_tabs              = $GLOBALS['TABS'];
+$GLOBALS['SKILLS_ON'] = false;
+$GLOBALS['TABS']      = insightweb_skills_tab_label( array_diff_key( $on_tabs, array( 'skills' => 1 ) ) );
+$off_tree   = insightweb_si_nav_tree( insightweb_si_tab_all() );
+$off_labels = insightweb_si_tab_labels();
+$off_bar    = insightweb_si_tab_nav_html( $off_tree, 'keywords' );
+t( ! array_key_exists( 'skills', $off_labels ) && false === strpos( $off_bar, 'tab=skills' ) && false === strpos( $off_bar, '>Skills<' ), 'switch off: the bar and the title list hold no Skills and no tab=skills address' );
+$off_settings = null;
+foreach ( $off_tree as $item ) {
+	if ( ( $item['group'] ?? '' ) === 'settings' ) {
+		$off_settings = array_map( function ( $c ) { return $c['key'] ?? $c['section']; }, $item['children'] );
+	}
+}
+t( array( 'connections', 'schedule', 'numbers', 'import', 'reports', 'types', 'data' ) === $off_settings, 'switch off: Settings holds the seven sections and nothing after them' );
+t( 1 === preg_match( '#section=data"[^>]*>Data</a></li></ul></li><li class="insightweb-topnav__promo">#', $off_bar ), 'switch off: Data is the last item of Settings and More from Kits is still last on the bar' );
+t( array( 'overview', 'keywords', 'rising', 'pages', 'recommendations', 'links', 'clarity', 'extra_tab', 'server', 'checklist', 'settings', 'more' ) === array_keys( $off_labels ), 'switch off: the other tabs keep their order' );
+$GLOBALS['TABS']      = $on_tabs;
+$GLOBALS['SKILLS_ON'] = true;
 
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );

@@ -537,6 +537,7 @@ function insightweb_skills_markdown(): string {
 add_action(
 	'admin_post_insightweb_skills_md',
 	function () {
+		insightweb_skills_gate();
 		if ( ! current_user_can( insightweb_skills_cap() ) || ! check_admin_referer( 'insightweb_skills_md' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
@@ -580,21 +581,51 @@ function insightweb_page_skills(): void {
 	}
 }
 
-add_filter(
-	'insightweb_si_tabs',
-	function ( $tabs ) {
-		$tabs           = (array) $tabs;
-		$tabs['skills'] = __( 'Skills', 'insightweb' );
-		return $tabs;
-	},
-	40
-);
+/**
+ * The one switch for the Skills tab. Off by default: the owner asked for the section to be switched off for now (19 Dec 2026).
+ * While it is off the tab is not in the navigation, its screen does not render, and its handlers answer "not available" and
+ * change nothing. Switching it on brings all of it back as it was. Filter: insightweb_skills_enabled.
+ *
+ * @return bool
+ */
+function insightweb_skills_enabled(): bool {
+	return (bool) apply_filters( 'insightweb_skills_enabled', false );
+}
 
-add_action(
-	'insightweb_si_tab_skills',
-	function () {
-		if ( current_user_can( function_exists( 'insightweb_si_cap' ) ? insightweb_si_cap() : 'manage_options' ) ) {
-			insightweb_page_skills();
-		}
+/**
+ * The tab list entry (filter insightweb_si_tabs): Skills is listed only while the switch is on.
+ *
+ * @param array $tabs Tab key => label.
+ * @return array
+ */
+function insightweb_skills_tab_label( $tabs ): array {
+	$tabs = (array) $tabs;
+	if ( insightweb_skills_enabled() ) {
+		$tabs['skills'] = __( 'Skills', 'insightweb' );
 	}
-);
+	return $tabs;
+}
+
+/** The tab's screen (action insightweb_si_tab_skills): nothing while the switch is off. */
+function insightweb_skills_render_tab(): void {
+	if ( ! insightweb_skills_enabled() ) {
+		return;
+	}
+	if ( current_user_can( function_exists( 'insightweb_si_cap' ) ? insightweb_si_cap() : 'manage_options' ) ) {
+		insightweb_page_skills();
+	}
+}
+
+/**
+ * The first step of every Skills handler: while the switch is off it answers "not available" and stops, before a nonce is
+ * read or anything is written.
+ */
+function insightweb_skills_gate(): void {
+	if ( insightweb_skills_enabled() ) {
+		return;
+	}
+	wp_die( esc_html__( 'This is not available.', 'insightweb' ), esc_html__( 'InsightWeb', 'insightweb' ), array( 'response' => 404, 'back_link' => true ) );
+}
+
+add_filter( 'insightweb_si_tabs', 'insightweb_skills_tab_label', 40 );
+add_action( 'insightweb_si_tab_skills', 'insightweb_skills_render_tab' );
