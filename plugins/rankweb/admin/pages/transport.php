@@ -12,7 +12,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** The tab's page: one form, dry run by default. */
 function rankweb_page_transport(): void {
-	echo '<p>' . esc_html__( 'Copy SEO titles, descriptions, focus keywords and robots settings from another SEO plugin. A field that already has a value is never overwritten. Nothing is deleted from the other plugin.', 'rankweb' ) . '</p>';
 	$report = null;
 	if ( 'POST' === ( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) && current_user_can( 'manage_options' ) && check_admin_referer( 'rankweb_transport' ) ) {
 		$apply  = ! empty( $_POST['apply'] );

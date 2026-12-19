@@ -261,5 +261,87 @@ foreach ( $plugins as $slug => $cfg ) {
 	t( 0 === preg_match( "#<(a|button)\\b[^>]*>(?:'\\s*\\.[^<]{0,200}?)?['\"]?\\s*(Submit|Continue)\\s*[<'\"]#", $php ), "$slug: no generic 'Submit' or 'Continue' button text" );
 }
 
+// RankWeb screens. The generic checks above read the stylesheets; these read what the screens print and what the sheets define.
+// (a) every literal rankweb-* class printed in a class attribute has a selector: in the generated sheets, or in a PHP inline style.
+// (b) every var(--token) the generated sheets use is declared in one of them.
+// (c) the admin screens print no inline style attribute and no hex colour; the post-editor boxes may keep the counts below and no more.
+$rw        = $root . '/plugins/rankweb';
+$rw_sheets = array( 'assets/admin.css', 'assets/dashboard.css', 'assets/css/rankweb-front.css' );
+$rw_css    = '';
+foreach ( $rw_sheets as $sheet ) {
+	$rw_css .= (string) file_get_contents( $rw . '/' . $sheet );
+}
+$rw_php_files = array_merge(
+	glob( $rw . '/admin/*.php' ) ?: array(),
+	glob( $rw . '/admin/*/*.php' ) ?: array(),
+	glob( $rw . '/admin/*/*/*.php' ) ?: array(),
+	glob( $rw . '/includes/*/*.php' ) ?: array(),
+	glob( $rw . '/includes/*/*/*.php' ) ?: array(),
+	glob( $rw . '/includes/*/*/*/*.php' ) ?: array(),
+	glob( $rw . '/public/*.php' ) ?: array()
+);
+$rw_php = '';
+foreach ( $rw_php_files as $f ) {
+	$rw_php .= "\n" . (string) file_get_contents( $f );
+}
+
+// (a) Classes printed in class attributes that no selector styles. A trailing "-" or "--" is a class built at run time: skipped.
+preg_match_all( '/\.(rankweb-[A-Za-z0-9_-]+)/', $rw_css . $rw_php, $sel );
+$styled = array_flip( $sel[1] );
+// A class built by concatenation ('rankweb-s' . $n) ends its attribute with a quote and a dot: its last token is dynamic.
+$class_re = <<<'RE'
+/class=(\\?"|')([^"'\\]*)\\?["'](\s*\.)?/
+RE;
+preg_match_all( trim( $class_re ), $rw_php, $cls, PREG_SET_ORDER );
+$unstyled = array();
+$hooks    = array( 'rankweb-dash-cards' ); // hook classes a test pins (tests/WidgetDashStandaloneTest.php); not styled on purpose.
+foreach ( $cls as $m ) {
+	$toks = preg_split( '/\s+/', trim( $m[2] ), -1, PREG_SPLIT_NO_EMPTY );
+	if ( ! empty( $m[3] ) ) {
+		array_pop( $toks );
+	}
+	foreach ( $toks as $tok ) {
+		if ( 0 === strpos( $tok, 'rankweb-' ) && ! preg_match( '/[\$\.\(\'"\[]|-{1,2}$/', $tok ) && ! isset( $styled[ $tok ] ) && ! in_array( $tok, $hooks, true ) ) {
+			$unstyled[ $tok ] = true;
+		}
+	}
+}
+t( array() === array_keys( $unstyled ), 'every rankweb class printed in a class attribute has a selector: ' . implode( ', ', array_keys( $unstyled ) ) );
+
+// (b) Every var(--token) used in the generated sheets is declared in them.
+preg_match_all( '/var\((--[A-Za-z0-9_-]+)/', $rw_css, $used );
+preg_match_all( '/(--[A-Za-z0-9_-]+)\s*:/', $rw_css, $decl );
+$undeclared = array_diff( array_unique( $used[1] ), $decl[1] );
+t( array() === array_values( $undeclared ), 'every var(--token) the sheets use is declared: ' . implode( ', ', $undeclared ) );
+
+// (c) Admin screens: no inline style and no hex colour. The post-editor boxes are ratcheted: a count may fall, never rise.
+$admin_inline = 0;
+$admin_hex    = 0;
+foreach ( glob( $rw . '/admin/*.php' ) as $f ) {
+	$admin_inline += substr_count( (string) file_get_contents( $f ), 'style="' );
+}
+foreach ( glob( $rw . '/admin/*/*.php' ) as $f ) {
+	$admin_inline += substr_count( (string) file_get_contents( $f ), 'style="' );
+	$admin_hex    += preg_match_all( '/#[0-9a-fA-F]{6}\b/', (string) file_get_contents( $f ) );
+}
+t( 0 === $admin_inline, "the admin screens print no inline style attribute (found $admin_inline)" );
+t( 0 === $admin_hex, "the admin screens print no hex colour (found $admin_hex)" );
+
+$box_baseline = array(
+	'includes/plugin-info.php'                    => array( 'style' => 1, 'hex' => 0 ),
+	'includes/modules/bulk/bulk-edit.php'         => array( 'style' => 7, 'hex' => 7 ),
+	'includes/modules/faq/faq.php'                => array( 'style' => 2, 'hex' => 2 ),
+	'includes/modules/reprint/reprint.php'        => array( 'style' => 9, 'hex' => 2 ),
+	'includes/modules/schema/schema-custom.php'   => array( 'style' => 6, 'hex' => 0 ),
+	'includes/modules/schema/schema-gallery.php'  => array( 'style' => 3, 'hex' => 3 ),
+);
+foreach ( $box_baseline as $rel => $max ) {
+	$src = (string) file_get_contents( $rw . '/' . $rel );
+	$st  = substr_count( $src, 'style="' );
+	$hx  = preg_match_all( '/#[0-9a-fA-F]{6}\b/', $src );
+	t( $st <= $max['style'], "$rel: inline styles $st, at most {$max['style']} (move them to classes)" );
+	t( $hx <= $max['hex'], "$rel: hex colours $hx, at most {$max['hex']} (move them to tokens)" );
+}
+
 echo "\n$pass passed, $fail failed\n";
 exit( $fail ? 1 : 0 );

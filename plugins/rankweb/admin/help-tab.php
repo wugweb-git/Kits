@@ -52,6 +52,6 @@ function rankweb_seo_help_tab( $screen ) {
 	$screen->set_help_sidebar(
 		'<p><strong>RankWeb</strong>' . ( empty( $data['Version'] ) ? '' : ' ' . esc_html( $data['Version'] ) ) . '</p>'
 		. '<p><a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Plugins', 'rankweb' ) . '</a></p>'
-		. '<p><a href="https://wugweb.com" target="_blank" rel="noopener noreferrer">Wugweb<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'rankweb' ) . '</span></a></p>'
+		. '<p><a href="' . esc_url( RANKWEB_AUTHOR_URL ) . '" target="_blank" rel="noopener noreferrer">Wugweb<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'rankweb' ) . '</span></a></p>'
 	);
 }

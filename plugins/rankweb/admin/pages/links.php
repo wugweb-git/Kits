@@ -62,7 +62,7 @@ function rankweb_page_links(): void {
 		wp_admin_notice( esc_html__( 'The audit starts in a few seconds and runs in the background.', 'rankweb' ), array( 'type' => 'info' ) );
 	}
 	if ( ! rankweb_link_types() ) {
-		wp_admin_notice( esc_html__( 'No post type is linked yet, so there is nothing to audit. Add post types under RankWeb → Settings → Internal links.', 'rankweb' ), array( 'type' => 'warning' ) );
+		wp_admin_notice( esc_html__( 'Link at least one post type under RankWeb → Settings → Internal links to start the audit.', 'rankweb' ), array( 'type' => 'warning' ) );
 	}
 	if ( $prog['running'] ) {
 		/* translators: 1: step (collect, check or analyse), 2: items done, 3: items in all. */

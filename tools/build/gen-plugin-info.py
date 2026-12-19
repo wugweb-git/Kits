@@ -157,7 +157,7 @@ function @P@_update_row( $update, $plugin_data, $plugin_file ) {
 			'id'           => (string) ( $plugin_data['UpdateURI'] ?? '' ),
 			'slug'         => '@SLUG@',
 			'version'      => (string) ( $plugin_data['Version'] ?? '' ),
-			'url'          => 'https://wugweb.com',
+			'url'          => @AUTHOR_URL@,
 			'package'      => '',
 			'requires_php' => (string) ( $plugin_data['RequiresPHP'] ?? '' ),
 		),
@@ -271,7 +271,7 @@ function @P@_details( $result, $action, $args ) {
 		'name'          => '@NAME@',
 		'slug'          => '@SLUG@',
 		'version'       => (string) $head['Version'],
-		'author'        => '<a href="https://wugweb.com">Wugweb</a>',
+		'author'        => @AUTHOR_LINK@,
 		'homepage'      => @P@_docs_url(),
 		'requires'      => (string) $head['RequiresWP'],
 		'requires_php'  => (string) $head['RequiresPHP'],
@@ -339,8 +339,16 @@ def render(slug: str) -> str:
     t = TARGETS[slug]
     works = '\n'.join("\t\tarray( %s, %s, %s )," % tuple("'" + x.replace("'", "\\'") + "'" for x in w) for w in t['works'])
     rows = 'array(\n' + works + '\n\t)' if works else 'array()'
+    # RankWeb defines RANKWEB_AUTHOR_URL once (rankweb.php); the other plugins keep their literal address, so their files do not change.
+    if slug == 'rankweb':
+        # The fallback keeps this file loadable on its own (tools/validate/plugin-info-test.php loads it without rankweb.php).
+        url = "( defined( 'RANKWEB_AUTHOR_URL' ) ? RANKWEB_AUTHOR_URL : 'https://wugweb.com' )"
+        link = "'<a href=\"' . esc_url( " + url + " ) . '\">Wugweb</a>'"
+    else:
+        url, link = "'https://wugweb.com'", "'<a href=\"https://wugweb.com\">Wugweb</a>'"
     return (TEMPLATE.replace('@ROWS@', rows).replace('@PAGE@', t['page']).replace('@FILE@', t['file'])
-            .replace('@NAME@', t['name']).replace('@SLUG@', slug).replace('@P@', t['p']))
+            .replace('@NAME@', t['name']).replace('@SLUG@', slug).replace('@P@', t['p'])
+            .replace('@AUTHOR_URL@', url).replace('@AUTHOR_LINK@', link))
 
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument('--check', action='store_true'); a = ap.parse_args()
