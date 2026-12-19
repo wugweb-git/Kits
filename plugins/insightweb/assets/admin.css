@@ -504,6 +504,18 @@ body.pw-ui .insightweb-name { display: inline-flex; align-items: center; gap: va
 /* Plugin-specific rules (tools/build/vanilla-css/extras/insightweb). */
 /* InsightWeb screens: only what the shared layer does not already give. Tokens only. */
 
+/* Breakpoints. CSS cannot read a token inside a media query, so the widths are written once, here. A boundary is a pair: max-width N and
+   min-width N+1 are one edge. Nine edges, no others; tests/ui-breakpoints-css-test.php fails for a tenth.
+     420   phones in portrait
+     600   WordPress admin: the small screen step of core
+     783   WordPress admin: the menu folds into the bar (core uses 782 and 783)
+     1031  navigation bar, WordPress menu folded: the bar shows its groups
+     1101  two columns: tiles in threes, the Recommendations inspector beside the list
+     1155  navigation bar, WordPress menu open: the bar shows its groups
+     1175  navigation icons return, menu folded
+     1299  navigation icons return, menu open
+     1440  wide tables keep a column on one line */
+
 /* Text links the plugin draws itself (the Priorities box counts such as "P1: 0") get a 24 px hit area (WCAG 2.5.8). */
 body.pw-ui .insightweb-prio-list a { display: inline-block; box-sizing: border-box; min-width: var(--insightweb-space-5); min-height: var(--insightweb-space-5); padding: var(--insightweb-space-half) var(--insightweb-space-1); }
 
@@ -1308,11 +1320,11 @@ body.pw-ui .insightweb-rec-row__chip:empty { display: none; }
    list steps aside and the inspector is the sheet, with Back to the list. No script needed. */
 body.pw-ui .insightweb-rec-screen { display: grid; gap: var(--insightweb-gap-loose); min-width: 0; }
 body.pw-ui .insightweb-rec-screen__list { min-width: 0; }
-@media (min-width: 1024px) {
+@media (min-width: 1101px) {
 	body.pw-ui .insightweb-rec-screen.has-insp { grid-template-columns: minmax(0, 1fr) minmax(22rem, 28rem); align-items: start; }
 	body.pw-ui .insightweb-rec-screen.has-insp .insightweb-rec-insp { position: sticky; top: var(--insightweb-gap); max-height: calc(100vh - 2 * var(--insightweb-gap)); overflow: auto; }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1100px) {
 	body.pw-ui .insightweb-rec-screen.has-insp .insightweb-rec-screen__list { display: none; }
 }
 body.pw-ui .insightweb-rec-insp { min-width: 0; padding: var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); }
