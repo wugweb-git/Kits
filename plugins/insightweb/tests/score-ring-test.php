@@ -1,7 +1,7 @@
 <?php
 /**
  * The keyword score sits in the centre of its ring (19 Dec 2026, owner: "color to change as per score" and "score should come in the centre of the ring").
- * The ring keeps its band colours (green, amber, grey); the number is real text inside the ring element, 12 px or more, tabular figures, and the ring has one
+ * The ring keeps its band colours (green, amber, grey); the number is real text inside the ring element, 14 px (the table's text size), tabular figures, and the ring has one
  * accessible name, so the number is not read twice. The share ring on the Server tab (a count beside it, not a score) is unchanged.
  *
  * Usage: php plugins/insightweb/tests/score-ring-test.php
@@ -51,17 +51,17 @@ t( 1 === preg_match( '/class="insightweb-score insightweb-score--\' \. esc_attr\
 t( false !== strpos( $col, "insightweb_missing( 'not_yet' )" ) && 1 === preg_match( '/not_enough_data.*?insightweb-score--none/s', $col ), 'a missing score still shows the missing-value word, with no ring' );
 t( false !== strpos( $col, "'hi' === \$band && ! insightweb_si_kr_eligible" ), 'the bands are decided as before (worth acting on needs the unrounded floor)' );
 
-// CSS: size, 12 px or more, tabular figures, band colours kept, no animation.
+// CSS: size, 14 px (the table's text size), tabular figures, band colours kept, no animation.
 preg_match_all( '/^[^\n]*insightweb-ringnum[^\n]*$/m', $css, $rules );
 $all = implode( "\n", $rules[0] );
 t( '' !== $all, 'the extras file styles the ring number' );
-t( 1 === preg_match( '/\.insightweb-ringnum__text \{[^}]*font-size: var\(--insightweb-fs-1\)/', $css ), 'the number is 12 px (fs-1) or more' );
+t( 1 === preg_match( '/\.insightweb-ringnum__text \{[^}]*font-size: var\(--insightweb-fs-3\)/', $css ), 'the number is 14 px (fs-3), the table text size, so it reads clearly in a 48 px ring' );
 t( 1 === preg_match( '/\.insightweb-ringnum__text \{[^}]*font-variant-numeric: tabular-nums/', $css ), 'the number uses tabular figures' );
 t( 1 === preg_match( '/\.insightweb-ringnum \{[^}]*display: inline-grid/', $css ) && 1 === preg_match( '/\.insightweb-ringnum \{[^}]*width: var\(--insightweb-ringnum-size/', $css ), 'the ring is a grid with the number in the middle, one size' );
-// The ring is one size on the 4 px base the extras file writes its control sizes on (1.5, 1.75, 2.5, 2.75 rem), and fits three digits at 12 px (23 px wide) inside the arc.
+// The ring is one size on the 4 px base the extras file writes its control sizes on (1.5, 1.75, 2.5, 2.75 rem), and fits three digits at 14 px (about 25 px wide) inside the arc of a 48 px ring (inner width about 38 px).
 preg_match( '/--insightweb-ringnum-size, ([0-9.]+)rem\)/', $css, $sz );
 $px = isset( $sz[1] ) ? (float) $sz[1] * 16 : 0;
-t( $px >= 34 && 0.0 === fmod( $px, 4.0 ), 'the ring size is a whole multiple of the 4 px base and large enough for 100 (got ' . $px . ' px)' );
+t( $px >= 48 && 0.0 === fmod( $px, 4.0 ), 'the ring is 48 px or more (owner: a 48 by 48 minimum) and a whole multiple of the 4 px base (got ' . $px . ' px)' );
 t( 1 === preg_match( '/\.insightweb-ringnum__text \{[^}]*color: var\(--insightweb-text\)/', $css ), 'the number is the body text colour (not the band colour)' );
 t( false === strpos( $all, 'transition' ) && false === strpos( $all, 'animation' ), 'no animation on the ring' );
 t( 1 === preg_match( '/\.insightweb-ring--hi \{ --s: var\(--insightweb-success-icon\)/', $css ) && 1 === preg_match( '/\.insightweb-ring--mid \{ --s: var\(--insightweb-warning-icon\)/', $css ) && 1 === preg_match( '/\.insightweb-ring--lo \{ --s: var\(--insightweb-text-muted\)/', $css ), 'the band colours are the ones on main (green, amber, grey)' );

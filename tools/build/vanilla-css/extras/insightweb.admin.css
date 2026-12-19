@@ -183,10 +183,10 @@ body.pw-ui .insightweb-ring--hi { --s: var(--insightweb-success-icon); }
 body.pw-ui .insightweb-ring--mid { --s: var(--insightweb-warning-icon); }
 body.pw-ui .insightweb-ring--lo { --s: var(--insightweb-text-muted); }
 /* The keyword score sits in the middle of its ring: one size for 0 to 100 on the 4 px base (36 px: three tabular digits at 12 px clear the arc by 2 px), real text in the body colour; the band is the arc. */
-body.pw-ui .insightweb-ringnum { display: inline-grid; place-items: center; flex: none; width: var(--insightweb-ringnum-size, 2.25rem); height: var(--insightweb-ringnum-size, 2.25rem); vertical-align: middle; }
+body.pw-ui .insightweb-ringnum { display: inline-grid; place-items: center; flex: none; width: var(--insightweb-ringnum-size, 3rem); height: var(--insightweb-ringnum-size, 3rem); vertical-align: middle; }
 body.pw-ui .insightweb-ringnum > * { grid-area: 1 / 1; }
 body.pw-ui .insightweb-ringnum .insightweb-ring { width: 100%; height: 100%; }
-body.pw-ui .insightweb-ringnum__text { font-size: var(--insightweb-fs-1); font-weight: var(--insightweb-fw-medium); line-height: 1; font-variant-numeric: tabular-nums; color: var(--insightweb-text); }
+body.pw-ui .insightweb-ringnum__text { font-size: var(--insightweb-fs-3); font-weight: var(--insightweb-fw-medium); line-height: 1; font-variant-numeric: tabular-nums; color: var(--insightweb-text); }
 
 /* Keyword score: a ring coloured by band (worth acting on / some potential / low) with the number in its middle. */
 body.pw-ui .insightweb-score { display: inline-flex; align-items: center; gap: var(--insightweb-gap); min-width: 3.5rem; font-variant-numeric: tabular-nums; }
