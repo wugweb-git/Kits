@@ -226,118 +226,118 @@ msgstr ""
 msgid "Dashed line: a site note"
 msgstr ""
 
-#: admin/components.php:838
+#: admin/components.php:844
 #: admin/sections/settings/connections.php:1159
 msgid "Connections"
 msgstr ""
 
-#: admin/components.php:838
+#: admin/components.php:844
 #: admin/sections/settings/keys.php:767
 msgid "Other keys"
 msgstr ""
 
-#: admin/components.php:839
+#: admin/components.php:845
 msgid "Schedule"
 msgstr ""
 
-#: admin/components.php:839
+#: admin/components.php:845
 #: admin/sections/settings/schedule-and-data.php:21
 msgid "Schedule and run now"
 msgstr ""
 
-#: admin/components.php:839
+#: admin/components.php:845
 #: admin/sections/settings/schedule-and-data.php:22
 msgid "Keyword map seed"
 msgstr ""
 
-#: admin/components.php:840
+#: admin/components.php:846
 #: admin/sections/settings/numbers.php:22
 msgid "Numbers"
 msgstr ""
 
-#: admin/components.php:840
+#: admin/components.php:846
 #: includes/functions/rising.php:54
 #: includes/functions/rising.php:947
 msgid "News (GDELT)"
 msgstr ""
 
-#: admin/components.php:840
+#: admin/components.php:846
 #: includes/integrations/bing.php:604
 msgid "Bing searches"
 msgstr ""
 
-#: admin/components.php:840
+#: admin/components.php:846
 #: includes/integrations/search-console-types.php:668
 msgid "Search Console Page indexing"
 msgstr ""
 
-#: admin/components.php:841
+#: admin/components.php:847
 #: admin/sections/settings/import.php:283
 msgid "Import"
 msgstr ""
 
-#: admin/components.php:841
+#: admin/components.php:847
 #: includes/imports/tool-imports.php:246
 msgid "Seeds for keyword tools"
 msgstr ""
 
-#: admin/components.php:842
+#: admin/components.php:848
 msgid "Reports and counting"
 msgstr ""
 
-#: admin/components.php:842
+#: admin/components.php:848
 #: includes/cron/snapshot.php:242
 msgid "Monthly snapshot"
 msgstr ""
 
-#: admin/components.php:842
+#: admin/components.php:848
 #: admin/pages/skills.php:358
 #: includes/cron/report-email.php:149
 msgid "Search report by email"
 msgstr ""
 
-#: admin/components.php:842
+#: admin/components.php:848
 #: admin/pages/skills.php:454
 #: public/visitors.php:391
 msgid "Visitor counting"
 msgstr ""
 
-#: admin/components.php:842
+#: admin/components.php:848
 #: admin/pages/skills.php:442
 #: public/telemetry-404.php:236
 msgid "404 and search log"
 msgstr ""
 
-#: admin/components.php:842
+#: admin/components.php:848
 #: admin/pages/skills.php:370
 #: includes/functions/change-log.php:441
 msgid "Record site changes"
 msgstr ""
 
-#: admin/components.php:843
+#: admin/components.php:849
 #: admin/sections/settings/content-types.php:69
 msgid "Content types"
 msgstr ""
 
-#: admin/components.php:844
+#: admin/components.php:850
 msgid "Data"
 msgstr ""
 
-#: admin/components.php:844
+#: admin/components.php:850
 #: admin/sections/settings/schedule-and-data.php:29
 msgid "Keeping data"
 msgstr ""
 
-#: admin/components.php:844
+#: admin/components.php:850
 #: admin/sections/settings/schedule-and-data.php:34
 msgid "Delete Search Insights data"
 msgstr ""
 
-#: admin/components.php:910
+#: admin/components.php:916
 msgid "Settings groups"
 msgstr ""
 
-#: admin/components.php:1072
+#: admin/components.php:1078
 msgid "Dismiss this message"
 msgstr ""
 

@@ -707,7 +707,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( '' === (string) ( $item->iw_kr_status ?? '' ) ) { // Not re-scored by the Keyword Rank model yet (the first daily update after the upgrade rewrites them one by one).
 			$title .= ' ' . __( 'Scored by the earlier method; the next daily update re-scores it.', 'insightweb' );
 		}
-		return '<span class="insightweb-score insightweb-score--' . esc_attr( $band ) . '" title="' . esc_attr( $title ) . '">' . insightweb_ring( $score, $title, 'insightweb-ring--' . $band ) . '<strong>' . esc_html( number_format_i18n( $score ) ) . '</strong></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		return '<span class="insightweb-score insightweb-score--' . esc_attr( $band ) . '" title="' . esc_attr( $title ) . '">' . insightweb_ring( $score, $title, 'insightweb-ring--' . $band, esc_html( number_format_i18n( $score ) ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
 	/**
