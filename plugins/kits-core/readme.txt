@@ -89,6 +89,10 @@ The ALTCHA spam guard runs locally (proof of work) and contacts no third-party s
 4. Brand Tokens under Appearance: one-click presets and colour tokens with their CSS variable names, defaults and reset buttons.
 5. Tools: export and import of the settings file, restore defaults, media clean-up links and the optional weekly site check-in message.
 
+== Credits ==
+
+Icons in the navigation bar: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt.
+
 == Changelog ==
 
 = Unreleased =
