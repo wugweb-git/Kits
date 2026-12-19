@@ -207,6 +207,50 @@ function rankweb_score_part_cell( array $res, string $c ): string {
 	return rankweb_why( $value, $text );
 }
 
+/**
+ * Score all pages: the button, or the run's progress while it goes, and when the last run finished.
+ * The run scores every published page in the background, ten at a time (rankweb_seo_score_start_all()).
+ */
+function rankweb_score_run_panel(): string {
+	if ( ! function_exists( 'rankweb_seo_score_run' ) ) {
+		return '';
+	}
+	rankweb_seo_score_nudge();
+	$run = rankweb_seo_score_run();
+	if ( rankweb_seo_score_running() ) {
+		/* translators: 1: pages scored so far, 2: pages in the run. */
+		$text = sprintf( __( 'Scoring all pages: %1$s of %2$s done. Reload to see progress.', 'rankweb' ), number_format_i18n( (int) $run['done'] ), number_format_i18n( (int) $run['total'] ) );
+		return '<div class="rankweb-score-run" role="status"><progress max="' . (int) $run['total'] . '" value="' . (int) $run['done'] . '"></progress> <span>' . esc_html( $text ) . '</span></div>';
+	}
+	$out = '';
+	if ( current_user_can( RANKWEB_CAP ) ) {
+		$out .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="rankweb-score-run">'
+			. '<input type="hidden" name="action" value="rankweb_score_all">' . wp_nonce_field( 'rankweb_score_all', '_wpnonce', true, false )
+			. rankweb_submit( __( 'Score all pages', 'rankweb' ), 'refresh', 'secondary', 'score_all' );
+		if ( ! empty( $run['finished'] ) ) {
+			/* translators: 1: pages scored, 2: when the run finished. */
+			$out .= ' <span class="rankweb-meta">' . esc_html( sprintf( __( 'Last run: %1$s pages, finished %2$s.', 'rankweb' ), number_format_i18n( (int) $run['total'] ), wp_date( 'j M, H:i', (int) $run['finished'] ) ) ) . '</span>';
+		}
+		$out .= '</form>';
+	}
+	return $out;
+}
+
+add_action( // phpcs:ignore -- the Score all button's handler
+	'admin_post_rankweb_score_all',
+	function () {
+		check_admin_referer( 'rankweb_score_all' );
+		if ( ! current_user_can( RANKWEB_CAP ) ) {
+			wp_die( esc_html__( 'You cannot score pages here.', 'rankweb' ), '', array( 'response' => 403 ) );
+		}
+		if ( function_exists( 'rankweb_seo_score_start_all' ) && rankweb_seo_score_start_all() > 0 ) {
+			rankweb_seo_score_batch(); // the first ten now; the rest in the background
+		}
+		wp_safe_redirect( rankweb_admin_page_url( 'rankweb-score' ) );
+		exit;
+	}
+);
+
 /** SEO Score: the site's score, its parts, the lowest pages and every page. */
 function rankweb_page_score(): void {
 	if ( ! function_exists( 'rankweb_seo_score_rows' ) ) {
@@ -220,8 +264,10 @@ function rankweb_page_score(): void {
 
 	echo '<p>' . esc_html__( 'One score from 0 to 100 for each page, from six parts. Each part is the weighted mean of its checks that have data; a page needs data for at least 60% of the weighted checks, and for Technical and indexing, to get a number. Point at a part or a cell to see its checks.', 'rankweb' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped.
 
+	echo rankweb_score_run_panel(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+
 	if ( ! $sum['scored'] && ! $sum['other'] ) {
-		echo rankweb_state( 'empty', __( 'No page scored yet', 'rankweb' ), __( 'Scores appear as pages are saved.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		echo rankweb_state( 'empty', __( 'No page scored yet', 'rankweb' ), __( 'Use Score all pages above, or save a page.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		return;
 	}
 
