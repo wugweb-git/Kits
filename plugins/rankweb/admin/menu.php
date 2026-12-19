@@ -61,13 +61,27 @@ function rankweb_screen_skills() {
 	rankweb_ui_page( 'skills' );
 }
 
-/** The Modules page moved into Settings (19 Dec 2026): its old address opens Settings → Modules. */
+/**
+ * The Modules page moved into Settings (19 Dec 2026). Its old address stays registered, hidden from the menu (no parent), and
+ * opens Settings → Modules. It is registered, not a plain admin_init redirect, because WordPress refuses an unregistered page first.
+ */
+function rankweb_screen_modules_moved() {
+	wp_safe_redirect( rankweb_admin_page_url( 'rankweb-settings', array( 'tab' => 'modules' ) ) );
+	exit;
+}
+add_action(
+	'admin_menu',
+	function () {
+		add_submenu_page( '', 'RankWeb modules', '', RANKWEB_CAP, 'rankweb-modules', 'rankweb_screen_modules_moved' );
+	},
+	11
+);
+// Redirect before any output: admin_init runs before the page is drawn, so the redirect can be sent.
 add_action(
 	'admin_init',
 	function () {
 		if ( 'rankweb-modules' === sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a redirect; nothing is saved here.
-			wp_safe_redirect( rankweb_admin_page_url( 'rankweb-settings', array( 'tab' => 'modules' ) ) );
-			exit;
+			rankweb_screen_modules_moved();
 		}
 	}
 );
