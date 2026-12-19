@@ -46,8 +46,10 @@ class Rw_Fake_Db {
 	public $col      = array();
 	public function prepare( $q, ...$a ) { return vsprintf( str_replace( array( '%i', '%d', '%s' ), array( '%s', '%s', "'%s'" ), $q ), $a ); }
 	public function esc_like( $s ) { return $s; }
+	public $shows    = 0;
 	public function get_var( $q ) {
 		if ( 0 === strpos( $q, 'SHOW TABLES' ) ) {
+			++$this->shows;
 			foreach ( $this->tables as $t ) {
 				if ( false !== strpos( $q, $t ) ) {
 					return $t;
@@ -78,6 +80,12 @@ function wp_slash( $v ) { return $v; }
 function delete_transient( $k ) { unset( $GLOBALS['transients'][ $k ] ); return true; }
 function get_transient( $k ) { return $GLOBALS['transients'][ $k ] ?? false; }
 function set_transient( $k, $v, $t ) { $GLOBALS['transients'][ $k ] = $v; return true; }
+function get_post_custom_keys( $id ) { return array_keys( $GLOBALS['meta'][ $id ] ?? array() ); }
+function has_blocks( $c ) { return false !== strpos( (string) $c, '<!-- wp:' ); }
+function do_blocks( $c ) { return (string) preg_replace_callback( '#<!-- wp:pattern \{"slug":"([a-z-]+)"\} /-->#', fn( $m ) => $GLOBALS['patterns'][ $m[1] ] ?? '', (string) $c ); }
+function wp_cache_get( $k, $g = '' ) { return $GLOBALS['wpcache'][ $g ][ $k ] ?? false; }
+function wp_cache_set( $k, $v, $g = '', $t = 0 ) { $GLOBALS['wpcache'][ $g ][ $k ] = $v; return true; }
+function wp_cache_add_non_persistent_groups( $groups ) { $GLOBALS['wpcache_np'] = array_merge( $GLOBALS['wpcache_np'] ?? array(), (array) $groups ); }
 define( 'HOUR_IN_SECONDS', 3600 );
 define( 'DAY_IN_SECONDS', 86400 );
 function get_post_modified_time( $f, $gmt, $post ) { return $post->mod; }
@@ -196,6 +204,8 @@ unset( $GLOBALS['meta'][1]['site_cs_summary'], $GLOBALS['meta'][1]['site_takeawa
 
 // SEO-C3 from the Accessibility Checker table, scanned after the last change (the plugin's _edac_post_checked_js).
 $GLOBALS['wpdb']->tables = array( 'wp_accessibility_checker' );
+$GLOBALS['wpcache']      = array(); // a new request, on a site with the plugin.
+$GLOBALS['wpdb']->shows  = 0;
 $GLOBALS['wpdb']->col    = array( 'img_alt_missing', 'color_contrast_failure' );
 $never = rankweb_seo_score_compute( 1 )['cohorts']['C3'];
 t( null === $never['score'] && 0 === $never['coverage'], 'plugin present, never scanned: Missing (coverage 0), not "does not apply"' );
@@ -205,8 +215,11 @@ t( 93 === $c3['score'] && 100 === $c3['coverage'], 'Accessibility Checker issues
 $GLOBALS['meta'][1]['_edac_post_checked_js'] = $GLOBALS['posts'][1]->mod - 60;
 $stale = rankweb_seo_score_compute( 1 )['cohorts']['C3'];
 t( null === $stale['score'] && 0 === $stale['coverage'], 'a scan older than the last change is stale: Missing (coverage 0)' );
+t( in_array( 'rankweb_seo_score_tables', $GLOBALS['wpcache_np'] ?? array(), true ), 'the table answer is never kept in a persistent object cache, so a plugin installed later is seen on the next request' );
+t( 1 === $GLOBALS['wpdb']->shows, 'the table is looked for once a request, not once per item (' . $GLOBALS['wpdb']->shows . ' looks for 3 scores)' );
 $GLOBALS['meta'][1]['_edac_post_checked_js'] = $GLOBALS['posts'][1]->mod + 60;
 $GLOBALS['wpdb']->tables = array();
+$GLOBALS['wpcache']      = array(); // a new request on a site without the plugin.
 t( null === rankweb_seo_score_compute( 1 )['cohorts']['C3']['coverage'], 'no table: the plugin is not on the site, SEO-C3 does not apply' );
 unset( $GLOBALS['meta'][1]['_edac_post_checked_js'] );
 $GLOBALS['wpdb']->col = array();
@@ -366,6 +379,25 @@ t( '' === ob_get_clean(), 'an item never scored shows nothing (no number made up
 // With Rank Math building the sitemap, RankWeb cannot read its exclusions: Missing, never a guess.
 define( 'RANK_MATH_VERSION', '1.0' );
 t( 'missing' === rankweb_seo_score_compute( 1 )['checks']['C2']['sitemap'], 'sitemap with Rank Math active and no source: Missing' );
+
+// Schema that Rank Math prints (19 Dec 2026): before, only RankWeb's own field was read, so every such page scored 0 here.
+make( 5, array(), array( '_rankweb_schema_type' => '', 'rank_math_schema_WebPage' => 'a', 'rank_math_schema_Service' => 'b' ) );
+$sd = rankweb_seo_score_compute( 5 )['checks'];
+t( 100.0 === (float) $sd['C2']['structured_data'] && 100.0 === (float) $sd['C5']['schema_type'], "Rank Math's own schema on the item counts (Service over WebPage)" );
+make( 6, array(), array( '_rankweb_schema_type' => '' ) );
+$GLOBALS['options']['rank-math-options-titles'] = array( 'pt_page_default_rich_snippet' => 'service' );
+t( 100.0 === (float) rankweb_seo_score_compute( 6 )['checks']['C2']['structured_data'], "no schema on the item: Rank Math's default for the post type counts" );
+$GLOBALS['options']['rank-math-options-titles'] = array( 'pt_page_default_rich_snippet' => 'off' );
+t( 0.0 === (float) rankweb_seo_score_compute( 6 )['checks']['C2']['structured_data'], "Rank Math's default off and nothing on the item: 0" );
+make( 6, array(), array( '_rankweb_schema_type' => '', 'rank_math_schema_FAQPage' => 'a' ) );
+t( 0.0 === (float) rankweb_seo_score_compute( 6 )['checks']['C2']['structured_data'], 'only a FAQPage (a retired rich result): 0' );
+unset( $GLOBALS['options']['rank-math-options-titles'] );
+
+// A page made of a pattern is read with the pattern's text (19 Dec 2026): before, its stored comment counted 0 words.
+$GLOBALS['patterns']['landing'] = '<h2>Why a stray dog needs help</h2><p>Helping a stray dog starts with staying calm. ' . str_repeat( 'word ', 700 ) . '</p>';
+make( 7, array( 'post_content' => '<!-- wp:pattern {"slug":"landing"} /-->' ) );
+$pc = rankweb_seo_score_compute( 7 )['checks']['C1'];
+t( (float) $pc['length'] > 0 && (float) $pc['kw_early_body'] > 0, 'a pattern page is read with its text: length and keyword in the body count' );
 
 // The site average for the navigation bar reads the stored numbers only.
 $GLOBALS['wpdb'] = new class() extends Rw_Fake_Db {

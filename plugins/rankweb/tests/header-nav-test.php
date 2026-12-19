@@ -85,7 +85,7 @@ $h = function ( $url ) { return 'href="' . esc_url( $url ) . '"'; };
 // The bar equals the tab list: the same top-level items, in the same order, with the same labels and addresses.
 $tabs = rankweb_ui_tabs( 'dashboard' );
 $tree = bar_tree( 'dashboard' );
-t( array( 'dashboard', 'insights', 'modules', 'faq', 'tools', 'settings', 'skills', 'more' ) === array_column( $tabs, 'slug' ), 'the tabs: Dashboard, Insights, Modules, FAQ, Tools, Settings, Skills, More from Kits' );
+t( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'tools', 'settings', 'skills', 'more' ) === array_column( $tabs, 'slug' ), 'the tabs: Dashboard, Insights, SEO Score, Modules, FAQ, Tools, Settings, Skills, More from Kits' );
 t( array_column( $tabs, 'slug' ) === array_column( $tree, 'slug' ) && array_column( $tabs, 'label' ) === array_column( $tree, 'label' ) && array_column( $tabs, 'url' ) === array_column( $tree, 'url' ), 'the bar\'s top level is the tab list: same slugs, order, labels and addresses' );
 $groups = array();
 foreach ( $tree as $item ) {
@@ -129,7 +129,7 @@ preg_match_all( '#<a class="rankweb-topnav__link rankweb-topnav__parent-link(?: 
 t( $fm[1] === array( esc_url( rankweb_ui_tool_screens()['links']['url'] ), esc_url( rankweb_ui_url( 'settings' ) ) ), 'without a script Tools is a link to its first tool and Settings to Settings' );
 
 // Exactly one aria-current in the bar, on every screen.
-foreach ( array( 'dashboard', 'insights', 'modules', 'faq', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'settings', 'skills', 'more' ) as $screen ) {
+foreach ( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'settings', 'skills', 'more' ) as $screen ) {
 	t( 1 === substr_count( bar_for( $screen ), 'aria-current="page"' ), "exactly one aria-current in the bar on $screen" );
 }
 $bar_t = bar_for( 'redirects' );
@@ -161,7 +161,7 @@ t( 1 === preg_match( '#<li class="rankweb-topnav__promo"><a class="rankweb-topna
 t( strpos( $bar, 'data-group="settings"' ) < strpos( $bar, 'rankweb-topnav__end' ), 'Settings comes before Skills' );
 
 // The title is the tab name, on every screen; the header holds no bar, no tab strip and no meta line.
-foreach ( array( 'dashboard', 'insights', 'modules', 'faq', 'settings', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'more' ) as $screen ) {
+foreach ( array( 'dashboard', 'insights', 'score', 'modules', 'faq', 'settings', 'links', 'images', 'csv', 'redirects', 'transport', 'webp', 'more' ) as $screen ) {
 	$label = rankweb_ui_screen_label( $screen );
 	$head  = rankweb_screen_header( $screen, $label );
 	t( '' !== $label && 1 === substr_count( $head, '<h1 class="rankweb-head__title">' . esc_html( $label ) . '</h1>' ) && 1 === substr_count( $head, '<h1' ), "page title on $screen is its tab name ($label)" );

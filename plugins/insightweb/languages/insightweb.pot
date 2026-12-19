@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T21:03:00+00:00\n"
+"POT-Creation-Date: 2026-12-18T21:29:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
@@ -9736,6 +9736,22 @@ msgstr ""
 
 #: includes/integrations/google-sa.php:732
 msgid "Save and test"
+msgstr ""
+
+#: includes/integrations/hotjar.php:89
+msgid "This does not look like a Hotjar Site ID: it should be digits only."
+msgstr ""
+
+#: includes/integrations/hotjar.php:93
+msgid "The Site ID has the right shape. Nothing was sent to Hotjar."
+msgstr ""
+
+#: includes/integrations/hotjar.php:104
+msgid "Hotjar Site ID (website analytics)"
+msgstr ""
+
+#: includes/integrations/hotjar.php:105
+msgid "Hotjar → your Sites page: the Site ID is the number to the left of your site's address. It runs only after a consent tool allows analytics. A check looks at the shape of the ID only."
 msgstr ""
 
 #: includes/integrations/integration-drivers.php:37

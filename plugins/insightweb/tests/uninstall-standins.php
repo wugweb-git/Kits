@@ -32,7 +32,7 @@ function delete_metadata( $type, $id, $key, $value = '', $all = false ) {
 	return true;
 }
 
-function is_multisite() { return true; }
+function is_multisite() { return $GLOBALS['iw_multi'] ?? true; } // A test may set iw_multi to false for a single site; a network is the default.
 function get_current_blog_id() { return $GLOBALS['iw_blog']; }
 function iw_set_blog( $id ) {
 	$GLOBALS['iw_blog']      = (int) $id;

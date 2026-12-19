@@ -21,6 +21,7 @@ function rankweb_ui_wanted(): string {
 	return array(
 		RANKWEB_SEO_MENU    => 'dashboard',
 		'rankweb-insights'  => 'insights',
+		'rankweb-score'     => 'score',
 		'rankweb-modules'   => 'modules',
 		'rankweb-faq'       => 'faq',
 		'rankweb-settings'  => 'settings',
@@ -72,6 +73,7 @@ function rankweb_ui_url( string $screen ): string {
 	$page = array(
 		'settings' => 'rankweb-settings',
 		'insights' => 'rankweb-insights',
+		'score'    => 'rankweb-score',
 		'modules'  => 'rankweb-modules',
 		'skills'   => 'rankweb-skills',
 	)[ $screen ] ?? RANKWEB_SEO_MENU;
@@ -132,6 +134,7 @@ function rankweb_ui_screen_label( string $screen ): string {
 	return array(
 		'dashboard' => __( 'Dashboard', 'rankweb' ),
 		'insights'  => __( 'Insights', 'rankweb' ),
+		'score'     => __( 'SEO Score', 'rankweb' ),
 		'modules'   => __( 'Modules', 'rankweb' ),
 		'faq'       => __( 'FAQ', 'rankweb' ),
 		'settings'  => __( 'Settings', 'rankweb' ),

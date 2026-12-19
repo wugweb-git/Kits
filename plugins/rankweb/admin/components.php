@@ -159,6 +159,38 @@ function rankweb_state( string $variant, string $title, string $text = '', strin
 	return $out . '</div>';
 }
 
+/**
+ * A small ring for a share of 100, InsightWeb's insightweb_ring() (owner, 19 Dec 2026: reuse InsightWeb's UI). The figure sits
+ * beside it; the ring is its picture. The arc runs clockwise from 12 o'clock in --s (a band class). The name carries the value.
+ *
+ * @param float  $pct   Share of 100 (clamped to 0–100).
+ * @param string $name  Accessible name, with the value in it.
+ * @param string $class A band class: rankweb-ring--hi (80+), --mid (50–79), --lo (under 50), or a series class.
+ */
+function rankweb_ring( float $pct, string $name, string $class = 'rankweb-s1' ): string {
+	$pct = max( 0, min( 100, $pct ) );
+	return '<svg class="rankweb-ring ' . esc_attr( $class ) . '" viewBox="0 0 36 36" role="img" aria-label="' . esc_attr( $name ) . '" focusable="false"><title>' . esc_html( $name ) . '</title><circle class="rankweb-ring__track" cx="18" cy="18" r="15.9155"/><circle class="rankweb-ring__arc" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="' . round( $pct, 1 ) . ' 100" transform="rotate(-90 18 18)"/></svg>';
+}
+
+/** The ring band class for a score: hi from 80, mid 50 to 79, lo under 50 (the navigation bar's bands). */
+function rankweb_ring_band( ?int $score ): string {
+	return null === $score ? 'rankweb-ring--lo' : ( $score >= 80 ? 'rankweb-ring--hi' : ( $score >= 50 ? 'rankweb-ring--mid' : 'rankweb-ring--lo' ) );
+}
+
+/**
+ * A value with its explanation as a tooltip, InsightWeb's insightweb_why(): the sentence shows on hover or keyboard focus and stays
+ * in the accessible name.
+ *
+ * @param string $value    Escaped value markup.
+ * @param string $sentence The explanation, plain text.
+ */
+function rankweb_why( string $value, string $sentence ): string {
+	if ( '' === $sentence ) {
+		return $value;
+	}
+	return '<span class="rankweb-why" tabindex="0" title="' . esc_attr( $sentence ) . '">' . $value . '<span class="rankweb-why__text">' . esc_html( $sentence ) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $value is escaped by the caller.
+}
+
 /** A card of one figure: label with icon, value, optional delta markup. */
 function rankweb_kpi( string $label, string $icon, string $value, string $delta_html = '' ): string {
 	$word = ! preg_match( '/^[\d.,%\s\x{2026}+\x{2212}-]*$/u', $value ); // a word ("Not active") wraps instead of being cut
