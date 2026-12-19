@@ -776,3 +776,4 @@
 #mailweb_widget .mailweb-ui-toast--warning { border-inline-start-color: var(--mailweb-warning-icon); }
 #mailweb_widget .mailweb-ui-toast__title { margin: 0; font: var(--mailweb-text-label); }
 #mailweb_widget .mailweb-ui-toast__close { padding: 0 var(--mailweb-gap-icon); border: 0; background: transparent; color: var(--mailweb-text-muted); font: var(--mailweb-text-heading); cursor: pointer; }
+#mailweb_widget .mailweb-ui-bulk { display: flex; align-items: center; gap: var(--mailweb-gap-tight); margin-block: var(--mailweb-gap-tight); padding: var(--mailweb-gap-icon) var(--mailweb-gap); border: var(--mailweb-bw) solid var(--mailweb-border); border-radius: var(--mailweb-radius-btn); background: var(--mailweb-surface); font: var(--mailweb-text-meta); }

@@ -286,6 +286,7 @@ jobs:
           php plugins/mailweb/tests/no-tenant-shipped-data-test.php
           php plugins/mailweb/tests/header-nav-test.php
           php plugins/mailweb/tests/help-tip-test.php
+          php plugins/mailweb/tests/logs-bulk-test.php
           php plugins/mailweb/tests/dashboard-attention-test.php
           php plugins/mailweb/tests/dashboard-setup-test.php
           php plugins/mailweb/tests/mail-presets-test.php

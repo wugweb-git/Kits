@@ -62,3 +62,26 @@ add_action(
 	},
 	31
 );
+
+// Dashboard first (owner, 19 Dec 2026): WordPress sends a click on the MailWeb menu to the first sub-menu item, so Delivery (the
+// Overview) goes first and the Inbox second. Slugs and addresses do not change.
+add_action(
+	'admin_menu',
+	function () {
+		global $submenu;
+		if ( empty( $submenu['mailweb'] ) || ! is_array( $submenu['mailweb'] ) ) {
+			return;
+		}
+		$first = array();
+		$rest  = array();
+		foreach ( $submenu['mailweb'] as $item ) {
+			if ( 'mailweb-overview' === ( $item[2] ?? '' ) ) {
+				$first[] = $item;
+			} else {
+				$rest[] = $item;
+			}
+		}
+		$submenu['mailweb'] = array_merge( $first, $rest ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- reordering this plugin's own sub-menu.
+	},
+	999
+);

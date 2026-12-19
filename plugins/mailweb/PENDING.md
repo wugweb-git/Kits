@@ -1,5 +1,23 @@
 # MailWeb: Pending & Roadmap
 
+## Status, 19 Dec 2026: what is true now (checked against the code)
+
+Built since the older notes below were written (PRs 114 and the branch after it; none of it run on a live WordPress):
+- Overview: setup checklist, Needs attention, 7-day trend; Delivery menu (Overview, Email Logs); Skills tab off (`mailweb_skills_enabled()`); shared "?" help tips.
+- Inbox: Drafts folder, Edit draft, Save draft (IMAP only; no Hostinger Mail API draft endpoint is known).
+- Provider presets live in one file (`includes/core/mail-presets.php`, filter `mailweb_mail_presets`); the email layout is a template (`templates/emails/base.php`).
+- Email Logs: date filter, CSV download, a React table (Radix + TanStack Table, `src/`, committed `build/`) with a PHP fallback, short status pills, bulk Resend and Remove from log, a row menu and toasts; Settings → Logos is its own screen.
+
+Corrections to the "Still NOT BUILT" list below: the Inbox status (New, Read, Replied, Forwarded), the Resend button on Email Logs, and the SMTP provider picker are built.
+
+Still open:
+- Phase 4 (remove the simple-table helper): not simple. `admin/tables/class-mailweb-simple-table.php` is still used by `admin/pages/logs.php` (the fallback) and `admin/pages/inbox.php`.
+- Menu order (Dashboard first or Inbox first): owner to decide; the code opens on Inbox.
+- The HOLD section (tenant profiles and retry queue) is unchanged; that code is not loaded.
+- Never run against live services: the Hostinger Mail API, generic IMAP on a real mailbox, the fallback SMTP with a forced primary failure, WP-Cron, real delivery and bounces.
+- Not built: alert channels beyond email, a weekly digest, a health check, a test email with a chosen From, diagnostics, provider APIs, several connections, a guided tour (needs an owner decision on Driver.js).
+- Site sending is one long screen; splitting it (Limits and queue, Alerts and fallback) is not done.
+
 ## Note, 1 Dec 2026: WordPress rules
 
 - WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`. MailWeb passes: it names no other Kits plugin unguarded.

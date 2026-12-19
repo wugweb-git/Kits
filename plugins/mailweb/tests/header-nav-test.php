@@ -63,16 +63,16 @@ function t( $ok, $name ) { global $fails, $count; ++$count; echo ( $ok ? 'ok   '
 // Skills is off for now (owner, 19 Dec 2026). The bar is Inbox, Delivery (Overview, Email Logs), Settings, More from Kits.
 $tabs = mailweb_ui_tabs( 'inbox' );
 $tree = mailweb_ui_nav_tree( $tabs );
-t( array( 'inbox', 'dashboard', 'settings', 'more' ) === array_column( $tree, 'key' ), 'the bar is Inbox, Delivery, Settings, More from Kits (Email Logs lives inside Delivery; no Skills while it is off)' );
+t( array( 'dashboard', 'inbox', 'settings', 'more' ) === array_column( $tree, 'key' ), 'the bar is Delivery, Inbox, Settings, More from Kits (Email Logs lives inside Delivery; no Skills while it is off)' );
 $GLOBALS['SKILLS_ON'] = true;
-t( array( 'inbox', 'dashboard', 'settings', 'skills', 'more' ) === array_column( mailweb_ui_nav_tree( mailweb_ui_tabs( 'inbox' ) ), 'key' ), 'the filter mailweb_skills_enabled turns the Skills tab back on' );
+t( array( 'dashboard', 'inbox', 'settings', 'skills', 'more' ) === array_column( mailweb_ui_nav_tree( mailweb_ui_tabs( 'inbox' ) ), 'key' ), 'the filter mailweb_skills_enabled turns the Skills tab back on' );
 $GLOBALS['SKILLS_ON'] = false;
 $labels = mailweb_ui_tab_labels( $tree );
-t( array( 'inbox', 'dashboard', 'logs', 'settings', 'more' ) === array_keys( $labels ) && 'Overview' === $labels['dashboard'] && 'Email Logs' === $labels['logs'], 'every tab has a title: Overview and Email Logs are titled by their own names' );
-$delivery = $tree[1];
+t( array( 'dashboard', 'logs', 'inbox', 'settings', 'more' ) === array_keys( $labels ) && 'Overview' === $labels['dashboard'] && 'Email Logs' === $labels['logs'], 'every tab has a title: Overview and Email Logs are titled by their own names' );
+$delivery = $tree[0];
 t( 'delivery' === ( $delivery['group'] ?? '' ) && 'Delivery' === $delivery['label'] && array( 'dashboard', 'logs' ) === array_column( $delivery['children'], 'tab' ), 'Delivery is a group: Overview and Email Logs' );
 $settings = $tree[2];
-t( 'settings' === ( $settings['group'] ?? '' ) && array( '', 'provider', 'sending' ) === array_column( $settings['children'], 'sub' ), 'Settings is the one group: All settings, Mail provider, Site sending (the screens its Connections rows open)' );
+t( 'settings' === ( $settings['group'] ?? '' ) && array( '', 'provider', 'sending', 'logos' ) === array_column( $settings['children'], 'sub' ), 'Settings is the one group: All settings, Mail provider, Site sending, Logos' );
 t( 2 === count( array_filter( $tree, fn( $i ) => isset( $i['children'] ) ) ), 'two groups, Delivery and Settings: the other tabs stay single links' );
 
 // The bar: one nav, one list, and each address exactly as today.
@@ -86,8 +86,8 @@ t( false !== strpos( $bar, 'href="' . esc_url( 'https://site.test/wp-admin/admin
 t( false !== strpos( $bar, 'href="https://site.test/wp-admin/admin.php?page=mailweb-more"' ), 'More from Kits keeps its address (page=mailweb-more)' );
 t( 0 === substr_count( $bar, 'href="#"' ) && 0 === substr_count( $bar, 'href=""' ), 'no link goes nowhere' );
 
-// The wordmark: "mail" white, "web" grey, a link to the Inbox (the first screen).
-t( false !== strpos( $bar, '<a class="mailweb-topnav__brand" href="' . esc_url( mailweb_ui_url( 'inbox' ) ) . '"><span class="mailweb-topnav__mail">mail</span><span class="mailweb-topnav__web">web</span></a>' ), 'the wordmark is the two spans (mail, web) and links to the Inbox' );
+// The wordmark: "mail" white, "web" grey, a link to the Dashboard (the first screen).
+t( false !== strpos( $bar, '<a class="mailweb-topnav__brand" href="' . esc_url( mailweb_ui_url( 'dashboard' ) ) . '"><span class="mailweb-topnav__mail">mail</span><span class="mailweb-topnav__web">web</span></a>' ), 'the wordmark is the two spans (mail, web) and links to the Inbox' );
 t( 1 === preg_match( '#<button type="button" class="mailweb-topnav__toggle" aria-expanded="false" aria-controls="mailweb-topnav-menu">#', $bar ), 'the Menu button controls the list' );
 
 // Each tab with its icon.

@@ -98,6 +98,7 @@ function mailweb_page_logs(): void {
 			array(
 				'query'   => array( 'status' => $want, 's' => $q, 'from' => $from, 'to' => $to ),
 				'perPage' => (int) $table->get_pagination_arg( 'per_page' ),
+				'admin'   => current_user_can( 'manage_options' ),
 				'status'  => array_map(
 					fn( $k ) => array( 'label' => mailweb_log_status_label( $k ), 'tone' => $tone[ $k ][0], 'icon' => mailweb_icon( $tone[ $k ][1] ) ),
 					array_combine( array_keys( $tone ), array_keys( $tone ) )
