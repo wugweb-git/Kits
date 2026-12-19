@@ -50,6 +50,7 @@ function insightweb_skill_form_fields(): array {
 add_action(
 	'admin_post_insightweb_skill_add',
 	function () {
+		insightweb_skills_gate();
 		if ( ! current_user_can( insightweb_skills_cap() ) || ! check_admin_referer( 'insightweb_skill_add' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
@@ -76,6 +77,7 @@ add_action(
 add_action(
 	'admin_post_insightweb_skill_remove',
 	function () {
+		insightweb_skills_gate();
 		if ( ! current_user_can( insightweb_skills_cap() ) || ! check_admin_referer( 'insightweb_skill_remove' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
