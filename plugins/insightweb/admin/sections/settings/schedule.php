@@ -260,7 +260,7 @@ function insightweb_jobs_table( array $jobs, callable $event, callable $facts, D
 			'id'     => (string) $job['id'],
 			'job'    => '' !== (string) $job['label'] ? (string) $job['label'] : (string) $f['label'],
 			'when'   => '' !== $when ? $when : insightweb_job_when_reason( $f ),
-			'last'   => $last ? ( new DateTimeImmutable( '@' . $last ) )->setTimezone( $tz )->format( 'j M, H:i' ) : __( 'Not run yet', 'insightweb' ),
+			'last'   => $last ? ( new DateTimeImmutable( '@' . $last ) )->setTimezone( $tz )->format( 'j M, H:i' ) : __( 'Not yet', 'insightweb' ),
 			'status' => $word[0],
 			'tone'   => $word[1],
 			'why'    => (string) ( $f['problem'] ?? '' ),
@@ -354,7 +354,7 @@ function insightweb_jobs_html( bool $run = false ): string {
 			$icon = array( 'ok' => 'success', 'warn' => 'warning', 'error' => 'error' )[ $r['tone'] ] ?? ( false !== stripos( $r['status'], 'off' ) ? 'power' : 'clock' );
 			$text = 'OK' === $r['status'] ? __( 'Ran', 'insightweb' ) : $r['status'];
 			$out .= '<li class="insightweb-row"><span class="insightweb-row__mark">' . $mark . '</span><div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $r['job'] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $r['when'] ) . '">' . insightweb_icon( 'calendar' ) . ' ' . esc_html( $r['when'] ) . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			$out .= '<div class="insightweb-row__status" title="' . esc_attr( $r['why'] ) . '">' . insightweb_pill( 'neutral', (string) $g['label'], 'calendar', 'sm' ) . ' ' . insightweb_tone_pill( (string) $r['tone'], $text, $icon ) . ( __( 'Not run yet', 'insightweb' ) !== $r['last'] ? '<span class="insightweb-meta">' . esc_html( sprintf( /* translators: %s: date and time. */ __( 'Last run %s', 'insightweb' ), $r['last'] ) ) . '</span>' : '' ) . '</div>';
+			$out .= '<div class="insightweb-row__status" title="' . esc_attr( $r['why'] ) . '">' . insightweb_pill( 'neutral', (string) $g['label'], 'calendar', 'sm' ) . ' ' . insightweb_tone_pill( (string) $r['tone'], $text, $icon ) . ( __( 'Not yet', 'insightweb' ) !== $r['last'] ? '<span class="insightweb-meta">' . esc_html( sprintf( /* translators: %s: date and time. */ __( 'Last run %s', 'insightweb' ), $r['last'] ) ) . '</span>' : '' ) . '</div>';
 			if ( $run && isset( $what[ $r['id'] ] ) && function_exists( 'insightweb_btn' ) ) {
 				$out .= '<div class="insightweb-row__actions">' . insightweb_btn( $what[ $r['id'] ][1], 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => $what[ $r['id'] ][0], 'size' => 'sm' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			}

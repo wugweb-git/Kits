@@ -46,10 +46,10 @@ function insightweb_section_overview_recommendations(): void {
 		$meta = array_filter( array( 'fix_first' === $r['place'] ? __( 'Fix first', 'insightweb' ) : '', $r['impact_text'], 'ranked' === $r['place'] ? $r['confidence_text'] : '' ), 'strlen' );
 		echo '<li id="insightweb-rec-' . esc_attr( $r['id'] ) . '"><strong>' . esc_html( $r['title'] ) . '</strong>' . ( $meta ? ' <span class="insightweb-rec__meta">' . esc_html( implode( ' · ', $meta ) ) . '</span>' : '' ) . '<br>' . esc_html( $r['detail'] );
 		if ( $r['not_evaluated'] ) {
-			echo ' ' . insightweb_pill( 'warning', __( 'Not evaluated in the last run', 'insightweb' ), 'warning', 'sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			echo ' ' . insightweb_pill( 'warning', __( 'Not checked in the latest run', 'insightweb' ), 'warning', 'sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 		if ( $r['stale'] ) {
-			echo ' ' . insightweb_pill( 'neutral', __( 'Stale: last run over 28 days ago', 'insightweb' ), 'minus', 'sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			echo ' ' . insightweb_pill( 'neutral', __( 'Out of date: the last check is more than four weeks old. Run the checks again.', 'insightweb' ), 'minus', 'sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 		$ex = $ai ? get_transient( insightweb_rec_explain_key( $r['id'] ) ) : false;
 		if ( is_array( $ex ) ) {

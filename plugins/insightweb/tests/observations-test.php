@@ -148,7 +148,7 @@ $GLOBALS['iw_options']['insightweb_runs'] = array(
 $dates = insightweb_si_run_failure_dates( 'clarity' );
 iw_check( false !== strpos( $dates, 'Last failure: ' . gmdate( 'j M Y, H:i', 1764720000 ) ), 'clarity: the failure carries its date and time' );
 iw_check( false !== strpos( $dates, 'Last good data: ' . gmdate( 'j M Y, H:i', 1764633600 ) ), 'clarity: the last good data carries its date and time' );
-iw_check( false !== strpos( insightweb_si_run_failure_dates( 'never-ran' ), 'Last good data: none yet' ), 'clarity: a source with no good data says none yet' );
+iw_check( false !== strpos( insightweb_si_run_failure_dates( 'never-ran' ), 'Last good data: Not yet' ), 'clarity: a source with no good data says Not yet' );
 unset( $GLOBALS['iw_options']['insightweb_runs'] );
 
 /* ---------- 7b. Trends: one run-level notice, a dash per row, decided from the run log ---------- */

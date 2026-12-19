@@ -154,14 +154,14 @@ function insightweb_rec_row_exception( array $v, array $ctx ): string {
 		return ' ' . insightweb_pill( 'warning', sprintf( __( 'Waiting on: %s', 'insightweb' ), implode( '; ', $wait ) ), 'warning', 'sm' );
 	}
 	if ( $v['not_evaluated'] ) {
-		return ' ' . insightweb_pill( 'warning', __( 'Not evaluated in the last run', 'insightweb' ), 'warning', 'sm' );
+		return ' ' . insightweb_pill( 'warning', __( 'Not checked in the latest run', 'insightweb' ), 'warning', 'sm' );
 	}
 	if ( 'investigate' === $v['place'] && 'open' === $state && $v['missing'] ) {
 		/* translators: %s: the input that is missing. */
 		return ' ' . insightweb_pill( 'warning', sprintf( __( 'Missing: %s', 'insightweb' ), (string) $v['missing'][0] ), 'warning', 'sm' );
 	}
 	if ( $v['stale'] && in_array( $state, array( 'open', 'deferred' ), true ) ) {
-		return ' ' . insightweb_pill( 'neutral', __( 'Stale: last run over 28 days ago', 'insightweb' ), 'minus', 'sm' );
+		return ' ' . insightweb_pill( 'neutral', __( 'Out of date: the last check is more than four weeks old. Run the checks again.', 'insightweb' ), 'minus', 'sm' );
 	}
 	return '';
 }
@@ -242,10 +242,10 @@ function insightweb_rec_inspector( array $v, array $ctx ): string {
 		$flags .= ' ' . insightweb_pill( 'warning', sprintf( __( 'Waiting on: %s', 'insightweb' ), implode( '; ', $waiting ) ), 'warning', 'sm' );
 	}
 	if ( $v['not_evaluated'] ) {
-		$flags .= ' ' . insightweb_pill( 'warning', __( 'Not evaluated in the last run', 'insightweb' ), 'warning', 'sm' );
+		$flags .= ' ' . insightweb_pill( 'warning', __( 'Not checked in the latest run', 'insightweb' ), 'warning', 'sm' );
 	}
 	if ( $v['stale'] && in_array( $state, array( 'open', 'deferred' ), true ) ) {
-		$flags .= ' ' . insightweb_pill( 'neutral', __( 'Stale: last run over 28 days ago', 'insightweb' ), 'minus', 'sm' );
+		$flags .= ' ' . insightweb_pill( 'neutral', __( 'Out of date: the last check is more than four weeks old. Run the checks again.', 'insightweb' ), 'minus', 'sm' );
 	}
 	if ( 'done' === $state && $entry ) {
 		/* translators: 1: date marked done, 2: date of the check. */

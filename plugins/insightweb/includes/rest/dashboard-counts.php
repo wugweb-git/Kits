@@ -106,7 +106,7 @@ function insightweb_dash_count( array $c ): array {
 				'topQueries' => array(),
 				'empty'      => true,
 				'is_mock'    => false,
-				'message'    => function_exists( '__' ) ? __( 'Awaiting first Search Console sync', 'insightweb' ) : 'Awaiting first Search Console sync',
+				'message'    => function_exists( '__' ) ? __( 'Not yet. Search Console figures appear after the first daily run.', 'insightweb' ) : 'Not yet. Search Console figures appear after the first daily run.',
 			);
 		}
 		return $c;

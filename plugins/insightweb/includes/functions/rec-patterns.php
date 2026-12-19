@@ -900,8 +900,8 @@ function insightweb_rec_oi_evaluate( array $item, array $ctx = array() ): array 
 		'trigger'            => sprintf(
 			/* translators: 1: rule id, 2: rule version, 3: item type. */
 			__( 'Rule %1$s, version %2$s: %3$s', 'insightweb' ),
-			'' !== (string) ( $item['rule_id'] ?? '' ) ? (string) $item['rule_id'] : '-',
-			'' !== (string) ( $item['rule_version'] ?? '' ) ? (string) $item['rule_version'] : '-',
+			'' !== (string) ( $item['rule_id'] ?? '' ) ? (string) $item['rule_id'] : __( 'Not recorded', 'insightweb' ),
+			'' !== (string) ( $item['rule_version'] ?? '' ) ? (string) $item['rule_version'] : __( 'Not recorded', 'insightweb' ),
 			$type
 		),
 		'context'            => insightweb_rec_oi_entries( $item, $ctx, $c_raw, $p_raw, $fired, $res, $seasonal ),

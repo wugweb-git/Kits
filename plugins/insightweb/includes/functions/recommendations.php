@@ -587,11 +587,11 @@ function insightweb_rec_gap( string $target, ?int $impr, ?float $volume, ?float 
 			'facts'       => sprintf(
 				'Search term: "%s". Search volume over 28 days: %s. Impressions: %s. Average position: %s. No page of this site in the top 20.%s%s',
 				$target,
-				null === $volume ? 'not known' : (string) $volume,
-				null === $impr ? 'not known' : (string) $impr,
-				null === $pos ? 'not known' : number_format( $pos, 1, '.', '' ),
+				null === $volume ? __( 'Not recorded', 'insightweb' ) : (string) $volume,
+				null === $impr ? __( 'Not yet', 'insightweb' ) : (string) $impr,
+				null === $pos ? __( 'Not yet', 'insightweb' ) : number_format( $pos, 1, '.', '' ),
 				null !== $volume && isset( $source_names[ $volume_source ] ) ? ' Volume source: ' . $source_names[ $volume_source ] . ' (a monthly figure, scaled to 28 days).' : '',
-				$missing_rate ? ' Usual click rate at position 5: Missing (the site curve has 0 there), so no impact is counted.' : '',
+				$missing_rate ? ' Usual click rate at position 5: Not yet (the site curve has no data there), so no impact is counted.' : '',
 				insightweb_rec_question_shaped( $target ) ? ' ' . INSIGHTWEB_REC_QUESTION_LINE : ''
 			),
 			'score'       => insightweb_si_score(
@@ -931,8 +931,8 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 					/* translators: 1: average position, 2: impressions, 3: click rate in percent, 4: usual click rate in percent. */
 					: sprintf( __( 'It averages position %1$s with %2$d impressions, but only %3$s%% click through (about %4$s%% is usual there). Look at its title and description as they appear in search.', 'insightweb' ), number_format_i18n( $pos, 1 ), $impr, number_format_i18n( $ctr * 100, 1 ), number_format_i18n( $exp * 100, 0 ) ),
 				'facts'       => $missing
-					? sprintf( 'Page path: %s. Average position over 28 days: %.1f. Impressions: %d. Click rate: %.1f%%. Usual click rate at that position: Missing (the site curve has 0 there), so no impact is counted.', $path, $pos, $impr, $ctr * 100 )
-					: sprintf( 'Page path: %s. Average position over 28 days: %.1f. Impressions: %d. Click rate: %.1f%% (usual at that position: about %.0f%%).', $path, $pos, $impr, $ctr * 100, $exp * 100 ),
+					? sprintf( __( 'Page path: %s. Average position over 28 days: %.1f. Impressions: %d. Click rate: %.1f%%. Usual click rate at that position: Not yet (the site curve has no data there), so no impact is counted.', 'insightweb' ), $path, $pos, $impr, $ctr * 100 )
+					: sprintf( __( 'Page path: %s. Average position over 28 days: %.1f. Impressions: %d. Click rate: %.1f%% (usual at that position: about %.0f%%).', 'insightweb' ), $path, $pos, $impr, $ctr * 100, $exp * 100 ),
 				'score'       => $missing ? (int) min( 40, round( $impr / 50 ) ) : (int) min( 100, round( ( $exp - $ctr ) / $exp * 60 + min( 40, $impr / 50 ) ) ),
 				'rule_id'     => 'low-ctr',
 				'place'       => $unknown ? 'investigate' : 'ranked',
@@ -1083,7 +1083,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 						'title'       => sprintf( __( 'Google has not indexed %s', 'insightweb' ), $target ),
 						/* translators: %s: the reason Search Console gives. */
 						'detail'      => sprintf( __( 'Search Console reports this page as not indexed: %s. A page that is not indexed gets no search visits, so this comes before the other fixes.', 'insightweb' ), $reason ),
-						'facts'       => sprintf( 'Page path: %s. Reason given by URL Inspection: %s. Impressions in 28 days: %s.', $target, $reason, null === $impr ? 'not known' : (string) $impr ),
+						'facts'       => sprintf( __( 'Page path: %s. Reason given by URL Inspection: %s. Impressions in 28 days: %s.', 'insightweb' ), $target, $reason, null === $impr ? __( 'Not yet', 'insightweb' ) : (string) $impr ),
 						'score'       => insightweb_rec_fix_score( $impr, 60 ),
 						'rule_id'     => 'not-indexed',
 						'place'       => 'fix_first',
@@ -1260,7 +1260,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 					'title'       => $title,
 					/* translators: %d: how many days in 28 Bing reported it. */
 					'detail'      => sprintf( __( 'Bing Webmaster Tools reports this on %d days in 28. Fix the cause so the page can be crawled and indexed.', 'insightweb' ), $count ),
-					'facts'       => sprintf( 'Page path: %s. Bing crawl result: %s, reported %d times. Impressions in 28 days: %s.', $target, $kind, $count, null === $impr ? 'not known' : (string) $impr ),
+					'facts'       => sprintf( __( 'Page path: %s. Bing crawl result: %s, reported %d times. Impressions in 28 days: %s.', 'insightweb' ), $target, $kind, $count, null === $impr ? __( 'Not yet', 'insightweb' ) : (string) $impr ),
 					'score'       => insightweb_rec_fix_score( $impr, 60 ),
 					'rule_id'     => 'bing-crawl',
 					'place'       => 'fix_first',
@@ -1296,7 +1296,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 					'title'       => sprintf( __( 'Visitors struggle on %s', 'insightweb' ), $target ),
 					/* translators: %d: days in 28 on which Clarity flagged the page. */
 					'detail'      => sprintf( __( 'Clarity flags this page on %d of the last 28 days (rage clicks, dead clicks, quick returns or similar). Look at the recordings and fix what stops people.', 'insightweb' ), $days ),
-					'facts'       => sprintf( 'Page path: %s. Clarity flag on %d of 28 days. Impressions: %s.', $target, $days, null === $impr ? 'not known' : (string) $impr ),
+					'facts'       => sprintf( __( 'Page path: %s. Clarity flag on %d of 28 days. Impressions: %s.', 'insightweb' ), $target, $days, null === $impr ? __( 'Not yet', 'insightweb' ) : (string) $impr ),
 					'score'       => insightweb_rec_fix_score( $impr, 40 ),
 					'rule_id'     => 'clarity-flag',
 					'place'       => 'fix_first',
@@ -1328,7 +1328,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 					'title'       => sprintf( __( 'The mobile speed score on %1$s is %2$d', 'insightweb' ), $target, $score ),
 					/* translators: %d: the score below which the page is flagged. */
 					'detail'      => sprintf( __( 'Google PageSpeed scores this page under %d on mobile. Slow pages lose visitors before they read. Start with the largest image or script the report names.', 'insightweb' ), (int) $psi_flag ),
-					'facts'       => sprintf( 'Page path: %s. Mobile PageSpeed score: %d. Impressions: %s.', $target, $score, null === $impr ? 'not known' : (string) $impr ),
+					'facts'       => sprintf( __( 'Page path: %s. Mobile PageSpeed score: %d. Impressions: %s.', 'insightweb' ), $target, $score, null === $impr ? __( 'Not yet', 'insightweb' ) : (string) $impr ),
 					'score'       => insightweb_rec_fix_score( $impr, 40 ),
 					'rule_id'     => 'pagespeed-flag',
 					'place'       => 'fix_first',
@@ -1556,7 +1556,7 @@ function insightweb_rec_not_indexed_group( string $key, array $g ): array {
 	$reasons = implode( '; ', array_filter( array_keys( (array) $g['reasons'] ), 'strlen' ) );
 	$impr    = null === $g['impr'] ? null : (int) $g['impr'];
 	$known   = (int) ( $g['impr_known'] ?? 0 );
-	$impr_tx = null === $impr ? 'not known' : sprintf( '%d, known for %d of %d pages', $impr, $known, $n );
+	$impr_tx = null === $impr ? __( 'Not yet', 'insightweb' ) : sprintf( __( '%d (a figure for %d of %d pages)', 'insightweb' ), $impr, $known, $n );
 	$hash    = md5( implode( "\n", $members ) );
 	$texts   = array(
 		/* translators: 1: number of pages, 2: a site section such as /news/. */

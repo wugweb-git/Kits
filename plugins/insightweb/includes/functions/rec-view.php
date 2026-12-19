@@ -927,7 +927,7 @@ function insightweb_rec_view_figures( array $f ): string {
 		return __( 'no figures', 'insightweb' );
 	}
 	/* translators: 1: search position, 2: impressions, 3: clicks. */
-	return sprintf( __( 'position %1$s, %2$s impressions, %3$s clicks', 'insightweb' ), null === ( $f['pos'] ?? null ) ? '?' : number_format_i18n( (float) $f['pos'], 1 ), number_format_i18n( (int) ( $f['impr'] ?? 0 ) ), number_format_i18n( (int) ( $f['clicks'] ?? 0 ) ) );
+	return sprintf( __( 'position %1$s, %2$s impressions, %3$s clicks', 'insightweb' ), null === ( $f['pos'] ?? null ) ? __( 'Not recorded', 'insightweb' ) : number_format_i18n( (float) $f['pos'], 1 ), number_format_i18n( (int) ( $f['impr'] ?? 0 ) ), number_format_i18n( (int) ( $f['clicks'] ?? 0 ) ) );
 }
 
 /**

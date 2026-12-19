@@ -722,7 +722,7 @@ foreach ( $part as $it ) {
 		$part_g = $it;
 	}
 }
-re_chk( null !== $part_g && false !== strpos( (string) $part_g['facts'], 'known for 1 of 2 pages' ), 'B3 review: impressions for a group say how many pages they are known for (1 of 2)' );
+re_chk( null !== $part_g && false !== strpos( (string) $part_g['facts'], 'a figure for 1 of 2 pages' ), 'B3 review: impressions for a group say how many pages they are known for (1 of 2)' );
 
 /* ---------- 10. Real conflicts (B8, rule set 2) through the builder ---------- */
 $qp_daily = array(

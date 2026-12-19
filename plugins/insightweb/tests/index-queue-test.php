@@ -134,8 +134,8 @@ iq_chk( isset( $q['queue'][0]['value'] ) && 315.0 === $q['queue'][0]['value'], '
 // 6. The live rule output matches the recorded bytes (the expected values follow rule set 4; G2 raised it from 2 and G7 from 3, and each time the only byte change is the rule_set number).
 $g1 = array( 'section' => 'news', 'class' => 'google_choice', 'members' => array( '/news/a/', '/news/b/', '/news/a/', '/news/c/' ), 'reasons' => array( 'Crawled - currently not indexed' => 3, 'Discovered - currently not indexed' => 1 ), 'impr' => 120, 'impr_known' => 3 );
 $g2 = array( 'section' => 'home', 'class' => 'intended', 'members' => array( '/' ), 'reasons' => array(), 'impr' => null, 'impr_known' => 0 );
-iq_chk( '737aac568d46083e1e5bd55ef04e57fd' === md5( serialize( insightweb_rec_not_indexed_group( 'news|google_choice', $g1 ) ) ), 'rule output: a google_choice group is byte-identical to before' );
-iq_chk( '99f69b954be918788a1f8bde98920e81' === md5( serialize( insightweb_rec_not_indexed_group( 'home|intended', $g2 ) ) ), 'rule output: an intended group is byte-identical to before' );
+iq_chk( 'cfd461ba5b91028757632d66034a6096' === md5( serialize( insightweb_rec_not_indexed_group( 'news|google_choice', $g1 ) ) ), 'rule output: a google_choice group is byte-identical to before' );
+iq_chk( 'e60b02100e7ce38a0e24ce0fe1b8d321' === md5( serialize( insightweb_rec_not_indexed_group( 'home|intended', $g2 ) ) ), 'rule output: an intended group is byte-identical to before' );
 
 echo $GLOBALS['iq_fail'] ? "\n{$GLOBALS['iq_fail']} FAILED\n" : "\nAll passed\n";
 exit( $GLOBALS['iq_fail'] ? 1 : 0 );

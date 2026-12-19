@@ -356,7 +356,7 @@ t( 'OK' === $by['a']['status'] && 'Late' === $by['b']['status'] && 'Failed' === 
 t( 'Bing answered 401' === $by['c']['why'], 'the failed run\'s message is kept for the row' );
 t( 'Not scheduled' === $by['d']['status'] && 'Not booked: never run' === $by['d']['when'], 'no booked event: Not scheduled, a reason in place of a time' );
 t( 'Off (disconnected)' === $by['e']['status'], 'a job of a disconnected connection shows Off' );
-t( 'Not run yet' === $by['c']['last'], 'no run: no invented last-run time, said in words' );
+t( 'Not yet' === $by['c']['last'], 'no run: no invented last-run time, said in words' );
 $p = insightweb_jobs();
 t( isset( $p['gsc'], $p['ga4'], $p['psi'], $p['bing'], $p['rollup'] ), 'the built-in jobs are defined' );
 add_filter( 'insightweb_jobs', function ( $l ) { $l[] = array( 'id' => 'extra', 'hook' => 'h_extra', 'label' => 'Extra' ); return $l; } );

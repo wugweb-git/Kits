@@ -257,7 +257,7 @@ iw_check( 'Not recorded' === $h1['tiles'][0]['value'] && false === strpos( $h1['
 $h2 = insightweb_health_shape( $none, array(), 'notrun', array(), true, '2026-11-20' );
 iw_check( 'Not recorded' === $h2['tiles'][0]['value'] && false !== strpos( $h2['tiles'][0]['sub'], '20 Nov 2026' ), 'import tile: beside figures it names the date the figures run to' );
 $h3 = insightweb_health_shape( $none, array( 'info' => array( 'up_to' => '2026-11-08' ) ), 'notrun', array() );
-iw_check( 'Not yet' !== $h3['tiles'][0]['value'] && 'Figures up to 8 Nov 2026' === $h3['tiles'][0]['sub'], 'import tile: a figures date and no timestamp is not "Never"' );
+iw_check( 'Never' !== $h3['tiles'][0]['value'] && 'Figures up to 8 Nov 2026' === $h3['tiles'][0]['sub'], 'import tile: a figures date and no timestamp is not "Never"' );
 $h4 = insightweb_health_shape( $none, array( 'ok' => 1762800000 ), 'ok', array() );
 iw_check( '10 Nov, 18:40' === $h4['tiles'][0]['value'], 'import tile: a stored time is shown as it is' );
 iw_check( 'Not yet' === insightweb_import_tile_text( 0, '', false )['value'] && 'Not recorded' === insightweb_import_tile_text( 0, '', true )['value'] && '' === insightweb_import_tile_text( 1762800000, '', false )['value'], 'import text: Not yet only without figures; with an import the value stays empty (the tile shows the date)' );

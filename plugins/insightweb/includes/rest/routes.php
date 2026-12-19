@@ -48,7 +48,7 @@ function insightweb_dash_shape( array $r, array $links ): array {
 	$n     = (int) $r['days'];
 	$full  = (int) $r['prevStored'] >= $n; // Compare only with a fully stored window before.
 	$is_empty  = ! empty( $r['empty'] ) || 0 === (int) ( $r['stored'] ?? 0 );
-	$empty_msg = $is_empty ? __( 'Awaiting first Search Console sync', 'insightweb' ) : '';
+	$empty_msg = $is_empty ? __( 'Not yet. Search Console figures appear after the first daily run.', 'insightweb' ) : '';
 	$num   = fn( $v ) => number_format_i18n( (int) $v );
 	$ctr   = fn( $c, $i ) => $i > 0 ? round( $c / $i * 100, 1 ) : null;
 	$now_r = $ctr( (int) $r['clicks'], (int) $r['impr'] );
@@ -252,7 +252,7 @@ function insightweb_import_tile_text( int $ok, string $upto, bool $figures, stri
 		/* translators: %s: date. */
 		$sub = sprintf( __( 'Figures up to %s', 'insightweb' ), $day( $upto ) );
 		return array(
-			'value' => $ok ? '' : __( 'Not recorded', 'insightweb' ), // figures run to a date, so an import did happen
+			'value' => $ok ? '' : __( 'Not yet', 'insightweb' ), // figures run to a date, so an import did happen
 			'sub'   => $sub,
 		);
 	}
@@ -293,7 +293,7 @@ function insightweb_health_shape( array $sources, array $gsc, string $state, arr
 		'failed'  => __( 'Failed', 'insightweb' ),
 		'late'    => __( 'Late', 'insightweb' ),
 		'refused' => __( 'Refused by the service', 'insightweb' ),
-		'notrun'  => __( 'Not run yet', 'insightweb' ),
+		'notrun'  => __( 'Not yet', 'insightweb' ),
 		'ok'      => __( 'OK', 'insightweb' ),
 	);
 	$tones = array(
@@ -365,7 +365,7 @@ function insightweb_overview_shape( array $f ): array {
 		// Owner, 29 Nov 2026: connecting a service belongs to Settings > Connections, not to the Overview. Nothing to show yet: no prompt, no button.
 		return array(
 			'setup'    => array(
-				'text'   => __( 'No figures yet.', 'insightweb' ),
+				'text'   => __( 'Not yet. Connect a source under Settings, Connections; its figures appear after its first daily run.', 'insightweb' ),
 				'button' => null,
 			),
 			'counters' => array(),
