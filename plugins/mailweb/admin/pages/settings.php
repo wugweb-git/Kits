@@ -29,6 +29,13 @@ function mailweb_page_settings() {
 		mailweb_screen_close();
 		return;
 	}
+	if ( 'logos' === $sub ) {
+		mailweb_screen_open( 'settings', __( 'Logos', 'mailweb' ) );
+		echo mailweb_settings_back(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		do_action( 'mailweb_settings_sections' ); // the logos (admin/sections/settings/logos.php)
+		mailweb_screen_close();
+		return;
+	}
 	if ( 'sending' !== $sub || ! function_exists( 'mailweb_section_settings_sending' ) ) {
 		mailweb_section_settings_mailboxes(); // the main Settings view, below
 		return;
@@ -39,7 +46,7 @@ function mailweb_page_settings() {
 	mailweb_screen_close();
 }
 
-/** The Settings screen: where mail is read, the Mail API token, the mailboxes, the default From, the aliases and the logos. */
+/** The Settings screen: where mail is read, the Mail API token, the mailboxes, the default From and the aliases, with a link to the Logos screen. */
 function mailweb_section_settings_mailboxes(): void {
 	mailweb_screen_open( 'settings', __( 'Settings', 'mailweb' ) );
 	$note = sanitize_key( wp_unslash( $_GET['mailweb_saved'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a notice after the nonced save
@@ -133,7 +140,12 @@ function mailweb_section_settings_mailboxes(): void {
 	echo mailweb_section( __( 'Aliases', 'mailweb' ), 'link', '<div class="mailweb-card">' . $aliases . '</div>', 'addresses' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<p class="mailweb-actions">' . mailweb_submit( __( 'Save settings', 'mailweb' ), 'save', 'primary' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
-	do_action( 'mailweb_settings_sections' ); // the logos (admin/sections/settings/logos.php)
+	echo mailweb_section( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		__( 'Logos', 'mailweb' ),
+		'image',
+		'<ul class="mailweb-rows">' . mailweb_row( mailweb_icon( 'image' ), __( 'Provider and tool logos', 'mailweb' ), __( 'Choose the logo shown beside each provider or tool name.', 'mailweb' ), '', mailweb_btn( __( 'Open Logos', 'mailweb' ), 'arrow-right', array( 'href' => add_query_arg( array( 'page' => 'mailweb-settings', 'sub' => 'logos' ), admin_url( 'admin.php' ) ), 'size' => 'sm' ) ) ) . '</ul>',
+		'mailweb-logos-link'
+	);
 	mailweb_screen_close();
 }
 

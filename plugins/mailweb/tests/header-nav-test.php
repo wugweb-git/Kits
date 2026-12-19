@@ -72,7 +72,7 @@ t( array( 'inbox', 'dashboard', 'logs', 'settings', 'more' ) === array_keys( $la
 $delivery = $tree[1];
 t( 'delivery' === ( $delivery['group'] ?? '' ) && 'Delivery' === $delivery['label'] && array( 'dashboard', 'logs' ) === array_column( $delivery['children'], 'tab' ), 'Delivery is a group: Overview and Email Logs' );
 $settings = $tree[2];
-t( 'settings' === ( $settings['group'] ?? '' ) && array( '', 'provider', 'sending' ) === array_column( $settings['children'], 'sub' ), 'Settings is the one group: All settings, Mail provider, Site sending (the screens its Connections rows open)' );
+t( 'settings' === ( $settings['group'] ?? '' ) && array( '', 'provider', 'sending', 'logos' ) === array_column( $settings['children'], 'sub' ), 'Settings is the one group: All settings, Mail provider, Site sending, Logos' );
 t( 2 === count( array_filter( $tree, fn( $i ) => isset( $i['children'] ) ) ), 'two groups, Delivery and Settings: the other tabs stay single links' );
 
 // The bar: one nav, one list, and each address exactly as today.

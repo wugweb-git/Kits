@@ -84,7 +84,7 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		$sub = isset( $_GET['sub'] ) ? sanitize_key( wp_unslash( $_GET['sub'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
-		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['page'] ) || 'mailweb-settings' !== sanitize_key( wp_unslash( $_GET['page'] ) ) || '' !== $sub ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
+		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['page'] ) || 'mailweb-settings' !== sanitize_key( wp_unslash( $_GET['page'] ) ) || 'logos' !== $sub ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
 			return;
 		}
 		wp_enqueue_media();

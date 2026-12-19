@@ -118,7 +118,7 @@ function mailweb_ui_current(): array {
 
 /**
  * The Settings screens, sub => label, in the order the main Settings screen lists them: the main screen, then Mail provider
- * and Site sending (its Connections rows open those two, admin/pages/settings.php). Site sending is left out when its module
+ * Site sending (its Connections rows open those two, admin/pages/settings.php) and Logos (the brand marks, shown beside every provider and tool name). Site sending is left out when its module
  * is not loaded, as the page then shows the main screen.
  */
 function mailweb_ui_settings_subs(): array {
@@ -129,6 +129,7 @@ function mailweb_ui_settings_subs(): array {
 	if ( function_exists( 'mailweb_section_settings_sending' ) ) {
 		$subs['sending'] = __( 'Site sending', 'mailweb' );
 	}
+	$subs['logos'] = __( 'Logos', 'mailweb' );
 	return $subs;
 }
 
