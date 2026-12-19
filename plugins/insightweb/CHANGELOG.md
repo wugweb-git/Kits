@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Fixed: the "?" help tip no longer overlaps the top of a control on its line (7 px over the Keep backup files menu at 375 px); it sits above the button by half the difference between a control and the button, plus 4 px.
 - Added: the uninstall backups in uploads/wugweb-backups can be kept for 30, 90 or 365 days instead of until deleted (Settings → Data, Keep backup files). While InsightWeb is installed, its own backups older than the period are deleted once a day; Delete backups now removes them all. Deleting the plugin still writes its backup as before, and the last one stays until the site owner removes it.
 - Changed: the Skills tab is switched off for now. It is not in the navigation, its screen falls back to Overview and its handlers answer "not available"; nothing links to it, and its entries and the owner's own entries are kept. The one switch is the filter insightweb_skills_enabled (default off); turning it on brings the tab back as it was.
 - Fixed: the Recommendations list no longer scrolls the page sideways at 375 px in Firefox and Safari; a long status chip now wraps onto a second line, whole, instead of running past the screen.
