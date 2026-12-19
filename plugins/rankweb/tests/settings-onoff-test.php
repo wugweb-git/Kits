@@ -32,6 +32,8 @@ function get_option( $k, $d = false ) { return array_key_exists( $k, $GLOBALS['O
 function update_option( $k, $v ) { $GLOBALS['OPTIONS'][ $k ] = $v; return true; }
 $GLOBALS['CAN'] = true;
 function current_user_can( $c ) { return $GLOBALS['CAN']; }
+function sanitize_textarea_field( $s ) { return (string) $s; }
+function absint( $v ) { return abs( (int) $v ); }
 function add_action( $h, $f ) {}
 class OnoffRedirect extends Exception {}
 function wp_safe_redirect( $to ) { $GLOBALS['REDIRECT'] = $to; throw new OnoffRedirect( $to ); }
@@ -43,6 +45,7 @@ function rankweb_site_name() { return 'Site'; }
 function rankweb_admin_page_url( $page, $args = array() ) { return 'admin.php?page=' . $page; }
 function rankweb_submit() { return ''; }
 function rankweb_btn() { return ''; }
+function get_option_stub() {}
 function rankweb_state() { return ''; }
 function rankweb_icon() { return ''; }
 function rankweb_pill() { return ''; }
@@ -63,7 +66,7 @@ function onoff_load( string $file, array $names ): void {
 }
 require_once $root . '/includes/modules/titles-meta/class-rankweb-text-files.php';
 onoff_load( $root . '/includes/settings/settings.php', array( 'rankweb_seo_modules', 'rankweb_seo_saved', 'rankweb_seo_module_on', 'rankweb_seo_field_text', 'rankweb_seo_field_value', 'rankweb_seo_setting_tabs', 'rankweb_seo_module_tab', 'rankweb_seo_tab_fields', 'rankweb_seo_settings_save', 'rankweb_seo_settings_sorted', 'rankweb_seo_delete_data_on', 'rankweb_seo_delete_data_save' ) );
-onoff_load( $root . '/admin/components.php', array( 'rankweb_field' ) );
+onoff_load( $root . '/admin/components.php', array( 'rankweb_field', 'rankweb_help_tip', 'rankweb_describe_control' ) );
 require $root . '/admin/sections/settings/form.php';
 
 $fails = 0;
@@ -149,13 +152,13 @@ foreach ( array_unique( array_merge( array_values( $onoff ), array_values( $ints
 foreach ( $onoff as $const => $tab ) {
 	$h = $pages[ $tab ];
 	$q = preg_quote( $const, '#' );
-	t( 1 === preg_match( '#<input type="hidden" name="f\[' . $q . '\]" value="0"><label class="rankweb-check"><input type="checkbox" id="' . $q . '" name="f\[' . $q . '\]" value="1"[^>]*> On</label>#', $h ), "$const: renders a checkbox labelled On, after a hidden 0" );
+	t( 1 === preg_match( '#<input type="hidden" name="f\[' . $q . '\]" value="0"><label class="rankweb-check"><input(?: aria-describedby="' . $q . '-help")? type="checkbox" id="' . $q . '" name="f\[' . $q . '\]" value="1"[^>]*> On</label>#', $h ), "$const: renders a checkbox labelled On, after a hidden 0" );
 	t( 0 === preg_match( '#type="number"[^>]*name="f\[' . $q . '\]"#', $h ), "$const: no number input" );
 	t( 1 === preg_match( '#<label for="' . $q . '">#', $h ), "$const: the row label names the checkbox" );
 	t( ( 0 !== (int) onoff_value( $const ) ) === ( 1 === preg_match( '#id="' . $q . '"[^>]*checked#', $h ) ), "$const: checked exactly when the setting is on" );
 }
 foreach ( $ints as $const => $tab ) {
-	t( 1 === preg_match( '#<input id="' . preg_quote( $const, '#' ) . '" type="number" min="0" step="1" name="f\[#', $pages[ $tab ] ), "$const: a whole-number field keeps its number input, min 0, step 1" );
+	t( 1 === preg_match( '#<input(?: aria-describedby="[^"]*")? id="' . preg_quote( $const, '#' ) . '" type="number" min="0" step="1" name="f\[#', $pages[ $tab ] ), "$const: a whole-number field keeps its number input, min 0, step 1" );
 }
 foreach ( $pages as $tab => $h ) {
 	t( false === strpos( $h, '1 on, 0 off' ), "$tab: the printed group does not say \"1 on, 0 off\"" );
@@ -229,6 +232,21 @@ t( 0 === get_option( RANKWEB_SEO_DELETE_DATA ), 'Modules: unticked saves 0' );
 $mods( array( 'delete_data' => '1', 'on' => array() ) );
 $mods( array( 'delete_data' => '1', 'reset' => '1', 'on' => array() ) );
 t( 0 === get_option( RANKWEB_SEO_DELETE_DATA ), 'Modules: Restore defaults turns it off' );
+
+// Help sits in a "?" beside the label, tied to the control; never a line under the field.
+$share = onoff_render( 'share' );
+t( false === strpos( $share, 'rankweb-hint' ) && false !== strpos( $share, 'role="tooltip"' ), 'Settings: help is a "?" tip, not text under the field' );
+t( 1 === preg_match( '#aria-describedby="RANKWEB_SEO_LISTING_SHARE_IMAGE-help"#', $share ), 'Settings: the control is tied to its help' );
+t( false !== strpos( $share, 'id="rankweb_default_share_image"' ), 'Settings: the default share image can be set on the Share group' );
+
+// A site with listings sets the listings kept indexed on the Indexing group; the list is saved as whole numbers.
+function rankweb_types_with( $roles, $plain ) { return in_array( 'listing', $roles, true ) ? array( 'listing' ) : $plain; }
+t( false !== strpos( onoff_render( 'indexing' ), 'id="rankweb_seo_keep_listings"' ), 'Settings: listings kept indexed can be set on the Indexing group' );
+$_GET    = array( 'page' => 'rankweb-settings', 'tab' => 'indexing' );
+$_POST   = array( 'keep_listings' => "12\n 7, 12\nabc" );
+$_SERVER = array( 'REQUEST_METHOD' => 'POST' );
+try { rankweb_settings_form_save(); } catch ( OnoffRedirect $e ) {} // phpcs:ignore
+t( array( 12, 7 ) === get_option( 'rankweb_seo_keep_listings' ), 'Settings: the kept listings are saved as a clean list of IDs' );
 
 // The save runs before the screen is drawn and returns to it; only administrators can save, others see the form read-only.
 $mods( array( 'on' => array() ) );

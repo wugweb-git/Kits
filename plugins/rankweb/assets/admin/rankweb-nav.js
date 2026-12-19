@@ -84,3 +84,35 @@
 	}
 	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', nav); } else { nav(); }
 })();
+
+/* RankWeb: a "?" help (rankweb_help_tip) also opens on tap, and Escape or a click elsewhere closes it. */
+( function () {
+	'use strict';
+	function closeAll( except ) {
+		var open = document.querySelectorAll( '.rankweb-help.is-open' );
+		for ( var i = 0; i < open.length; i++ ) {
+			if ( open[ i ] !== except ) {
+				open[ i ].classList.remove( 'is-open' );
+				open[ i ].querySelector( '.rankweb-help__btn' ).setAttribute( 'aria-expanded', 'false' );
+			}
+		}
+	}
+	document.addEventListener( 'click', function ( e ) {
+		var b = e.target.closest ? e.target.closest( '.rankweb-help__btn' ) : null;
+		if ( ! b ) {
+			closeAll( null );
+			return;
+		}
+		e.preventDefault();
+		var tip = b.parentNode;
+		closeAll( tip );
+		var on = ! tip.classList.contains( 'is-open' );
+		tip.classList.toggle( 'is-open', on );
+		b.setAttribute( 'aria-expanded', on ? 'true' : 'false' );
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' === e.key ) {
+			closeAll( null );
+		}
+	} );
+}() );

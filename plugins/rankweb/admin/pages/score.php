@@ -210,7 +210,7 @@ function rankweb_score_part_cell( array $res, string $c ): string {
 /** SEO Score: the site's score, its parts, the lowest pages and every page. */
 function rankweb_page_score(): void {
 	if ( ! function_exists( 'rankweb_seo_score_rows' ) ) {
-		echo rankweb_state( 'empty', __( 'The SEO Score is not loaded', 'rankweb' ), __( 'It is part of the content analysis module.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		echo rankweb_state( 'empty', __( 'The SEO Score is not loaded', 'rankweb' ), __( 'RankWeb\'s score file did not load. Reinstall the plugin, or tell whoever looks after the site.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		return;
 	}
 	$rows  = rankweb_seo_score_rows();

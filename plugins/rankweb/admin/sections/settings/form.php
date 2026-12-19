@@ -39,6 +39,13 @@ function rankweb_settings_form_save(): void {
 		$on[ sanitize_key( (string) $k ) ] = (bool) $v;
 	}
 	rankweb_seo_settings_save( $tab, $posted, ! empty( $_POST['reset'] ), $on );
+	if ( 'indexing' === $tab && empty( $_POST['reset'] ) && isset( $_POST['keep_listings'] ) ) { // a hand-made list: Restore defaults leaves it
+		$ids = preg_split( '/[\s,]+/', sanitize_textarea_field( wp_unslash( (string) $_POST['keep_listings'] ) ) );
+		update_option( 'rankweb_seo_keep_listings', array_values( array_unique( array_filter( array_map( 'absint', (array) $ids ) ) ) ), false );
+	}
+	if ( 'share' === $tab && empty( $_POST['reset'] ) && isset( $_POST['share_image'] ) ) {
+		update_option( 'rankweb_default_share_image', absint( wp_unslash( $_POST['share_image'] ) ) );
+	}
 	if ( 'modules' === $tab ) {
 		// "Delete this plugin's data when it is deleted": off unless ticked; Restore defaults puts it back to off.
 		rankweb_seo_delete_data_save( empty( $_POST['reset'] ) && ! empty( $_POST['delete_data'] ) );
@@ -47,6 +54,22 @@ function rankweb_settings_form_save(): void {
 	exit;
 }
 add_action( 'admin_init', 'rankweb_settings_form_save' );
+
+/**
+ * An image setting: the attachment's number, a preview, and Choose image / Remove, which open the Media Library
+ * (assets/admin/rankweb-media.js). The number stays editable, so the setting works without the script.
+ *
+ * @param string $id    The input's id.
+ * @param string $name  The input's name.
+ * @param int    $value Attachment ID, 0 for none.
+ */
+function rankweb_media_control( string $id, string $name, int $value ): string {
+	$src  = $value > 0 && function_exists( 'wp_get_attachment_image_url' ) ? (string) wp_get_attachment_image_url( $value, 'thumbnail' ) : '';
+	$prev = '<img class="rankweb-media__preview" data-rankweb-media-preview="' . esc_attr( $id ) . '" src="' . esc_url( $src ) . '" alt=""' . ( '' === $src ? ' hidden' : '' ) . '>';
+	return '<span class="rankweb-media">' . $prev . '<input id="' . esc_attr( $id ) . '" type="number" min="0" step="1" name="' . esc_attr( $name ) . '" value="' . esc_attr( (string) $value ) . '" class="rankweb-media__id"> '
+		. rankweb_btn( __( 'Choose image', 'rankweb' ), 'image', array( 'size' => 'sm', 'attrs' => ' data-rankweb-media="' . esc_attr( $id ) . '" data-act="choose"' ) ) . ' '
+		. rankweb_btn( __( 'Remove', 'rankweb' ), 'trash', array( 'size' => 'sm', 'attrs' => ' data-rankweb-media="' . esc_attr( $id ) . '" data-act="remove"' ) ) . '</span>';
+}
 
 /** The Settings form: one group at a time (Settings tab), or the module switches (Modules tab). */
 function rankweb_section_settings_form( bool $modules_only ): void {
@@ -111,6 +134,8 @@ function rankweb_section_settings_form( bool $modules_only ): void {
 					// An on/off setting (stored 1 or 0): a checkbox. The hidden 0 goes first, so an unchecked box still posts the field
 					// and saves 0 (a field not posted goes back to its default); a checked box's 1 comes after it and wins.
 					$control = '<input type="hidden" name="' . $name . '" value="0"><label class="rankweb-check"><input type="checkbox" id="' . esc_attr( $const ) . '" name="' . $name . '" value="1"' . checked( 0 !== (int) $value, true, false ) . '> ' . esc_html__( 'On', 'rankweb' ) . '</label>';
+				} elseif ( 'int' === $f['type'] && ! empty( $f['media'] ) ) {
+					$control = rankweb_media_control( (string) $const, $name, (int) $value );
 				} elseif ( in_array( $f['type'], array( 'int', 'text' ), true ) ) {
 					$control = '<input id="' . esc_attr( $const ) . '" type="' . ( 'int' === $f['type'] ? 'number" min="0" step="1' : 'text' ) . '" name="' . $name . '" value="' . esc_attr( $text ) . '">';
 				} else {
@@ -118,6 +143,13 @@ function rankweb_section_settings_form( bool $modules_only ): void {
 				}
 				$fields .= rankweb_field( (string) $const, (string) ( $f['label'] ?? $const ), $control, (string) ( $f['help'] ?? '' ) );
 			}
+		}
+		if ( 'indexing' === $tab && function_exists( 'rankweb_types_with' ) && array() !== rankweb_types_with( array( 'listing' ), array() ) ) { // only on a site with listings
+			$keep    = implode( "\n", array_map( 'intval', (array) get_option( 'rankweb_seo_keep_listings', array() ) ) );
+			$fields .= rankweb_field( 'rankweb_seo_keep_listings', __( 'Listings kept indexed', 'rankweb' ), '<textarea id="rankweb_seo_keep_listings" rows="' . (int) min( 12, max( 3, substr_count( $keep, "\n" ) + 2 ) ) . '" name="keep_listings">' . esc_textarea( $keep ) . '</textarea>', __( 'Listing IDs, one per line, that stay indexed though they have no contact.', 'rankweb' ) );
+		}
+		if ( 'share' === $tab ) { // the site's default share image (an option of its own, not a setting constant)
+			$fields = rankweb_field( 'rankweb_default_share_image', __( 'Default share image', 'rankweb' ), rankweb_media_control( 'rankweb_default_share_image', 'share_image', (int) get_option( 'rankweb_default_share_image', 0 ) ), __( 'Shown when a page with no image of its own is shared.', 'rankweb' ) ) . $fields;
 		}
 		if ( '' === $fields ) {
 			echo rankweb_state( 'empty', __( 'Nothing to set here', 'rankweb' ), __( 'This group has no settings of its own.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.

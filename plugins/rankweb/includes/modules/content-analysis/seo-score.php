@@ -682,10 +682,14 @@ function rankweb_seo_score_site(): array {
 		return $kept;
 	}
 	global $wpdb;
-	$row = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one aggregate, kept an hour.
+	// The scored types only (the same as the SEO Score screen), so the Dashboard, the bar and the screen show one figure.
+	$types = function_exists( 'rankweb_sidebar_post_types' ) ? array_values( array_filter( array_map( 'strval', (array) rankweb_sidebar_post_types() ) ) ) : array();
+	$types = $types ? $types : array( 'post', 'page' );
+	$in    = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+	$row   = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one aggregate, kept an hour.
 		$wpdb->prepare(
-			"SELECT AVG( CAST( pm.meta_value AS UNSIGNED ) ) AS avg_score, COUNT(*) AS n FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = %s AND p.post_status = 'publish'", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- core table names.
-			'_rankweb_seo_score_n'
+			"SELECT AVG( CAST( pm.meta_value AS UNSIGNED ) ) AS avg_score, COUNT(*) AS n FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = %s AND p.post_status = 'publish' AND p.post_type IN ($in)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- core table names; $in is placeholders only.
+			array_merge( array( '_rankweb_seo_score_n' ), $types )
 		)
 	);
 	$n   = $row ? (int) $row->n : 0;

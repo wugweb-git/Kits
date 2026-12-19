@@ -45,7 +45,7 @@ function rankweb_seo_modules(): array {
 				'RANKWEB_HUB_TITLES' => array( 'type' => 'map', 'label' => 'Section hub titles', 'help' => 'One per line: post type | title.', 'default' => array() ),
 				'RANKWEB_HUB_DESCRIPTIONS' => array( 'type' => 'map', 'label' => 'Section hub descriptions', 'help' => 'One per line: post type | description. %s is the number of listings (Directory).', 'default' => array() ),
 				'RANKWEB_ARCHIVE_DESCRIPTIONS' => array( 'type' => 'map', 'label' => 'Archive descriptions', 'help' => 'One per line: post type | description.', 'default' => array() ),
-				'RANKWEB_SEO_LISTING_SHARE_IMAGE' => array( 'tab' => 'share', 'type' => 'int', 'label' => 'Listing share image (attachment ID)', 'help' => 'Used when a listing has no logo of its own.', 'default' => 0 ),
+				'RANKWEB_SEO_LISTING_SHARE_IMAGE' => array( 'tab' => 'share', 'type' => 'int', 'label' => 'Listing share image', 'help' => 'Used when a listing has no logo of its own.', 'default' => 0, 'media' => true ),
 				'RANKWEB_SEO_SOURCE_IMAGE_TYPES' => array( 'tab' => 'share', 'type' => 'list', 'label' => 'Types that share the publisher\'s image', 'help' => 'One post type per line.', 'default' => array() ),
 			),
 		),
@@ -56,10 +56,8 @@ function rankweb_seo_modules(): array {
 			'desc'   => 'Search titles and descriptions of items and of list pages (hubs, Directory places, categories, tags), built from their own counts and places.',
 			'fields' => array(
 				'RANKWEB_SEO_ITEM_TYPES' => array( 'type' => 'list', 'label' => 'Item types', 'help' => 'Post types whose items get titles, descriptions and focus keywords. One per line.', 'default' => array( 'post', 'page' ) ),
-				'RANKWEB_SEO_BREAKDOWN' => array( 'type' => 'list', 'label' => 'Directory place breakdown', 'help' => 'Listing types counted in a place\'s description, in this order. One tag slug per line.', 'default' => array() ),
 				'RANKWEB_TITLE_SEPARATOR' => array( 'type' => 'text', 'label' => 'Title separator', 'help' => 'One of - – — | · • » « / ~ :. Empty keeps WordPress\'s own. Used when RankWeb prints the page head.', 'default' => '' ),
 				'RANKWEB_TITLE_PREFIX' => array( 'type' => 'text', 'label' => 'Text before every title', 'help' => 'Up to 40 characters, for example a brand mark. Empty for none.', 'default' => '' ),
-				'RANKWEB_SEO_TERM_TITLES' => array( 'type' => 'map', 'label' => 'Category and tag titles', 'help' => 'One per line: taxonomy:slug | title. Others get the rule-based title.', 'default' => array() ),
 			),
 		),
 		'canonical' => array(
