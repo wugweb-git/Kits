@@ -71,6 +71,14 @@ function wp_upload_dir( $time = null, $create = true ) {
 }
 function trailingslashit( $s ) { return rtrim( $s, '/' ) . '/'; }
 function wp_delete_file( $f ) { return true; }
+// The attachments the uninstall lists and deletes (includes/core/uninstall-attachments.php): none in these stand-ins.
+function get_posts( $args = array() ) { return array(); }
+function get_post( $id ) { return null; }
+function get_post_type( $id ) { return false; }
+function get_post_meta( $id, $key = '', $single = false ) { return ''; }
+function update_post_meta( $id, $key, $value ) { return true; }
+function get_attached_file( $id ) { return ''; }
+function wp_delete_attachment( $id, $force = false ) { return false; }
 
 class IW_Test_DB {
 	public $prefix     = 'wp_';

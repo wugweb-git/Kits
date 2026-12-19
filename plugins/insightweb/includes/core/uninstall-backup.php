@@ -60,19 +60,29 @@ function insightweb_backup_cell( $value ): array {
  * @param string $site    Site address.
  * @param int    $time    Unix time.
  * @param array  $options Option names in the file.
- * @param array  $tables  Table names in the file.
+ * @param array  $tables      Table names in the file.
+ * @param array  $attachments Attachments to be deleted: array( 'id' => int, 'file' => the file's name ). Ids and names only.
  */
-function insightweb_backup_header( string $plugin, string $version, string $site, int $time, array $options, array $tables ): string {
+function insightweb_backup_header( string $plugin, string $version, string $site, int $time, array $options, array $tables, array $attachments = array() ): string {
 	return insightweb_backup_json(
 		array(
-			'type'    => 'header',
-			'format'  => 1,
-			'plugin'  => $plugin,
-			'version' => $version,
-			'site'    => $site,
-			'time'    => gmdate( 'Y-m-d\TH:i:s\Z', $time ),
-			'options' => array_values( array_map( 'strval', $options ) ),
-			'tables'  => array_values( array_map( 'strval', $tables ) ),
+			'type'        => 'header',
+			'format'      => 1,
+			'plugin'      => $plugin,
+			'version'     => $version,
+			'site'        => $site,
+			'time'        => gmdate( 'Y-m-d\TH:i:s\Z', $time ),
+			'options'     => array_values( array_map( 'strval', $options ) ),
+			'tables'      => array_values( array_map( 'strval', $tables ) ),
+			'attachments' => array_values(
+				array_map(
+					static fn( $a ) => array(
+						'id'   => (int) ( $a['id'] ?? 0 ),
+						'file' => (string) ( $a['file'] ?? '' ),
+					),
+					$attachments
+				)
+			),
 		)
 	);
 }
@@ -188,10 +198,11 @@ function insightweb_backup_name( string $plugin, int $time ): string {
  * @param string $main     The plugin's main file (for its version).
  * @param array  $names    Option names to be deleted.
  * @param array  $prefixes Option name prefixes to be deleted (not transients).
- * @param array  $tables   Tables to be dropped, with the site prefix.
+ * @param array  $tables      Tables to be dropped, with the site prefix.
+ * @param array  $attachments Attachments to be deleted (array( 'id' => int, 'file' => name )); recorded in the header.
  * @return bool True when the whole backup is on disk; false means: delete nothing.
  */
-function insightweb_uninstall_backup( string $plugin, string $main, array $names, array $prefixes, array $tables ): bool {
+function insightweb_uninstall_backup( string $plugin, string $main, array $names, array $prefixes, array $tables, array $attachments = array() ): bool {
 	global $wpdb;
 	$fail = static function ( string $why ) use ( $plugin ): bool {
 		error_log( $plugin . ' uninstall: backup not written (' . $why . '); nothing deleted.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the one line the owner asked for
@@ -267,7 +278,7 @@ function insightweb_uninstall_backup( string $plugin, string $main, array $names
 
 	$data    = get_file_data( $main, array( 'Version' => 'Version' ) );
 	$version = (string) ( $data['Version'] ?? '' );
-	if ( ! $put( insightweb_backup_header( $plugin, $version, (string) home_url( '/' ), $time, array_keys( $opts ), array_keys( $have ) ) ) ) {
+	if ( ! $put( insightweb_backup_header( $plugin, $version, (string) home_url( '/' ), $time, array_keys( $opts ), array_keys( $have ), $attachments ) ) ) {
 		return $abort( 'write failed' );
 	}
 	foreach ( $opts as $name => $row ) {

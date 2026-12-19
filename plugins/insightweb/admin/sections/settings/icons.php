@@ -542,6 +542,7 @@ function insightweb_logo_sideload( string $src, string $format, string $slug ) {
 	if ( is_wp_error( $id ) || ! $id ) {
 		return new WP_Error( 'logo_save', __( 'The logo could not be added to the Media Library.', 'insightweb' ) );
 	}
+	insightweb_attachment_mark( (int) $id, 'logo' ); // Marked so an uninstall removes it, and only it (includes/core/uninstall-attachments.php).
 	if ( 'png' === $format ) {
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		wp_update_attachment_metadata( (int) $id, wp_generate_attachment_metadata( (int) $id, $up['file'] ) );

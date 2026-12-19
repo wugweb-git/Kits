@@ -92,11 +92,16 @@ function insightweb_uninstall_site( ?callable $backup = null, bool $user_wide = 
 	delete_option( 'insightweb_bing_kw_pass' ); // Bing keyword pass (A18).
 	delete_option( 'insightweb_bing_kw_next' ); // Bing keyword next start (A18).
 
+	// The attachments InsightWeb fetched itself (logos, referring sites' icons): listed now, while the options still name
+	// them; their ids and file names go in the backup, and they are deleted once the tables are gone.
+	require_once __DIR__ . '/uninstall-attachments.php';
+	$insightweb_attachments = insightweb_attachment_list();
+
 	if ( null === $backup ) {
 		require_once __DIR__ . '/uninstall-backup.php';
 		$backup = 'insightweb_uninstall_backup';
 	}
-	if ( ! $backup( 'insightweb', dirname( __DIR__, 2 ) . '/insightweb.php', array( 'rankweb_seo_settings' ), array( 'insightweb_' ), $insightweb_tables ) ) {
+	if ( ! $backup( 'insightweb', dirname( __DIR__, 2 ) . '/insightweb.php', array( 'rankweb_seo_settings' ), array( 'insightweb_' ), $insightweb_tables, $insightweb_attachments ) ) {
 		return false; // No backup, no delete (the reason is in the error log); the shutdown function puts the keys back.
 	}
 	$insightweb_keep = array(); // Backup written: the keys stay deleted.
@@ -104,6 +109,9 @@ function insightweb_uninstall_site( ?callable $backup = null, bool $user_wide = 
 	foreach ( $insightweb_tables as $insightweb_table ) {
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $insightweb_table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- fixed table names.
 	}
+
+	// The attachments InsightWeb made, with their files (the backup above holds their ids and file names).
+	insightweb_attachments_delete( $insightweb_attachments );
 
 	// Options and transients by name: insightweb_… are InsightWeb's only, except the keyword option, which is kept with the
 	// keyword tables it versions (they are never dropped; the header of uninstall.php says so).

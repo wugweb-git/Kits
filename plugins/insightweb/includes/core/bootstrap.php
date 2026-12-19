@@ -77,6 +77,7 @@ foreach ( array(
 	'includes/functions/score-store.php', // the Keyword Rank score store columns and the model run (tests/kr-score-store-test.php)
 	'includes/db/retention.php',
 	'includes/core/backup-retention.php', // how long the uninstall backups in uploads/wugweb-backups are kept (tests/backup-retention-test.php)
+	'includes/core/uninstall-attachments.php', // the attachments InsightWeb makes itself are marked here; the uninstall removes only those.
 	'includes/cron/cron.php',
 	'includes/core/health.php',
 	'includes/db/psi-repair.php', // PageSpeed monthly repair (tests/psi-repair-test.php)

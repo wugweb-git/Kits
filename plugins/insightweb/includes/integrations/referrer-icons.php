@@ -491,6 +491,7 @@ function insightweb_favicon_fetch( $host ) {
 			continue;
 		}
 		update_post_meta( $id, '_insightweb_favicon_host', $host );
+		insightweb_attachment_mark( (int) $id, 'favicon' ); // Marked so an uninstall removes it, and only it (includes/core/uninstall-attachments.php).
 		return (int) $id;
 	}
 	return $reason;
