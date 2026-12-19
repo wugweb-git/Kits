@@ -34,6 +34,7 @@ require $root . '/includes/core/uninstall-network.php'; // the network pass and 
 // Stand-ins for the WordPress calls the network pass makes (the file's own stand-ins cover the per-site ones).
 class IW_Stop extends RuntimeException {}
 function wp_die( $message = '', $title = '', $args = array() ) {
+	$GLOBALS['iw_die_args'] = $args;
 	throw new IW_Stop( (string) $message );
 }
 function get_sites( $args = array() ) {
@@ -221,6 +222,60 @@ define( 'WP_CLI', true );
 iw_seed( array( 1, 3, 5 ), array( 1 => true, 3 => true, 5 => true ) );
 $msg = iw_pass( array( 'budget' => 0, 'backup' => iw_backup(), 'clock' => 'iw_clock' ) );
 $check( 'done' === $msg && array( 1, 3, 5 ) === $GLOBALS['iw_backed'], 'WP-CLI: a budget of 0 still cleans every site in one delete (' . $msg . ')' );
+
+// 11. On the Plugins screen the delete is AJAX, and its script reads the answer as JSON: a stop must answer that request the
+// way core does, with the sentence as errorMessage. Outside AJAX (the Delete page, WP-CLI) it stays a wp_die with a back link.
+class IW_Ajax_Reply extends RuntimeException {
+	public $data;
+	public function __construct( $data ) {
+		parent::__construct( 'ajax reply' );
+		$this->data = $data;
+	}
+}
+function wp_doing_ajax() {
+	return ! empty( $GLOBALS['iw_ajax'] );
+}
+function wp_send_json_error( $data = null ) {
+	throw new IW_Ajax_Reply( $data );
+}
+if ( ! function_exists( 'wp_unslash' ) ) {
+	function wp_unslash( $value ) {
+		return $value;
+	}
+}
+if ( ! function_exists( 'sanitize_key' ) ) {
+	function sanitize_key( $key ) {
+		return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $key ) );
+	}
+}
+if ( ! function_exists( 'sanitize_text_field' ) ) {
+	function sanitize_text_field( $value ) {
+		return trim( strip_tags( (string) $value ) );
+	}
+}
+$sentence = 'InsightWeb: 1 site(s) could not be cleaned (ids 3). The plugin files are kept. Check the error log, then delete InsightWeb again to retry.';
+$_POST    = array( 'action' => 'delete-plugin', 'plugin' => 'insightweb/insightweb.php', 'slug' => 'insightweb' );
+
+$GLOBALS['iw_ajax'] = true;
+$reply              = null;
+try {
+	insightweb_uninstall_stop( $sentence );
+} catch ( IW_Ajax_Reply $r ) {
+	$reply = $r->data;
+} catch ( IW_Stop $stop ) {
+	$reply = null;
+}
+$check( is_array( $reply ) && 'insightweb' === ( $reply['slug'] ?? '' ) && 'insightweb/insightweb.php' === ( $reply['plugin'] ?? '' ) && ! empty( $reply['errorCode'] ) && $sentence === ( $reply['errorMessage'] ?? '' ), 'AJAX: the stop answers the delete with JSON: slug, plugin, errorCode and the sentence as errorMessage' );
+
+$GLOBALS['iw_ajax'] = false;
+$GLOBALS['iw_die_args'] = null;
+$stopped = null;
+try {
+	insightweb_uninstall_stop( $sentence );
+} catch ( IW_Stop $stop ) {
+	$stopped = $stop->getMessage();
+}
+$check( $sentence === $stopped && true === ( $GLOBALS['iw_die_args']['back_link'] ?? false ), 'not AJAX (the Delete page, WP-CLI): the stop is a wp_die with the sentence and a back link' );
 
 // The product file has no test-only hook: uninstall.php calls the entry point unconditionally, and holds no no-run constant.
 $uninstall_src = (string) file_get_contents( $root . '/uninstall.php' );

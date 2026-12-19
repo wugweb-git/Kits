@@ -56,8 +56,28 @@ function insightweb_uninstall_one_site( int $site_id, bool $user_wide, ?callable
  * Stops the delete with a message. WordPress does not delete the plugin's files while this file has not returned (core's
  * delete_plugins() removes a plugin only after uninstall.php has run), so the files and the progress option stay, the
  * plugin stays inactive and listed, and the next Delete carries on.
+ *
+ * On the Plugins screen the delete is an AJAX request, and its script reads the answer as JSON: plain text from wp_die() is
+ * shown as "Deletion failed:" with that text, and the row stays on "Deleting...". So during AJAX the stop answers as core
+ * does when a delete fails (slug, plugin, errorCode, errorMessage), and the row shows the sentence. Otherwise (the Delete
+ * page, WP-CLI) it is a wp_die() with a back link.
  */
 function insightweb_uninstall_stop( string $message ): void {
+	if ( wp_doing_ajax() ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- core checked the delete nonce before it called delete_plugins().
+		$plugin = isset( $_POST['plugin'] ) ? sanitize_text_field( wp_unslash( $_POST['plugin'] ) ) : 'insightweb/insightweb.php';
+		$slug   = isset( $_POST['slug'] ) ? sanitize_key( wp_unslash( $_POST['slug'] ) ) : 'insightweb';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		wp_send_json_error(
+			array(
+				'slug'         => $slug,
+				'plugin'       => $plugin,
+				'errorCode'    => 'insightweb_uninstall_stopped',
+				'errorMessage' => $message,
+			)
+		);
+		return;
+	}
 	wp_die( esc_html( $message ), esc_html__( 'InsightWeb', 'insightweb' ), array( 'back_link' => true ) );
 }
 

@@ -43,6 +43,7 @@ function delete_site_option( $name ) { unset( $GLOBALS['site_opts'][ $name ] ); 
 function esc_html( $s ) { return $s; }
 function esc_html__( $s, $domain = '' ) { return $s; }
 function wp_die( $message = '', $title = '', $args = array() ) { throw new RuntimeException( (string) $message ); } // a delete that cannot finish stops here (uninstall.php).
+function wp_doing_ajax() { return false; } // the stop is a wp_die here, as on the Delete page (uninstall-network.php).
 function register_activation_hook( $f, $cb ) {}
 function insightweb_si_install() { $GLOBALS['log'][] = 'install ' . $GLOBALS['blog']; }
 function insightweb_caps_grant() { $GLOBALS['log'][] = 'caps ' . $GLOBALS['blog']; }
