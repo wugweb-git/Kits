@@ -344,6 +344,95 @@ function rankweb_seo_score_c6_inputs( WP_Post $post ): array {
 }
 
 /**
+ * The body the score reads, as visitors see it (the Notion page: "read from the rendered page"). A Page built at run time
+ * (the front page, a hub, or one made of patterns or shortcodes) and the rendered types use the published page's <main>,
+ * as Rank Math's analysis in RankWeb does (analysis.php, kept 12 hours). Anything else has its blocks rendered, so a
+ * pattern or a reusable block counts with its text, not as one comment. Until 19 Dec 2026 the stored text was read raw: the
+ * home page of wugweb.com (a pattern) counted 0 words, where visitors see about 750.
+ *
+ * @param WP_Post $post The item.
+ * @return string HTML.
+ */
+function rankweb_seo_score_body_html( WP_Post $post ): string {
+	if ( function_exists( 'rankweb_seo_analysis_content' ) ) {
+		$main = (string) rankweb_seo_analysis_content( $post );
+		if ( '' !== trim( $main ) ) {
+			return $main;
+		}
+	}
+	$content = (string) $post->post_content;
+	if ( function_exists( 'do_blocks' ) && function_exists( 'has_blocks' ) && has_blocks( $content ) ) {
+		$content = do_blocks( $content );
+	}
+	return strip_shortcodes( $content );
+}
+
+/**
+ * The schema type the item prints, and whether it is one a printer emits. RankWeb's own choice first; with Rank Math
+ * active, the types of the item's Rank Math schemas (post meta rank_math_schema_<Type>), else Rank Math's default for the
+ * post type (Titles & Meta). Rank Math prints whatever it stores, so its types count as valid. A type that is only FAQPage
+ * or HowTo is kept as such (the model scores it 0: those rich results are retired). Until 19 Dec 2026 only RankWeb's own field
+ * was read, so every page whose schema Rank Math prints scored 0 here.
+ *
+ * @param WP_Post $post The item.
+ * @return array{type:string,valid:bool}
+ */
+function rankweb_seo_score_schema_type( WP_Post $post ): array {
+	$id  = (int) $post->ID;
+	$own = (string) get_post_meta( $id, '_rankweb_schema_type', true );
+	if ( '' !== $own ) {
+		$known = function_exists( 'rankweb_schema_types' ) ? (array) rankweb_schema_types() : array();
+		return array(
+			'type'  => $own,
+			'valid' => in_array( $own, $known, true ),
+		);
+	}
+	if ( ! defined( 'RANK_MATH_VERSION' ) ) {
+		return array(
+			'type'  => '',
+			'valid' => false,
+		);
+	}
+	$types = array();
+	foreach ( (array) get_post_custom_keys( $id ) as $key ) {
+		if ( 0 === strpos( (string) $key, 'rank_math_schema_' ) ) {
+			$types[] = substr( (string) $key, strlen( 'rank_math_schema_' ) );
+		}
+	}
+	if ( ! $types ) {
+		$titles  = (array) get_option( 'rank-math-options-titles', array() );
+		$default = strtolower( (string) ( $titles[ 'pt_' . $post->post_type . '_default_rich_snippet' ] ?? '' ) );
+		$map     = array(
+			'article'    => 'Article',
+			'blogposting' => 'BlogPosting',
+			'newsarticle' => 'NewsArticle',
+			'service'    => 'Service',
+			'product'    => 'Product',
+			'course'     => 'Course',
+			'event'      => 'Event',
+			'jobposting' => 'JobPosting',
+			'book'       => 'Book',
+			'recipe'     => 'Recipe',
+			'music'      => 'MusicGroup',
+			'person'     => 'Person',
+			'restaurant' => 'Restaurant',
+			'video'      => 'VideoObject',
+			'software'   => 'SoftwareApplication',
+		);
+		if ( '' !== $default && 'off' !== $default ) {
+			$types[] = $map[ $default ] ?? ucfirst( $default );
+		}
+	}
+	// A type beyond the retired FAQPage / HowTo, when there is one; WebPage only when nothing more specific is printed.
+	$specific = array_values( array_diff( $types, array( 'FAQPage', 'HowTo', 'WebPage' ) ) );
+	$type     = $specific ? $specific[0] : ( in_array( 'WebPage', $types, true ) ? 'WebPage' : ( $types[0] ?? '' ) );
+	return array(
+		'type'  => $type,
+		'valid' => '' !== $type,
+	);
+}
+
+/**
  * The inputs for the model, for one post. Anything not read stays Missing.
  *
  * @param WP_Post $post The page.
@@ -356,7 +445,7 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 	$desc     = (string) get_post_meta( $id, 'rank_math_description', true );
 	$desc     = '' !== trim( $desc ) ? $desc : (string) get_post_meta( $id, '_rankweb_description', true );
 	$focus    = trim( explode( ',', (string) get_post_meta( $id, 'rank_math_focus_keyword', true ) )[0] );
-	$content  = strip_shortcodes( (string) $post->post_content );
+	$content  = rankweb_seo_score_body_html( $post );
 	if ( function_exists( 'wp_filter_content_tags' ) ) {
 		$content = wp_filter_content_tags( $content, 'the_content' ); // width, height and loading as WordPress prints them
 	}
@@ -403,8 +492,8 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 	);
 
 	// SEO-C2: what RankWeb knows. Core Web Vitals and indexed come from Search Insights when it has them; images come from the page's own images and the viewport from the home page's head.
-	$schema_type = (string) get_post_meta( $id, '_rankweb_schema_type', true );
-	$known       = function_exists( 'rankweb_schema_types' ) ? (array) rankweb_schema_types() : array();
+	$schema      = rankweb_seo_score_schema_type( $post );
+	$schema_type = $schema['type'];
 	$https       = 'https' === (string) wp_parse_url( home_url(), PHP_URL_SCHEME );
 	$reads       = rankweb_seo_score_reads( $id );
 	$c2          = array(
@@ -412,7 +501,7 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 		'indexed'         => null === $reads['indexed'] ? RankWeb_Seo_Score::MISSING : ( $reads['indexed'] ? 100.0 : 0.0 ),
 		'canonical'       => RankWeb_Seo_Score::canonical( rankweb_seo_score_site_canonical() ),
 		'sitemap'         => rankweb_seo_score_in_sitemap( $post, $noindex ),
-		'structured_data' => RankWeb_Seo_Score::structured_data( $schema_type, true, in_array( $schema_type, $known, true ) ),
+		'structured_data' => RankWeb_Seo_Score::structured_data( $schema_type, true, $schema['valid'] ),
 		'images'          => RankWeb_Seo_Score::images( $facts['img_tags'] ),
 		'https_mobile'    => RankWeb_Seo_Score::https_mobile( $https, rankweb_seo_score_viewport() ),
 	);
@@ -591,7 +680,46 @@ function rankweb_seo_score_store( int $post_id ): ?array {
 		delete_post_meta( $post_id, '_rankweb_seo_score_n' );
 	}
 	delete_transient( 'rankweb_seo_score_site' );
+	delete_transient( 'rankweb_seo_score_rows' );
 	return $res;
+}
+
+/**
+ * Every stored score, for the SEO Score screen: published items of the scored types, each with its stored result. One query;
+ * kept an hour and dropped whenever a score is stored. Nothing is worked out here: an item never scored has 'res' null.
+ *
+ * @return array[] [ { id, title, type, res } ], in title order.
+ */
+function rankweb_seo_score_rows(): array {
+	$kept = get_transient( 'rankweb_seo_score_rows' );
+	if ( is_array( $kept ) ) {
+		return $kept;
+	}
+	global $wpdb;
+	$types = array_values( array_filter( array_map( 'strval', (array) rankweb_sidebar_post_types() ) ) );
+	if ( ! $types ) {
+		return array();
+	}
+	$in   = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+	$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one read for the screen, kept an hour.
+		$wpdb->prepare(
+			"SELECT p.ID, p.post_title, p.post_type, m.meta_value FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.post_status = 'publish' AND p.post_type IN ($in) ORDER BY p.post_title", // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is placeholders only.
+			array_merge( array( RANKWEB_SEO_SCORE_META ), $types )
+		),
+		ARRAY_A
+	);
+	$out = array();
+	foreach ( $rows as $r ) {
+		$res   = null === $r['meta_value'] ? null : json_decode( (string) $r['meta_value'], true );
+		$out[] = array(
+			'id'    => (int) $r['ID'],
+			'title' => (string) $r['post_title'],
+			'type'  => (string) $r['post_type'],
+			'res'   => is_array( $res ) ? $res : null,
+		);
+	}
+	set_transient( 'rankweb_seo_score_rows', $out, HOUR_IN_SECONDS );
+	return $out;
 }
 
 /**

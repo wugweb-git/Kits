@@ -622,3 +622,21 @@ SEO Scores recomputed (`rankweb_seo_score_store()` for every published post and 
 | wugweb.com | `~/aw-backups/20261218-092802-wugwebcom-seo-score-meta.json` (15 rows) | 126 | 125 | 1 | 55 (5 items) | 71 (125 items) |
 
 Not changed: no setting on either site. Case studies are not a scored type, so they have no stored score.
+
+### 19 Dec 2026: RankWeb from `bc4a8711` on test.wugweb.com only, and SEO Scores recomputed, over SSH
+
+At the owner's word ("yes", to merging PRs 106 and 107, installing on test and recomputing the scores). Production was not touched. CI was green on both pull requests before they were merged: PR 106 (SEO Score reads the rendered page and Rank Math's schema) and PR 107 (the SEO Score screen, with its Dashboard row and Skills entry). Built from `bc4a8711` (main) with `tools/build/build-dist.py --target rankweb --track commercial` (164 files, sha256 `e7f59c38ef09`; every PHP file lints clean); copied with `rsync -a --delete`; checksum dry run afterwards: 0 differences.
+
+| Site | Backup first | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | `~/aw-backups/20261218-214644-testwugweb-rankweb.tgz` (163 files) | `bc4a8711`, 2.7.0, active, 164 files | home, login, `/blog/`, `/sitemap_index.xml` 200; title, canonical and JSON-LD on home; `admin_init` clean; `error_log` unchanged by the copy and by the recompute (25,054 bytes); the SEO Score screen drew from WordPress itself on the real data (129 pages, 3 tables, no fatal error) |
+
+SEO Scores recomputed on test (`rankweb_seo_score_store()` for every published post and page; writes only `_rankweb_seo_score`, `_rankweb_score`, `_rankweb_seo_score_n`; the earlier values saved first):
+
+| Site | Backup of the score fields | Items | Scored | Not enough data | Site average before | After |
+| --- | --- | --- | --- | --- | --- | --- |
+| test.wugweb.com | `~/aw-backups/20261218-214720-testwugwebcom-seo-score-meta.json` (385 rows) | 129 | 128 | 1 | 70 (128 items) | 81 (128 items) |
+
+The rise from 70 to 81 comes from PR 106: a page built from blocks or patterns is now scored on its published text, and the schema type is read from Rank Math's own markup and defaults. Lowest on test after the recompute: Home 43, FAQ 51, Sitemap 53.
+
+Not changed: no setting on the site. wugweb.com (production) still runs `f4cd9772`; it is installed only on the owner's word.
