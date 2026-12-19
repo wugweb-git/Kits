@@ -86,7 +86,7 @@ function mailweb_ui_tabs( string $screen ): array {
 		'url'     => mailweb_ui_url( 'logs' ),
 		'current' => 'logs' === $screen,
 	);
-	if ( mailweb_skills_enabled() ) {
+	if ( function_exists( 'mailweb_skills_enabled' ) && mailweb_skills_enabled() ) {
 		$tabs[] = array(
 			'slug'    => 'skills',
 			'label'   => __( 'Skills', 'mailweb' ),
