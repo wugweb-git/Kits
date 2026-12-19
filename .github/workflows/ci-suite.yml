@@ -284,6 +284,7 @@ jobs:
           php plugins/mailweb/tests/dashboard-attention-test.php
           php plugins/mailweb/tests/dashboard-setup-test.php
           php plugins/mailweb/tests/mail-presets-test.php
+          php plugins/mailweb/tests/email-layout-test.php
 
       - name: Test PlanWeb
         if: ${{ needs.changes.outputs.planweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
