@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** The tab's page: one form, dry run by default. */
 function rankweb_page_webp(): void {
 	if ( ! rankweb_webp_ready() ) {
-		wp_admin_notice( esc_html__( 'This server cannot write WebP files.', 'rankweb' ), array( 'type' => 'warning' ) );
+		wp_admin_notice( esc_html__( 'This server cannot make WebP files: its image library has no WebP support. Ask your host to enable WebP in the image library.', 'rankweb' ), array( 'type' => 'warning' ) );
 		return;
 	}
 	$sum = null;

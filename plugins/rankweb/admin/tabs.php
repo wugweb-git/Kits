@@ -172,6 +172,6 @@ function rankweb_ui_page( string $screen ): void {
 		return;
 	}
 	echo '<div class="wrap"><h1>' . esc_html__( 'RankWeb', 'rankweb' ) . '</h1>';
-	wp_admin_notice( esc_html__( 'This screen is not available right now.', 'rankweb' ), array( 'type' => 'error' ) );
+	wp_admin_notice( esc_html__( 'This screen could not be opened. Go back to the Dashboard and try again.', 'rankweb' ), array( 'type' => 'error' ) );
 	echo '</div>';
 }

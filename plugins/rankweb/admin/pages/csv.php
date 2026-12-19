@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function rankweb_page_csv(): void {
 	$post = admin_url( 'admin-post.php' );
 	if ( ! rankweb_bulk_types() ) {
-		wp_admin_notice( esc_html__( 'No post types are set for bulk SEO work (RankWeb → Settings → Bulk edit).', 'rankweb' ), array( 'type' => 'warning' ) );
+		wp_admin_notice( esc_html__( 'Choose the post types for bulk SEO work under RankWeb → Settings → Bulk edit. Until then, there is nothing to export.', 'rankweb' ), array( 'type' => 'warning' ) );
 	}
 	$report = get_transient( 'rankweb_seo_bulk_report_' . get_current_user_id() );
 	if ( is_array( $report ) ) {
