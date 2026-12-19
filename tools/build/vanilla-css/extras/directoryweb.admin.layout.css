@@ -1,9 +1,6 @@
-/* DirectoryWeb screens: the page shell, the Setup sub-row and the classes its screens print. Tokens only. */
+/* DirectoryWeb screens: the page shell and the classes its screens print (the navigation bar is in directoryweb.admin.css). Tokens only. */
 body.pw-ui .directoryweb-shell { max-width: var(--directoryweb-w-page); }
 body.pw-ui .directoryweb-screen { max-width: var(--directoryweb-w-page); }
-body.pw-ui .directoryweb-shell .nav-tab-wrapper { margin-bottom: var(--directoryweb-gap); }
-
-/* The Setup sub-row: buttons under the tab bar while one of the Setup screens is open. */
 
 /* Sections, action rows and the page buttons of a list. */
 body.pw-ui .directoryweb-section { display: block; margin: 0 0 var(--directoryweb-section-space); }

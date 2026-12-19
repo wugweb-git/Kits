@@ -194,7 +194,7 @@ function directoryweb_screen_labels(): array {
 	);
 }
 
-/** The screens under the Setup tab: the ones the sub-row offers. */
+/** The screens under the Setup tab: the ones its drop-down in the navigation bar offers. */
 function directoryweb_setup_screens(): array {
 	return array( 'types', 'schema', 'forms', 'place-intros' );
 }
@@ -247,40 +247,19 @@ function directoryweb_head_meta( string $screen ): string {
 }
 
 /**
- * The shared page top: H1 with the plugin name, the meta line, one row of icon tabs and, while a Setup screen is open, its sub-row of buttons.
+ * The shared page top: the navigation bar (admin/tab-nav.php: the wordmark and the tabs, Setup as a drop-down of its screens), then
+ * the H1 with the plugin name and the meta line, then the end-of-header marker after which WordPress puts its notices.
  *
  * @param string $screen The open screen's name (a key of directoryweb_screen_labels()).
  */
 function directoryweb_print_head( string $screen ): void {
 	$labels = directoryweb_screen_labels();
-	$tabs   = directoryweb_ui_tabs( $screen );
-	if ( 'more' === $screen ) {
-		foreach ( $tabs as $i => $t ) {
-			$tabs[ $i ]['current'] = 'more' === $t['slug'];
-		}
-	}
-	$setup = in_array( $screen, directoryweb_setup_screens(), true );
-	$name  = (string) ( $labels[ $screen ] ?? '' );
-	if ( $setup ) {
+	$name   = (string) ( $labels[ $screen ] ?? '' );
+	if ( in_array( $screen, directoryweb_setup_screens(), true ) ) {
 		$name = __( 'Setup', 'directoryweb' ) . ' / ' . $name;
 	}
+	echo directoryweb_ui_bar_html( $screen ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="wrap directoryweb-shell"><header class="directoryweb-head"><h1 class="directoryweb-head__title">' . esc_html__( 'DirectoryWeb', 'directoryweb' ) . '</h1><p class="directoryweb-head__meta">' . directoryweb_head_meta( $name ) . '</p></header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-	echo '<nav class="nav-tab-wrapper directoryweb-tabs" aria-label="' . esc_attr__( 'DirectoryWeb tabs', 'directoryweb' ) . '">';
-	foreach ( $tabs as $t ) {
-		echo '<a href="' . esc_url( (string) $t['url'] ) . '" class="nav-tab' . ( ! empty( $t['current'] ) ? ' nav-tab-active' : '' ) . '"' . ( ! empty( $t['current'] ) ? ' aria-current="page"' : '' ) . '>' . directoryweb_icon_text( directoryweb_tab_icon( (string) $t['slug'] ), (string) $t['label'] ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup and an escaped label.
-	}
-	echo '</nav>';
-	if ( $setup ) {
-		echo '<nav class="directoryweb-subnav" aria-label="' . esc_attr__( 'Setup screens', 'directoryweb' ) . '">';
-		foreach ( directoryweb_setup_screens() as $key ) {
-			$url = 'place-intros' === $key ? ( function_exists( 'directoryweb_place_intros_url' ) ? directoryweb_place_intros_url() : '' ) : directoryweb_ui_url( $key );
-			if ( '' === $url ) {
-				continue;
-			}
-			echo directoryweb_btn( (string) $labels[ $key ], directoryweb_tab_icon( $key ), array( 'href' => $url, 'size' => 'sm', 'attrs' => $key === $screen ? ' aria-current="page"' : '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		}
-		echo '</nav>';
-	}
 	echo '<hr class="wp-header-end"></div>';
 }
 

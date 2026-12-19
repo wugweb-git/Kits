@@ -246,22 +246,18 @@ function planweb_head_meta( string $screen ): string {
 }
 
 /**
- * Open a PlanWeb screen: the wrapper, the header (H1 = plugin name, meta line), the one-row tab bar with icons and the end-of-header marker
- * after which WordPress puts its notices. The caller closes the wrapper with planweb_page_close().
+ * Open a PlanWeb screen: the wrapper, the header (H1 = plugin name, meta line) and the end-of-header marker after which WordPress puts
+ * its notices. The tabs are the navigation bar above it, printed in the admin header (planweb_ui_bar(), admin/tab-nav.php). The caller
+ * closes the wrapper with planweb_page_close().
  *
- * @param string $screen Slug of the open screen ('dashboard', 'entries', 'settings', 'calendar').
+ * @param string $screen Slug of the open screen ('dashboard', 'entries', 'settings', 'calendar'); the bar reads it from the address.
  * @param string $label  Name of the open screen.
  */
 function planweb_page_open( string $screen, string $label ): void {
 	ob_start();
 	echo '<div class="wrap planweb">';
 	echo '<header class="planweb-head"><h1 class="planweb-head__title">' . esc_html__( 'PlanWeb', 'planweb' ) . '</h1><p class="planweb-head__meta">' . planweb_head_meta( $label ) . '</p></header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-	echo '<nav class="nav-tab-wrapper planweb-tabs" aria-label="' . esc_attr__( 'PlanWeb tabs', 'planweb' ) . '">';
-	foreach ( planweb_ui_tabs( $screen ) as $t ) {
-		$cur = ! empty( $t['current'] );
-		echo '<a class="nav-tab' . ( $cur ? ' nav-tab-active' : '' ) . '"' . ( $cur ? ' aria-current="page"' : '' ) . ' href="' . esc_url( (string) $t['url'] ) . '">' . planweb_label( planweb_tab_icon( (string) $t['slug'] ), (string) $t['label'] ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	}
-	echo '</nav><hr class="wp-header-end">';
+	echo '<hr class="wp-header-end">';
 }
 
 /** Close the screen: the wrapper, with every table in a scroll region and every heading and notice with its icon. */
