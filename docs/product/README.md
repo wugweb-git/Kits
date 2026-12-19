@@ -1,6 +1,6 @@
 # Products
 
-Released versions (stable, 28 Nov 2026): Kits Core 1.5.0, DirectoryWeb 1.5.0, RankWeb 2.5.1, SourceWeb 0.7.0, InsightWeb 1.4.0, MailWeb 3.7.0, PlanWeb 0.7.0, Kits by Wugweb theme 2.2.2. Each product's open work is in its `PENDING.md`; its history is in its `CHANGELOG.md`.
+Released versions (stable, 28 Nov 2026): Kits Core 1.5.0, DirectoryWeb 1.5.0, RankWeb 2.5.1, SourceWeb 0.7.0, InsightWeb 1.4.0, ~~MailWeb 3.7.0~~ (superseded: `plugins/mailweb/mailweb.php` is 3.9.0, installed on test.wugweb.com and wugweb.com on 18 Dec 2026 per `docs/operations/installs.md`; no 3.9.0 release tag was found in this clone, so whether it is a stable release is not confirmed; open: moved to Kits plugins/mailweb/PENDING.md, 19 Dec 2026), PlanWeb 0.7.0, Kits by Wugweb theme 2.2.2. Each product's open work is in its `PENDING.md`; its history is in its `CHANGELOG.md`.
 
 | Product | What it does | REST namespace |
 |---|---|---|
