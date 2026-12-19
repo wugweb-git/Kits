@@ -10,7 +10,7 @@
  * @wordpress-plugin
  * Plugin Name:       MailWeb
  * Plugin URI:        https://wugweb-git.github.io/Kits/plugins/mailweb/
- * Description:       Hostinger Mail inside WordPress: read, reply and send from your mailboxes, website form messages in the same inbox, plus SMTP sending with a daily limit and queue and a FluentCRM feed. Own menu: Mail (Inbox, Overview, Settings).
+ * Description:       Read, reply to and send from your mailboxes inside WordPress, on Hostinger Mail or any IMAP and SMTP account.
  * Version:           3.9.0
  * Update URI:           https://wugweb-git.github.io/Kits/plugins/mailweb/
  * Requires at least: 7.1
