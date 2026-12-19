@@ -368,7 +368,7 @@ function insightweb_si_crawl_alert(): void {
 	$site_host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	$site_name = (string) get_bloginfo( 'name' );
 	$body      = "Some search or AI crawlers could not read {$site_host} pages:\n\n- " . implode( "\n- ", $all ) . "\n\nSite Health: " . admin_url( 'site-health.php' ) . "\nSearch Insights: " . insightweb_si_url() . "\n";
-	if ( wp_mail( get_option( 'admin_email' ), $site_name . ': crawler access problem — ' . $all[0], $body ) ) {
+	if ( wp_mail( get_option( 'admin_email' ), sprintf( __( '%1$s: some crawlers cannot read some pages: %2$s', 'insightweb' ), $site_name, $all[0] ), $body ) ) {
 		update_option( 'insightweb_crawl_mailed', $key, false );
 	}
 }

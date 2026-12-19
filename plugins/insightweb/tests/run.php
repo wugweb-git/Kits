@@ -735,7 +735,7 @@ if ( ! function_exists( 'insightweb_si_url' ) ) {
 require dirname( __DIR__ ) . '/includes/cron/report-email.php';
 $range = array( 'days' => 7, 'stored' => 7, 'prevStored' => 7, 'clicks' => 120, 'impr' => 4000, 'pos' => 8.4, 'prevClicks' => 100, 'prevImpr' => 4000, 'prevPos' => 9.0, 'pages' => 30, 'queries' => 90, 'topPages' => array( array( '/a/', 50, 900, 5.0 ) ), 'topQueries' => array( array( 'kw', 20, 400, 4.0 ) ) );
 $mail  = insightweb_report_build( $range, 'Test Site', 'example.invalid', 'Prepared by Studio', 'weekly', 'https://x.invalid/' );
-iw_check( is_array( $mail ) && 'Test Site: weekly search report' === $mail['subject'], 'report: subject names the site and the period' );
+iw_check( is_array( $mail ) && 'Test Site: your weekly search report' === $mail['subject'], 'report: subject names the site and the period' );
 iw_check( 0 === strpos( $mail['body'], 'Prepared by Studio' ) && false !== strpos( $mail['body'], 'Clicks: 120 (+20% on the 7 days before)' ), 'report: the brand line leads and a change is shown against a full window' );
 $half = $range;
 $half['prevStored'] = 3;

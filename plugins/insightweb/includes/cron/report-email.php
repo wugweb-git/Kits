@@ -83,11 +83,11 @@ function insightweb_report_build( array $r, string $site, string $host, string $
 	}
 	$lines[] = '';
 	$lines[] = __( 'All figures', 'insightweb' ) . ': ' . $url;
-	$lines[] = __( 'You get this because it was switched on in Search Insights, Settings. Switch it off there.', 'insightweb' );
+	$lines[] = __( 'You get this because the report is switched on in Search Insights, under Settings. To stop it, switch it off there.', 'insightweb' );
 
 	$what = 'monthly' === $freq ? __( 'monthly search report', 'insightweb' ) : __( 'weekly search report', 'insightweb' );
 	return array(
-		'subject' => $site . ': ' . $what,
+		'subject' => sprintf( __( '%1$s: your %2$s', 'insightweb' ), $site, $what ),
 		'body'    => ltrim( implode( "\n", $lines ), "\n" ) . "\n",
 	);
 }
@@ -184,8 +184,8 @@ add_action(
 		$m = array(
 			'saved'  => array( 'success', __( 'Report settings saved.', 'insightweb' ) ),
 			'sent'   => array( 'success', __( 'Report sent to the site administrator.', 'insightweb' ) ),
-			'nodata' => array( 'warning', __( 'Nothing to send yet: no Search Console day is stored.', 'insightweb' ) ),
-			'failed' => array( 'error', __( 'The email could not be sent. Check the site\'s email setup.', 'insightweb' ) ),
+			'nodata' => array( 'warning', __( 'Nothing to send yet. The daily update at 07:10 has not stored a Search Console day yet.', 'insightweb' ) ),
+			'failed' => array( 'error', __( 'The email could not be sent. Check the site\'s email settings, then try again.', 'insightweb' ) ),
 		);
 		if ( isset( $m[ $r ] ) ) {
 			wp_admin_notice( esc_html( $m[ $r ][1] ), array( 'type' => $m[ $r ][0], 'additional_classes' => array( 'inline' ) ) );
