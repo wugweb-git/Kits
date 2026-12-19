@@ -47,6 +47,18 @@ function rankweb_gallery_result( int $post_id ): array {
 	return $r;
 }
 
+/* The gallery's colour classes live in assets/admin/post-editor.css, loaded only on the post editor (never the front end). */
+add_action(
+	'admin_enqueue_scripts',
+	function ( $hook ) {
+		if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+			return;
+		}
+		$rel = 'assets/admin/post-editor.css';
+		wp_enqueue_style( 'rankweb-post-editor', plugins_url( $rel, RANKWEB_DIR . 'rankweb.php' ), array(), (string) filemtime( RANKWEB_DIR . $rel ) );
+	}
+);
+
 add_action(
 	'add_meta_boxes',
 	function ( $post_type, $post = null ) {
@@ -89,10 +101,10 @@ function rankweb_gallery_box( WP_Post $post ): void {
 	$r = rankweb_gallery_result( $id );
 	if ( '' !== $cur ) {
 		if ( $r['node'] ) {
-			echo '<p class="description"><span class="dashicons dashicons-yes-alt" style="color:#007017" aria-hidden="true"></span> ' . esc_html__( 'Complete. This page prints the markup.', 'rankweb' ) . '</p>';
+			echo '<p class="description"><span class="dashicons dashicons-yes-alt rankweb-meta-ok" aria-hidden="true"></span> ' . esc_html__( 'Complete. This page prints the markup.', 'rankweb' ) . '</p>';
 		} else {
 			/* translators: %s: the fields still to fill. */
-			echo '<p class="description"><span class="dashicons dashicons-warning" style="color:#8a5a00" aria-hidden="true"></span> ' . esc_html( sprintf( __( 'Nothing is printed yet. Still needed: %s.', 'rankweb' ), implode( ', ', $r['missing'] ) ) ) . '</p>';
+			echo '<p class="description"><span class="dashicons dashicons-warning rankweb-meta-warn" aria-hidden="true"></span> ' . esc_html( sprintf( __( 'Nothing is printed yet. Still needed: %s.', 'rankweb' ), implode( ', ', $r['missing'] ) ) ) . '</p>';
 		}
 	}
 
@@ -104,7 +116,7 @@ function rankweb_gallery_box( WP_Post $post ): void {
 			$name = 'rankweb_gallery[' . $key . '][' . RankWeb_Schema_Gallery::key( $path ) . ']';
 			$fid  = 'rwg-' . $key . '-' . RankWeb_Schema_Gallery::key( $path );
 			$v    = ( $key === $cur ) ? (string) ( $vals[ $path ] ?? '' ) : '';
-			echo '<tr><th scope="row"><label for="' . esc_attr( $fid ) . '">' . esc_html( $label ) . ( $req ? ' <span aria-hidden="true" style="color:#b32d2e">*</span><span class="screen-reader-text">' . esc_html__( '(required)', 'rankweb' ) . '</span>' : '' ) . '</label></th><td>';
+			echo '<tr><th scope="row"><label for="' . esc_attr( $fid ) . '">' . esc_html( $label ) . ( $req ? ' <span aria-hidden="true" class="rankweb-meta-bad">*</span><span class="screen-reader-text">' . esc_html__( '(required)', 'rankweb' ) . '</span>' : '' ) . '</label></th><td>';
 			if ( 'longtext' === $kind || 'lines' === $kind || 'steps' === $kind || 'items' === $kind || 'variants' === $kind ) {
 				echo '<textarea id="' . esc_attr( $fid ) . '" name="' . esc_attr( $name ) . '" rows="' . ( 'longtext' === $kind ? 3 : 5 ) . '" class="large-text"' . ( $req ? ' aria-required="true"' : '' ) . '>' . esc_textarea( $v ) . '</textarea>';
 			} elseif ( 'select' === $kind ) {

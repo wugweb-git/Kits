@@ -266,7 +266,7 @@ foreach ( $plugins as $slug => $cfg ) {
 // (b) every var(--token) the generated sheets use is declared in one of them.
 // (c) the admin screens print no inline style attribute and no hex colour; the post-editor boxes may keep the counts below and no more.
 $rw        = $root . '/plugins/rankweb';
-$rw_sheets = array( 'assets/admin.css', 'assets/dashboard.css', 'assets/css/rankweb-front.css' );
+$rw_sheets = array( 'assets/admin.css', 'assets/dashboard.css', 'assets/css/rankweb-front.css', 'assets/admin/post-editor.css' );
 $rw_css    = '';
 foreach ( $rw_sheets as $sheet ) {
 	$rw_css .= (string) file_get_contents( $rw . '/' . $sheet );
@@ -333,7 +333,7 @@ $box_baseline = array(
 	'includes/modules/faq/faq.php'                => array( 'style' => 2, 'hex' => 2 ),
 	'includes/modules/reprint/reprint.php'        => array( 'style' => 9, 'hex' => 2 ),
 	'includes/modules/schema/schema-custom.php'   => array( 'style' => 6, 'hex' => 0 ),
-	'includes/modules/schema/schema-gallery.php'  => array( 'style' => 3, 'hex' => 3 ),
+	'includes/modules/schema/schema-gallery.php'  => array( 'style' => 0, 'hex' => 0 ),
 );
 foreach ( $box_baseline as $rel => $max ) {
 	$src = (string) file_get_contents( $rw . '/' . $rel );

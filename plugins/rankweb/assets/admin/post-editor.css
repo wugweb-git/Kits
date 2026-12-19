@@ -1,0 +1,4 @@
+/* Post editor boxes (admin only). Loaded on post.php and post-new.php, never on the front end. */
+.rankweb-meta-ok { color: #007017; }
+.rankweb-meta-warn { color: #8a5a00; }
+.rankweb-meta-bad { color: #b32d2e; }
