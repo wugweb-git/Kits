@@ -94,7 +94,7 @@ There is no tick box for this on any screen. The setting "Delete this plugin's d
 
 == Credits ==
 
-Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
+Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. Brand logos: the Copy from picker shows each source's own logo where RankWeb bundles one (Rank Math, All in One SEO, The SEO Framework); a source without a bundled logo, and each AI model, gets a neutral monogram. Logos are the plugins' official icons, used only to name them. The owner can also choose a logo in the Media Library.
 
 == Changelog ==
 

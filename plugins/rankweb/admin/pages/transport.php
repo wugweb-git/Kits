@@ -47,7 +47,10 @@ function rankweb_page_transport(): void {
 	wp_nonce_field( 'rankweb_transport' );
 	$sel = '<select id="rankweb-transport-source" name="source">';
 	foreach ( RankWeb_Transport::sources() as $key => $name ) {
-		$sel .= '<option value="' . esc_attr( $key ) . '"' . selected( $chosen_source, $key, false ) . '>' . esc_html( $name ) . '</option>';
+		// The source's own logo, shown in the picker. Bundled with RankWeb; a source with no file gets its name only.
+		$logo_file = array( 'rankmath' => 'assets/admin/icons/rank-math.svg', 'aioseo' => 'assets/admin/logos/aioseo.png', 'tsf' => 'assets/admin/logos/tsf.png' )[ $key ] ?? '';
+		$logo     = '' !== $logo_file ? ' data-logo="' . esc_url( plugins_url( $logo_file, RANKWEB_DIR . 'rankweb.php' ) ) . '"' : '';
+		$sel .= '<option value="' . esc_attr( $key ) . '"' . $logo . selected( $chosen_source, $key, false ) . '>' . esc_html( $name ) . '</option>';
 	}
 	$sel .= '</select>';
 	$kind = '<select id="rankweb-transport-kind" name="kind"><option value="posts"' . selected( $chosen_kind, 'posts', false ) . '>' . esc_html__( 'Posts and pages', 'rankweb' ) . '</option><option value="terms"' . selected( $chosen_kind, 'terms', false ) . '>' . esc_html__( 'Categories and tags (title, description, noindex)', 'rankweb' ) . '</option><option value="users">' . esc_html__( 'Authors (title, description, noindex)', 'rankweb' ) . '</option></select>';

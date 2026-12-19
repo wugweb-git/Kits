@@ -29,7 +29,7 @@ function TransportSource( { options, initial, id } ) {
 						createElement(
 							Select.Item,
 							{ key: o.value, value: o.value, className: 'rankweb-select__item' },
-							createElement( Select.ItemText, null, o.label )
+							createElement( Select.ItemText, null, o.logo ? createElement( 'img', { src: o.logo, alt: '', width: 20, height: 20, className: 'rankweb-select__logo' } ) : null, o.label )
 						)
 					)
 				)
@@ -40,7 +40,7 @@ function TransportSource( { options, initial, id } ) {
 
 const native = document.getElementById( 'rankweb-transport-source' );
 if ( native && 'SELECT' === native.tagName ) {
-	const options = Array.from( native.options ).map( ( o ) => ( { value: o.value, label: o.text } ) );
+	const options = Array.from( native.options ).map( ( o ) => ( { value: o.value, label: o.text, logo: o.getAttribute( 'data-logo' ) || '' } ) );
 	const mount = document.createElement( 'div' );
 	mount.className = 'rankweb-select';
 	native.parentNode.insertBefore( mount, native );
