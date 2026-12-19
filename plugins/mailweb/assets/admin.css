@@ -705,3 +705,74 @@ body.pw-ui .mailweb-foot > span + span::before { content: "\00b7"; margin-right:
 /* Tab icons 14 px, the chevron 12 px (as InsightWeb's). */
 body.pw-ui .mailweb-topnav__link .mailweb-ico { width: .875rem; height: .875rem; }
 body.pw-ui .mailweb-topnav__link .mailweb-ico--chevron-down { width: .75rem; height: .75rem; }
+
+/* A field's label with its "?" help (mailweb_help_tip): the sentence shows on hover, keyboard focus and tap. */
+body.pw-ui .mailweb-field__label { display: inline-flex; align-items: center; gap: var(--mailweb-gap-icon); }
+body.pw-ui .mailweb-help { position: relative; display: inline-flex; }
+body.pw-ui .mailweb-help__btn { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--mailweb-space-4); block-size: var(--mailweb-space-4); padding: 0; border: var(--mailweb-bw) solid var(--mailweb-border-strong); border-radius: var(--mailweb-radius-full); background: var(--mailweb-surface); color: var(--mailweb-text-muted); font: var(--mailweb-text-caption); font-weight: var(--mailweb-fw-semibold); line-height: var(--mailweb-lh-none); cursor: help; }
+body.pw-ui .mailweb-help__btn:hover { background: var(--mailweb-surface-hover); }
+body.pw-ui .mailweb-help__text { position: absolute; inset-block-start: calc(100% + var(--mailweb-gap-icon)); inset-inline-start: 0; z-index: var(--mailweb-z-overlay); inline-size: max-content; max-inline-size: var(--mailweb-w-field-m); padding: var(--mailweb-gap-icon) var(--mailweb-gap-tight); border-radius: var(--mailweb-radius-btn); background: var(--mailweb-accent); color: var(--mailweb-accent-text); font: var(--mailweb-text-caption); font-weight: var(--mailweb-fw-regular); white-space: normal; visibility: hidden; opacity: 0; pointer-events: none; }
+body.pw-ui .mailweb-help:hover .mailweb-help__text, body.pw-ui .mailweb-help:focus-within .mailweb-help__text, body.pw-ui .mailweb-help.is-open .mailweb-help__text { visibility: visible; opacity: 1; }
+
+/* Overview, Sending last 7 days: one bar per day for the emails sent (a native progress element, read out with its number). */
+body.pw-ui .mailweb-bar { inline-size: var(--mailweb-w-field-m); max-inline-size: 60%; block-size: var(--mailweb-space-2); vertical-align: middle; accent-color: var(--mailweb-accent); }
+
+/* UI wrappers (plugins/mailweb/src/ui): one look from the same tokens as the rest of this file. Accent and focus follow the WordPress admin colour scheme; status colours stay fixed. Popovers, menus, dialogs and toasts render in <body>, which carries .pw-ui. */
+body.pw-ui { --mailweb-ui-accent: var(--wp-admin-theme-color, var(--mailweb-accent)); --mailweb-ui-scrim: color-mix(in srgb, var(--mailweb-gray-900) 40%, transparent); }
+
+/* HelpTip: the "?" button and its popover. */
+body.pw-ui .mailweb-ui-help { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--mailweb-space-4); block-size: var(--mailweb-space-4); padding: 0; border: var(--mailweb-bw) solid var(--mailweb-border-strong); border-radius: var(--mailweb-radius-full); background: var(--mailweb-surface); color: var(--mailweb-text-muted); font: var(--mailweb-text-caption); font-weight: var(--mailweb-fw-semibold); line-height: var(--mailweb-lh-none); cursor: help; }
+body.pw-ui .mailweb-ui-help:hover { background: var(--mailweb-surface-hover); color: var(--mailweb-text); }
+body.pw-ui .mailweb-ui-help__content { z-index: var(--mailweb-z-overlay); max-inline-size: var(--mailweb-w-field-m); padding: var(--mailweb-gap-icon) var(--mailweb-gap-tight); border-radius: var(--mailweb-radius-btn); background: var(--mailweb-gray-900); color: var(--mailweb-gray-0); font: var(--mailweb-text-caption); font-weight: var(--mailweb-fw-regular); box-shadow: var(--mailweb-shadow-overlay); }
+body.pw-ui .mailweb-ui-help__arrow { fill: var(--mailweb-gray-900); }
+
+/* One focus ring for every control. */
+body.pw-ui :is(.mailweb-ui-help, .mailweb-ui-table__sort, .mailweb-ui-select, .mailweb-ui-switch, .mailweb-ui-tabs__tab, .mailweb-ui-menu__item, .mailweb-ui-rowactions, .mailweb-ui-toast__close):focus-visible { outline: var(--mailweb-space-half) solid var(--mailweb-ui-accent); outline-offset: var(--mailweb-space-half); }
+
+/* DataTable. */
+body.pw-ui .mailweb-ui-table__scroll { overflow-x: auto; }
+body.pw-ui .mailweb-ui-table__sort { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: var(--mailweb-fw-semibold); cursor: pointer; }
+body.pw-ui .mailweb-ui-table__pager { display: flex; align-items: center; gap: var(--mailweb-gap-tight); margin-block-start: var(--mailweb-gap-tight); font: var(--mailweb-text-meta); }
+body.pw-ui .mailweb-ui-table__empty, body.pw-ui .mailweb-ui-count { font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
+body.pw-ui .mailweb-ui-note { margin-inline-start: var(--mailweb-gap-icon); font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
+
+/* Menu surface shared by RowActions and Select. */
+body.pw-ui .mailweb-ui-menu { z-index: var(--mailweb-z-overlay); min-inline-size: var(--mailweb-w-field-s); padding: var(--mailweb-gap-icon); border: var(--mailweb-bw) solid var(--mailweb-border); border-radius: var(--mailweb-radius-btn); background: var(--mailweb-surface); box-shadow: var(--mailweb-shadow-overlay); font: var(--mailweb-text-body); }
+body.pw-ui .mailweb-ui-menu__item { display: flex; align-items: center; padding: var(--mailweb-gap-icon) var(--mailweb-gap-tight); border-radius: var(--mailweb-radius-btn); color: var(--mailweb-text); cursor: pointer; }
+body.pw-ui .mailweb-ui-menu__item[data-highlighted] { background: var(--mailweb-ui-accent); color: var(--mailweb-accent-text); }
+body.pw-ui .mailweb-ui-menu__item--danger { color: var(--mailweb-error-text); }
+body.pw-ui .mailweb-ui-rowactions { min-inline-size: var(--mailweb-h-control-sm); }
+
+/* ConfirmDialog. */
+body.pw-ui .mailweb-ui-dialog__overlay { position: fixed; inset: 0; z-index: var(--mailweb-z-overlay); background: var(--mailweb-ui-scrim); }
+body.pw-ui .mailweb-ui-dialog { position: fixed; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%); z-index: var(--mailweb-z-overlay); inline-size: min(90vw, var(--mailweb-w-field-m)); padding: var(--mailweb-pad-panel); border-radius: var(--mailweb-radius-panel); background: var(--mailweb-surface); box-shadow: var(--mailweb-shadow-overlay); }
+body.pw-ui .mailweb-ui-dialog__title { margin: 0 0 var(--mailweb-gap-tight); font: var(--mailweb-text-heading); }
+body.pw-ui .mailweb-ui-dialog__text { margin: 0 0 var(--mailweb-gap-loose); font: var(--mailweb-text-body); color: var(--mailweb-text-muted); }
+body.pw-ui .mailweb-ui-dialog__actions { display: flex; justify-content: flex-end; gap: var(--mailweb-gap-tight); }
+
+/* Tabs. */
+body.pw-ui .mailweb-ui-tabs__list { display: flex; gap: var(--mailweb-gap-icon); border-block-end: var(--mailweb-bw) solid var(--mailweb-border); }
+body.pw-ui .mailweb-ui-tabs__tab { padding: var(--mailweb-gap-tight) var(--mailweb-gap); border: 0; border-block-end: var(--mailweb-bw-bar) solid transparent; background: transparent; color: var(--mailweb-text-muted); font: var(--mailweb-text-label); cursor: pointer; }
+body.pw-ui .mailweb-ui-tabs__tab[data-state="active"] { color: var(--mailweb-text); border-block-end-color: var(--mailweb-ui-accent); }
+body.pw-ui .mailweb-ui-tabs__panel { padding-block-start: var(--mailweb-gap-loose); }
+
+/* Field label and Select. */
+body.pw-ui .mailweb-ui-field { display: grid; gap: var(--mailweb-gap-icon); }
+body.pw-ui .mailweb-ui-field__label { font: var(--mailweb-text-label); color: var(--mailweb-text); }
+body.pw-ui .mailweb-ui-select { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--mailweb-gap-tight); min-block-size: var(--mailweb-h-control); padding: 0 var(--mailweb-pad-field-x); border: var(--mailweb-bw) solid var(--mailweb-border-strong); border-radius: var(--mailweb-radius-btn); background: var(--mailweb-surface); color: var(--mailweb-text); font: var(--mailweb-text-body); cursor: pointer; }
+
+/* Switch. */
+body.pw-ui .mailweb-ui-switchrow { display: flex; align-items: center; gap: var(--mailweb-gap-tight); font: var(--mailweb-text-body); }
+body.pw-ui .mailweb-ui-switch { inline-size: var(--mailweb-space-6); block-size: var(--mailweb-space-5); padding: var(--mailweb-space-half); border: 0; border-radius: var(--mailweb-radius-full); background: var(--mailweb-border-strong); cursor: pointer; }
+body.pw-ui .mailweb-ui-switch[data-state="checked"] { background: var(--mailweb-ui-accent); }
+body.pw-ui .mailweb-ui-switch__thumb { display: block; inline-size: var(--mailweb-space-4); block-size: var(--mailweb-space-4); border-radius: var(--mailweb-radius-full); background: var(--mailweb-gray-0); transition: transform var(--mailweb-dur); }
+body.pw-ui .mailweb-ui-switch__thumb[data-state="checked"] { transform: translateX(var(--mailweb-space-3)); }
+
+/* Toast. */
+body.pw-ui .mailweb-ui-toasts { position: fixed; inset-block-end: var(--mailweb-space-5); inset-inline-end: var(--mailweb-space-5); z-index: var(--mailweb-z-overlay); display: grid; gap: var(--mailweb-gap-tight); margin: 0; padding: 0; list-style: none; max-inline-size: 90vw; }
+body.pw-ui .mailweb-ui-toast { display: flex; align-items: center; justify-content: space-between; gap: var(--mailweb-gap); padding: var(--mailweb-gap) var(--mailweb-gap-loose); border: var(--mailweb-bw) solid var(--mailweb-border); border-inline-start-width: var(--mailweb-bw-bar); border-radius: var(--mailweb-radius-btn); background: var(--mailweb-surface); box-shadow: var(--mailweb-shadow-overlay); font: var(--mailweb-text-body); }
+body.pw-ui .mailweb-ui-toast--success { border-inline-start-color: var(--mailweb-success-icon); }
+body.pw-ui .mailweb-ui-toast--error { border-inline-start-color: var(--mailweb-error-icon); }
+body.pw-ui .mailweb-ui-toast--warning { border-inline-start-color: var(--mailweb-warning-icon); }
+body.pw-ui .mailweb-ui-toast__title { margin: 0; font: var(--mailweb-text-label); }
+body.pw-ui .mailweb-ui-toast__close { padding: 0 var(--mailweb-gap-icon); border: 0; background: transparent; color: var(--mailweb-text-muted); font: var(--mailweb-text-heading); cursor: pointer; }

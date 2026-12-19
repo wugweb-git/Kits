@@ -82,5 +82,17 @@
 			if (e.key === 'Escape' && bar.classList.contains('is-open')) { setMenu(false); if (btn) { btn.focus(); } }
 		});
 	}
+	// The "?" help tips (mailweb_help_tip): a tap or Enter opens the sentence, Escape or a tap elsewhere closes it; hover and
+	// keyboard focus show it by CSS alone.
+	d.addEventListener('click', function (e) {
+		var b = e.target.closest ? e.target.closest('.mailweb-help__btn') : null, open = d.querySelectorAll('.mailweb-help.is-open'), i;
+		for (i = 0; i < open.length; i++) { if (!b || open[i] !== b.parentNode) { open[i].classList.remove('is-open'); open[i].firstChild.setAttribute('aria-expanded', 'false'); } }
+		if (b) { var on = !b.parentNode.classList.contains('is-open'); b.parentNode.classList.toggle('is-open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+	});
+	d.addEventListener('keydown', function (e) {
+		if (e.key !== 'Escape') { return; }
+		var open = d.querySelectorAll('.mailweb-help.is-open'), i;
+		for (i = 0; i < open.length; i++) { open[i].classList.remove('is-open'); open[i].firstChild.setAttribute('aria-expanded', 'false'); }
+	});
 	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', nav); } else { nav(); }
 }() );

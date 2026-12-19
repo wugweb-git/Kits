@@ -18,18 +18,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__, 2 ) . '/core/mail-presets.php'; // the servers and DNS records of each provider, written once
+
 /**
  * Presets for the IMAP server and port. They fill the form; nothing is selected until the owner chooses one.
  *
  * @return array<string, array{label: string, host: string, port: int, security: string}>
  */
 function mailweb_imap_presets(): array {
-	return array(
-		'hostinger' => array( 'label' => 'Hostinger Mail', 'host' => 'imap.hostinger.com', 'port' => 993, 'security' => 'ssl' ),
-		'gmail'     => array( 'label' => 'Google / Gmail', 'host' => 'imap.gmail.com', 'port' => 993, 'security' => 'ssl' ),
-		'outlook'   => array( 'label' => 'Microsoft 365 / Outlook', 'host' => 'outlook.office365.com', 'port' => 993, 'security' => 'ssl' ),
-		'custom'    => array( 'label' => 'Custom IMAP', 'host' => '', 'port' => 993, 'security' => 'ssl' ),
-	);
+	$out = array();
+	foreach ( mailweb_mail_presets() as $key => $p ) {
+		if ( ! empty( $p['imap'] ) ) {
+			$i          = (array) $p['imap'];
+			$out[ $key ] = array(
+				'label'    => (string) ( $i['label'] ?? $p['label'] ),
+				'host'     => (string) $i['host'],
+				'port'     => (int) $i['port'],
+				'security' => (string) $i['security'],
+			);
+		}
+	}
+	return $out;
 }
 
 /**
@@ -297,7 +306,7 @@ function mailweb_section_settings_provider(): void {
 		$pick .= '<option value="' . esc_attr( $k ) . '"' . selected( $kind, $k, false ) . '>' . esc_html( $label ) . '</option>';
 	}
 	$pick .= '</select>';
-	echo mailweb_field( 'mailweb-provider-kind', __( 'Provider', 'mailweb' ), $pick, __( 'The Hostinger Mail API token is saved on the Settings screen. Generic IMAP works with any mailbox that has IMAP.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo mailweb_field( 'mailweb-provider-kind', __( 'Provider', 'mailweb' ), $pick, __( 'Hostinger uses an API token. Generic IMAP works with any mailbox.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$presets = mailweb_imap_presets();
 	$pre     = '<select id="mailweb-imap-preset" aria-describedby="mailweb-imap-preset-hint"><option value="">' . esc_html__( 'Choose to fill in the server and port', 'mailweb' ) . '</option>';
 	foreach ( $presets as $pk => $p ) {

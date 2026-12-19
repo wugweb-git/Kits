@@ -87,11 +87,56 @@ function mailweb_add_after_signature( $html, $context ) {
  * @param string $sig   Signature HTML ('' for none).
  */
 function mailweb_layout( $inner, $sig ) {
-	$block = ( '' !== $sig ? '<div class="signature" style="margin-top:28px">' . wp_kses_post( $sig ) . '</div>' : '' ) . mailweb_after_signature( 'site' );
-	return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' . (string) apply_filters( 'mailweb_head_html', '' ) . '</head>'
-		. '<body style="margin:0;padding:24px 12px;background:#f4f4f4">'
-		. '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:28px 24px;font:15px/1.6 Arial,Helvetica,sans-serif;color:#1a1a1a">'
-		. $inner . $block . '</div></body></html>';
+	return mailweb_render_email(
+		'base',
+		array(
+			'content'   => $inner,
+			'signature' => trim( (string) $sig ),
+			'after'     => mailweb_after_signature( 'site' ),
+			'head'      => (string) apply_filters( 'mailweb_head_html', '' ),
+		)
+	);
+}
+
+/**
+ * The look of the emails MailWeb lays out. Email apps read inline styles only, so these are real values, in one place; a site changes
+ * them with the `mailweb_email_style` filter.
+ *
+ * @return array<string, string>
+ */
+function mailweb_email_style(): array {
+	return (array) apply_filters(
+		'mailweb_email_style',
+		array(
+			'page_bg'       => '#f4f4f4',
+			'card_bg'       => '#ffffff',
+			'text'          => '#1a1a1a',
+			'font'          => '15px/1.6 Arial,Helvetica,sans-serif',
+			'width'         => '600px',
+			'page_padding'  => '24px 12px',
+			'card_padding'  => '28px 24px',
+			'signature_gap' => '28px',
+		)
+	);
+}
+
+/**
+ * A file of templates/emails/ rendered with its variables; the empty string when the file is not there.
+ *
+ * @param string               $name Template name without .php.
+ * @param array<string, mixed> $vars Variables the template reads.
+ */
+function mailweb_render_email( string $name, array $vars = array() ): string {
+	$file = MAILWEB_DIR . 'templates/emails/' . sanitize_file_name( $name ) . '.php';
+	if ( ! is_readable( $file ) ) {
+		return '';
+	}
+	$vars['style'] = $vars['style'] ?? mailweb_email_style();
+	// phpcs:ignore WordPress.PHP.DontExtract.extract_extract -- controlled template variables
+	extract( $vars, EXTR_SKIP );
+	ob_start();
+	include $file;
+	return trim( (string) ob_get_clean() );
 }
 
 /** Plain text as HTML: escaped, links clickable, paragraphs kept. */

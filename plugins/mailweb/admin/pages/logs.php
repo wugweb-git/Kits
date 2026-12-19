@@ -35,21 +35,17 @@ function mailweb_page_logs(): void {
 		);
 	}
 	echo '<p class="mailweb-meta">' . mailweb_icon( 'refresh' ) . ' ' . esc_html( sprintf( /* translators: %s: fallback status */ __( 'Fallback SMTP: %s', 'mailweb' ), mailweb_fallback_active() ? $fb['host'] . ':' . $fb['port'] : __( 'not in use', 'mailweb' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo '<p class="mailweb-meta">' . esc_html__( 'Accepted means the mail server took the message; it does not say the message reached the inbox. The text of an email is never logged here.', 'mailweb' ) . '</p>';
+	echo '<p class="mailweb-meta">' . esc_html__( 'Accepted means the mail server took the message; it does not say it reached the inbox. Fallback means the backup SMTP took it after the main one failed. Queued means MailWeb is holding it for the daily limit or a pause. The text of an email is never logged here.', 'mailweb' ) . '</p>';
 
 	$want = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only filter.
 	$want = in_array( $want, array( 'sent', 'failed', 'fallback', 'queued' ), true ) ? $want : '';
 	$q    = isset( $_GET['s'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['s'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only search.
+	$from = isset( $_GET['from'] ) ? sanitize_text_field( wp_unslash( $_GET['from'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only filter.
+	$to   = isset( $_GET['to'] ) ? sanitize_text_field( wp_unslash( $_GET['to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only filter.
 	$tone = array( 'sent' => array( 'success', 'success' ), 'failed' => array( 'error', 'error' ), 'fallback' => array( 'warning', 'refresh' ), 'queued' => array( 'info', 'clock' ) );
 	$cells = array();
-	foreach ( mailweb_logs_list( 200 ) as $row ) {
+	foreach ( mailweb_logs_filter( mailweb_logs_list( 200 ), $want, $q, $from, $to ) as $row ) {
 		$st = (string) ( $row['status'] ?? '' );
-		if ( '' !== $want && $want !== $st ) {
-			continue;
-		}
-		if ( '' !== $q && false === stripos( implode( ' ', array( (string) ( $row['to'] ?? '' ), (string) ( $row['subject'] ?? '' ), (string) ( $row['error'] ?? '' ), (string) ( $row['provider'] ?? '' ) ) ), $q ) ) {
-			continue;
-		}
 		$qid    = (int) ( $row['queue_id'] ?? 0 );
 		$action = '';
 		if ( $qid > 0 && current_user_can( 'manage_options' ) && mailweb_resend_allowed( mailweb_queue_row_status( $qid ) ) ) {
@@ -70,8 +66,8 @@ function mailweb_page_logs(): void {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 	}
 	require_once dirname( __DIR__ ) . '/tables/class-mailweb-simple-table.php';
-	$empty = '' !== $q || '' !== $want
-		? mailweb_state( 'empty', __( 'No log entries match', 'mailweb' ), __( 'Try another word or another status.', 'mailweb' ), mailweb_btn( __( 'Clear filters', 'mailweb' ), 'x', array( 'href' => mailweb_ui_url( 'logs' ), 'size' => 'sm' ) ) )
+	$empty = '' !== $q || '' !== $want || '' !== $from || '' !== $to
+		? mailweb_state( 'empty', __( 'No log entries match', 'mailweb' ), __( 'Try another word, status or dates.', 'mailweb' ), mailweb_btn( __( 'Clear filters', 'mailweb' ), 'x', array( 'href' => mailweb_ui_url( 'logs' ), 'size' => 'sm' ) ) )
 		: mailweb_state( 'empty', __( 'No email log entries recorded yet', 'mailweb' ), mailweb_delivery_on( 'log_mail' ) ? __( 'Each email the site sends will appear here.', 'mailweb' ) : __( 'The delivery log is off. Turn it on to record each email.', 'mailweb' ), mailweb_delivery_on( 'log_mail' ) || ! current_user_can( 'manage_options' ) ? '' : mailweb_btn( __( 'Turn on the delivery log', 'mailweb' ), 'settings', array( 'href' => mailweb_settings_url( 'sending', array(), 'delivery' ), 'size' => 'sm' ) ) );
 	$table = new Mailweb_Simple_Table(
 		'mailweb-logs',
@@ -93,8 +89,53 @@ function mailweb_page_logs(): void {
 		$pick .= '<option value="' . esc_attr( $k ) . '"' . selected( $want, $k, false ) . '>' . esc_html( mailweb_log_status_label( $k ) ) . '</option>';
 	}
 	$pick .= '</select></label>';
+	$pick .= '<label class="mailweb-toolbar__per" for="mailweb-log-from">' . esc_html__( 'From', 'mailweb' ) . ' <input type="date" id="mailweb-log-from" name="from" value="' . esc_attr( $from ) . '"></label>';
+	$pick .= '<label class="mailweb-toolbar__per" for="mailweb-log-to">' . esc_html__( 'To', 'mailweb' ) . ' <input type="date" id="mailweb-log-to" name="to" value="' . esc_attr( $to ) . '"></label>';
+	mailweb_enqueue_react( 'email-logs', 'mailweb-logs-ui' );
+	wp_add_inline_script(
+		'mailweb-logs-ui',
+		'window.mailwebLogs = ' . wp_json_encode(
+			array(
+				'query'   => array( 'status' => $want, 's' => $q, 'from' => $from, 'to' => $to ),
+				'perPage' => (int) $table->get_pagination_arg( 'per_page' ),
+				'status'  => array_map(
+					fn( $k ) => array( 'label' => mailweb_log_status_label( $k ), 'tone' => $tone[ $k ][0], 'icon' => mailweb_icon( $tone[ $k ][1] ) ),
+					array_combine( array_keys( $tone ), array_keys( $tone ) )
+				),
+			)
+		) . ';',
+		'before'
+	);
 	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><input type="hidden" name="page" value="mailweb-logs">';
-	mailweb_table_toolbar( $table, __( 'Search the log', 'mailweb' ), 'mailweb-log-q', array( 'status' ), $pick );
+	mailweb_table_toolbar( $table, __( 'Search the log', 'mailweb' ), 'mailweb-log-q', array( 'status', 'from', 'to' ), $pick, 'mailweb-logs-root' );
 	echo '</form>';
+	if ( $cells ) {
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mailweb-inline-form"><input type="hidden" name="action" value="mailweb_logs_export"><input type="hidden" name="status" value="' . esc_attr( $want ) . '"><input type="hidden" name="s" value="' . esc_attr( $q ) . '"><input type="hidden" name="from" value="' . esc_attr( $from ) . '"><input type="hidden" name="to" value="' . esc_attr( $to ) . '">' . wp_nonce_field( 'mailweb_logs_export', '_wpnonce', true, false ) . mailweb_btn( __( 'Download as CSV', 'mailweb' ), 'download', array( 'type' => 'submit', 'size' => 'sm' ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
 	mailweb_screen_close();
 }
+
+/** Download the log, with the filters on screen, as a CSV file. Same capability as the screen; the file holds what the screen shows. */
+add_action(
+	'admin_post_mailweb_logs_export',
+	function () {
+		if ( ! current_user_can( MAILWEB_CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'mailweb' ), 403 );
+		}
+		check_admin_referer( 'mailweb_logs_export' );
+		$status = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : '';
+		$status = in_array( $status, array( 'sent', 'failed', 'fallback', 'queued' ), true ) ? $status : '';
+		$word   = isset( $_POST['s'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['s'] ) ) ) : '';
+		$from   = isset( $_POST['from'] ) ? sanitize_text_field( wp_unslash( $_POST['from'] ) ) : '';
+		$to     = isset( $_POST['to'] ) ? sanitize_text_field( wp_unslash( $_POST['to'] ) ) : '';
+		$csv    = mailweb_logs_csv(
+			mailweb_logs_filter( mailweb_logs_list( 200 ), $status, $word, $from, $to ),
+			array( __( 'Time (UTC)', 'mailweb' ), __( 'To', 'mailweb' ), __( 'Subject', 'mailweb' ), __( 'Status', 'mailweb' ), __( 'Sent through', 'mailweb' ), __( 'Error', 'mailweb' ) )
+		);
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="mailweb-email-log-' . gmdate( 'Y-m-d' ) . '.csv"' );
+		echo "\xEF\xBB\xBF" . $csv; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a CSV download; every cell is quoted and formula-guarded in mailweb_csv_cell().
+		exit;
+	}
+);

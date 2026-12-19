@@ -57,6 +57,9 @@ function mailweb_setting( $k ) {
 
 require_once dirname( __DIR__ ) . '/includes/integrations/imap/imap-parse.php';
 require_once dirname( __DIR__ ) . '/includes/integrations/imap/imap-client.php';
+if ( ! function_exists( 'apply_filters' ) ) {
+	function apply_filters( $t, $v ) { return $v; }
+}
 require_once dirname( __DIR__ ) . '/includes/integrations/imap/imap-settings.php';
 require_once dirname( __DIR__ ) . '/includes/settings/settings-save.php';
 

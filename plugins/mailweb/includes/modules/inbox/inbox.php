@@ -84,12 +84,12 @@ function mailweb_folders( $key, $fresh = false ) {
 	$out = array();
 	foreach ( 200 === $code ? (array) ( $j['data'] ?? $j ) : array() as $f ) {
 		$p = (string) ( $f['path'] ?? '' );
-		if ( '' === $p || 'INBOX.Drafts' === $p ) {
-			continue; // drafts are written in webmail
+		if ( '' === $p ) {
+			continue;
 		}
 		$out[ $p ] = array( mailweb_folder_label( $p, (string) ( $f['specialUse'] ?? '' ) ), (int) ( $f['unreadCount'] ?? 0 ), (int) ( $f['messageCount'] ?? 0 ) );
 	}
-	$order = array( 'INBOX' => 0, 'INBOX.Sent' => 1, 'INBOX.Archive' => 2, 'INBOX.Junk' => 3, 'INBOX.Trash' => 4 );
+	$order = array( 'INBOX' => 0, 'INBOX.Drafts' => 1, 'INBOX.Sent' => 2, 'INBOX.Archive' => 3, 'INBOX.Junk' => 4, 'INBOX.Trash' => 5 );
 	uksort( $out, fn( $a, $b ) => ( $order[ $a ] ?? 9 ) <=> ( $order[ $b ] ?? 9 ) ?: strcmp( $a, $b ) );
 	if ( $out ) {
 		set_transient( 'mailweb_folders_' . $key, $out, MINUTE_IN_SECONDS );
@@ -98,8 +98,8 @@ function mailweb_folders( $key, $fresh = false ) {
 }
 
 function mailweb_folder_label( $path, $special = '' ) {
-	$names = array( 'INBOX' => __( 'Inbox', 'mailweb' ), 'INBOX.Sent' => __( 'Sent', 'mailweb' ), 'INBOX.Archive' => __( 'Archive', 'mailweb' ), 'INBOX.Junk' => __( 'Spam', 'mailweb' ), 'INBOX.Trash' => __( 'Trash', 'mailweb' ) );
-	$by    = array( '\\Sent' => __( 'Sent', 'mailweb' ), '\\Junk' => __( 'Spam', 'mailweb' ), '\\Trash' => __( 'Trash', 'mailweb' ), '\\Archive' => __( 'Archive', 'mailweb' ) );
+	$names = array( 'INBOX' => __( 'Inbox', 'mailweb' ), 'INBOX.Drafts' => __( 'Drafts', 'mailweb' ), 'INBOX.Sent' => __( 'Sent', 'mailweb' ), 'INBOX.Archive' => __( 'Archive', 'mailweb' ), 'INBOX.Junk' => __( 'Spam', 'mailweb' ), 'INBOX.Trash' => __( 'Trash', 'mailweb' ) );
+	$by    = array( '\\Drafts' => __( 'Drafts', 'mailweb' ), '\\Sent' => __( 'Sent', 'mailweb' ), '\\Junk' => __( 'Spam', 'mailweb' ), '\\Trash' => __( 'Trash', 'mailweb' ), '\\Archive' => __( 'Archive', 'mailweb' ) );
 	return $names[ $path ] ?? ( $by[ $special ] ?? preg_replace( '/^INBOX\./', '', $path ) );
 }
 
@@ -162,6 +162,7 @@ function mailweb_own() {
 function mailweb_roles() {
 	return array(
 		'inbox'   => array( __( 'Inbox', 'mailweb' ), 'INBOX' ),
+		'drafts'  => array( __( 'Drafts', 'mailweb' ), 'INBOX.Drafts' ),
 		'sent'    => array( __( 'Sent', 'mailweb' ), 'INBOX.Sent' ),
 		'archive' => array( __( 'Archive', 'mailweb' ), 'INBOX.Archive' ),
 		'spam'    => array( __( 'Spam', 'mailweb' ), 'INBOX.Junk' ),
@@ -451,6 +452,8 @@ function mailweb_notice() {
 		'limit'    => array( 'error', sprintf( __( 'Sending paused: %d messages were sent in the last hour. Try again later.', 'mailweb' ), MAILWEB_SEND_HOUR ) ),
 		'missing'  => array( 'error', __( 'Add a recipient and a subject or message.', 'mailweb' ) ),
 		'toolarge' => array( 'error', __( 'Attachments are limited to 10 MB in total.', 'mailweb' ) ),
+		'drafted'  => array( 'success', __( 'Draft saved.', 'mailweb' ) ),
+		'draftoff' => array( 'error', __( 'This mail provider cannot save drafts from MailWeb. Send the message, or keep it in webmail.', 'mailweb' ) ),
 	);
 	if ( isset( $t[ $n ] ) ) {
 		wp_admin_notice( esc_html( $t[ $n ][1] ), array( 'type' => $t[ $n ][0], 'attributes' => array( 'data-mailweb-toast' => $t[ $n ][0] ) ) );
@@ -510,14 +513,18 @@ function mailweb_section_inbox_message( $s ) {
 
 	echo '<div class="mailweb-actions">';
 	echo mailweb_btn( __( 'Back to the list', 'mailweb' ), 'arrow-left', array( 'href' => $back, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo mailweb_btn( __( 'Reply', 'mailweb' ), 'reply', array( 'href' => $c( 'reply' ), 'variant' => 'primary', 'size' => 'sm' ) ) . mailweb_btn( __( 'Reply all', 'mailweb' ), 'users', array( 'href' => $c( 'all' ), 'size' => 'sm' ) ) . mailweb_btn( __( 'Forward', 'mailweb' ), 'forward', array( 'href' => $c( 'forward' ), 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	if ( 'archive' !== $s['folder'] && 'trash' !== $s['folder'] ) {
+	if ( 'drafts' === $s['folder'] ) {
+		echo mailweb_btn( __( 'Edit draft', 'mailweb' ), 'pen-line', array( 'href' => $c( 'draft' ), 'variant' => 'primary', 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	} else {
+		echo mailweb_btn( __( 'Reply', 'mailweb' ), 'reply', array( 'href' => $c( 'reply' ), 'variant' => 'primary', 'size' => 'sm' ) ) . mailweb_btn( __( 'Reply all', 'mailweb' ), 'users', array( 'href' => $c( 'all' ), 'size' => 'sm' ) ) . mailweb_btn( __( 'Forward', 'mailweb' ), 'forward', array( 'href' => $c( 'forward' ), 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
+	if ( 'archive' !== $s['folder'] && 'trash' !== $s['folder'] && 'drafts' !== $s['folder'] ) {
 		echo mailweb_act_form( 'archive', $u, __( 'Archive', 'mailweb' ), 'download', array( 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	if ( 'inbox' !== $s['folder'] ) {
 		echo mailweb_act_form( 'inbox', $u, 'spam' === $s['folder'] ? __( 'Not spam', 'mailweb' ) : __( 'Move to Inbox', 'mailweb' ), 'inbox', array( 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	if ( 'spam' !== $s['folder'] && 'sent' !== $s['folder'] ) {
+	if ( 'spam' !== $s['folder'] && 'sent' !== $s['folder'] && 'drafts' !== $s['folder'] ) {
 		echo mailweb_act_form( 'spam', $u, __( 'Spam', 'mailweb' ), 'ban', array( 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo mailweb_act_form( 'unread', $u, __( 'Mark unread', 'mailweb' ), 'mail', array( 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
@@ -568,9 +575,35 @@ function mailweb_section_inbox_message( $s ) {
 	}
 }
 
+/** Whether this provider can keep a draft: an IMAP mailbox can (the message is appended to its Drafts folder); the Hostinger Mail API has no such route here. */
+function mailweb_can_save_drafts(): bool {
+	return function_exists( 'mailweb_provider_kind' ) && 'imap' === mailweb_provider_kind();
+}
+
+/**
+ * Take a draft out of the Drafts folder once it is sent or replaced. An IMAP mailbox removes it for good (one UID, never the whole
+ * folder); where that is not possible, or on the Hostinger Mail API, it moves to Trash like every other delete here.
+ *
+ * @param string $key    Mailbox key.
+ * @param string $folder Folder path (INBOX.Drafts).
+ * @param int    $uid    The draft's UID.
+ */
+function mailweb_discard_draft( string $key, string $folder, int $uid ): void {
+	if ( 'INBOX.Drafts' !== $folder ) {
+		return; // only ever a draft
+	}
+	if ( mailweb_can_save_drafts() ) {
+		list( $code ) = mailweb_call( 'DELETE', mailweb_fpath( $key, $folder ) . '/messages/' . $uid );
+		if ( 200 === $code ) {
+			return;
+		}
+	}
+	mailweb_call( 'POST', mailweb_fpath( $key, $folder ) . '/messages/' . $uid . '/move', array( 'targetFolder' => 'INBOX.Trash' ) );
+}
+
 /** New message / reply / forward: the fields in the shared label/field layout, the editor, then Send. */
 function mailweb_section_inbox_compose( $s, $mode ) {
-	$mode  = in_array( $mode, array( 'new', 'reply', 'all', 'forward' ), true ) ? $mode : 'new';
+	$mode  = in_array( $mode, array( 'new', 'reply', 'all', 'forward', 'draft' ), true ) ? $mode : 'new';
 	$boxes = mailweb_send_boxes();
 	$from  = isset( $boxes[ $s['box'] ] ) ? $s['box'] : mailweb_default_from();
 	$to    = $cc = array();
@@ -589,7 +622,17 @@ function mailweb_section_inbox_compose( $s, $mode ) {
 		if ( $msg ) {
 			$m   = $msg['m'];
 			$own = mailweb_own();
-			if ( 'forward' === $mode ) {
+			if ( 'draft' === $mode ) {
+				$subj  = (string) ( $m['subject'] ?? '' );
+				$to    = mailweb_addresses( $m['to'] ?? array() );
+				$cc    = mailweb_addresses( $m['cc'] ?? array() );
+				$mine  = strtolower( (string) ( $m['from']['address'] ?? ( $m['from'][0]['address'] ?? '' ) ) );
+				$found = array_search( $mine, array_map( 'strtolower', $boxes ), true );
+				$from  = false !== $found ? (string) $found : $from;
+				$body  = trim( (string) ( $msg['t']['html'] ?? '' ) );
+				$quote = '' !== $body ? wp_kses_post( preg_replace( '#<(script|style|head|title)[^>]*>.*?</\1>#is', '', $body ) ) : wpautop( esc_html( (string) ( $msg['t']['text'] ?? '' ) ) );
+				$ref   = $path . '|' . (int) $s['uid'];
+			} elseif ( 'forward' === $mode ) {
 				$subj = mailweb_prefix( 'Fwd:', $m['subject'] ?? '' );
 			} else {
 				$subj = mailweb_prefix( 'Re:', $m['subject'] ?? '' );
@@ -598,6 +641,7 @@ function mailweb_section_inbox_compose( $s, $mode ) {
 					$cc = array_values( array_diff( array_merge( mailweb_addresses( $m['to'] ?? array() ), mailweb_addresses( $m['cc'] ?? array() ) ), $own, $to ) );
 				}
 			}
+			if ( 'draft' !== $mode ) {
 			$ref   = $path . '|' . (int) $s['uid'];
 			$body  = trim( (string) ( $msg['t']['html'] ?? '' ) );
 			$body  = '' !== $body ? wp_kses_post( preg_replace( '#<(script|style|head|title)[^>]*>.*?</\1>#is', '', $body ) ) : wpautop( esc_html( (string) ( $msg['t']['text'] ?? '' ) ) );
@@ -608,14 +652,15 @@ function mailweb_section_inbox_compose( $s, $mode ) {
 				/* translators: 1: date and time of the original message, 2: its sender. */
 				: sprintf( __( 'On %1$s, %2$s wrote:', 'mailweb' ), $when, mailweb_who( $m['from'] ?? array() ) )
 			) . '</p><blockquote>' . $body . '</blockquote>';
+			}
 		}
 	}
 	if ( ! isset( $boxes[ $from ] ) ) {
 		$from = mailweb_default_from(); // only from mailboxes allowed to send
 	}
 	$sig    = trim( (string) mailweb_profile( $boxes[ $from ] ?? '' )['signature'] );
-	$start  = '<p></p>' . ( '' !== $sig ? '<div class="signature">' . wp_kses_post( $sig ) . '</div>' : '' ) . $quote;
-	$title  = array( 'new' => __( 'New message', 'mailweb' ), 'reply' => __( 'Reply', 'mailweb' ), 'all' => __( 'Reply all', 'mailweb' ), 'forward' => __( 'Forward', 'mailweb' ) )[ $mode ];
+	$start  = 'draft' === $mode ? $quote : '<p></p>' . ( '' !== $sig ? '<div class="signature">' . wp_kses_post( $sig ) . '</div>' : '' ) . $quote; // a draft opens as it was saved
+	$title  = array( 'new' => __( 'New message', 'mailweb' ), 'reply' => __( 'Reply', 'mailweb' ), 'all' => __( 'Reply all', 'mailweb' ), 'forward' => __( 'Forward', 'mailweb' ), 'draft' => __( 'Edit draft', 'mailweb' ) )[ $mode ];
 	$cancel = $ref ? add_query_arg( array( 'page' => 'mailweb', 'box' => $s['box'], 'folder' => $s['folder'], 'uid' => $s['uid'], 'view' => $s['view'] ), admin_url( 'admin.php' ) ) : add_query_arg( array( 'page' => 'mailweb', 'box' => $s['box'], 'folder' => 'inbox' ), admin_url( 'admin.php' ) );
 	mailweb_notice();
 	echo mailweb_h( 2, $title, 'mail' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
@@ -629,7 +674,7 @@ function mailweb_section_inbox_compose( $s, $mode ) {
 		$pick .= '<option value="' . esc_attr( $k ) . '"' . selected( $k, $from, false ) . '>' . esc_html( ( '' !== $p ? $p . ' – ' : '' ) . $a ) . '</option>';
 	}
 	$pick .= '</select>';
-	$card  = mailweb_field( 'awm-from', __( 'From', 'mailweb' ), $pick, $ref ? __( 'Sent from a different mailbox than the one the message is in, the reply carries no thread link (most mail apps still group it by subject).', 'mailweb' ) : '' );
+	$card  = mailweb_field( 'awm-from', __( 'From', 'mailweb' ), $pick, $ref ? __( 'A different mailbox drops the thread link; most mail apps still group it by subject.', 'mailweb' ) : '' );
 	$card .= mailweb_field( 'awm-to', __( 'To', 'mailweb' ), '<input type="text" id="awm-to" name="to" value="' . esc_attr( implode( ', ', $to ) ) . '" required autocomplete="email" placeholder="' . esc_attr__( 'name@example.com, …', 'mailweb' ) . '">', __( 'Separate several addresses with a comma.', 'mailweb' ) );
 	$show  = (bool) $cc;
 	$card .= '<div class="mailweb-field mailweb-field--inline">' . mailweb_btn( __( 'Add Cc / Bcc', 'mailweb' ), 'add', array( 'variant' => 'ghost', 'size' => 'sm', 'attrs' => ' data-mailweb-toggle="awm-ccbcc" aria-controls="awm-ccbcc" aria-expanded="' . ( $show ? 'true' : 'false' ) . '"' ) ) . '</div>';
@@ -646,7 +691,7 @@ function mailweb_section_inbox_compose( $s, $mode ) {
 	echo '</div></section>';
 
 	echo '<section class="mailweb-section">' . mailweb_h( 2, __( 'Attachments', 'mailweb' ), 'paperclip' ) . '<div class="mailweb-card">' . mailweb_field( 'awm-files', __( 'Files', 'mailweb' ), '<input type="file" id="awm-files" name="files[]" multiple>', __( 'Up to 10 MB in total.', 'mailweb' ) . ( 'forward' === $mode ? ' ' . __( 'The forwarded message\'s attachments are included.', 'mailweb' ) : '' ) ) . '</div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo '<div class="mailweb-actions">' . mailweb_btn( __( 'Send', 'mailweb' ), 'send', array( 'type' => 'submit', 'variant' => 'primary' ) ) . mailweb_btn( __( 'Discard', 'mailweb' ), 'x', array( 'href' => $cancel ) ) . '</div></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<div class="mailweb-actions">' . mailweb_btn( __( 'Send', 'mailweb' ), 'send', array( 'type' => 'submit', 'variant' => 'primary' ) ) . ( mailweb_can_save_drafts() ? mailweb_btn( __( 'Save draft', 'mailweb' ), 'save', array( 'type' => 'submit', 'attrs' => ' name="savedraft" value="1" formnovalidate' ) ) : '' ) . mailweb_btn( __( 'Discard', 'mailweb' ), 'x', array( 'href' => $cancel ) ) . '</div></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( function_exists( 'mailweb_profile' ) ) {
 		// Switching From swaps in that mailbox's signature.
 		$sigs = array();
@@ -978,16 +1023,24 @@ function mailweb_send_from_form( $in, $refbox ) {
 	$html  = preg_replace( '/<div class="signature"[^>]*>/', '<div class="signature" style="margin-top:28px">', $html, 1 ); // space between message and signature
 	$back  = add_query_arg( array( 'page' => 'mailweb', 'box' => $from, 'folder' => 'inbox' ), admin_url( 'admin.php' ) );
 	$retry = wp_get_referer() ? wp_get_referer() : $back;
-	if ( ! $to || ( '' === $subj && '' === trim( wp_strip_all_tags( $html ) ) ) ) {
+	$draft = ! empty( $in['savedraft'] ); // "Save draft": keep it, send nothing
+	if ( $draft && ! mailweb_can_save_drafts() ) {
+		wp_safe_redirect( add_query_arg( 'mailweb_done', 'draftoff', $retry ) );
+		exit;
+	}
+	$empty = '' === $subj && '' === trim( wp_strip_all_tags( $html ) );
+	if ( $draft ? ( $empty && ! $to ) : ( ! $to || $empty ) ) { // a draft needs something; a message needs a recipient and a subject or text
 		wp_safe_redirect( add_query_arg( 'mailweb_done', 'missing', $retry ) );
 		exit;
 	}
 	$log = array_values( array_filter( (array) get_option( 'mailweb_send_log', array() ), fn( $t ) => (int) $t > time() - HOUR_IN_SECONDS ) );
-	if ( count( $log ) >= MAILWEB_SEND_HOUR ) {
+	if ( ! $draft && count( $log ) >= MAILWEB_SEND_HOUR ) { // saving a draft sends nothing
 		wp_safe_redirect( add_query_arg( 'mailweb_done', 'limit', $retry ) );
 		exit;
 	}
-	$html = mailweb_utm_body( $html, (string) apply_filters( 'mailweb_email_type', 'inbox', array() ), true ); // the site's own links tagged (utm.php)
+	if ( ! $draft ) {
+		$html = mailweb_utm_body( $html, (string) apply_filters( 'mailweb_email_type', 'inbox', array() ), true ); // the site's own links tagged (utm.php), when it is sent
+	}
 	$req = array(
 		'to'          => $to,
 		'subject'     => '' !== $subj ? $subj : __( '(no subject)', 'mailweb' ),
@@ -1005,7 +1058,7 @@ function mailweb_send_from_form( $in, $refbox ) {
 	$orig = null; // the message replied to or forwarded: [mailbox key, folder, uid]
 	if ( 2 === count( $ref ) && preg_match( '/^INBOX(\.[\w .-]+)?$/', $ref[0] ) && absint( $ref[1] ) && isset( $boxes[ $refbox ] ) ) {
 		$orig = array( $refbox, $ref[0], absint( $ref[1] ) );
-		if ( $refbox === $from ) { // the API threads only within one mailbox
+		if ( 'draft' !== $mode && $refbox === $from ) { // the API threads only within one mailbox; a draft is nobody's reply
 			$req[ 'forward' === $mode ? 'forwardOf' : 'inReplyTo' ] = array( 'uid' => $orig[2], 'folder' => $orig[1] );
 		}
 	}
@@ -1058,10 +1111,27 @@ function mailweb_send_from_form( $in, $refbox ) {
 	if ( $atts ) {
 		$req['attachments'] = $atts;
 	}
+	if ( $draft ) {
+		list( $code ) = mailweb_call( 'POST', '/api/v1/mailboxes/' . rawurlencode( mailweb_box_id( $from ) ) . '/drafts', $req );
+		if ( $code < 200 || $code >= 300 ) {
+			wp_safe_redirect( add_query_arg( 'mailweb_done', 'fail', $retry ) );
+			exit;
+		}
+		if ( $orig && 'draft' === $mode ) {
+			mailweb_discard_draft( $orig[0], $orig[1], $orig[2] ); // the saved draft this one replaces
+		}
+		delete_transient( 'mailweb_folders_' . $from );
+		wp_safe_redirect( add_query_arg( 'mailweb_done', 'drafted', add_query_arg( array( 'page' => 'mailweb', 'box' => $from, 'folder' => 'drafts' ), admin_url( 'admin.php' ) ) ) );
+		exit;
+	}
 	list( $code ) = mailweb_call( 'POST', '/api/v1/mailboxes/' . rawurlencode( mailweb_box_id( $from ) ) . '/send', $req );
 	if ( $code < 200 || $code >= 300 ) {
 		wp_safe_redirect( add_query_arg( 'mailweb_done', 'fail', $retry ) );
 		exit;
+	}
+	if ( $orig && 'draft' === $mode ) {
+		mailweb_discard_draft( $orig[0], $orig[1], $orig[2] ); // sent: the draft goes
+		$orig = null;
 	}
 	if ( $orig ) {
 		// A replied or forwarded message has been read and is flagged Answered / Forwarded, as webmail would. Adding a

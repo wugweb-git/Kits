@@ -26,6 +26,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MAILWEB_REST = 'mailweb/v1';
 
 /**
+ * Whether the Skills tab is on. Off for now (owner, 19 Dec 2026): no menu item, no tab, and its address shows nothing. The
+ * code stays; the filter turns it back on.
+ */
+function mailweb_skills_enabled(): bool {
+	return (bool) apply_filters( 'mailweb_skills_enabled', false );
+}
+
+/**
  * The address of one of the screens.
  *
  * @param string $screen 'dashboard', 'inbox', 'settings', 'logs' or 'skills'.
@@ -49,7 +57,7 @@ function mailweb_ui_url( string $screen, array $args = array() ): string {
  * @return array [ { slug, label, url, current } ].
  */
 function mailweb_ui_tabs( string $screen ): array {
-	// Same names and order as the WordPress menu (admin/widgets/mail.php: Inbox, Dashboard, Settings; includes/integrations/fluentsmtp.php: Email Logs; admin/widgets/mail.php: Skills).
+	// The tab list keeps every screen; the bar groups Dashboard and Email Logs as Delivery (mailweb_ui_nav_tree). Same order as the WordPress menu (admin/widgets/mail.php: Inbox, Dashboard, Settings; includes/integrations/fluentsmtp.php: Email Logs; admin/widgets/mail.php: Skills).
 	$tabs = array(
 		array(
 			'slug'    => 'inbox',
@@ -78,12 +86,14 @@ function mailweb_ui_tabs( string $screen ): array {
 		'url'     => mailweb_ui_url( 'logs' ),
 		'current' => 'logs' === $screen,
 	);
-	$tabs[] = array(
-		'slug'    => 'skills',
-		'label'   => __( 'Skills', 'mailweb' ),
-		'url'     => mailweb_ui_url( 'skills' ),
-		'current' => 'skills' === $screen,
-	);
+	if ( function_exists( 'mailweb_skills_enabled' ) && mailweb_skills_enabled() ) {
+		$tabs[] = array(
+			'slug'    => 'skills',
+			'label'   => __( 'Skills', 'mailweb' ),
+			'url'     => mailweb_ui_url( 'skills' ),
+			'current' => 'skills' === $screen,
+		);
+	}
 	return function_exists( 'mailweb_more_tab' ) ? mailweb_more_tab( $tabs ) : $tabs;
 }
 
@@ -123,8 +133,7 @@ function mailweb_ui_settings_subs(): array {
 }
 
 /**
- * The bar's tree, in the order of mailweb_ui_tabs(): each item is a tab, or a group (Settings: a parent that is itself a tab,
- * with its screens as children). Pure: $tabs is the list mailweb_ui_tabs() returns.
+ * The bar's tree, in the order of mailweb_ui_tabs(): each item is a tab, or a group (Delivery: Overview and Email Logs; Settings: its screens). Pure: $tabs is the list mailweb_ui_tabs() returns.
  *
  * @param array $tabs [ { slug, label, url, current } ].
  * @return array Items: { key, label, url } or { group, key, label, url, children: [ { sub, label, url } ] }.
@@ -138,11 +147,33 @@ function mailweb_ui_nav_tree( array $tabs ): array {
 			'label' => (string) ( $t['label'] ?? '' ),
 			'url'   => (string) ( $t['url'] ?? '' ),
 		);
+		if ( 'logs' === $key ) {
+			continue; // Email Logs sits inside Delivery, with the Overview.
+		}
+		if ( 'dashboard' === $key ) {
+			$item['group']    = 'delivery';
+			$item['label']    = __( 'Delivery', 'mailweb' );
+			$item['children'] = array(
+				array(
+					'tab'   => 'dashboard',
+					'sub'   => '',
+					'label' => __( 'Overview', 'mailweb' ),
+					'url'   => mailweb_ui_url( 'dashboard' ),
+				),
+				array(
+					'tab'   => 'logs',
+					'sub'   => '',
+					'label' => __( 'Email Logs', 'mailweb' ),
+					'url'   => mailweb_ui_url( 'logs' ),
+				),
+			);
+		}
 		if ( 'settings' === $key ) {
 			$item['group']    = 'settings';
 			$item['children'] = array();
 			foreach ( mailweb_ui_settings_subs() as $sub => $label ) {
 				$item['children'][] = array(
+					'tab'   => 'settings',
 					'sub'   => (string) $sub,
 					'label' => (string) $label,
 					'url'   => '' === (string) $sub ? $item['url'] : mailweb_ui_url( 'settings', array( 'sub' => (string) $sub ) ),
@@ -161,6 +192,11 @@ function mailweb_ui_tab_labels( array $tree ): array {
 	$out = array();
 	foreach ( $tree as $item ) {
 		$out[ $item['key'] ] = $item['label'];
+		foreach ( (array) ( $item['children'] ?? array() ) as $c ) {
+			if ( isset( $c['tab'] ) && 'settings' !== $c['tab'] ) {
+				$out[ $c['tab'] ] = $c['label']; // a screen inside a group is titled by its own name (Overview, Email Logs).
+			}
+		}
 	}
 	return $out;
 }
@@ -194,7 +230,7 @@ function mailweb_ui_tab_nav_html( array $tree, string $tab, string $sub = '' ): 
 
 /** The set-apart class of a top-level tab: Skills starts the group on the right, More from Kits is the lighter promotional item. */
 function mailweb_ui_nav_class( string $key ): string {
-	return 'skills' === $key ? 'mailweb-topnav__end' : ( 'more' === $key ? 'mailweb-topnav__promo' : '' );
+	return 'skills' === $key ? 'mailweb-topnav__end' : ( 'more' === $key ? 'mailweb-topnav__promo' . ( mailweb_skills_enabled() ? '' : ' mailweb-topnav__end' ) : '' );
 }
 
 /** One tab link: its icon and label, aria-current when it is the open tab. */
@@ -209,7 +245,7 @@ function mailweb_ui_nav_group_html( array $item, string $tab, string $sub ): str
 	$kids = '';
 	$open = false; // the open tab is this group's
 	foreach ( $item['children'] as $c ) {
-		$on    = $item['key'] === $tab && $c['sub'] === $sub;
+		$on    = ( $c['tab'] ?? $item['key'] ) === $tab && $c['sub'] === $sub;
 		$kids .= '<li><a class="mailweb-topnav__link' . ( $on ? ' is-current' : '' ) . '" href="' . esc_url( $c['url'] ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . esc_html( $c['label'] ) . '</a></li>';
 		$open  = $open || $on;
 	}
@@ -249,9 +285,9 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( mailweb_is_own_screen() ) {
-			wp_enqueue_style( 'mailweb-admin-ui', plugins_url( 'assets/admin.css', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui4' ); // -ui4: the navigation bar's rules (no version change).
+			wp_enqueue_style( 'mailweb-admin-ui', plugins_url( 'assets/admin.css', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui5' ); // -ui5: the "?" help tip's rules (no version change).
 			wp_enqueue_script( 'mailweb-ui', plugins_url( 'assets/js/mailweb-ui.js', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui3', array( 'in_footer' => true, 'strategy' => 'defer' ) );
-			wp_enqueue_script( 'mailweb-nav', plugins_url( 'assets/js/mailweb-nav.js', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui4', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_script( 'mailweb-nav', plugins_url( 'assets/js/mailweb-nav.js', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui5', array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

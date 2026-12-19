@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/mail-presets.php'; // the servers and DNS records of each provider, written once
+
 /* ---------- 1. Site Health test: Email sending ---------- */
 
 add_filter(
@@ -138,6 +140,87 @@ function mailweb_logs_list( int $limit = 50 ): array {
 	$logs = get_option( 'mailweb_email_logs', array() );
 	$logs = is_array( $logs ) ? array_reverse( $logs ) : array();
 	return array_slice( $logs, 0, max( 1, min( 200, $limit ) ) );
+}
+
+/**
+ * Log rows for the REST route: each row also says whether the current user can send it again (an administrator, and the queued
+ * message still waiting to be retried), so a screen can show the Resend button without a second request.
+ *
+ * @param array<int, array<string, mixed>> $rows Log rows.
+ * @return array<int, array<string, mixed>>
+ */
+function mailweb_logs_rest_rows( array $rows ): array {
+	$admin = current_user_can( 'manage_options' );
+	foreach ( $rows as $i => $row ) {
+		$qid                     = (int) ( $row['queue_id'] ?? 0 );
+		$rows[ $i ]['queue_id']  = $qid;
+		$rows[ $i ]['can_resend'] = $admin && $qid > 0 && mailweb_resend_allowed( mailweb_queue_row_status( $qid ) );
+	}
+	return $rows;
+}
+
+/**
+ * The log rows that match a status, a word and a date range. Pure, so it can be tested.
+ *
+ * @param array<int, array<string, mixed>> $rows   Log rows (each has at, to, subject, status, provider, error).
+ * @param string                           $status One of the log statuses, or '' for all.
+ * @param string                           $word   Found anywhere in to, subject, error or provider (case ignored), or ''.
+ * @param string                           $from   First day, Y-m-d, or ''. A value that is not a date is ignored.
+ * @param string                           $to     Last day, Y-m-d, or ''. A value that is not a date is ignored.
+ * @return array<int, array<string, mixed>>
+ */
+function mailweb_logs_filter( array $rows, string $status = '', string $word = '', string $from = '', string $to = '' ): array {
+	$from = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $from ) ? $from . ' 00:00:00' : '';
+	$to   = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $to ) ? $to . ' 23:59:59' : '';
+	$out  = array();
+	foreach ( $rows as $row ) {
+		$at = (string) ( $row['at'] ?? '' );
+		if ( '' !== $status && $status !== (string) ( $row['status'] ?? '' ) ) {
+			continue;
+		}
+		if ( ( '' !== $from && $at < $from ) || ( '' !== $to && $at > $to ) ) {
+			continue;
+		}
+		if ( '' !== $word && false === stripos( implode( ' ', array( (string) ( $row['to'] ?? '' ), (string) ( $row['subject'] ?? '' ), (string) ( $row['error'] ?? '' ), (string) ( $row['provider'] ?? '' ) ) ), $word ) ) {
+			continue;
+		}
+		$out[] = $row;
+	}
+	return $out;
+}
+
+/**
+ * One CSV cell, safe to open in a spreadsheet: a value that starts with = + - @ or a control character is made text by a leading
+ * apostrophe (a spreadsheet would otherwise run it as a formula), and quotes are doubled.
+ *
+ * @param string $value The cell's text.
+ */
+function mailweb_csv_cell( string $value ): string {
+	$value = str_replace( array( "\r\n", "\r", "\n" ), ' ', $value );
+	if ( '' !== $value && false !== strpos( "=+-@\t", $value[0] ) ) {
+		$value = "'" . $value;
+	}
+	return '"' . str_replace( '"', '""', $value ) . '"';
+}
+
+/**
+ * The log rows as CSV text: a header line, then one line per row.
+ *
+ * @param array<int, array<string, mixed>> $rows   Log rows.
+ * @param string[]                         $header Column titles, in the order of the fields (at, to, subject, status, provider, error).
+ */
+function mailweb_logs_csv( array $rows, array $header ): string {
+	$lines = array( implode( ',', array_map( 'mailweb_csv_cell', $header ) ) );
+	foreach ( $rows as $row ) {
+		$lines[] = implode(
+			',',
+			array_map(
+				'mailweb_csv_cell',
+				array( (string) ( $row['at'] ?? '' ), (string) ( $row['to'] ?? '' ), (string) ( $row['subject'] ?? '' ), (string) ( $row['status'] ?? '' ), (string) ( $row['provider'] ?? '' ), (string) ( $row['error'] ?? '' ) )
+			)
+		);
+	}
+	return implode( "\r\n", $lines ) . "\r\n";
 }
 
 /**
@@ -314,7 +397,7 @@ add_action(
 			array(
 				'methods'             => 'GET',
 				'permission_callback' => $cap,
-				'callback'            => fn( WP_REST_Request $r ) => rest_ensure_response( array( 'logs' => mailweb_logs_list( (int) ( $r->get_param( 'limit' ) ?? 50 ) ) ) ),
+				'callback'            => fn( WP_REST_Request $r ) => rest_ensure_response( array( 'logs' => mailweb_logs_rest_rows( mailweb_logs_list( (int) ( $r->get_param( 'limit' ) ?? 50 ) ) ) ) ),
 			)
 		);
 
@@ -425,16 +508,19 @@ add_action(
  * @return array<string, array<string, mixed>>
  */
 function mailweb_smtp_presets(): array {
-	return array(
-		'hostinger' => array( 'label' => 'Hostinger Mail', 'host' => 'smtp.hostinger.com', 'port' => 465, 'encryption' => 'ssl' ),
-		'gmail'     => array( 'label' => 'Google / Gmail', 'host' => 'smtp.gmail.com', 'port' => 587, 'encryption' => 'tls' ),
-		'outlook'   => array( 'label' => 'Microsoft 365 / Outlook', 'host' => 'smtp.office365.com', 'port' => 587, 'encryption' => 'tls' ),
-		'sendgrid'  => array( 'label' => 'SendGrid', 'host' => 'smtp.sendgrid.net', 'port' => 587, 'encryption' => 'tls' ),
-		'mailgun'   => array( 'label' => 'Mailgun', 'host' => 'smtp.mailgun.org', 'port' => 587, 'encryption' => 'tls' ),
-		'postmark'  => array( 'label' => 'Postmark', 'host' => 'smtp.postmarkapp.com', 'port' => 587, 'encryption' => 'tls' ),
-		'ses'       => array( 'label' => 'Amazon SES', 'host' => 'email-smtp.us-east-1.amazonaws' . '.com', 'port' => 587, 'encryption' => 'tls' ),
-		'custom'    => array( 'label' => 'Custom SMTP', 'host' => '', 'port' => 587, 'encryption' => 'tls' ),
-	);
+	$out = array();
+	foreach ( mailweb_mail_presets() as $key => $p ) {
+		if ( ! empty( $p['smtp'] ) ) {
+			$m           = (array) $p['smtp'];
+			$out[ $key ] = array(
+				'label'      => (string) ( $m['label'] ?? $p['label'] ),
+				'host'       => (string) $m['host'],
+				'port'       => (int) $m['port'],
+				'encryption' => (string) $m['encryption'],
+			);
+		}
+	}
+	return $out;
 }
 
 /**
@@ -491,6 +577,9 @@ function mailweb_test_send( string $to, bool $html = true ): array {
 	$ok = wp_mail( $to, $subject, $body, $headers );
 	remove_action( 'wp_mail_failed', $cb );
 	// The test is logged like any other email, by the delivery log (only when its switch is on).
+	if ( $ok ) {
+		update_option( 'mailweb_test_sent_at', time(), false ); // the setup checklist's "send a test email" step
+	}
 	return array(
 		'sent'    => (bool) $ok,
 		'to'      => $to,

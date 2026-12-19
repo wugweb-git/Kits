@@ -304,6 +304,24 @@ $cx->logout();
 $cx->logout();
 t( true, 'logout twice, never throws' );
 
+/* ---------- drafts: saved to the Drafts folder, replaced, removed for good (one UID) ---------- */
+foreach ( array( array( $D, 'Dovecot' ), array( $G, 'Gmail' ) ) as [ $port, $nm ] ) {
+	$rest = rest( 'good@kw.test', $port );
+	$req  = array( 'to' => array( 'ann@example.org' ), 'subject' => 'Draft one', 'html' => '<p>Not finished</p>', 'text' => 'Not finished', 'displayName' => '' );
+	$r    = $rest->handle( 'POST', '/api/v1/mailboxes/x/drafts', $req );
+	t( 200 === $r[0], "$nm: POST /drafts keeps the message in the Drafts folder" );
+	$li = $rest->handle( 'GET', '/api/v1/mailboxes/x/folders/INBOX.Drafts/messages?page=1&perPage=20' );
+	$rows = (array) ( $li[1]['data'] ?? array() );
+	t( 200 === $li[0] && 1 === count( $rows ) && 'Draft one' === $rows[0]['subject'], "$nm: the draft is listed in Drafts with its subject" );
+	t( in_array( '\\Draft', (array) $rows[0]['flags'], true ), "$nm: the draft carries the Draft flag" );
+	$uid = (int) $rows[0]['uid'];
+	t( 404 === $rest->handle( 'DELETE', '/api/v1/mailboxes/x/folders/INBOX/messages/1' )[0], "$nm: DELETE outside Drafts is refused (404)" );
+	t( 200 === $rest->handle( 'DELETE', '/api/v1/mailboxes/x/folders/INBOX.Drafts/messages/' . $uid )[0], "$nm: DELETE in Drafts removes that one draft" );
+	$li = $rest->handle( 'GET', '/api/v1/mailboxes/x/folders/INBOX.Drafts/messages?page=1&perPage=20' );
+	t( 0 === count( (array) ( $li[1]['data'] ?? array() ) ), "$nm: Drafts is empty again" );
+	$rest->close();
+}
+
 /* ---------- secrets ---------- */
 $errlog = is_readable( (string) getenv( 'IMAP_SIM_PHPLOG' ) ) ? (string) file_get_contents( (string) getenv( 'IMAP_SIM_PHPLOG' ) ) : '';
 foreach ( $PW as $u => $p ) {

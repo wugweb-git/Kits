@@ -29,6 +29,6 @@
 	},
 	"scripts": {
 		"lint": "phpcs --standard=WordPress --extensions=php --ignore=vendor .",
-		"make-pot": "wp i18n make-pot . languages/mailweb.pot --domain=mailweb --exclude=vendor"
+		"make-pot": "wp i18n make-pot . languages/mailweb.pot --domain=mailweb --exclude=vendor,node_modules,build,tests"
 	}
 }

@@ -117,12 +117,18 @@ function mailweb_dashboard_queue(): array {
 	$next   = (string) $wpdb->get_var( $wpdb->prepare( "SELECT MIN(next_try) FROM %i WHERE status = 'failed'", $t ) );
 	$prev   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status = 'sent' AND sent_at > %s AND sent_at <= %s", $t, gmdate( 'Y-m-d H:i:s', $now - 2 * DAY_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', $now - DAY_IN_SECONDS ) ) );
 	$times  = (array) $wpdb->get_col( $wpdb->prepare( "SELECT sent_at FROM %i WHERE status = 'sent' AND sent_at > %s", $t, gmdate( 'Y-m-d H:i:s', $now - 30 * DAY_IN_SECONDS ) ) );
+	$bad    = (array) $wpdb->get_col( $wpdb->prepare( "SELECT created_at FROM %i WHERE status IN ('failed','held') AND created_at > %s", $t, gmdate( 'Y-m-d H:i:s', $now - 30 * DAY_IN_SECONDS ) ) );
 	$held   = (array) $wpdb->get_results( $wpdb->prepare( "SELECT created_at, priority, tries, error FROM %i WHERE status = 'held' ORDER BY id DESC LIMIT 20", $t ), ARRAY_A );
 	// phpcs:enable
 	$days = array();
 	foreach ( $times as $gmt ) {
 		$day          = wp_date( 'Y-m-d', (int) strtotime( $gmt . ' UTC' ) );
 		$days[ $day ] = ( $days[ $day ] ?? 0 ) + 1;
+	}
+	$lost = array();
+	foreach ( $bad as $gmt ) {
+		$day          = wp_date( 'Y-m-d', (int) strtotime( $gmt . ' UTC' ) );
+		$lost[ $day ] = ( $lost[ $day ] ?? 0 ) + 1;
 	}
 	return array(
 		'sent24'   => mailweb_sent_24h(),
@@ -144,6 +150,7 @@ function mailweb_dashboard_queue(): array {
 			$held
 		),
 		'perDay'   => $days,
+		'lostDay'  => $lost, // failed or held per day, by the day the email was queued
 		'stats'    => (array) get_option( 'mailweb_stats', array() ),
 	);
 }

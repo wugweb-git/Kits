@@ -235,10 +235,10 @@ add_action( 'mailweb_mail_queued', 'mailweb_on_mail_queued', 10, 2 );
 /** The words for a logged status: said as what it is, not as "delivered". */
 function mailweb_log_status_label( string $status ): string {
 	$labels = array(
-		'sent'     => __( 'Accepted by the mail server', 'mailweb' ),
+		'sent'     => __( 'Accepted', 'mailweb' ),
 		'failed'   => __( 'Failed', 'mailweb' ),
-		'fallback' => __( 'Accepted by the fallback SMTP (primary failed)', 'mailweb' ),
-		'queued'   => __( 'Held in the queue (limit or pause)', 'mailweb' ),
+		'fallback' => __( 'Fallback', 'mailweb' ),
+		'queued'   => __( 'Queued', 'mailweb' ),
 	);
 	return $labels[ $status ] ?? $status;
 }
@@ -337,13 +337,13 @@ function mailweb_delivery_form(): void {
 
 	$log_hint = __( 'Time, recipients, subject, what WordPress reported (accepted, failed, sent by the fallback, held in the queue) and the error. Never the text. The last 200 lines are kept, for the days set under "Keep email text for" (at least 1), and deleted with the plugin\'s data. Recipients are personal data.', 'mailweb' );
 	echo mailweb_field( 'mailweb-log-mail', __( 'Delivery log', 'mailweb' ), mailweb_check( 'mailweb-log-mail', 'log_mail', __( 'Keep a log line for every email', 'mailweb' ), ! empty( $d['log_mail'] ) ) . ' ' . mailweb_btn( __( 'Open the log', 'mailweb' ), 'history', array( 'href' => admin_url( 'admin.php?page=mailweb-logs' ), 'size' => 'sm' ) ), $log_hint ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo mailweb_field( 'mailweb-alerts', __( 'Failure alerts', 'mailweb' ), mailweb_check( 'mailweb-alerts', 'alerts', __( 'Email me when an email cannot be sent', 'mailweb' ), ! empty( $d['alerts'] ) ), __( 'At most one alert an hour, with the count and the last error (no recipient, no text). It goes out through the same mail system, so if all sending is down it can fail too; the fallback connection helps there.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo mailweb_field( 'mailweb-alerts', __( 'Failure alerts', 'mailweb' ), mailweb_check( 'mailweb-alerts', 'alerts', __( 'Email me when an email cannot be sent', 'mailweb' ), ! empty( $d['alerts'] ) ), __( 'One alert an hour at most, with the count and last error. It uses the same mail system, so it can fail if all sending is down.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo mailweb_field( 'mailweb-alert-to', __( 'Send alerts to', 'mailweb' ), '<input type="email" id="mailweb-alert-to" name="alert_to" value="' . esc_attr( $d['alert_to'] ) . '" placeholder="' . esc_attr( (string) get_option( 'admin_email', '' ) ) . '" aria-describedby="mailweb-alert-to-hint">', __( 'Empty: the site\'s administration email address.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
 	$state = ! empty( $fb['enabled'] )
 		? ( mailweb_fallback_active() ? __( 'On: used when the primary send fails.', 'mailweb' ) : __( 'Switched on but not used: it needs a server, a mailbox and a password, and no other SMTP plugin active.', 'mailweb' ) )
 		: __( 'Off.', 'mailweb' );
-	echo mailweb_field( 'mailweb-fb-enabled', __( 'Fallback SMTP', 'mailweb' ), mailweb_check( 'mailweb-fb-enabled', 'fb_enabled', __( 'If the primary send fails, try this SMTP connection once', 'mailweb' ), ! empty( $fb['enabled'] ) ), $state . ' ' . __( 'The message leaves from the fallback mailbox (your original From address becomes the Reply-To). Email, including recipients and text, goes to this server when it is used.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo mailweb_field( 'mailweb-fb-enabled', __( 'Fallback SMTP', 'mailweb' ), mailweb_check( 'mailweb-fb-enabled', 'fb_enabled', __( 'If the primary send fails, try this SMTP connection once', 'mailweb' ), ! empty( $fb['enabled'] ) ), $state . ' ' . __( 'Sends from the fallback mailbox with your From address as Reply-To. The whole email goes to this server.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$rows = array(
 		'fb_host' => array( __( 'Fallback SMTP server', 'mailweb' ), 'text', $fb['host'] ),
 		'fb_port' => array( __( 'Fallback port', 'mailweb' ), 'number', $fb['port'] ),

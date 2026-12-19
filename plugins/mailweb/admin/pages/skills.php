@@ -135,7 +135,7 @@ function mailweb_skills_markdown(): string {
 add_action(
 	'admin_post_mailweb_skills_md',
 	function () {
-		if ( ! current_user_can( mailweb_skills_cap() ) || ! check_admin_referer( 'mailweb_skills_md' ) ) {
+		if ( ! mailweb_skills_enabled() || ! current_user_can( mailweb_skills_cap() ) || ! check_admin_referer( 'mailweb_skills_md' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'mailweb' ), 403 );
 		}
 		nocache_headers();
@@ -148,7 +148,7 @@ add_action(
 
 /** MailWeb → Skills: what MailWeb does, and the same list as a SKILL.md file. */
 function mailweb_page_skills(): void {
-	if ( ! current_user_can( mailweb_skills_cap() ) ) {
+	if ( ! mailweb_skills_enabled() || ! current_user_can( mailweb_skills_cap() ) ) {
 		wp_die( esc_html__( 'Not allowed.', 'mailweb' ), 403 );
 	}
 	mailweb_screen_open( 'skills' );

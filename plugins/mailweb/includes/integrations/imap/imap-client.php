@@ -390,6 +390,22 @@ final class Mailweb_Imap_Client {
 	}
 
 	/**
+	 * Remove one message for good: mark it deleted and expunge only that UID. Without UIDPLUS the server would expunge every
+	 * message marked deleted in the folder, so this returns false and does nothing.
+	 *
+	 * @param int $uid UID in the selected folder.
+	 * @return bool Whether it was removed.
+	 */
+	public function uid_delete( int $uid ): bool {
+		if ( $uid < 1 || ! $this->has( 'UIDPLUS' ) ) {
+			return false;
+		}
+		$this->command( 'UID STORE ' . $uid . ' +FLAGS.SILENT (\\Deleted)' );
+		$this->command( 'UID EXPUNGE ' . $uid );
+		return true;
+	}
+
+	/**
 	 * Make a folder.
 	 *
 	 * @param string $name Folder.
@@ -503,6 +519,9 @@ final class Mailweb_Imap_Rest {
 		if ( '/send' === $rest && 'POST' === $method ) {
 			return $this->send( $body );
 		}
+		if ( '/drafts' === $rest && 'POST' === $method ) {
+			return $this->save_draft( $body );
+		}
 		if ( ! preg_match( '#^/folders/([^/]+)/messages(?:/(\d+))?(/search|/text|/move|/attachments/([\d.]+))?$#', $rest, $m ) ) {
 			return array( 404, null, array() );
 		}
@@ -530,6 +549,9 @@ final class Mailweb_Imap_Rest {
 			}
 			$one = mailweb_imap_parse_message( $msg['raw'], (string) $m[4] );
 			return isset( $one['data'] ) ? array( 200, $raw ? $one['data'] : base64_encode( $one['data'] ), array() ) : array( 404, null, array() ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
+		}
+		if ( $uid > 0 && '' === $tail && 'DELETE' === $method ) {
+			return $this->delete_draft( $folder, $uid );
 		}
 		if ( $uid > 0 && '' === $tail && 'PATCH' === $method ) {
 			$this->select( $folder );
@@ -723,6 +745,50 @@ final class Mailweb_Imap_Rest {
 	 * @param array<string, mixed> $req The inbox's send request.
 	 * @return array{0:int,1:mixed,2:array}
 	 */
+	/**
+	 * Keep a message in the Drafts folder, flagged Draft and Seen, as webmail does.
+	 *
+	 * @param array $req The message, as for send().
+	 */
+	private function save_draft( array $req ): array {
+		$drafts = $this->real_name( 'INBOX.Drafts' );
+		if ( '' === $drafts ) {
+			return array( 404, null, array() ); // this server has no Drafts folder
+		}
+		try {
+			$domain = (string) substr( strrchr( $this->address, '@' ) ?: '@localhost', 1 );
+			$id     = bin2hex( random_bytes( 12 ) ) . '@' . $domain;
+			$msg    = mailweb_imap_build_message( $req, $this->address, gmdate( 'r' ), $id, array() );
+			$this->client()->append( $drafts, array( '\\Draft', '\\Seen' ), $msg );
+		} catch ( \Throwable $e ) {
+			unset( $e );
+			return array( 502, null, array() );
+		}
+		$this->last = null;
+		return array( 200, array( 'data' => array( 'saved' => true ) ), array() );
+	}
+
+	/**
+	 * Remove a draft for good. Only the Drafts folder, and only when the server can expunge one UID.
+	 *
+	 * @param string $folder Folder path as the API names it.
+	 * @param int    $uid    The draft's UID.
+	 */
+	private function delete_draft( string $folder, int $uid ): array {
+		if ( 'INBOX.Drafts' !== $folder ) {
+			return array( 404, null, array() ); // nothing else is ever deleted for good from here
+		}
+		try {
+			$this->select( $folder );
+			$done = $this->client()->uid_delete( $uid );
+		} catch ( \Throwable $e ) {
+			unset( $e );
+			return array( 502, null, array() );
+		}
+		$this->last = null;
+		return $done ? array( 200, array( 'data' => array() ), array() ) : array( 501, null, array() );
+	}
+
 	private function send( array $req ): array {
 		$headers = array();
 		$irt     = (array) ( $req['inReplyTo'] ?? array() );
