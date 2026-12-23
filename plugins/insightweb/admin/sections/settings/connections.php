@@ -1134,7 +1134,7 @@ function insightweb_conn_html(): string {
 				$out .= insightweb_btn( (string) $b['label'], in_array( $b['kind'], array( 'install', 'activate' ), true ) ? 'download' : 'external-link', array( 'href' => $b['href'], 'variant' => insightweb_first_primary( $primary_taken ), 'size' => 'sm' ) );
 			}
 		}
-		$act = insightweb_conn_actions( array( 'state' => (string) $r['state'], 'custom' => ! empty( $r['custom'] ), 'key_service' => ! empty( $r['viaKey'] ), 'can_import' => function_exists( 'insightweb_import_url' ) && ( 'ok' !== (string) $r['tone'] || ! empty( $r['custom'] ) ) ) );
+		$act = insightweb_conn_actions( array( 'state' => (string) $r['state'], 'custom' => ! empty( $r['custom'] ), 'key_service' => ! empty( $r['viaKey'] ), 'can_import' => function_exists( 'insightweb_import_url' ) && ( ! empty( $r['viaKey'] ) || ! empty( $r['custom'] ) ) && ( 'ok' !== (string) $r['tone'] || ! empty( $r['custom'] ) ) ) );
 		if ( $r['canCheck'] ) {
 			$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( __( 'Test', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'do', 'value' => 'check', 'size' => 'sm' ) ) . '</form>';
 		}

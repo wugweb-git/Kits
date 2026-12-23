@@ -864,10 +864,22 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 		$extra = is_callable( $registry[ $name ]['extra'] ?? null ) ? (string) call_user_func( $registry[ $name ]['extra'], $registry[ $name ] ) : '';
 		$rows .= $note . '</div>' . $extra;
 	}
-	// One Save per form, on the last key line that has a field.
+	$all_urls = true;
+	foreach ( $names as $name ) {
+		if ( 1 !== preg_match( '/_(URL(?:_\d+)?|FEED_\d+)$/', $name ) ) {
+			$all_urls = false;
+			break;
+		}
+	}
+	$save_label = $all_urls ? __( 'Save URLs', 'insightweb' ) : __( 'Save key', 'insightweb' );
+	// One Save per form: inline on the key line for single-field rows, or in its own actions row for multi-field rows.
 	$at = strrpos( $rows, '<!--iw-save-->' );
 	if ( false !== $at ) {
-		$rows = substr_replace( $rows, insightweb_submit( __( 'Save key', 'insightweb' ), 'save', 'primary' ), $at, strlen( '<!--iw-save-->' ) );
+		if ( count( $names ) > 1 ) {
+			$rows = str_replace( '<!--iw-save-->', '', $rows ) . '<p class="insightweb-actions">' . insightweb_submit( $save_label, 'save', 'primary' ) . '</p>';
+		} else {
+			$rows = substr_replace( $rows, insightweb_submit( $save_label, 'save', 'primary' ), $at, strlen( '<!--iw-save-->' ) );
+		}
 	}
 	$rows = str_replace( '<!--iw-save-->', '', $rows );
 	$open = $want_open || ( is_array( $last ) && in_array( (string) ( $last['id'] ?? '' ), $names, true ) );

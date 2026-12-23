@@ -1431,8 +1431,8 @@
 }
 #insightweb_dashboard .insightweb-row__actions .insightweb-btn { white-space: nowrap; }
 #insightweb_dashboard .insightweb-row__keys {
-	grid-area: keys;
 	grid-column: 1 / -1;
+	grid-row: auto;
 	display: block;
 	width: 100%;
 	min-width: 0;
