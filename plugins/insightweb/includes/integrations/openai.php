@@ -689,7 +689,9 @@ function insightweb_openai_labels_html( string $slug ): string {
 		. '<button type="submit" class="button">' . esc_html__( 'Save pixel id', 'insightweb' ) . '</button>'
 		. '<p class="description">' . esc_html__( 'Copy the pixel id from Ads Manager. Leave it empty to read the account only.', 'insightweb' ) . '</p></form>';
 
-	return '<p class="description">' . esc_html__( 'Reads the ad account\'s spend, clicks, impressions and conversions for the last 28 days, once a day. Nothing is sent to OpenAI.', 'insightweb' ) . '</p>'
-		. '<span class="insightweb-drv-labels">' . $out . '</span>' . $lines . $form
-		. '<p class="description">' . esc_html( insightweb_openai_conversion_line() ) . '</p>';
+	return '<span class="insightweb-drv-labels">' . $out . '</span>'
+		. '<details class="insightweb-row__keys"><summary class="insightweb-row__keys-summary">' . esc_html__( 'OpenAI Ads settings', 'insightweb' ) . '</summary>'
+		. '<p class="description">' . esc_html__( 'Reads the ad account\'s spend, clicks, impressions and conversions for the last 28 days, once a day. Nothing is sent to OpenAI.', 'insightweb' ) . '</p>'
+		. $lines . $form
+		. '<p class="description">' . esc_html( insightweb_openai_conversion_line() ) . '</p></details>';
 }

@@ -492,7 +492,8 @@ function insightweb_pinterest_labels_html( string $slug ): string {
 	}
 	$desc = '' !== implode( '', $parts ) ? sprintf( /* translators: %s: the scopes and their states. */ __( 'Scopes: %s.', 'insightweb' ), implode( '; ', $parts ) ) : '';
 	$desc = '<p class="description">' . esc_html( $desc . ( '' !== (string) ( $st['message'] ?? '' ) ? ' ' . (string) $st['message'] : '' ) ) . '</p>';
-	return $desc . '<span class="insightweb-drv-labels">' . $out . '</span>';
+	return '<span class="insightweb-drv-labels">' . $out . '</span>'
+		. ( '' !== $desc ? '<details class="insightweb-row__keys"><summary class="insightweb-row__keys-summary">' . esc_html__( 'Pinterest details', 'insightweb' ) . '</summary>' . $desc . '</details>' : '' );
 }
 
 /** A generic integration on a Pinterest address: a note that it can be set to Pinterest. Nothing changes by itself. */

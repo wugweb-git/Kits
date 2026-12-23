@@ -182,6 +182,7 @@ foreach ( array(
 	'includes/integrations/meta.php',
 	'includes/integrations/pinterest.php',
 	'includes/integrations/openai.php',
+	'includes/integrations/google-ads.php',
 	'includes/integrations/amplitude.php', // the Amplitude tag in the front end's head: a key row on Settings → Connections, inert until a consent tool allows analytics
 	'includes/integrations/hotjar.php', // the Hotjar tag in the front end's head: a Site ID row on Settings → Connections, inert until a consent tool allows analytics
 	'includes/cron/report-email.php',

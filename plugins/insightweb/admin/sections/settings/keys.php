@@ -107,6 +107,26 @@ function insightweb_key_registry(): array {
 		'test'    => 'insightweb_key_test_glimpse',
 		'used_by' => 'glimpse',
 	);
+	$list[] = array(
+		'id'      => 'INSIGHTWEB_TRENDS_RSS_URL',
+		'label'   => __( 'Google Trends RSS feed URL', 'insightweb' ),
+		'help'    => __( 'Feed base URL (e.g. https://trends.google.com/trending/rss). Leave blank to use the default Google Trends RSS feed.', 'insightweb' ),
+		'used_by' => 'trends_rss',
+		'kind'    => 'url',
+	);
+	$list[] = array(
+		'id'      => 'INSIGHTWEB_GOOGLE_ADS_KEY',
+		'label'   => __( 'Google Ads developer token', 'insightweb' ),
+		'help'    => __( 'Google Ads → Tools & Settings → API Center → Developer token.', 'insightweb' ),
+		'test'    => static fn( string $v ) => function_exists( 'insightweb_google_ads_test' ) ? insightweb_google_ads_test( $v ) : true,
+		'used_by' => 'google-ads',
+	);
+	$list[] = array(
+		'id'      => 'INSIGHTWEB_GOOGLE_ADS_CUSTOMER_ID',
+		'label'   => __( 'Google Ads customer ID', 'insightweb' ),
+		'help'    => __( 'Optional 10-digit Google Ads account ID (e.g. 123-456-7890). Not a secret.', 'insightweb' ),
+		'used_by' => 'google-ads',
+	);
 	if ( function_exists( 'insightweb_ai_key_entries' ) ) {
 		$list = array_merge( $list, insightweb_ai_key_entries() ); // the AI connection (ai.php)
 	}
@@ -796,7 +816,8 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 			$rows .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" aria-label="' . esc_attr( (string) $fields[ $name ][0] ) . '" placeholder="' . esc_attr( $ph ) . '" autocomplete="new-password"' . ( $focus ? ' autofocus' : '' ) . '><!--iw-save-->';
 			$focus = false; // only the first field takes the focus
 		}
-		$rows .= $note . '</div>';
+		$extra = is_callable( $registry[ $name ]['extra'] ?? null ) ? (string) call_user_func( $registry[ $name ]['extra'], $registry[ $name ] ) : '';
+		$rows .= $note . '</div>' . $extra;
 	}
 	// One Save per form, on the last key line that has a field.
 	$at = strrpos( $rows, '<!--iw-save-->' );

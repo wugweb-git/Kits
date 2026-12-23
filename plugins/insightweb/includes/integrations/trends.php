@@ -376,12 +376,25 @@ function insightweb_si_trends_items_check( array $items, string $geo ) {
 	return $items;
 }
 
+/**
+ * Returns the configured Google Trends RSS URL, falling back to the default feed URL when unset.
+ *
+ * @return string
+ */
+function insightweb_si_trends_rss_url(): string {
+	$custom = function_exists( 'insightweb_si_key' ) ? trim( (string) insightweb_si_key( 'INSIGHTWEB_TRENDS_RSS_URL' ) ) : '';
+	if ( '' !== $custom && preg_match( '#^https?://#i', $custom ) ) {
+		return $custom;
+	}
+	return INSIGHTWEB_SI_TRENDS_RSS_URL;
+}
+
 function insightweb_si_trends_rss_fetch() {
 	$geo = (string) insightweb_si_rising_market()['country'];
 	if ( ! insightweb_si_trends_geo_ok( $geo ) ) {
 		return new WP_Error( 'insightweb_trends', __( 'The site\'s country code is not valid for Google Trends (two letters, for example US).', 'insightweb' ) );
 	}
-	$url = add_query_arg( 'geo', rawurlencode( strtoupper( $geo ) ), INSIGHTWEB_SI_TRENDS_RSS_URL );
+	$url = add_query_arg( 'geo', rawurlencode( strtoupper( $geo ) ), insightweb_si_trends_rss_url() );
 	$res = wp_safe_remote_get(
 		$url,
 		array(

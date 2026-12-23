@@ -71,6 +71,15 @@ function insightweb_logo_services(): array {
 		'ahrefs'     => array( 'Ahrefs', 'ahrefs.com' ),
 		'semrush'    => array( 'Semrush', 'semrush.com' ),
 		'alerts'     => array( 'Google Alerts', 'google.com' ),
+		'ai'         => array( 'OpenRouter', 'openrouter.ai' ),
+		'trends_rss' => array( 'Google Trends', 'trends.google.com' ),
+		'serpapi'    => array( 'SerpApi', 'serpapi.com' ),
+		'brightdata' => array( 'Bright Data', 'brightdata.com' ),
+		'glimpse'    => array( 'Glimpse', 'meetglimpse.com' ),
+		'contextdev' => array( 'Context.dev', 'context.dev' ),
+		'amplitude'  => array( 'Amplitude', 'amplitude.com' ),
+		'hotjar'     => array( 'Hotjar', 'hotjar.com' ),
+		'google-ads' => array( 'Google Ads', 'ads.google.com' ),
 	);
 	$out = array();
 	foreach ( (array) apply_filters( 'insightweb_logo_services', $list ) as $id => $v ) {

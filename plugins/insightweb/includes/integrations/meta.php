@@ -616,7 +616,7 @@ function insightweb_meta_card_html( string $conn_id ): string {
 		return '';
 	}
 	if ( 'meta' === (string) $d['kind'] ) {
-		return insightweb_meta_labels_html( $slug ) . insightweb_meta_form_html( $slug );
+		return '<details class="insightweb-row__keys"><summary class="insightweb-row__keys-summary">' . esc_html__( 'Meta settings', 'insightweb' ) . '</summary>' . insightweb_meta_labels_html( $slug ) . insightweb_meta_form_html( $slug ) . '</details>';
 	}
 	return insightweb_meta_offer_html( $d );
 }
