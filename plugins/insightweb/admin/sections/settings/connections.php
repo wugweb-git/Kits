@@ -323,8 +323,21 @@ function insightweb_conn_provider_url( array $provider, string $kind ): string {
 
 /** The built-in connections. Every one goes through the same filter below, so a site or another plugin can change or add. */
 function insightweb_connections_builtin(): array {
-	$custom = function_exists( 'insightweb_custom_connection_entries' ) ? insightweb_custom_connection_entries() : array();
-	return array_merge( insightweb_connections_builtin_list(), $custom );
+	$custom       = function_exists( 'insightweb_custom_connection_entries' ) ? insightweb_custom_connection_entries() : array();
+	$custom_slugs = array();
+	foreach ( $custom as $c ) {
+		$s = preg_replace( '/^custom-/', '', (string) ( $c['id'] ?? '' ) );
+		if ( '' !== $s ) {
+			$custom_slugs[ $s ] = true;
+		}
+	}
+	$builtin = array_values(
+		array_filter(
+			insightweb_connections_builtin_list(),
+			static fn( array $b ): bool => empty( $custom_slugs[ (string) ( $b['id'] ?? '' ) ] )
+		)
+	);
+	return array_merge( $builtin, $custom );
 }
 
 /** The connections that ship with the plugin. */
@@ -421,7 +434,7 @@ function insightweb_connections_builtin_list(): array {
 		array(
 			'id'         => 'trends_rss',
 			'label'      => __( 'Google Trends RSS', 'insightweb' ),
-			'icon'       => 'trends_rss',
+			'icon'       => 'trends-rss',
 			'provider'   => 'key',
 			'summary'    => __( 'Trending searches in the site\'s country that name our topics or keywords, on the Trending tab, every day.', 'insightweb' ),
 			'source'     => 'rising_trends_rss',
@@ -507,6 +520,106 @@ function insightweb_connections_builtin_list(): array {
 			'summary'    => __( 'Website heatmaps and behavior tracking via Hotjar Site ID.', 'insightweb' ),
 			'source'     => 'hotjar',
 			'keys'       => array( 'INSIGHTWEB_HOTJAR_SITE_ID' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'openseo',
+			'label'      => __( 'OpenSEO', 'insightweb' ),
+			'icon'       => 'openseo',
+			'provider'   => 'key',
+			'summary'    => __( 'Google SERP position checks via OpenSEO.', 'insightweb' ),
+			'source'     => 'openseo',
+			'keys'       => array( 'INSIGHTWEB_OPENSEO_KEY' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'treg',
+			'label'      => __( 'Treg', 'insightweb' ),
+			'icon'       => 'treg',
+			'provider'   => 'key',
+			'summary'    => __( 'Google SERP position checks via Treg.', 'insightweb' ),
+			'source'     => 'treg',
+			'keys'       => array( 'INSIGHTWEB_TREG_KEY' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'cloro-dev',
+			'label'      => __( 'Cloro.dev', 'insightweb' ),
+			'icon'       => 'cloro',
+			'provider'   => 'key',
+			'summary'    => __( 'Google SERP position checks via Cloro.dev.', 'insightweb' ),
+			'source'     => 'cloro',
+			'keys'       => array( 'INSIGHTWEB_CLORO_KEY' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'open-serp',
+			'label'      => __( 'OpenSERP', 'insightweb' ),
+			'icon'       => 'open-serp',
+			'provider'   => 'key',
+			'summary'    => __( 'Google SERP position checks via OpenSERP.', 'insightweb' ),
+			'source'     => 'openserp',
+			'keys'       => array( 'INSIGHTWEB_OPENSERP_KEY' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'scrap',
+			'label'      => __( 'Scrapingdog', 'insightweb' ),
+			'icon'       => 'scrap',
+			'provider'   => 'key',
+			'summary'    => __( 'Google SERP position checks via Scrapingdog.', 'insightweb' ),
+			'source'     => 'scrapingdog',
+			'keys'       => array( 'INSIGHTWEB_SCRAPINGDOG_KEY' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'open-rush',
+			'label'      => __( 'OpenRush', 'insightweb' ),
+			'icon'       => 'open-rush',
+			'provider'   => 'key',
+			'summary'    => __( 'Google SERP position checks via OpenRush.', 'insightweb' ),
+			'source'     => 'openrush',
+			'keys'       => array( 'INSIGHTWEB_OPENRUSH_KEY' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'pinterest',
+			'label'      => __( 'Pinterest', 'insightweb' ),
+			'icon'       => 'pinterest',
+			'provider'   => 'key',
+			'summary'    => __( 'Pinterest Ads and organic analytics.', 'insightweb' ),
+			'source'     => 'pinterest',
+			'keys'       => array( 'INSIGHTWEB_PINTEREST_TOKEN' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'meta',
+			'label'      => __( 'Meta (Facebook)', 'insightweb' ),
+			'icon'       => 'meta',
+			'provider'   => 'key',
+			'summary'    => __( 'Meta Ads, Facebook Page, and Pixel match quality.', 'insightweb' ),
+			'source'     => 'meta',
+			'keys'       => array( 'INSIGHTWEB_META_TOKEN' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'openai',
+			'label'      => __( 'OpenAI Ads', 'insightweb' ),
+			'icon'       => 'openai',
+			'provider'   => 'key',
+			'summary'    => __( 'OpenAI ad account insights and pixel events.', 'insightweb' ),
+			'source'     => 'openai-ads',
+			'keys'       => array( 'INSIGHTWEB_OPENAI_ADS_KEY' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'openai-conversion',
+			'label'      => __( 'OpenAI Conversion', 'insightweb' ),
+			'icon'       => 'openai',
+			'provider'   => 'key',
+			'summary'    => __( 'OpenAI Ads API conversion insights.', 'insightweb' ),
+			'source'     => 'openai-conversion',
+			'keys'       => array( 'INSIGHTWEB_OPENAI_CONVERSION_KEY' ),
 			'default_on' => false,
 		),
 	);

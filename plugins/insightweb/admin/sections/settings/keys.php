@@ -141,6 +141,29 @@ function insightweb_key_registry(): array {
 		'help'    => __( 'Optional 10-digit Google Ads account ID (e.g. 123-456-7890). Not a secret.', 'insightweb' ),
 		'used_by' => 'google-ads',
 	);
+	$custom_all = function_exists( 'insightweb_custom_all' ) ? insightweb_custom_all() : array();
+	$builtin_extra_keys = array(
+		'INSIGHTWEB_OPENSEO_KEY'           => array( __( 'OpenSEO API key', 'insightweb' ), 'openseo' ),
+		'INSIGHTWEB_TREG_KEY'              => array( __( 'Treg API key', 'insightweb' ), 'treg' ),
+		'INSIGHTWEB_CLORO_KEY'             => array( __( 'Cloro.dev API key', 'insightweb' ), 'cloro-dev' ),
+		'INSIGHTWEB_OPENSERP_KEY'          => array( __( 'OpenSERP API key', 'insightweb' ), 'open-serp' ),
+		'INSIGHTWEB_SCRAPINGDOG_KEY'       => array( __( 'Scrapingdog API key', 'insightweb' ), 'scrap' ),
+		'INSIGHTWEB_OPENRUSH_KEY'          => array( __( 'OpenRush API key', 'insightweb' ), 'open-rush' ),
+		'INSIGHTWEB_PINTEREST_TOKEN'       => array( __( 'Pinterest access token', 'insightweb' ), 'pinterest' ),
+		'INSIGHTWEB_META_TOKEN'            => array( __( 'Meta access token', 'insightweb' ), 'meta' ),
+		'INSIGHTWEB_OPENAI_ADS_KEY'        => array( __( 'OpenAI Ads Advertiser key', 'insightweb' ), 'openai' ),
+		'INSIGHTWEB_OPENAI_CONVERSION_KEY' => array( __( 'OpenAI Conversion API key', 'insightweb' ), 'openai-conversion' ),
+	);
+	foreach ( $builtin_extra_keys as $kid => $meta ) {
+		if ( ! isset( $custom_all[ $meta[1] ] ) ) {
+			$list[] = array(
+				'id'      => $kid,
+				'label'   => $meta[0],
+				'help'    => __( 'API key or token for this built-in connection.', 'insightweb' ),
+				'used_by' => $meta[1],
+			);
+		}
+	}
 	if ( function_exists( 'insightweb_ai_key_entries' ) ) {
 		$list = array_merge( $list, insightweb_ai_key_entries() ); // the AI connection (ai.php)
 	}
