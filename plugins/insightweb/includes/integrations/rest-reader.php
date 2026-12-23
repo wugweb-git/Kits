@@ -827,10 +827,10 @@ function insightweb_custom_row_status( string $slug ): array {
 	}
 	if ( '' !== $kind && function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ $kind ] ) && function_exists( 'insightweb_drv_state' ) ) {
 		$st = insightweb_drv_state( $kind, 'custom-' . $slug );
-		if ( ! empty( $st['error'] ) ) {
-			return array( 'label' => __( 'Key failed', 'insightweb' ), 'tone' => 'error', 'note' => (string) $st['error'] );
+		if ( ! empty( $st['key_bad'] ) ) {
+			return array( 'label' => __( 'Key failed', 'insightweb' ), 'tone' => 'error', 'note' => '' );
 		}
-		if ( ! empty( $st['last_at'] ) ) {
+		if ( ! empty( $st['last'] ) ) {
 			return array( 'label' => __( 'Connected', 'insightweb' ), 'tone' => 'ok', 'note' => '' );
 		}
 	}
