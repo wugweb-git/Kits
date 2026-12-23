@@ -791,12 +791,10 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 		$rows .= '<div class="insightweb-keyrow"><label class="insightweb-keyrow__label" title="' . esc_attr( (string) ( $registry[ $name ]['help'] ?? '' ) ) . '">' . esc_html( $fields[ $name ][0] ) . '</label>';
 		if ( 'config' === $where ) {
 			$rows .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>';
-		} elseif ( '' === $where ) { // no key: the field and Save
-			$rows .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" placeholder="' . esc_attr__( 'Paste key…', 'insightweb' ) . '" autocomplete="new-password"' . ( $focus ? ' autofocus' : '' ) . '><!--iw-save-->';
+		} else {
+			$ph    = 'insightweb' === $where ? __( 'Saved · paste new key to replace…', 'insightweb' ) : __( 'Paste key…', 'insightweb' );
+			$rows .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" aria-label="' . esc_attr( (string) $fields[ $name ][0] ) . '" placeholder="' . esc_attr( $ph ) . '" autocomplete="new-password"' . ( $focus ? ' autofocus' : '' ) . '><!--iw-save-->';
 			$focus = false; // only the first field takes the focus
-		}
-		if ( 'insightweb' === $where ) { // a saved key: the row's own Check and Disconnect act on it (one set of buttons per row)
-			$rows .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Saved', 'insightweb' ) . '</span>';
 		}
 		$rows .= $note . '</div>';
 	}
@@ -808,8 +806,9 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 	$rows = str_replace( '<!--iw-save-->', '', $rows );
 	$open = $want_open || ( is_array( $last ) && in_array( (string) ( $last['id'] ?? '' ), $names, true ) );
 	$summary = $any ? __( 'Key settings · saved', 'insightweb' ) : __( 'Add API key', 'insightweb' );
+	$ref_url = add_query_arg( 'section', 'connections', insightweb_si_url( 'settings' ) ) . '#iw-row-' . $conn_id;
 	return '<details class="insightweb-row__keys"' . ( $open ? ' open' : '' ) . '><summary class="insightweb-row__keys-summary">' . esc_html( $summary ) . '</summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
-		. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_save_keys"><button type="submit" name="submit" value="1" class="screen-reader-text" tabindex="-1" aria-hidden="true"></button><input type="hidden" name="_wp_http_referer" value="' . esc_attr( insightweb_si_url( 'settings' ) . '#iw-row-' . $conn_id ) . '">'
+		. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', false, false ) . '<input type="hidden" name="action" value="insightweb_save_keys"><button type="submit" name="submit" value="1" class="screen-reader-text" tabindex="-1" aria-hidden="true"></button><input type="hidden" name="_wp_http_referer" value="' . esc_attr( $ref_url ) . '">'
 		. $rows . '</form></details>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
@@ -849,22 +848,22 @@ function insightweb_conn_other_key_rows_html( string $key_focus = '' ): string {
 		$open      = ( '' !== $key_focus && $key_focus === $slug ) || ( is_array( $last ) && ( $last['id'] ?? '' ) === $name );
 		$summary   = '' !== $where ? __( 'Key settings · saved', 'insightweb' ) : __( 'Add API key', 'insightweb' );
 
+		$ref_url = add_query_arg( 'section', 'connections', insightweb_si_url( 'settings' ) ) . '#iw-row-' . $slug;
 		$form  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-		$form .= wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false );
+		$form .= wp_nonce_field( 'insightweb_keys_save', '_wpnonce', false, false );
 		$form .= '<input type="hidden" name="action" value="insightweb_save_keys">';
-		$form .= '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( insightweb_si_url( 'settings' ) . '#iw-row-' . $slug ) . '">';
+		$form .= '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( $ref_url ) . '">';
 		$form .= '<button type="submit" name="submit" value="1" class="screen-reader-text" tabindex="-1" aria-hidden="true"></button>';
 		$form .= '<div class="insightweb-keyrow"><label class="insightweb-keyrow__label">' . esc_html( (string) $f[0] ) . '</label>';
 		if ( 'config' === $where ) {
 			$form .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>';
-		} elseif ( '' === $where ) {
-			$form .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" placeholder="' . esc_attr__( 'Paste key…', 'insightweb' ) . '" autocomplete="new-password">';
-			$form .= insightweb_submit( __( 'Save key', 'insightweb' ), 'save', 'primary' );
 		} else {
-			$form .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Saved', 'insightweb' ) . '</span>';
+			$ph    = 'insightweb' === $where ? __( 'Saved · paste new key to replace…', 'insightweb' ) : __( 'Paste key…', 'insightweb' );
+			$form .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" aria-label="' . esc_attr( (string) $f[0] ) . '" placeholder="' . esc_attr( $ph ) . '" autocomplete="new-password">';
+			$form .= insightweb_submit( __( 'Save key', 'insightweb' ), 'save', 'primary' );
 		}
 		$form .= '</div>' . $extra;
-		if ( $has_extra && '' !== $where ) {
+		if ( $has_extra && 'config' === $where ) {
 			$form .= '<p class="insightweb-actions">' . insightweb_submit( __( 'Save settings', 'insightweb' ), 'save', 'primary' ) . '</p>';
 		}
 		$form .= '</form>';
