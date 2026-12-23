@@ -629,7 +629,12 @@ function insightweb_reader_run( string $slug ) {
 
 /** The daily job: every integration with automatic reading on. A failure of one never stops the others. */
 function insightweb_reader_cron(): void {
+	$custom = function_exists( 'insightweb_custom_all' ) ? insightweb_custom_all() : array();
 	foreach ( array_keys( insightweb_readers() ) as $slug ) {
+		$kind = (string) ( $custom[ $slug ]['kind'] ?? '' );
+		if ( in_array( $kind, array( 'meta', 'openai-ads', 'pinterest' ), true ) || ( function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ $kind ] ) ) ) {
+			continue; // driver-owned integrations read via their own scheduled jobs
+		}
 		$reader = insightweb_readers()[ $slug ] ?? array();
 		if ( ! empty( $reader['on'] ) ) {
 			insightweb_reader_run( (string) $slug ); // records its own outcome

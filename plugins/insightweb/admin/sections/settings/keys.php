@@ -814,6 +814,90 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 }
 
 /**
+ * Renders any key in insightweb_key_fields() not already owned by a Connections row (e.g. Context.dev, Amplitude,
+ * Hotjar) as its own Connections list row so no saved key disappears from the UI.
+ *
+ * @param string $key_focus Optional row id to auto-open.
+ * @return string HTML <li> rows.
+ */
+function insightweb_conn_other_key_rows_html( string $key_focus = '' ): string {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return '';
+	}
+	$registry = insightweb_key_registry();
+	$conns    = function_exists( 'insightweb_connections' ) ? insightweb_connections() : array();
+	$last     = get_transient( 'insightweb_keytest_' . get_current_user_id() );
+	$status_pill = array(
+		'saved'          => array( 'success', 'success' ),
+		'invalid_key'    => array( 'error', 'error' ),
+		'quota_exceeded' => array( 'warning', 'warning' ),
+		'not_configured' => array( 'neutral', 'minus' ),
+	);
+	$out = '';
+	foreach ( insightweb_key_fields() as $name => $f ) {
+		$used = (string) ( $registry[ $name ]['used_by'] ?? '' );
+		if ( 0 === strpos( $used, 'custom-' ) || ( '' !== $used && isset( $conns[ $used ] ) ) ) {
+			continue; // shown in its own Connections row
+		}
+		$slug      = '' !== $used ? $used : strtolower( preg_replace( '/^INSIGHTWEB_/', '', (string) preg_replace( '/_(API_)?(KEY|TOKEN|SECRET|ID)$/', '', $name ) ) );
+		$where     = insightweb_key_where( $name );
+		$diag      = insightweb_check_service_status( $name );
+		$pill      = $status_pill[ $diag['status'] ] ?? $status_pill['not_configured'];
+		$test_note = is_array( $last ) && ( $last['id'] ?? '' ) === $name ? ' ' . insightweb_pill( $last['ok'] ? 'success' : 'error', (string) $last['message'] ) : '';
+		$extra     = is_callable( $registry[ $name ]['extra'] ?? null ) ? (string) call_user_func( $registry[ $name ]['extra'], $registry[ $name ] ) : '';
+		$has_extra = '' !== $extra;
+		$open      = ( '' !== $key_focus && $key_focus === $slug ) || ( is_array( $last ) && ( $last['id'] ?? '' ) === $name );
+		$summary   = '' !== $where ? __( 'Key settings · saved', 'insightweb' ) : __( 'Add API key', 'insightweb' );
+
+		$form  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		$form .= wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false );
+		$form .= '<input type="hidden" name="action" value="insightweb_save_keys">';
+		$form .= '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( insightweb_si_url( 'settings' ) . '#iw-row-' . $slug ) . '">';
+		$form .= '<button type="submit" name="submit" value="1" class="screen-reader-text" tabindex="-1" aria-hidden="true"></button>';
+		$form .= '<div class="insightweb-keyrow"><label class="insightweb-keyrow__label">' . esc_html( (string) $f[0] ) . '</label>';
+		if ( 'config' === $where ) {
+			$form .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>';
+		} elseif ( '' === $where ) {
+			$form .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" placeholder="' . esc_attr__( 'Paste key…', 'insightweb' ) . '" autocomplete="new-password">';
+			$form .= insightweb_submit( __( 'Save key', 'insightweb' ), 'save', 'primary' );
+		} else {
+			$form .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Saved', 'insightweb' ) . '</span>';
+		}
+		$form .= '</div>' . $extra;
+		if ( $has_extra && '' !== $where ) {
+			$form .= '<p class="insightweb-actions">' . insightweb_submit( __( 'Save settings', 'insightweb' ), 'save', 'primary' ) . '</p>';
+		}
+		$form .= '</form>';
+
+		$actions = '';
+		if ( '' !== $where && is_callable( $registry[ $name ]['test'] ?? null ) ) {
+			$actions .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php?action=insightweb_key_test' ) ) . '">'
+				. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false )
+				. '<input type="hidden" name="insightweb_test" value="' . esc_attr( $name ) . '">'
+				. insightweb_btn( __( 'Test', 'insightweb' ), 'test', array( 'type' => 'submit', 'size' => 'sm' ) )
+				. '</form>';
+		}
+		if ( 'insightweb' === $where ) {
+			$actions .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
+				. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false )
+				. '<input type="hidden" name="action" value="insightweb_save_keys">'
+				. '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( insightweb_si_url( 'settings' ) . '#iw-row-' . $slug ) . '">'
+				. '<input type="hidden" name="clear[]" value="' . esc_attr( $name ) . '">'
+				. insightweb_btn( __( 'Disconnect', 'insightweb' ), 'unplug', array( 'type' => 'submit', 'size' => 'sm' ) )
+				. '</form>';
+		}
+
+		$desc = ( '' !== $f[1] ? $f[1] . ' · ' : '' ) . $name . ( '' !== $where ? ' · ' . ucfirst( $where ) : '' );
+		$out .= '<li class="insightweb-row" id="iw-row-' . esc_attr( $slug ) . '"><span class="insightweb-row__mark">' . insightweb_brand_chip( $slug, (string) $f[0] ) . '</span>';
+		$out .= '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( (string) $f[0] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $desc ) . '">' . esc_html( $desc ) . '</p></div>';
+		$out .= '<details class="insightweb-row__keys"' . ( $open ? ' open' : '' ) . '><summary class="insightweb-row__keys-summary">' . esc_html( $summary ) . '</summary>' . $form . '</details>';
+		$out .= '<div class="insightweb-row__status">' . insightweb_pill( $pill[0], (string) $diag['label'], $pill[1] ) . $test_note . '</div>';
+		$out .= '<div class="insightweb-row__actions">' . $actions . '</div></li>';
+	}
+	return $out;
+}
+
+/**
  * The Test button of the Keys table: runs that key's test and shows the result under it. The nonce is the table's own.
  * The button sits inside the keys form, whose hidden action field is insightweb_save_keys and wins over a formaction
  * query, so the save handler hands a Test click on to this function.

@@ -1099,7 +1099,7 @@ function insightweb_conn_html(): string {
 		if ( 'semrush' === (string) $r['id'] && function_exists( 'insightweb_semrush_card_html' ) ) {
 			$out .= insightweb_semrush_card_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
-		if ( $r['custom'] && function_exists( 'insightweb_reader_form' ) && ! ( function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ (string) ( $r['edit']['kind'] ?? '' ) ] ) || 'meta' === (string) ( $r['edit']['kind'] ?? '' ) || 'openai-ads' === (string) ( $r['edit']['kind'] ?? '' ) ) ) { // a kind with a driver reads by itself
+		if ( $r['custom'] && function_exists( 'insightweb_reader_form' ) && ! ( function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ (string) ( $r['edit']['kind'] ?? '' ) ] ) || in_array( (string) ( $r['edit']['kind'] ?? '' ), array( 'meta', 'openai-ads', 'pinterest' ), true ) ) ) { // a kind with a driver reads by itself
 			$out .= insightweb_reader_form( (string) preg_replace( '/^custom-/', '', (string) $r['id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 		// An added integration's edit form and Remove confirmation open inside its row.
@@ -1114,6 +1114,9 @@ function insightweb_conn_html(): string {
 			}
 		}
 		$out .= '</li>';
+	}
+	if ( function_exists( 'insightweb_conn_other_key_rows_html' ) ) {
+		$out .= insightweb_conn_other_key_rows_html( $key_focus ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	$out .= '</ul>';
 	if ( empty( $edit_placed ) ) { // the Add form, unless an edit has opened in its row
