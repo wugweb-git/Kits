@@ -25,7 +25,7 @@ require_once INSIGHTWEB_DIR . 'includes/functions/svg-clean.php'; // A32: the SV
 const INSIGHTWEB_LOGOS_OPTION      = 'insightweb_brand_logos';
 const INSIGHTWEB_ICON_STATUS       = 'insightweb_icon_status';
 const INSIGHTWEB_LOGO_MAX          = 307200; // bytes: the largest logo file taken.
-const INSIGHTWEB_CONTEXTDEV_HOSTS  = array( 'media.context.dev' ); // A15: Context.dev's logo host (from its sample answer; a live check confirms it).
+const INSIGHTWEB_CONTEXTDEV_HOSTS  = array( 'media.context.dev', 'media.brand.dev' ); // A15: Context.dev's logo hosts.
 
 /* ---------- Pure helpers (tested on their own) ---------- */
 

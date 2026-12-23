@@ -816,7 +816,7 @@ function insightweb_conn_key_names( string $conn_id, array $listed = array() ): 
  * The key fields of one Connections row: a small form (no key: the field and Save; a saved key: \"Saved\", and the row's Check and Disconnect act on it) posting to the same handler as
  * the former credentials table. Never prints a value. Open when no key is saved yet.
  */
-function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_key = true, bool $focus = false ): string {
+function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_key = true, bool $focus = false, string $row_tone = '' ): string {
 	if ( ! current_user_can( 'manage_options' ) || ! $names ) {
 		return '';
 	}
@@ -835,6 +835,10 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 		$rows    .= '<div class="insightweb-keyrow' . ( '' !== $help ? ' insightweb-helptip-host' : '' ) . '"><label class="insightweb-keyrow__label" for="' . esc_attr( $field_id ) . '">' . esc_html( $fields[ $name ][0] ) . '</label>' . $help;
 		if ( 'config' === $where ) {
 			$rows .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>';
+		} elseif ( 1 === preg_match( '/_(URL|FEED_\d+)$/', $name ) ) {
+			$cur_url = 'insightweb' === $where ? insightweb_key( $name ) : '';
+			$rows   .= '<input type="url" id="' . esc_attr( $field_id ) . '" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" value="' . esc_attr( $cur_url ) . '" placeholder="https://" spellcheck="false"' . ( $focus ? ' autofocus' : '' ) . '><!--iw-save-->';
+			$focus   = false; // only the first field takes the focus
 		} else {
 			$ph    = 'insightweb' === $where ? __( 'Saved · paste new key to replace…', 'insightweb' ) : __( 'Paste key…', 'insightweb' );
 			$rows .= insightweb_secret_input( 'keys[' . $name . ']', $field_id, (string) $fields[ $name ][0], $ph, $focus ? ' autofocus' : '' ) . '<!--iw-save-->';
@@ -854,6 +858,8 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 	$chk     = is_array( $checks ) ? ( $checks[ $conn_id ] ?? null ) : null;
 	if ( $any && is_array( $chk ) && isset( $chk['ok'] ) ) {
 		$summary = ! empty( $chk['ok'] ) ? __( 'Key settings · verified', 'insightweb' ) : __( 'Key settings · check failed', 'insightweb' );
+	} elseif ( $any && 'ok' === $row_tone ) {
+		$summary = __( 'Key settings · verified', 'insightweb' );
 	} else {
 		$summary = $any ? __( 'Key settings · saved', 'insightweb' ) : __( 'Add API key', 'insightweb' );
 	}

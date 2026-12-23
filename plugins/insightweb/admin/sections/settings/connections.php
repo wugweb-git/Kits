@@ -1082,8 +1082,16 @@ function insightweb_conn_usage_html( array $r ): string {
 	$u    = insightweb_conn_usage( $left, $total );
 	$text = $u['known'] && null !== $total ? sprintf( /* translators: 1: credits left, 2: credits in the free tier. */ __( '%1$s / %2$s left', 'insightweb' ), number_format_i18n( (float) $left ), number_format_i18n( (float) $total ) ) : '';
 	$bar  = null !== $u['pct'] ? '<progress class="insightweb-usage__bar" max="100" value="' . (int) $u['pct'] . '" aria-label="' . esc_attr( $text ) . '"></progress>' : '';
-	$when = $at ? sprintf( /* translators: %s: how long ago. */ __( 'Last checked %s ago', 'insightweb' ), human_time_diff( $at, time() ) ) : __( 'Not checked yet', 'insightweb' );
-	return '<div class="insightweb-row__usage">' . ( '' !== $text ? '<p class="insightweb-usage__text">' . esc_html( $text ) . '</p>' : '' ) . $bar . '<p class="insightweb-usage__checked">' . esc_html( $when ) . '</p></div>';
+	$when = '';
+	if ( $at ) {
+		$when = sprintf( /* translators: %s: how long ago. */ __( 'Last checked %s ago', 'insightweb' ), human_time_diff( $at, time() ) );
+	} elseif ( ! ( 'ok' === (string) ( $r['tone'] ?? '' ) && ( ! empty( $r['last'] ) || 'connected' === (string) ( $r['state'] ?? '' ) ) ) ) {
+		$when = __( 'Not checked yet', 'insightweb' );
+	}
+	if ( '' === $text && '' === $bar && '' === $when ) {
+		return '';
+	}
+	return '<div class="insightweb-row__usage">' . ( '' !== $text ? '<p class="insightweb-usage__text">' . esc_html( $text ) . '</p>' : '' ) . $bar . ( '' !== $when ? '<p class="insightweb-usage__checked">' . esc_html( $when ) . '</p>' : '' ) . '</div>';
 }
 
 /** The Remove confirmation of one added integration, shown in its row: a second, explicit submit. No script needed. */
@@ -1113,7 +1121,7 @@ function insightweb_conn_html(): string {
 		$mark   = '' !== $saved && insightweb_service_canon( (string) $r['id'] ) === $saved;
 		$out   .= '<li class="insightweb-row' . ( $mark ? ' insightweb-row--saved' : '' ) . '" id="iw-row-' . esc_attr( $r['id'] ) . '"><span class="insightweb-row__mark">' . insightweb_brand_chip_img( (string) $r['id'], (string) $r['label'], (string) $r['icon'] ) . '</span>';
 		$out   .= '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $r['label'] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $desc ) . '">' . esc_html( $desc ) . '</p>' . ( function_exists( 'insightweb_drv_labels_html' ) ? insightweb_drv_labels_html( (string) $r['id'] ) : '' ) . ( function_exists( 'insightweb_meta_card_html' ) ? insightweb_meta_card_html( (string) $r['id'] ) : '' ) . ( function_exists( 'insightweb_pinterest_card_html' ) ? insightweb_pinterest_card_html( (string) $r['id'] ) : '' ) . ( function_exists( 'insightweb_openai_card_html' ) ? insightweb_openai_card_html( (string) $r['id'] ) : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the labels are escaped where they are built.
-		$out   .= function_exists( 'insightweb_conn_key_form' ) ? insightweb_conn_key_form( (string) $r['id'], insightweb_conn_key_names( (string) $r['id'], (array) ( $r['keys'] ?? array() ) ), ! empty( $r['viaKey'] ), '' !== $key_focus && $key_focus === (string) $r['id'] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the key form is escaped where it is built. An added integration has the same key area as the others.
+		$out   .= function_exists( 'insightweb_conn_key_form' ) ? insightweb_conn_key_form( (string) $r['id'], insightweb_conn_key_names( (string) $r['id'], (array) ( $r['keys'] ?? array() ) ), ! empty( $r['viaKey'] ), '' !== $key_focus && $key_focus === (string) $r['id'], (string) ( $r['tone'] ?? '' ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the key form is escaped where it is built. An added integration has the same key area as the others.
 		$out   .= '<div class="insightweb-row__status">' . insightweb_tone_pill( (string) $r['tone'], (string) $r['status'], $icon ) . insightweb_conn_usage_html( $r ) . '</div><div class="insightweb-row__actions">';
 		$b      = $r['button'];
 		$hid    = '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '">';
