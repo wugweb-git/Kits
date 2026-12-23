@@ -821,8 +821,18 @@ function insightweb_custom_row_status( string $slug ): array {
 	if ( 'pinterest' === (string) ( insightweb_custom_all()[ $slug ]['kind'] ?? '' ) && function_exists( 'insightweb_pinterest_row_status' ) ) { // Pinterest reads by its own job: its own status.
 		return insightweb_pinterest_row_status( insightweb_pinterest_state( $slug ), $check, $cwhen );
 	}
-	if ( 'openai-ads' === (string) ( insightweb_custom_all()[ $slug ]['kind'] ?? '' ) && function_exists( 'insightweb_openai_row_status' ) ) { // OpenAI ads reads by its own job: its own status.
+	$kind = (string) ( insightweb_custom_all()[ $slug ]['kind'] ?? '' );
+	if ( 'openai-ads' === $kind && function_exists( 'insightweb_openai_row_status' ) ) { // OpenAI ads reads by its own job: its own status.
 		return insightweb_openai_row_status( insightweb_openai_state( $slug ), $check, $cwhen );
+	}
+	if ( '' !== $kind && function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ $kind ] ) && function_exists( 'insightweb_drv_state' ) ) {
+		$st = insightweb_drv_state( $kind, 'custom-' . $slug );
+		if ( ! empty( $st['error'] ) ) {
+			return array( 'label' => __( 'Key failed', 'insightweb' ), 'tone' => 'error', 'note' => (string) $st['error'] );
+		}
+		if ( ! empty( $st['last_at'] ) ) {
+			return array( 'label' => __( 'Connected', 'insightweb' ), 'tone' => 'ok', 'note' => '' );
+		}
 	}
 	return insightweb_custom_status( insightweb_reader_status( $saved, $when ), $check, $cwhen );
 }

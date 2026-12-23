@@ -278,6 +278,9 @@ function insightweb_key_test_clarity( string $value ) {
 		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
 	}
 	$code = (int) wp_remote_retrieve_response_code( $res );
+	if ( 429 === $code && function_exists( 'insightweb_si_run_last' ) && ! empty( insightweb_si_run_last( 'clarity' )['ok'] ) ) {
+		return true; // 429 proves the key authenticated; Clarity's 10-call daily quota is simply used up for today.
+	}
 	$why  = function_exists( 'insightweb_si_clarity_reasons' ) ? insightweb_si_clarity_reasons() : array();
 	/* translators: 1: HTTP status, 2: reason. */
 	return 200 === $code ? true : new WP_Error( 'insightweb_key_test', sprintf( __( 'Clarity answered %1$d: %2$s.', 'insightweb' ), $code, $why[ $code ] ?? __( 'unexpected answer', 'insightweb' ) ) );
