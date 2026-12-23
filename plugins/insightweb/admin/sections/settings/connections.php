@@ -1148,12 +1148,13 @@ function insightweb_conn_manage_html( array $r, array $act, string $url, string 
 	if ( empty( $act['manage'] ) ) {
 		return '';
 	}
+	$is_builtin = in_array( preg_replace( '/^custom-/', '', (string) $r['id'] ), array( 'openseo', 'treg', 'cloro-dev', 'open-serp', 'scrap', 'open-rush', 'pinterest', 'meta', 'openai', 'openai-conversion' ), true );
 	$items = '';
 	foreach ( (array) $act['menu'] as $m ) {
 		switch ( (string) $m['id'] ) {
 			case 'edit':
 				// The key settings open inline (custom: the edit form; built-in: the key field, focused). No #row fragment here: after the load it would take the focus from that field.
-				$href = ! empty( $r['custom'] ) ? add_query_arg( 'iw_edit', (string) preg_replace( '/^custom-/', '', (string) $r['id'] ), insightweb_si_url( 'settings' ) ) : add_query_arg( 'iw_key', (string) $r['id'], insightweb_si_url( 'settings' ) );
+				$href = ( ! empty( $r['custom'] ) && ! $is_builtin ) ? add_query_arg( 'iw_edit', (string) preg_replace( '/^custom-/', '', (string) $r['id'] ), insightweb_si_url( 'settings' ) ) : add_query_arg( 'iw_key', (string) $r['id'], insightweb_si_url( 'settings' ) );
 				$items .= '<li role="none"><a role="menuitem" class="insightweb-menu__item" href="' . esc_url( $href ) . '">' . esc_html__( 'Edit credentials', 'insightweb' ) . '</a></li>';
 				break;
 			case 'import':
@@ -1163,6 +1164,9 @@ function insightweb_conn_manage_html( array $r, array $act, string $url, string 
 				$items .= '<li role="none"><form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . '<button type="submit" role="menuitem" class="insightweb-menu__item" name="do" value="disconnect">' . esc_html__( 'Disconnect', 'insightweb' ) . '</button></form></li>';
 				break;
 			case 'remove':
+				if ( $is_builtin ) {
+					break;
+				}
 				// Remove asks on its own screen (a second explicit submit), so it does not depend on scripts.
 				$items .= '<li role="none" class="insightweb-menu__danger"><a role="menuitem" class="insightweb-menu__item" href="' . esc_url( add_query_arg( 'iw_confirm', (string) preg_replace( '/^custom-/', '', (string) $r['id'] ), insightweb_si_url( 'settings' ) ) . '#iw-row-' . sanitize_html_class( (string) $r['id'] ) ) . '">' . insightweb_icon( 'delete' ) . ' ' . esc_html__( 'Remove integration', 'insightweb' ) . '</a></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the form is escaped where built.
 				break;
