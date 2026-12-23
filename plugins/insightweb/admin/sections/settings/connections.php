@@ -913,7 +913,7 @@ function insightweb_conn_icon_url( string $icon ): string {
  * @param true|mixed $r  The check's result.
  */
 function insightweb_conn_store_check( string $id, $r ): void {
-	if ( 0 !== strpos( $id, 'custom-' ) || ! defined( 'INSIGHTWEB_CHECKS_OPTION' ) ) {
+	if ( ! defined( 'INSIGHTWEB_CHECKS_OPTION' ) ) {
 		return;
 	}
 	$checks        = (array) get_option( INSIGHTWEB_CHECKS_OPTION, array() );
@@ -1075,10 +1075,10 @@ function insightweb_conn_usage_html( array $r ): string {
 		$at     = is_array( $checks ) ? (int) ( $checks[ $r['id'] ]['at'] ?? 0 ) : 0;
 	}
 	$u    = insightweb_conn_usage( $left, $total );
-	$text = $u['known'] && null !== $total ? sprintf( /* translators: 1: credits left, 2: credits in the free tier. */ __( '%1$s / %2$s left', 'insightweb' ), number_format_i18n( (float) $left ), number_format_i18n( (float) $total ) ) : insightweb_missing( 'not_yet' );
+	$text = $u['known'] && null !== $total ? sprintf( /* translators: 1: credits left, 2: credits in the free tier. */ __( '%1$s / %2$s left', 'insightweb' ), number_format_i18n( (float) $left ), number_format_i18n( (float) $total ) ) : '';
 	$bar  = null !== $u['pct'] ? '<progress class="insightweb-usage__bar" max="100" value="' . (int) $u['pct'] . '" aria-label="' . esc_attr( $text ) . '"></progress>' : '';
 	$when = $at ? sprintf( /* translators: %s: how long ago. */ __( 'Last checked %s ago', 'insightweb' ), human_time_diff( $at, time() ) ) : __( 'Not checked yet', 'insightweb' );
-	return '<div class="insightweb-row__usage"><p class="insightweb-usage__text">' . esc_html( $text ) . '</p>' . $bar . '<p class="insightweb-usage__checked">' . esc_html( $when ) . '</p></div>';
+	return '<div class="insightweb-row__usage">' . ( '' !== $text ? '<p class="insightweb-usage__text">' . esc_html( $text ) . '</p>' : '' ) . $bar . '<p class="insightweb-usage__checked">' . esc_html( $when ) . '</p></div>';
 }
 
 /** The Remove confirmation of one added integration, shown in its row: a second, explicit submit. No script needed. */

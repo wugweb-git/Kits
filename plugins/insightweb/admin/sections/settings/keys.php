@@ -270,7 +270,7 @@ function insightweb_key_test_clarity( string $value ) {
 			'timeout' => 30,
 			'headers' => array(
 				'Authorization' => 'Bearer ' . $value,
-				'Content-Type'  => 'application/json',
+				'Accept'        => 'application/json',
 			),
 		)
 	);
@@ -826,7 +826,13 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 	}
 	$rows = str_replace( '<!--iw-save-->', '', $rows );
 	$open = $want_open || ( is_array( $last ) && in_array( (string) ( $last['id'] ?? '' ), $names, true ) );
-	$summary = $any ? __( 'Key settings · saved', 'insightweb' ) : __( 'Add API key', 'insightweb' );
+	$checks  = defined( 'INSIGHTWEB_CHECKS_OPTION' ) ? get_option( INSIGHTWEB_CHECKS_OPTION, array() ) : array();
+	$chk     = is_array( $checks ) ? ( $checks[ $conn_id ] ?? null ) : null;
+	if ( $any && is_array( $chk ) && isset( $chk['ok'] ) ) {
+		$summary = ! empty( $chk['ok'] ) ? __( 'Key settings · verified', 'insightweb' ) : __( 'Key settings · check failed', 'insightweb' );
+	} else {
+		$summary = $any ? __( 'Key settings · saved', 'insightweb' ) : __( 'Add API key', 'insightweb' );
+	}
 	$ref_url = add_query_arg( 'section', 'connections', insightweb_si_url( 'settings' ) ) . '#iw-row-' . $conn_id;
 	return '<details class="insightweb-row__keys"' . ( $open ? ' open' : '' ) . '><summary class="insightweb-row__keys-summary">' . esc_html( $summary ) . '</summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 		. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', false, false ) . '<input type="hidden" name="action" value="insightweb_save_keys"><button type="submit" name="submit" value="1" class="screen-reader-text" tabindex="-1" aria-hidden="true"></button><input type="hidden" name="_wp_http_referer" value="' . esc_attr( $ref_url ) . '">'

@@ -127,7 +127,7 @@ function insightweb_si_clarity_call( array $dimensions ) {
 			'timeout' => 60, // Clarity's export can take over 30 s; the 30 s limit failed every run 27–31 Oct 2026.
 			'headers' => array(
 				'Authorization' => 'Bearer ' . insightweb_si_key( 'INSIGHTWEB_CLARITY_TOKEN' ),
-				'Content-Type'  => 'application/json',
+				'Accept'        => 'application/json',
 			),
 		)
 	);
