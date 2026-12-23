@@ -1,5 +1,17 @@
 # InsightWeb: Pending & Roadmap
 
+## Status, 24 Dec 2026
+
+- **Sites & Repo:** `main` is synced with `origin/main` and deployed to `test.wugweb.com` (`v1.7.0`, commercial build via `tools/build/build-dist.py --target insightweb --track commercial`).
+- **Merged into `main`:**
+  - Connections & adaptors: `Google Ads`, `Amplitude`, `Hotjar`, `Context.dev` promoted to built-in adaptors; configurable `Google Trends RSS`; `OpenRouter` (`ai`) icon & naming; `Clarity` GET `Accept` header fix + stored check timestamps for all connections; `openAi Conversion` (`openai-conversion`) collapsed `Read automatically` UI + `{start}`/`{end}` `since`/`until` body fix on `test.wugweb.com`.
+  - Branches merged/landed: `iw/icons-audit-fix`, `iw-dev/uninstall-attachments`, `iw-dev/rec-f10-window`, `iw-dev/rec-search`, `iw/key-row-polish`, `iw-test/sitekit-handshake`, `iw-dev/b9-2` (content decay REC-C9), `iw-research/copy-email`, `iw-research/copy-missing-words`, `iw/ui-breakpoints`, `iw/table-shell`, and `iw-research/b12` (confidence track record).
+  - `SourceWeb` `insightweb_si_lang()` call: **resolved** (0 occurrences remain in `plugins/sourceweb/`).
+- **Remaining open / manual items:**
+  - External keys & accounts: `Bing` Webmaster account does not include `test.wugweb.com`; live `Search Console` / `GA4` / `Site Kit` data and `WP-Cron` mail delivery not exercised on production.
+  - Manual browser / a11y pass: real-site `768px` / `375px` tablet & phone pass, `Safari`, screen reader, and schema validation of InsightWeb's own output.
+  - `Open` count cap at `200` (if owner wants higher).
+
 ## Status, 18 Dec 2026
 
 - Sites: test.wugweb.com and wugweb.com run InsightWeb 1.7.0 from main `1e7c34ca` (one build, 227 files), copied over SSH after a backup on each site (`docs/operations/installs.md`, 18 Dec, `1e7c34ca`). staging.animalwrites.in was not copied and stays on main `048570c3`.
