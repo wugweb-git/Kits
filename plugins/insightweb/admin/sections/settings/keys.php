@@ -871,16 +871,17 @@ function insightweb_conn_other_key_rows_html( string $key_focus = '' ): string {
 		$actions = '';
 		if ( '' !== $where && is_callable( $registry[ $name ]['test'] ?? null ) ) {
 			$actions .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php?action=insightweb_key_test' ) ) . '">'
-				. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false )
+				. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', false, false )
+				. '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( $ref_url ) . '">'
 				. '<input type="hidden" name="insightweb_test" value="' . esc_attr( $name ) . '">'
 				. insightweb_btn( __( 'Test', 'insightweb' ), 'test', array( 'type' => 'submit', 'size' => 'sm' ) )
 				. '</form>';
 		}
 		if ( 'insightweb' === $where ) {
 			$actions .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
-				. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false )
+				. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', false, false )
 				. '<input type="hidden" name="action" value="insightweb_save_keys">'
-				. '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( insightweb_si_url( 'settings' ) . '#iw-row-' . $slug ) . '">'
+				. '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( $ref_url ) . '">'
 				. '<input type="hidden" name="clear[]" value="' . esc_attr( $name ) . '">'
 				. insightweb_btn( __( 'Disconnect', 'insightweb' ), 'unplug', array( 'type' => 'submit', 'size' => 'sm' ) )
 				. '</form>';

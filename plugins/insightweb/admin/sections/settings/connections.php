@@ -469,6 +469,36 @@ function insightweb_connections_builtin_list(): array {
 			'source'   => 'alerts',
 			'keys'     => array( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_3' ),
 		),
+		array(
+			'id'         => 'contextdev',
+			'label'      => __( 'Context.dev', 'insightweb' ),
+			'icon'       => 'key',
+			'provider'   => 'key',
+			'summary'    => __( 'API key for Context.dev service integrations.', 'insightweb' ),
+			'source'     => 'contextdev',
+			'keys'       => array( 'INSIGHTWEB_CONTEXT_DEV_KEY' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'amplitude',
+			'label'      => __( 'Amplitude', 'insightweb' ),
+			'icon'       => 'analytics',
+			'provider'   => 'key',
+			'summary'    => __( 'Website analytics, session replay, and autocapture via Amplitude project API key.', 'insightweb' ),
+			'source'     => 'amplitude',
+			'keys'       => array( 'INSIGHTWEB_AMPLITUDE_API_KEY' ),
+			'default_on' => false,
+		),
+		array(
+			'id'         => 'hotjar',
+			'label'      => __( 'Hotjar', 'insightweb' ),
+			'icon'       => 'analytics',
+			'provider'   => 'key',
+			'summary'    => __( 'Website heatmaps and behavior tracking via Hotjar Site ID.', 'insightweb' ),
+			'source'     => 'hotjar',
+			'keys'       => array( 'INSIGHTWEB_HOTJAR_SITE_ID' ),
+			'default_on' => false,
+		),
 	);
 }
 
