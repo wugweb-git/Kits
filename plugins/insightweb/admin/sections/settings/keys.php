@@ -109,8 +109,22 @@ function insightweb_key_registry(): array {
 	);
 	$list[] = array(
 		'id'      => 'INSIGHTWEB_TRENDS_RSS_URL',
-		'label'   => __( 'Google Trends RSS feed URL', 'insightweb' ),
+		'label'   => __( 'Google Trends RSS feed URL 1', 'insightweb' ),
 		'help'    => __( 'Feed base URL (e.g. https://trends.google.com/trending/rss). Leave blank to use the default Google Trends RSS feed.', 'insightweb' ),
+		'used_by' => 'trends_rss',
+		'kind'    => 'url',
+	);
+	$list[] = array(
+		'id'      => 'INSIGHTWEB_TRENDS_RSS_URL_2',
+		'label'   => __( 'Google Trends RSS feed URL 2', 'insightweb' ),
+		'help'    => __( 'Optional second Google Trends RSS feed URL.', 'insightweb' ),
+		'used_by' => 'trends_rss',
+		'kind'    => 'url',
+	);
+	$list[] = array(
+		'id'      => 'INSIGHTWEB_TRENDS_RSS_URL_3',
+		'label'   => __( 'Google Trends RSS feed URL 3', 'insightweb' ),
+		'help'    => __( 'Optional third Google Trends RSS feed URL.', 'insightweb' ),
 		'used_by' => 'trends_rss',
 		'kind'    => 'url',
 	);
@@ -838,7 +852,7 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 		$rows    .= '<div class="insightweb-keyrow' . ( '' !== $help ? ' insightweb-helptip-host' : '' ) . '"><label class="insightweb-keyrow__label" for="' . esc_attr( $field_id ) . '">' . esc_html( $fields[ $name ][0] ) . '</label>' . $help;
 		if ( 'config' === $where ) {
 			$rows .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>';
-		} elseif ( 1 === preg_match( '/_(URL|FEED_\d+)$/', $name ) ) {
+		} elseif ( 1 === preg_match( '/_(URL(?:_\d+)?|FEED_\d+)$/', $name ) ) {
 			$cur_url = 'insightweb' === $where ? insightweb_key( $name ) : '';
 			$rows   .= '<input type="url" id="' . esc_attr( $field_id ) . '" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" value="' . esc_attr( $cur_url ) . '" placeholder="https://" spellcheck="false"' . ( $focus ? ' autofocus' : '' ) . '><!--iw-save-->';
 			$focus   = false; // only the first field takes the focus

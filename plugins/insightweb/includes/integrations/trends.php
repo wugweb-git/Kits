@@ -381,20 +381,27 @@ function insightweb_si_trends_items_check( array $items, string $geo ) {
  *
  * @return string
  */
-function insightweb_si_trends_rss_url(): string {
-	$custom = function_exists( 'insightweb_si_key' ) ? trim( (string) insightweb_si_key( 'INSIGHTWEB_TRENDS_RSS_URL' ) ) : '';
-	if ( '' !== $custom && preg_match( '#^https?://#i', $custom ) ) {
-		return $custom;
+function insightweb_si_trends_rss_urls(): array {
+	$urls = array();
+	foreach ( array( 'INSIGHTWEB_TRENDS_RSS_URL', 'INSIGHTWEB_TRENDS_RSS_URL_2', 'INSIGHTWEB_TRENDS_RSS_URL_3' ) as $k ) {
+		$u = function_exists( 'insightweb_si_key' ) ? trim( (string) insightweb_si_key( $k ) ) : '';
+		if ( '' !== $u && preg_match( '#^https?://#i', $u ) && ! in_array( $u, $urls, true ) ) {
+			$urls[] = $u;
+		}
 	}
-	return INSIGHTWEB_SI_TRENDS_RSS_URL;
+	return $urls ? $urls : array( INSIGHTWEB_SI_TRENDS_RSS_URL );
 }
 
-function insightweb_si_trends_rss_fetch() {
+function insightweb_si_trends_rss_url(): string {
+	return insightweb_si_trends_rss_urls()[0];
+}
+
+function insightweb_si_trends_rss_fetch( string $base_url = '' ) {
 	$geo = (string) insightweb_si_rising_market()['country'];
 	if ( ! insightweb_si_trends_geo_ok( $geo ) ) {
 		return new WP_Error( 'insightweb_trends', __( 'The site\'s country code is not valid for Google Trends (two letters, for example US).', 'insightweb' ) );
 	}
-	$url = add_query_arg( 'geo', rawurlencode( strtoupper( $geo ) ), insightweb_si_trends_rss_url() );
+	$url = add_query_arg( 'geo', rawurlencode( strtoupper( $geo ) ), '' !== $base_url ? $base_url : insightweb_si_trends_rss_url() );
 	$res = wp_safe_remote_get(
 		$url,
 		array(
@@ -419,8 +426,26 @@ function insightweb_si_trends_rss_fetch() {
  * @param bool $dry Count only, store nothing.
  */
 function insightweb_si_trends_rss_run( bool $dry = false ): array {
-	$xml   = insightweb_si_trends_rss_fetch();
-	$items = is_wp_error( $xml ) ? $xml : insightweb_si_trends_rss_parse( $xml );
+	$all   = array();
+	$err   = null;
+	$any   = false;
+	foreach ( insightweb_si_trends_rss_urls() as $u ) {
+		$xml = insightweb_si_trends_rss_fetch( $u );
+		if ( is_wp_error( $xml ) ) {
+			$err = $err ?? $xml;
+			continue;
+		}
+		$parsed = insightweb_si_trends_rss_parse( $xml );
+		if ( is_wp_error( $parsed ) ) {
+			$err = $err ?? $parsed;
+			continue;
+		}
+		$any = true;
+		foreach ( $parsed as $it ) {
+			$all[] = $it;
+		}
+	}
+	$items = $any ? $all : ( $err ?? array() );
 	if ( ! is_wp_error( $items ) ) {
 		$items = insightweb_si_trends_items_check( $items, (string) insightweb_si_rising_market()['country'] );
 	}
