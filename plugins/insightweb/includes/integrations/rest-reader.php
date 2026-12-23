@@ -671,7 +671,19 @@ function insightweb_reader_form( string $slug ): string {
 	$status = insightweb_reader_status( $saved, $when );
 	$tone   = array( 'failed' => 'error', 'ok' => 'success' )[ $status['state'] ] ?? 'neutral';
 	$names  = insightweb_reader_tokens( (string) $cur['url'] . ' ' . (string) $cur['body'] );
-	$out    = '<div class="insightweb-readform" id="' . esc_attr( $id ) . '">';
+	$open   = is_array( $sample );
+	$label  = __( 'Read automatically', 'insightweb' );
+	if ( 'failed' === $status['state'] ) {
+		$label .= ' · ' . __( 'failed', 'insightweb' );
+	} elseif ( 'ok' === $status['state'] ) {
+		$label .= ' · ' . __( 'connected', 'insightweb' );
+	} elseif ( ! empty( $saved['on'] ) ) {
+		$label .= ' · ' . __( 'active', 'insightweb' );
+	} elseif ( $saved ) {
+		$label .= ' · ' . __( 'saved', 'insightweb' );
+	}
+	$out    = '<details class="insightweb-row__keys"' . ( $open ? ' open' : '' ) . '><summary class="insightweb-row__keys-summary">' . esc_html( $label ) . '</summary>';
+	$out   .= '<div class="insightweb-readform" id="' . esc_attr( $id ) . '">';
 	$out   .= '<h4 class="insightweb-readform__title">' . esc_html__( 'Read automatically', 'insightweb' ) . '</h4>';
 	$out   .= '<p class="insightweb-readstatus insightweb-readstatus--' . esc_attr( $tone ) . '" role="status">' . esc_html( $status['message'] ) . '</p>';
 	$out   .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'insightweb_reader', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_reader"><input type="hidden" name="slug" value="' . esc_attr( $slug ) . '">';
@@ -716,7 +728,7 @@ function insightweb_reader_form( string $slug ): string {
 	$out .= '<div class="insightweb-readform__actions">' . insightweb_btn( __( 'Fetch sample', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'do', 'value' => 'sample', 'size' => 'sm' ) )
 		. insightweb_btn( __( 'Save', 'insightweb' ), 'save', array( 'type' => 'submit', 'name' => 'do', 'value' => 'save', 'variant' => 'primary', 'size' => 'sm' ) )
 		. ( $saved ? insightweb_btn( __( 'Read now', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'do', 'value' => 'run', 'size' => 'sm' ) ) : '' ) . '</div>';
-	$out .= '</form></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$out .= '</form></div></details>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	return $out;
 }
 
