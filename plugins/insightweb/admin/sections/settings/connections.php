@@ -1117,7 +1117,10 @@ function insightweb_conn_html(): string {
 	}
 	$out .= '</ul>';
 	if ( empty( $edit_placed ) ) { // the Add form, unless an edit has opened in its row
-		$out .= insightweb_custom_form_html();
+		$out .= '<details class="insightweb-add-integration"><summary class="insightweb-btn insightweb-btn--sm insightweb-btn--outline">' .
+			esc_html__( 'Add integration', 'insightweb' ) . '</summary>' .
+			insightweb_custom_form_html() .
+			'</details>';
 	}
 	return $out;
 }
