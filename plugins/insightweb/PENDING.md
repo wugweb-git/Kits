@@ -2,15 +2,27 @@
 
 ## Status, 24 Dec 2026
 
-- **Sites & Repo:** `main` is synced with `origin/main` and deployed to `test.wugweb.com` (`v1.7.0`, commercial build via `tools/build/build-dist.py --target insightweb --track commercial`).
-- **Merged into `main`:**
-  - Connections & adaptors: `Google Ads`, `Amplitude`, `Hotjar`, `Context.dev` promoted to built-in adaptors; configurable `Google Trends RSS`; `OpenRouter` (`ai`) icon & naming; `Clarity` GET `Accept` header fix + stored check timestamps for all connections; `openAi Conversion` (`openai-conversion`) collapsed `Read automatically` UI + `{start}`/`{end}` `since`/`until` body fix on `test.wugweb.com`.
-  - Branches merged/landed: `iw/icons-audit-fix`, `iw-dev/uninstall-attachments`, `iw-dev/rec-f10-window`, `iw-dev/rec-search`, `iw/key-row-polish`, `iw-test/sitekit-handshake`, `iw-dev/b9-2` (content decay REC-C9), `iw-research/copy-email`, `iw-research/copy-missing-words`, `iw/ui-breakpoints`, `iw/table-shell`, and `iw-research/b12` (confidence track record).
-  - `SourceWeb` `insightweb_si_lang()` call: **resolved** (0 occurrences remain in `plugins/sourceweb/`).
-- **Remaining open / manual items:**
-  - External keys & accounts: `Bing` Webmaster account does not include `test.wugweb.com`; live `Search Console` / `GA4` / `Site Kit` data and `WP-Cron` mail delivery not exercised on production.
-  - Manual browser / a11y pass: real-site `768px` / `375px` tablet & phone pass, `Safari`, screen reader, and schema validation of InsightWeb's own output.
-  - `Open` count cap at `200` (if owner wants higher).
+- **Sites & Repo:** `main` and `kits-suite` synced. `test.wugweb.com` & `wugweb.com` deployed up to `9b735ea7` (InsightWeb `1.7.0`) and `3aae21ed` (RankWeb `2.7.0`); `2add2961`+ held for owner's deploy go-ahead.
+- **Merged & Completed on `main`:**
+  - **CI & tests:** `abspath-guard-test.php` (`rec-track.php`), `wording-b-test.php` (`rec-check.php`), `context-dev-key-test.php`, `custom-integrations-ui-test.php`, `missing-sites-test.php`, `brand-default-icon-wp-test.php`, `hotjar-wp-test.php`, `connections-save-wp-test.php`, `key-row-polish-wp-test.php`, and `gen-vanilla-css.py` template sync (`36/36`). `204/204` plain tests and `58/58` WP Playground suites green.
+  - **Connections & adaptors:**
+    - `OpenSEO`: MCP API key auth (`oseo_…` on `https://app.openseo.so/mcp`, `106` tools live), key marked `secret`, generalized `$tool` parameter for site audits / keyword research / backlinks / competitors / AI visibility.
+    - `Google Ads`: bumped from sunset `v18` → `v22`, dual-mode Site Kit `ads` module + key fallback (`sitekit:ads` CSS guide rule added).
+    - `Microsoft Ads` (`microsoft-ads`): built-in connection + developer token/customer ID keys + dedicated **`Ads`** tab (`admin/pages/ads.php`) unifying `Google Ads`, `Microsoft Ads`, `Meta`, `Pinterest`, `OpenAI Ads`, and `Supermetrics`.
+    - `SE Ranking` (`seranking`) & `Supermetrics` (`supermetrics`): built-in connections with live HTTP test endpoints and SVG icons.
+    - `Hotjar`: Site ID `3239820` verified (`HTTP 200`), OAuth 2.0 `client_id`/`client_secret` (`api.hotjar.io/v1/oauth/token`), 6 consent-gated Events API triggers.
+    - `Clarity`: UTC quota tracking (`gmdate`), `hit_429` short-circuit, `numOfDays=3`, site-wide 28-day summary + Behavior tags summary + Brand Agent / AI Visibility deep links on `tab=clarity`.
+    - `Bing Webmaster`: added `GetCrawlStats`, `GetCrawlIssues`, `GetFeeds`, `GetUrlSubmissionQuota`, `GetPageQueryStats`, and `GetKeywordStats` helpers.
+    - `GA4`: added optional `device`, `country`, and `engagement` report slices (`engagementRate`, `bounceRate`, `userEngagementDuration`, `newVsReturning`).
+    - `Google Trends RSS` (3 editable URLs), `OpenRouter` (`ai`), `Context.dev`, `Amplitude` (CDN `200` on test).
+  - **RankWeb:** merged `rankweb/guided-tour`, added `General` / `Schema` / `Social` / `Advanced` `TabPanel` tabs in Block Editor sidebar, moved all 6 classic metaboxes to `'side'` context.
+  - **Repo hygiene:** removed 7 stale worktrees, deleted 12 finished/superseded local branches, `0` open GitHub issues.
+- **Remaining open / manual / next phases:**
+  - **Deploy pending:** `2add2961` + latest `clarity.php` deep links (waiting for owner's deploy go-ahead).
+  - **External keys & accounts:** `Clarity` shared token resets `2026-12-25 00:00 UTC`; `Ahrefs` (`401`), `Semrush` (`400`), `OpenRush` (`401`), `Pinterest` (expired), `PSI` key placeholder (`Site Kit` handles PSI), `OpenAI Conversion` (write-only), `Amplitude` key not yet copied to `wugweb.com`.
+  - **Open PR:** PR #10 (`agent/brand-os-evidence-audit`, Jul 2026) — decide rebase or close.
+  - **Future reader crons:** scheduled campaign ingestion into `Ads` tab, scheduled `SE Ranking` reader into `Keywords` / `Links`, `Amplitude` Secret Key read-back.
+  - **Manual QA:** signed-in `768px` / `375px` tablet & phone pass, Safari, screen reader, `WP-Cron` report email check.
 
 ## Status, 18 Dec 2026
 
