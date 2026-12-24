@@ -411,7 +411,7 @@ function insightweb_drv_test( string $kind, string $value, string $key = '' ) {
 		return new WP_Error( 'insightweb_key_test', __( 'Nothing is saved to test.', 'insightweb' ) );
 	}
 	if ( 'openseo' === $kind ) {
-		$r = insightweb_drv_openseo_call( $value, array() );
+		$r = insightweb_drv_openseo_call( $value, array(), 'tools/list' );
 		return is_wp_error( $r ) ? new WP_Error( 'insightweb_key_test', $r->get_error_message() ) : true;
 	}
 	if ( 'treg' === $kind ) {
@@ -780,10 +780,65 @@ function insightweb_drv_treg_search( string $kw, string $value, string $cc, stri
  * @param array  $args  Tool arguments.
  * @return array|WP_Error Decoded answer.
  */
-function insightweb_drv_openseo_call( string $embed, array $args ) {
-	$embed = untrailingslashit( preg_replace( '#/(rankings|search-console)$#', '', trim( $embed ) ) );
+function insightweb_drv_openseo_call( string $cred, array $args, string $method = 'tools/call' ) {
+	$cred = trim( $cred );
+	// API key mode (https://openseo.so/docs/mcp#connect-with-an-api-key): Bearer token on https://app.openseo.so/mcp.
+	if ( 0 === strpos( $cred, 'oseo_' ) || ( '' !== $cred && 0 !== strpos( $cred, 'https://' ) ) ) {
+		$payload = 'tools/list' === $method
+			? array(
+				'jsonrpc' => '2.0',
+				'id'      => 1,
+				'method'  => 'tools/list',
+				'params'  => (object) array(),
+			)
+			: array(
+				'jsonrpc' => '2.0',
+				'id'      => 1,
+				'method'  => 'tools/call',
+				'params'  => array(
+					'name'      => 'get_rank_tracker',
+					'arguments' => (object) $args,
+				),
+			);
+		$r = insightweb_drv_http(
+			'POST',
+			'https://app.openseo.so/mcp',
+			array(
+				'Authorization' => 'Bearer ' . $cred,
+				'Accept'        => 'application/json, text/event-stream',
+			),
+			$payload,
+			$cred
+		);
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		if ( 200 !== $r[0] ) {
+			return new WP_Error( 'insightweb_drv_' . insightweb_drv_problem( $r[0], $r[1] ), in_array( $r[0], array( 401, 403 ), true ) ? __( 'OpenSEO rejected the API key. Create a new key under OpenSEO → Settings → API keys and save it here.', 'insightweb' ) : insightweb_drv_message( $r[0], $r[1] ) );
+		}
+		$body = is_array( $r[1] ) ? $r[1] : array();
+		if ( isset( $body['error']['message'] ) ) {
+			return new WP_Error( 'insightweb_drv', (string) $body['error']['message'] );
+		}
+		if ( 'tools/list' === $method ) {
+			return is_array( $body['result'] ?? null ) ? $body['result'] : $body;
+		}
+		$res = is_array( $body['result'] ?? null ) ? $body['result'] : $body;
+		if ( isset( $res['structuredContent'] ) && is_array( $res['structuredContent'] ) ) {
+			return $res['structuredContent'];
+		}
+		if ( isset( $res['content'][0]['text'] ) && is_string( $res['content'][0]['text'] ) ) {
+			$decoded = json_decode( $res['content'][0]['text'], true );
+			if ( is_array( $decoded ) ) {
+				return $decoded;
+			}
+		}
+		return $res;
+	}
+	// Legacy embed URL mode.
+	$embed = untrailingslashit( preg_replace( '#/(rankings|search-console)$#', '', $cred ) );
 	if ( ! preg_match( '#^https://[a-z0-9.-]*openseo\.so/e/[A-Za-z0-9_-]+$#i', $embed ) ) {
-		return new WP_Error( 'insightweb_drv', __( 'Save the OpenSEO embed link (https://app.openseo.so/e/…).', 'insightweb' ) );
+		return new WP_Error( 'insightweb_drv', __( 'Save an OpenSEO API key (oseo_…) from OpenSEO → Settings → API keys, or an embed link (https://app.openseo.so/e/…).', 'insightweb' ) );
 	}
 	$r = insightweb_drv_http(
 		'POST',
@@ -799,6 +854,9 @@ function insightweb_drv_openseo_call( string $embed, array $args ) {
 		return $r;
 	}
 	if ( 200 !== $r[0] ) {
+		if ( 400 === $r[0] ) {
+			return new WP_Error( 'insightweb_drv', __( 'OpenSEO embed link rejected the request (400). Use an OpenSEO API key (oseo_…) from Settings → API keys instead (https://openseo.so/docs/mcp#connect-with-an-api-key).', 'insightweb' ) );
+		}
 		return new WP_Error( 'insightweb_drv_' . insightweb_drv_problem( $r[0], $r[1] ), 404 === $r[0] ? __( 'OpenSEO says the embed link no longer exists. Make a new one in OpenSEO and save it here.', 'insightweb' ) : insightweb_drv_message( $r[0], $r[1] ) );
 	}
 	return $r[1];
