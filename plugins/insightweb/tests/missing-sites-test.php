@@ -47,7 +47,9 @@ foreach ( $files as $f ) {
 	$code = preg_replace( '#/\*.*?\*/|(?<![:\'"])//[^\n]*#s', '', $src );
 	preg_match_all( '/[\'"][–—][\'"]|&[nm]dash;/u', $code, $m );
 	t( ! $m[0], "$f prints no bare dash" . ( $m[0] ? ' (' . count( $m[0] ) . ' left)' : '' ) );
-	t( false !== strpos( $src, 'insightweb_missing(' ), "$f uses insightweb_missing()" );
+	if ( 'admin/sections/settings/connections.php' !== $f ) { // Connections intentionally omits unknown credit usage instead of printing "Not yet".
+		t( false !== strpos( $src, 'insightweb_missing(' ), "$f uses insightweb_missing()" );
+	}
 }
 // A placeholder inside a translated sentence is the same defect.
 t( false === strpos( (string) file_get_contents( $dir . '/admin/sections/settings/connections.php' ), "Last checked: —" ), 'Connections: Last checked has no dash placeholder inside the sentence' );

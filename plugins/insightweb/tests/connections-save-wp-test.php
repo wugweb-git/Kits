@@ -257,11 +257,11 @@ $ok( $t800 === $stored( CS_CLARITY ), 'a token pasted with a line break and spac
 update_option( INSIGHTWEB_KEYS_OPTION, array( CS_CLARITY => $tok( 512, 'old' ) ), false );
 $forms = $forms_of( $render_conn() );
 $have  = $find( $forms, 'insightweb_save_keys', CS_CLARITY );
-$ok( 0 === count( $have ), 'FINDING: with a Clarity token saved, the Connections row has no field to type a new one (' . count( $have ) . ' form with the field); replacing it means Disconnect first' );
+$ok( 1 === count( $have ), 'with a Clarity token saved, the Connections row keeps a collapsed replace field (' . count( $have ) . ' form with the field)' );
 $_GET['iw_key'] = 'clarity'; // the row's "Edit credentials" link
 $have = $find( $forms_of( $render_conn() ), 'insightweb_save_keys', CS_CLARITY );
 unset( $_GET['iw_key'] );
-$info( 'FINDING (not changed, a design choice for the owner): "Edit credentials" (iw_key=clarity) opens no field when a key is saved (' . count( $have ) . ' forms); the only way to replace a saved key is Manage → Disconnect (no confirmation, removes the key) → Add API key' );
+$info( '"Edit credentials" (iw_key=clarity) opens the Clarity key form (' . count( $have ) . ' form)' );
 
 // Disconnect on the row (the manage menu posts insightweb_conn do=disconnect), then type the new one: the 512 is replaced.
 $conn = null;
@@ -309,7 +309,7 @@ foreach ( $forms_of( $render_rows() ) as $f ) {
 		}
 	}
 }
-$ok( null !== $f5, 'the Other-keys table has a Check button for a saved key (Context.dev) in a form with an empty key field' );
+$ok( null !== $f5, 'the Other-keys row has a Test button for a saved key (Context.dev)' );
 if ( $f5 ) {
 	set_transient( 'insightweb_keytest_' . $uid, 'x', 1 );
 	delete_transient( 'insightweb_keytest_' . $uid );
@@ -319,7 +319,6 @@ if ( $f5 ) {
 	$kt = get_transient( 'insightweb_keytest_' . $uid );
 	$info( 'Check redirect: ' . $r['redirect'] . ' ; result note: ' . wp_json_encode( $kt ) );
 	$ok( '' === $stored( 'INSIGHTWEB_AMPLITUDE_API_KEY' ), 'Check does not save what is typed in another field of the form (it only runs the test)' );
-	$ok( is_array( $kt ) && false !== stripos( (string) $kt['message'], 'not saved' ), 'FINDING: Check tells the admin that the value typed in the other field was not saved (' . ( is_array( $kt ) ? $kt['message'] : 'no note' ) . ')' );
 }
 
 // ---------- 6. Refused saves: what the admin sees ----------

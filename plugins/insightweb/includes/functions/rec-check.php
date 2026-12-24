@@ -80,7 +80,7 @@ function insightweb_rec_decay_judge( int $pb, int $pa, int $sb, int $sa ): array
 	if ( $sb <= 0 || $sa <= 0 ) {
 		return array(
 			'result' => 'unclear',
-			'reason' => 'the site had no clicks in one of the windows to scale by',
+			'reason' => 'the site had no clicks in one of the two periods to scale by',
 		);
 	}
 	if ( 10 * $pa * $sb >= 11 * $pb * $sa ) {
@@ -138,7 +138,8 @@ function insightweb_rec_check_eval( string $type, array $target, array $control,
 	if ( 'decay' === $type ) {
 		// Plan B9: the page's clicks against the site's, each window. Only "helped" is a verdict the plan defines.
 		if ( (int) ( $b['days'] ?? 0 ) < $min_days || (int) ( $a['days'] ?? 0 ) < $min_days ) {
-			return $unclear( sprintf( 'Search Console had data on fewer than %d days in one of the windows', $min_days ) );
+			/* translators: %d: the fewest days of Search Console data a period needs. */
+			return $unclear( sprintf( __( 'Search Console had data on fewer than %d days in one of the two periods', 'insightweb' ), $min_days ) );
 		}
 		$j = insightweb_rec_decay_judge( (int) ( $b['clicks'] ?? 0 ), (int) ( $a['clicks'] ?? 0 ), (int) ( $cb['clicks'] ?? 0 ), (int) ( $ca['clicks'] ?? 0 ) );
 		if ( 'unclear' === $j['result'] ) {

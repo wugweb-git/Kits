@@ -896,12 +896,14 @@
 /* ---------- Header and navigation bar ---------- */
 /* The bar's colours are semantic tokens (a dark surface, its text, soft and muted text, hover and rule), defined once from the grey scale: nothing below names a grey. */
 #insightweb_dashboard {
+  /* Stacking order, lowest to highest: one name per step, so no rule writes a number (T1, UI programme, 19 Dec 2026). */
   --insightweb-z-raised: 10;
   --insightweb-z-dropdown: 20;
   --insightweb-z-menu: 30;
   --insightweb-z-sticky: 50;
   --insightweb-z-popover: 100;
-  --insightweb-z-toast: 100000;
+  --insightweb-z-toast: 100000; /* above the WordPress admin bar (99999) */
+  /* Table column floors (C2): a number or a chip, and a short text. */
   --insightweb-w-col-xs: 5rem;
   --insightweb-w-col-s: 10rem;
   --insightweb-shadow-raised: 0 var(--insightweb-space-half) var(--insightweb-space-2) rgba(0, 0, 0, 0.12);

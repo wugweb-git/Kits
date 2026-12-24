@@ -22,10 +22,17 @@ $ok   = function ( $name, $cond ) use ( &$fail ) {
 $keep = get_option( INSIGHTWEB_LOGOS_OPTION, null );
 delete_option( INSIGHTWEB_LOGOS_OPTION );
 
-foreach ( array( 'amplitude' => 'Amplitude project API key', 'hotjar' => 'Hotjar Site ID', 'contextdev' => 'Context.dev API key', 'mistral' => 'Mistral' ) as $slug => $name ) {
+foreach ( array( 'mistral' => 'Mistral' ) as $slug => $name ) {
 	$chip = insightweb_brand_chip( $slug, $name );
 	$ok( "$slug: no letter tile", false === strpos( $chip, 'insightweb-monogram' ) && false === strpos( $chip, 'monogram' ) );
 	$ok( "$slug: the Default icon (key.svg) is shown", false !== strpos( $chip, 'assets/admin/icons/key.svg' ) );
+	$ok( "$slug: the chip holds no letters", '' === trim( wp_strip_all_tags( $chip ) ) );
+	$ok( "$slug: the chip stays decorative (aria-hidden, empty alt)", false !== strpos( $chip, 'aria-hidden="true"' ) && false !== strpos( $chip, 'alt=""' ) );
+}
+foreach ( array( 'amplitude' => 'Amplitude project API key', 'hotjar' => 'Hotjar Site ID', 'contextdev' => 'Context.dev API key' ) as $slug => $name ) {
+	$chip = insightweb_brand_chip( $slug, $name );
+	$ok( "$slug: no letter tile", false === strpos( $chip, 'insightweb-monogram' ) && false === strpos( $chip, 'monogram' ) );
+	$ok( "$slug: uses its shipped icon ({$slug}.svg)", false !== strpos( $chip, 'assets/admin/icons/' . $slug . '.svg' ) );
 	$ok( "$slug: the chip holds no letters", '' === trim( wp_strip_all_tags( $chip ) ) );
 	$ok( "$slug: the chip stays decorative (aria-hidden, empty alt)", false !== strpos( $chip, 'aria-hidden="true"' ) && false !== strpos( $chip, 'alt=""' ) );
 }

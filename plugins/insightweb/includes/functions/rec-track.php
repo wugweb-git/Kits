@@ -11,6 +11,10 @@
  * @package insightweb
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /** Finished checks a rule needs before its track record counts. */
 const INSIGHTWEB_REC_TRACK_MIN_CHECKS = 30;
 /** The factor at no check helped. */

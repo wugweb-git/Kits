@@ -957,18 +957,23 @@ function insightweb_conn_other_key_rows_html( string $key_focus = '' ): string {
 		$open      = ( '' !== $key_focus && $key_focus === $slug ) || ( is_array( $last ) && ( $last['id'] ?? '' ) === $name );
 		$summary   = '' !== $where ? __( 'Key settings · saved', 'insightweb' ) : __( 'Add API key', 'insightweb' );
 
+		$field_id = 'iw-key-' . strtolower( $name );
+		$help_txt = (string) ( $f[1] ?? '' );
+		$in_view  = ! empty( $registry[ $name ]['help_in_view'] );
+		$tip      = ( ! $in_view && '' !== $help_txt ) ? insightweb_help_tip( $help_txt, 'iw-tip-' . strtolower( $name ), (string) $f[0] ) : '';
+
 		$ref_url = add_query_arg( 'section', 'connections', insightweb_si_url( 'settings' ) ) . '#iw-row-' . $slug;
 		$form  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		$form .= wp_nonce_field( 'insightweb_keys_save', '_wpnonce', false, false );
 		$form .= '<input type="hidden" name="action" value="insightweb_save_keys">';
 		$form .= '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( $ref_url ) . '">';
 		$form .= '<button type="submit" name="submit" value="1" class="screen-reader-text" tabindex="-1" aria-hidden="true"></button>';
-		$form .= '<div class="insightweb-keyrow"><label class="insightweb-keyrow__label">' . esc_html( (string) $f[0] ) . '</label>';
+		$form .= '<div class="insightweb-keyrow"><label class="insightweb-keyrow__label" for="' . esc_attr( $field_id ) . '">' . esc_html( (string) $f[0] ) . '</label>';
 		if ( 'config' === $where ) {
 			$form .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>';
 		} else {
 			$ph    = 'insightweb' === $where ? __( 'Saved · paste new key to replace…', 'insightweb' ) : __( 'Paste key…', 'insightweb' );
-			$form .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" aria-label="' . esc_attr( (string) $f[0] ) . '" placeholder="' . esc_attr( $ph ) . '" autocomplete="new-password">';
+			$form .= insightweb_secret_input( 'keys[' . $name . ']', $field_id, (string) $f[0], $ph );
 			$form .= insightweb_submit( __( 'Save key', 'insightweb' ), 'save', 'primary' );
 		}
 		$form .= '</div>' . $extra;
@@ -996,9 +1001,10 @@ function insightweb_conn_other_key_rows_html( string $key_focus = '' ): string {
 				. '</form>';
 		}
 
-		$desc = ( '' !== $f[1] ? $f[1] . ' · ' : '' ) . $name . ( '' !== $where ? ' · ' . ucfirst( $where ) : '' );
+		$desc = ( $in_view && '' !== $help_txt ? '<p class="insightweb-row__desc insightweb-row__help">' . esc_html( $help_txt ) . '</p>' : '' )
+			. '<p class="insightweb-row__desc"><code>' . esc_html( $name ) . '</code>' . ( '' !== $where ? ' · ' . esc_html( ucfirst( $where ) ) : '' ) . '</p>';
 		$out .= '<li class="insightweb-row" id="iw-row-' . esc_attr( $slug ) . '"><span class="insightweb-row__mark">' . insightweb_brand_chip( $slug, (string) $f[0] ) . '</span>';
-		$out .= '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( (string) $f[0] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $desc ) . '">' . esc_html( $desc ) . '</p></div>';
+		$out .= '<div class="insightweb-row__main"><h3 class="insightweb-row__name' . ( '' !== $tip ? ' insightweb-helptip-host' : '' ) . '">' . esc_html( (string) $f[0] ) . $tip . '</h3>' . $desc . '</div>';
 		$out .= '<details class="insightweb-row__keys"' . ( $open ? ' open' : '' ) . '><summary class="insightweb-row__keys-summary">' . esc_html( $summary ) . '</summary>' . $form . '</details>';
 		$out .= '<div class="insightweb-row__status">' . insightweb_pill( $pill[0], (string) $diag['label'], $pill[1] ) . $test_note . '</div>';
 		$out .= '<div class="insightweb-row__actions">' . $actions . '</div></li>';

@@ -133,7 +133,7 @@ $cf = insightweb_conn_remove_confirm_html( 'demo', 'custom-demo' );
 t( false !== strpos( $cf, 'name="do" value="remove"' ) && false !== strpos( $cf, 'Cancel' ) && false === strpos( $cf, 'data-insightweb-confirm' ), 'remove: the confirm screen carries the delete (no script needed), with Cancel' );
 t( false !== strpos( $manage, 'Import key file' ) && false !== strpos( $manage, 'kind=custom-demo-service#iw-import' ), 'add: Manage has Import key file, pointing at #iw-import with its id' );
 t( false === strpos( $html, 'insightweb-logo' ) && false === strpos( $html, 'Choose logo' ) && false === strpos( $html, 'Replace logo' ), 'no logo controls anywhere' );
-t( false === strpos( $html, 'name="keys[INSIGHTWEB_CUSTOM_DEMO_SERVICE]"' ) && isset( insightweb_key_fields()['INSIGHTWEB_CUSTOM_DEMO_SERVICE'] ), 'its key is stored with the others but not listed twice' );
+t( 1 >= substr_count( $html, 'name="keys[INSIGHTWEB_CUSTOM_DEMO_SERVICE]"' ) && isset( insightweb_key_fields()['INSIGHTWEB_CUSTOM_DEMO_SERVICE'] ), 'its key is stored with the others but not listed twice' );
 t( '••••••••' === insightweb_custom_mask( 'short-token' ) && '' === insightweb_custom_mask( '' ), 'masked: a short key shows dots only' );
 t( false === stripos( $html . json_encode( $GLOBALS['O'] ), 'Kits Core' ), 'no "Kits Core" text' );
 
@@ -189,8 +189,8 @@ t( 0 === strpos( insightweb_custom_handle( 'remove', 'demo-service', array() ), 
 /* Kinds, website, a refused form that keeps what was typed, the driver registry, the import link, one id everywhere. */
 t( 0 === strpos( insightweb_custom_handle( 'add', '', array( 'label' => 'Odd Kind', 'type' => 'key', 'kind' => 'weird', 'value' => 'abc', 'icon' => 'key' ) ), 'error:' ), 'kind: an unknown kind is refused' );
 t( 0 === strpos( insightweb_custom_handle( 'add', '', array( 'label' => 'Odd Site', 'type' => 'key', 'value' => 'abc', 'site' => 'not a site', 'icon' => 'key' ) ), 'error:' ), 'website: a value that is not a site name is refused' );
-t( 'added' === insightweb_custom_handle( 'add', '', array( 'label' => 'Open Rush', 'type' => 'key', 'kind' => 'openrush', 'value' => 'abc', 'site' => 'https://www.Brand.example/x', 'icon' => 'key' ) ), 'kind and website: accepted' );
-$d = insightweb_custom_all()['open-rush'] ?? array();
+t( 'added' === insightweb_custom_handle( 'add', '', array( 'label' => 'Custom Rush', 'type' => 'key', 'kind' => 'openrush', 'value' => 'abc', 'site' => 'https://www.Brand.example/x', 'icon' => 'key' ) ), 'kind and website: accepted' );
+$d = insightweb_custom_all()['custom-rush'] ?? array();
 t( 'openrush' === ( $d['kind'] ?? '' ) && 'brand.example' === ( $d['domain'] ?? '' ), 'website: reduced to its domain; kind stored' );
 t( 'brand.example' === insightweb_domain_of( 'https://api.brand.example/v1/ping' ) && 'brand.example' === insightweb_domain_of( 'www.brand.example' ) && '' === insightweb_domain_of( 'localhost' ) && '' === insightweb_domain_of( '' ), 'domain: www. and api. dropped, a single-label name refused' );
 t( 'gsc' === insightweb_service_canon( 'search-console' ) && 'ga4' === insightweb_service_canon( 'analytics' ) && 'psi' === insightweb_service_canon( 'pagespeed' ) && 'rankmath' === insightweb_service_canon( 'rank-math' ) && 'gsc' === insightweb_service_canon( 'gsc' ), 'one id: the long names map to the connection ids' );
@@ -214,7 +214,7 @@ t( 'added' === insightweb_custom_handle( 'add', '', array( 'label' => 'Grid Rush
 t( 'added' === insightweb_custom_handle( 'add', '', array( 'label' => 'Grid Site', 'value' => 'ignored', 'service' => 'sitekit:search-console', 'icon' => 'key' ) ) && 'sitekit' === ( insightweb_custom_all()['grid-site']['type'] ?? '' ) && 'search-console' === ( insightweb_custom_all()['grid-site']['module'] ?? '' ) && '' === ( insightweb_custom_all()['grid-site']['key'] ?? '' ), 'grid: a Site Kit choice sets sitekit type and module, no key is stored' );
 t( 0 === strpos( insightweb_custom_handle( 'add', '', array( 'label' => 'Grid Bad', 'value' => 'abc', 'service' => 'sitekit:../../x', 'icon' => 'key' ) ), 'error:' ), 'grid: a choice that is not in the list is refused' );
 t( 0 === strpos( insightweb_custom_handle( 'add', '', array( 'label' => 'Grid Bad2', 'value' => 'abc', 'service' => 'kind:nonsense', 'icon' => 'key' ) ), 'error:' ), 'grid: an unknown kind choice is refused' );
-t( false !== strpos( $html, 'Open Rush' ) && false !== strpos( $html, 'Key saved' ) && false === strpos( $html, 'Stored and tested' ) && false === strpos( $html, 'Connected' ), 'row: a kind with no driver shows Key saved, never Connected or the old wording' );
+t( false !== strpos( $html, 'Custom Rush' ) && false !== strpos( $html, 'Key saved' ) && false === strpos( $html, 'Stored and tested' ) && false === strpos( $html, 'Connected' ), 'row: a kind with no driver shows Key saved, never Connected or the old wording' );
 $GLOBALS['GET']['iw_draft'] = '1';
 $_GET['iw_draft'] = '1';
 insightweb_custom_draft_set( array( 'label' => 'Kept Name', 'type' => 'url', 'kind' => 'serp', 'value' => $SECRET, 'site' => 'kept.example' ) );
@@ -240,7 +240,7 @@ t( false !== strpos( insightweb_custom_remove_form( 'x' ), 'Remove this integrat
 
 // Edit credentials (Manage menu): no #iw-row fragment on the link; the fragment takes the focus from the field the edit opens on.
 $conn_src = (string) file_get_contents( INSIGHTWEB_DIR . 'admin/sections/settings/connections.php' );
-t( 1 !== preg_match( '/\$href\s*=[^;]*\$row_anchor/', $conn_src ) && 1 === preg_match( '/\$href\s*=\s*!\s*empty/', $conn_src ), 'edit: the Edit credentials links (custom and built-in) carry no row fragment' );
+t( 1 !== preg_match( '/\$href\s*=[^;]*\$row_anchor/', $conn_src ) && 1 === preg_match( '/\$href\s*=\s*\(?\s*!\s*empty/', $conn_src ), 'edit: the Edit credentials links (custom and built-in) carry no row fragment' );
 
 // Touch targets at 782 px and below: Test, Manage and the Manage menu items are 44 px tall (desktop sizes unchanged).
 $admin_css = (string) file_get_contents( INSIGHTWEB_DIR . 'assets/admin.css' );
