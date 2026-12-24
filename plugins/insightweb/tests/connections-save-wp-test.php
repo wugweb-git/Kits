@@ -303,14 +303,25 @@ if ( $f ) {
 update_option( INSIGHTWEB_KEYS_OPTION, array( 'INSIGHTWEB_CONTEXT_DEV_KEY' => 'ctx-made-up-key' ), false );
 $f5 = null;
 foreach ( $forms_of( $render_rows() ) as $f ) {
+	$is_ctx   = false;
+	$is_check = false;
 	foreach ( $f['controls'] as $c ) {
+		if ( 'id' === $c['name'] && 'contextdev' === $c['value'] ) {
+			$is_ctx = true;
+		}
+		if ( 'do' === $c['name'] && 'check' === $c['value'] ) {
+			$is_check = true;
+		}
 		if ( 'insightweb_test' === $c['name'] && 'INSIGHTWEB_CONTEXT_DEV_KEY' === $c['value'] ) {
 			$f5 = $f;
 		}
 	}
+	if ( 'insightweb_conn' === $f['action'] && $is_ctx && $is_check ) {
+		$f5 = $f;
+	}
 }
-$ok( null !== $f5, 'the Other-keys row has a Test button for a saved key (Context.dev)' );
-if ( $f5 ) {
+$ok( null !== $f5, 'the Context.dev row has a Test button for a saved key' );
+if ( $f5 && 'insightweb_save_keys' === $f5['action'] ) {
 	set_transient( 'insightweb_keytest_' . $uid, 'x', 1 );
 	delete_transient( 'insightweb_keytest_' . $uid );
 	add_filter( 'pre_http_request', function () { return new WP_Error( 'http_request_failed', 'no network in this test' ); } );

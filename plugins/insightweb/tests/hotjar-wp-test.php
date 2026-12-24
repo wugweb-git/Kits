@@ -70,7 +70,7 @@ $ok( false !== strpos( $html, 'name="keys[' . INSIGHTWEB_HOTJAR_KEY . ']"' ), 'C
 $ok( false !== stripos( $html, 'Hotjar Site ID' ), 'Connections: the row is named Hotjar Site ID' );
 $ok( 1 === preg_match( '#aria-label="[^"]*Hotjar Site ID[^"]*"#', $html ), 'Connections: the field has a name for assistive technology' );
 $ok( false !== stripos( $html, 'runs only after a consent tool allows analytics' ), 'Connections: the row says the tag runs only after a consent tool allows analytics' );
-$ok( false !== strpos( $html, 'Not set' ) || false !== strpos( $html, 'Not connected' ), 'Connections: an empty row says Not set or Not connected' );
+$ok( false !== strpos( $html, 'Not set' ) || false !== strpos( $html, 'Needs a key' ), 'Connections: an empty row says Not set or Needs a key' );
 $ok( false === stripos( $html, 'name="iw_extra[hotjar]' ), 'Connections: no extra options, the tag only' );
 
 // Save: the nonce and the capability. A redirect and a refusal are turned into exceptions.
