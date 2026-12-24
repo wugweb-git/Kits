@@ -186,8 +186,13 @@ class InsightWeb_SI_Clarity_Table extends WP_List_Table {
 		);
 	}
 
-	/** Message for an empty list: no token, or no data yet. */
+	/** Message for an empty list: no token, device totals only, or no data yet. */
 	public function no_items() {
+		$summary = function_exists( 'insightweb_si_clarity_summary' ) && function_exists( 'insightweb_si_clarity_on' ) && insightweb_si_clarity_on() ? (array) insightweb_si_clarity_summary( 28 ) : array();
+		if ( ! empty( $summary['days'] ) ) {
+			echo insightweb_state( 'empty', __( 'No per-page rows yet', 'insightweb' ), __( 'Site-wide device totals are shown above. Per-page rows appear once Clarity returns URL-level traffic for a day.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			return;
+		}
 		echo insightweb_state( 'empty', __( 'No Clarity rows yet', 'insightweb' ), insightweb_overview_clarity_empty_line(), insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'primary', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
