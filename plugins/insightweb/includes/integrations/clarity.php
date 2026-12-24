@@ -117,9 +117,13 @@ function insightweb_si_clarity_reasons(): array {
  * @return array|WP_Error The decoded response: a list of {metricName, information[]}.
  */
 function insightweb_si_clarity_call( array $dimensions ) {
-	$day   = wp_date( 'Y-m-d' );
+	$day   = gmdate( 'Y-m-d' );
 	$calls = get_option( 'insightweb_clarity_calls', array() );
-	$used  = (int) ( is_array( $calls ) && ( $calls['d'] ?? '' ) === $day ? $calls['n'] : 0 );
+	$same  = is_array( $calls ) && ( $calls['d'] ?? '' ) === $day;
+	$used  = (int) ( $same ? ( $calls['n'] ?? 0 ) : 0 );
+	if ( $same && ! empty( $calls['hit_429'] ) ) {
+		return new WP_Error( 'insightweb_clarity', __( 'Clarity answered 429: the daily limit of 10 calls is used up. It resets at 00:00 UTC.', 'insightweb' ) );
+	}
 	if ( $used >= INSIGHTWEB_SI_CLARITY_MAX ) {
 		return new WP_Error( 'insightweb_clarity', __( 'Clarity: the calls allowed today are used up; the next run tries again.', 'insightweb' ) );
 	}
@@ -149,6 +153,17 @@ function insightweb_si_clarity_call( array $dimensions ) {
 		return $http;
 	}
 	$code = (int) wp_remote_retrieve_response_code( $http );
+	if ( 429 === $code ) {
+		update_option(
+			'insightweb_clarity_calls',
+			array(
+				'd'       => $day,
+				'n'       => $used + 1,
+				'hit_429' => true,
+			),
+			false
+		);
+	}
 	if ( 200 !== $code ) {
 		$why = insightweb_si_clarity_reasons();
 		/* translators: 1: HTTP status, 2: reason. */

@@ -301,6 +301,24 @@ function insightweb_key_scrub( string $message, string $value ): string {
  * @return true|WP_Error
  */
 function insightweb_key_test_clarity( string $value ) {
+	$day   = gmdate( 'Y-m-d' );
+	$calls = get_option( 'insightweb_clarity_calls', array() );
+	$same  = is_array( $calls ) && ( $calls['d'] ?? '' ) === $day;
+	$used  = (int) ( $same ? ( $calls['n'] ?? 0 ) : 0 );
+	if ( $same && ! empty( $calls['hit_429'] ) ) {
+		if ( function_exists( 'insightweb_si_run_last' ) && ! empty( insightweb_si_run_last( 'clarity' )['ok'] ) ) {
+			return true;
+		}
+		return new WP_Error( 'insightweb_key_test', __( 'Clarity answered 429: the daily limit of 10 calls is used up. It resets at 00:00 UTC.', 'insightweb' ) );
+	}
+	update_option(
+		'insightweb_clarity_calls',
+		array(
+			'd' => $day,
+			'n' => $used + 1,
+		),
+		false
+	);
 	$res = wp_remote_get(
 		add_query_arg( array( 'numOfDays' => 1 ), defined( 'INSIGHTWEB_SI_CLARITY_API' ) ? INSIGHTWEB_SI_CLARITY_API : 'https://www.clarity.ms/export-data/api/v1/project-live-insights' ),
 		array(
@@ -315,10 +333,21 @@ function insightweb_key_test_clarity( string $value ) {
 		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
 	}
 	$code = (int) wp_remote_retrieve_response_code( $res );
-	if ( 429 === $code && function_exists( 'insightweb_si_run_last' ) && ! empty( insightweb_si_run_last( 'clarity' )['ok'] ) ) {
-		return true; // 429 proves the key authenticated; Clarity's 10-call daily quota is simply used up for today.
+	if ( 429 === $code ) {
+		update_option(
+			'insightweb_clarity_calls',
+			array(
+				'd'       => $day,
+				'n'       => $used + 1,
+				'hit_429' => true,
+			),
+			false
+		);
+		if ( function_exists( 'insightweb_si_run_last' ) && ! empty( insightweb_si_run_last( 'clarity' )['ok'] ) ) {
+			return true; // 429 proves the key authenticated; Clarity's 10-call daily quota is simply used up for today.
+		}
 	}
-	$why  = function_exists( 'insightweb_si_clarity_reasons' ) ? insightweb_si_clarity_reasons() : array();
+	$why = function_exists( 'insightweb_si_clarity_reasons' ) ? insightweb_si_clarity_reasons() : array();
 	/* translators: 1: HTTP status, 2: reason. */
 	return 200 === $code ? true : new WP_Error( 'insightweb_key_test', sprintf( __( 'Clarity answered %1$d: %2$s.', 'insightweb' ), $code, $why[ $code ] ?? __( 'unexpected answer', 'insightweb' ) ) );
 }
