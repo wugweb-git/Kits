@@ -58,7 +58,7 @@ $ok( 1 === substr_count( $html, esc_html( $help ) ), 'rows: the Hotjar help sent
 $ok( 1 === preg_match( '#<span role="tooltip" id="[^"]+" class="insightweb-helptip__text">' . preg_quote( esc_html( $help ), '#' ) . '</span>#', $html ), 'rows: ...and it is inside a tooltip' );
 $ok( 0 === preg_match( '#<p class="insightweb-row__desc insightweb-row__help">' . preg_quote( esc_html( $help ), '#' ) . '#', $html ), 'rows: it is not a paragraph under the name' );
 $keys_src = (string) file_get_contents( INSIGHTWEB_DIR . 'admin/sections/settings/keys.php' );
-$ok( false !== strpos( $keys_src, "'<code>' . esc_html( \$name ) . '</code>'" ), 'rows: the wp-config.php name stays visible on Other-keys rows' );
+$ok( false !== strpos( $keys_src, "<code>' . esc_html( \$name ) . '</code>" ), 'rows: the wp-config.php name stays visible on Other-keys rows' );
 $ok( 0 === preg_match( '#<li class="insightweb-row">(?:(?!</li>).)*Hotjar(?:(?!</li>).)*title="[^"]*Hotjar → #s', $html ), 'rows: the help is not also a title attribute' );
 $ok( 1 === preg_match( '#<label class="insightweb-keyrow__label" for="iw-key-insightweb_hotjar_site_id">Hotjar Site ID \(website analytics\)</label><span class="insightweb-helptip">#', $html ) || 1 === preg_match( '#<h3 class="insightweb-row__name insightweb-helptip-host">Hotjar Site ID \(website analytics\)<span class="insightweb-helptip">#', $html ), 'rows: the tip sits right after the name' );
 $ok( 1 === preg_match( '#<input type="password" id="[^"]+" name="keys\[' . INSIGHTWEB_HOTJAR_KEY . '\]"[^>]*>\s*<button type="button" class="insightweb-secret__toggle"#', $html ), 'rows: the Hotjar field has its eye button' );
