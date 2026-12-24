@@ -153,15 +153,25 @@ function insightweb_key_registry(): array {
 		'INSIGHTWEB_META_TOKEN'            => array( __( 'Meta access token', 'insightweb' ), 'meta' ),
 		'INSIGHTWEB_OPENAI_ADS_KEY'        => array( __( 'OpenAI Ads Advertiser key', 'insightweb' ), 'openai' ),
 		'INSIGHTWEB_OPENAI_CONVERSION_KEY' => array( __( 'OpenAI Conversion API key', 'insightweb' ), 'openai-conversion' ),
+		'INSIGHTWEB_SERANKING_KEY'         => array( __( 'SE Ranking API key', 'insightweb' ), 'seranking' ),
+		'INSIGHTWEB_SUPERMETRICS_KEY'      => array( __( 'Supermetrics API key', 'insightweb' ), 'supermetrics' ),
 	);
 	foreach ( $builtin_extra_keys as $kid => $meta ) {
 		if ( ! isset( $custom_all[ $meta[1] ] ) ) {
-			$list[] = array(
+			$entry = array(
 				'id'      => $kid,
 				'label'   => $meta[0],
 				'help'    => __( 'API key or token for this built-in connection.', 'insightweb' ),
 				'used_by' => $meta[1],
 			);
+			if ( 'INSIGHTWEB_SERANKING_KEY' === $kid ) {
+				$entry['help'] = __( 'SE Ranking → API Dashboard → + Create API key. Sent as Authorization: Token to api.seranking.com.', 'insightweb' );
+				$entry['test'] = 'insightweb_key_test_seranking';
+			} elseif ( 'INSIGHTWEB_SUPERMETRICS_KEY' === $kid ) {
+				$entry['help'] = __( 'Supermetrics Hub (hub.supermetrics.com) → API keys (Admin/Owner role on an API plan). Sent as Authorization: Bearer.', 'insightweb' );
+				$entry['test'] = 'insightweb_key_test_supermetrics';
+			}
+			$list[] = $entry;
 		}
 	}
 	if ( function_exists( 'insightweb_ai_key_entries' ) ) {
@@ -350,6 +360,62 @@ function insightweb_key_test_clarity( string $value ) {
 	$why = function_exists( 'insightweb_si_clarity_reasons' ) ? insightweb_si_clarity_reasons() : array();
 	/* translators: 1: HTTP status, 2: reason. */
 	return 200 === $code ? true : new WP_Error( 'insightweb_key_test', sprintf( __( 'Clarity answered %1$d: %2$s.', 'insightweb' ), $code, $why[ $code ] ?? __( 'unexpected answer', 'insightweb' ) ) );
+}
+
+/**
+ * SE Ranking: check account subscription (https://api.seranking.com/v1/account/subscription).
+ *
+ * @param string $value API key.
+ * @return true|WP_Error
+ */
+function insightweb_key_test_seranking( string $value ) {
+	$res = wp_remote_get(
+		'https://api.seranking.com/v1/account/subscription',
+		array(
+			'timeout' => 20,
+			'headers' => array(
+				'Authorization' => 'Token ' . $value,
+				'Accept'        => 'application/json',
+			),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	if ( 200 === $code ) {
+		return true;
+	}
+	/* translators: %d: HTTP status code. */
+	return new WP_Error( 'insightweb_key_test', in_array( $code, array( 401, 403 ), true ) ? __( 'SE Ranking refused the API key. Create or copy a valid key from SE Ranking → API Dashboard.', 'insightweb' ) : sprintf( __( 'SE Ranking answered %d.', 'insightweb' ), $code ) );
+}
+
+/**
+ * Supermetrics: probe enterprise v2 query endpoint with Bearer auth.
+ *
+ * @param string $value API key.
+ * @return true|WP_Error
+ */
+function insightweb_key_test_supermetrics( string $value ) {
+	$res = wp_remote_get(
+		'https://api.supermetrics.com/enterprise/v2/query/data/json',
+		array(
+			'timeout' => 20,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $value,
+				'Accept'        => 'application/json',
+			),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	if ( 200 === $code || 400 === $code ) {
+		return true; // 400 means auth passed but no query params were sent.
+	}
+	/* translators: %d: HTTP status code. */
+	return new WP_Error( 'insightweb_key_test', in_array( $code, array( 401, 403 ), true ) ? __( 'Supermetrics refused the API key. Generate a valid key in Supermetrics Hub → API keys (requires an API plan).', 'insightweb' ) : sprintf( __( 'Supermetrics answered %d.', 'insightweb' ), $code ) );
 }
 
 /**

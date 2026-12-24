@@ -50,7 +50,21 @@ function insightweb_hotjar_snippet( string $id ): string {
 		. "    r=o.createElement('script');r.async=1;\n"
 		. "    r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;\n"
 		. "    a.appendChild(r);\n"
-		. "})(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');";
+		. "})(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');\n"
+		. "(function(w,d){\n"
+		. "    function ev(n){if(typeof w.hj==='function'){w.hj('event',n);}}\n"
+		. "    d.addEventListener('click',function(e){\n"
+		. "        var a=e.target&&e.target.closest?e.target.closest('a'):null;\n"
+		. "        if(!a||!a.href){return;}\n"
+		. "        var h=String(a.getAttribute('href')||'');\n"
+		. "        if(/^tel:/i.test(h)){ev('phone_clicked');}\n"
+		. "        else if(/^mailto:/i.test(h)){ev('email_clicked');}\n"
+		. "        else if(/wa\\.me|api\\.whatsapp\\.com/i.test(h)){ev('whatsapp_clicked');}\n"
+		. "        else if(a.classList&&a.classList.contains('wp-block-button__link')||a.hasAttribute('data-cta')){ev('cta_clicked');}\n"
+		. "        else if(a.hostname&&w.location&&a.hostname!==w.location.hostname){ev('outbound_link_clicked');}\n"
+		. "    },true);\n"
+		. "    d.addEventListener('submit',function(e){if(e.target&&e.target.tagName==='FORM'){ev('form_submitted');}},true);\n"
+		. "})(window,document);";
 }
 
 /**
