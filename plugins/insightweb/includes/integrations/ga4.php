@@ -292,17 +292,29 @@ function insightweb_si_ga4_fetch_day( $module, string $day ) {
 			'metrics'          => array( 'sessions', 'engagedSessions', 'keyEvents' ),
 			'dimensionFilters' => array( 'sessionDefaultChannelGroup' => array( 'Referral', 'Organic Social', 'Paid Social' ) ),
 		),
-		'social'  => array(
+		'social'     => array(
 			'dimensions'       => array( 'sessionSource', 'landingPage', 'sessionDefaultChannelGroup' ),
 			'metrics'          => array( 'sessions', 'engagedSessions', 'keyEvents' ),
 			'dimensionFilters' => array( 'sessionSource' => array_values( insightweb_si_social_sources() ) ),
+		),
+		'device'     => array(
+			'dimensions' => array( 'deviceCategory', 'landingPage' ),
+			'metrics'    => array( 'sessions', 'engagedSessions', 'engagementRate', 'userEngagementDuration', 'keyEvents' ),
+		),
+		'country'    => array(
+			'dimensions' => array( 'country' ),
+			'metrics'    => array( 'sessions', 'engagedSessions', 'engagementRate', 'keyEvents' ),
+		),
+		'engagement' => array(
+			'dimensions' => array( 'landingPage', 'newVsReturning' ),
+			'metrics'    => array( 'sessions', 'bounceRate', 'engagementRate', 'userEngagementDuration', 'keyEvents' ),
 		),
 	);
 	$out  = array();
 	foreach ( $reqs as $key => $args ) {
 		$rows = insightweb_si_ga4_report( $module, $base + $args );
-		if ( is_wp_error( $rows ) && in_array( $key, array( 'ref', 'social' ), true ) ) {
-			$out['warnings'][] = $key . ': ' . $rows->get_error_message(); // The referral reports never stop the older three.
+		if ( is_wp_error( $rows ) && in_array( $key, array( 'ref', 'social', 'device', 'country', 'engagement' ), true ) ) {
+			$out['warnings'][] = $key . ': ' . $rows->get_error_message(); // Optional slices never stop the core three.
 			$rows              = array();
 		} elseif ( is_wp_error( $rows ) ) {
 			return $rows;

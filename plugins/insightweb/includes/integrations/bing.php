@@ -653,3 +653,59 @@ add_action(
 		wp_admin_notice( esc_html( sprintf( __( 'Bing searches without a keyword record: %1$s. Records written: %2$s. %3$s', 'insightweb' ), number_format_i18n( (int) $r['count'] ), number_format_i18n( (int) $r['added'] ), implode( ', ', (array) $r['list'] ) ) ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
 	}
 );
+
+/**
+ * Bing Webmaster crawl stats (GetCrawlStats).
+ *
+ * @return array|WP_Error
+ */
+function insightweb_si_bing_crawl_stats() {
+	return insightweb_si_bing_call( 'GetCrawlStats' );
+}
+
+/**
+ * Bing Webmaster crawl issues (GetCrawlIssues).
+ *
+ * @return array|WP_Error
+ */
+function insightweb_si_bing_crawl_issues() {
+	return insightweb_si_bing_call( 'GetCrawlIssues' );
+}
+
+/**
+ * Bing Webmaster submitted sitemaps/feeds (GetFeeds).
+ *
+ * @return array|WP_Error
+ */
+function insightweb_si_bing_feeds() {
+	return insightweb_si_bing_call( 'GetFeeds' );
+}
+
+/**
+ * Bing Webmaster URL submission quota (GetUrlSubmissionQuota).
+ *
+ * @return array|WP_Error
+ */
+function insightweb_si_bing_quota() {
+	return insightweb_si_bing_call( 'GetUrlSubmissionQuota' );
+}
+
+/**
+ * Bing Webmaster page/query stats (GetPageQueryStats).
+ *
+ * @param string $page Page URL.
+ * @return array|WP_Error
+ */
+function insightweb_si_bing_page_queries( string $page ) {
+	return insightweb_si_bing_call( 'GetPageQueryStats', array( 'page' => $page ) );
+}
+
+/**
+ * Bing Webmaster keyword stats (GetKeywordStats).
+ *
+ * @param string $query Seed keyword.
+ * @return array|WP_Error
+ */
+function insightweb_si_bing_keyword_stats( string $query ) {
+	return insightweb_si_bing_call( 'GetKeywordStats', array( 'q' => $query ) );
+}

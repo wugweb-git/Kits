@@ -116,7 +116,7 @@ function insightweb_si_clarity_reasons(): array {
  * @param string[] $dimensions Up to three of URL, Device, …, in order.
  * @return array|WP_Error The decoded response: a list of {metricName, information[]}.
  */
-function insightweb_si_clarity_call( array $dimensions ) {
+function insightweb_si_clarity_call( array $dimensions, int $days = 3 ) {
 	$day   = gmdate( 'Y-m-d' );
 	$calls = get_option( 'insightweb_clarity_calls', array() );
 	$same  = is_array( $calls ) && ( $calls['d'] ?? '' ) === $day;
@@ -135,7 +135,7 @@ function insightweb_si_clarity_call( array $dimensions ) {
 		),
 		false
 	);
-	$query = array( 'numOfDays' => 1 );
+	$query = array( 'numOfDays' => max( 1, min( 3, $days ) ) );
 	foreach ( array_values( array_slice( $dimensions, 0, 3 ) ) as $i => $dim ) {
 		$query[ 'dimension' . ( $i + 1 ) ] = $dim;
 	}
@@ -171,6 +171,11 @@ function insightweb_si_clarity_call( array $dimensions ) {
 	}
 	$data = json_decode( (string) wp_remote_retrieve_body( $http ), true );
 	return is_array( $data ) ? $data : new WP_Error( 'insightweb_clarity', __( 'Clarity returned no data.', 'insightweb' ) );
+}
+
+/** Extra Clarity dimensions available within the 10-call/day API cap. */
+function insightweb_si_clarity_extra_dims(): array {
+	return array( 'OS', 'Browser', 'Country', 'Source' );
 }
 
 /**

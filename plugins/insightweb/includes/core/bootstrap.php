@@ -109,6 +109,7 @@ foreach ( array(
 	'admin/pages/links.php',
 	'admin/pages/recommendations.php',
 	'admin/pages/clarity.php',
+	'admin/pages/ads.php',
 	'admin/sections/settings/numbers.php',
 	'admin/sections/settings/schedule-and-data.php',
 	'admin/sections/overview/ai-citations.php',

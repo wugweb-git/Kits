@@ -516,6 +516,16 @@ function insightweb_connections_builtin_list(): array {
 			'default_on'   => false,
 		),
 		array(
+			'id'         => 'microsoft-ads',
+			'label'      => __( 'Microsoft Ads', 'insightweb' ),
+			'icon'       => 'microsoft-ads',
+			'provider'   => 'key',
+			'summary'    => __( 'Microsoft Advertising campaign insights (developer token and customer ID).', 'insightweb' ),
+			'source'     => 'microsoft_ads',
+			'keys'       => array( 'INSIGHTWEB_MICROSOFT_ADS_TOKEN', 'INSIGHTWEB_MICROSOFT_ADS_CUSTOMER_ID' ),
+			'default_on' => false,
+		),
+		array(
 			'id'         => 'contextdev',
 			'label'      => __( 'Context.dev', 'insightweb' ),
 			'icon'       => 'contextdev',

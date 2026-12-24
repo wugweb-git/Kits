@@ -155,6 +155,8 @@ function insightweb_key_registry(): array {
 		'INSIGHTWEB_OPENAI_CONVERSION_KEY' => array( __( 'OpenAI Conversion API key', 'insightweb' ), 'openai-conversion' ),
 		'INSIGHTWEB_SERANKING_KEY'         => array( __( 'SE Ranking API key', 'insightweb' ), 'seranking' ),
 		'INSIGHTWEB_SUPERMETRICS_KEY'      => array( __( 'Supermetrics API key', 'insightweb' ), 'supermetrics' ),
+		'INSIGHTWEB_MICROSOFT_ADS_TOKEN'   => array( __( 'Microsoft Ads developer token', 'insightweb' ), 'microsoft-ads' ),
+		'INSIGHTWEB_MICROSOFT_ADS_CUSTOMER_ID' => array( __( 'Microsoft Ads customer ID', 'insightweb' ), 'microsoft-ads' ),
 	);
 	foreach ( $builtin_extra_keys as $kid => $meta ) {
 		if ( ! isset( $custom_all[ $meta[1] ] ) ) {

@@ -842,7 +842,7 @@ function insightweb_brand_files(): array {
 		'gsc' => 'search-console', 'ga4' => 'analytics', 'psi' => 'pagespeed', 'rankmath' => 'rank-math', 'rankweb' => 'rankweb', 'sitekit' => 'site-kit',
 		'bing' => 'bing', 'clarity' => 'clarity', 'adsense' => 'adsense', 'ahrefs' => 'ahrefs', 'semrush' => 'semrush', 'seranking' => 'seranking', 'supermetrics' => 'supermetrics', 'alerts' => 'alerts', 'ai' => 'ai',
 		'trends_rss' => 'trends-rss', 'trends-rss' => 'trends-rss', 'serpapi' => 'serpapi', 'brightdata' => 'brightdata', 'glimpse' => 'glimpse',
-		'google-ads' => 'google-ads', 'contextdev' => 'contextdev', 'amplitude' => 'amplitude', 'hotjar' => 'hotjar',
+		'google-ads' => 'google-ads', 'microsoft-ads' => 'microsoft-ads', 'contextdev' => 'contextdev', 'amplitude' => 'amplitude', 'hotjar' => 'hotjar',
 		'meta' => 'meta', 'custom-meta' => 'meta', 'pinterest' => 'pinterest', 'custom-pinterest' => 'pinterest',
 		'openai' => 'openai', 'openai-ads' => 'openai', 'custom-openai' => 'openai', 'custom-openai-conversion' => 'openai',
 		'openseo' => 'openseo', 'custom-openseo' => 'openseo',

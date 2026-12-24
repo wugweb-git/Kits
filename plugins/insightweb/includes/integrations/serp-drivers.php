@@ -780,7 +780,7 @@ function insightweb_drv_treg_search( string $kw, string $value, string $cc, stri
  * @param array  $args  Tool arguments.
  * @return array|WP_Error Decoded answer.
  */
-function insightweb_drv_openseo_call( string $cred, array $args, string $method = 'tools/call' ) {
+function insightweb_drv_openseo_call( string $cred, array $args, string $method = 'tools/call', string $tool = 'get_rank_tracker' ) {
 	$cred = trim( $cred );
 	// API key mode (https://openseo.so/docs/mcp#connect-with-an-api-key): Bearer token on https://app.openseo.so/mcp.
 	if ( 0 === strpos( $cred, 'oseo_' ) || ( '' !== $cred && 0 !== strpos( $cred, 'https://' ) ) ) {
@@ -796,7 +796,7 @@ function insightweb_drv_openseo_call( string $cred, array $args, string $method 
 				'id'      => 1,
 				'method'  => 'tools/call',
 				'params'  => array(
-					'name'      => 'get_rank_tracker',
+					'name'      => $tool,
 					'arguments' => (object) $args,
 				),
 			);
