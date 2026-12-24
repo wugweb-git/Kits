@@ -94,7 +94,64 @@ function insightweb_hotjar_key_test( string $value ) {
 	);
 }
 
-/** The Site ID's row in Settings → Connections → Other keys. */
+/** Hotjar REST API OAuth 2.0 constants (api.hotjar.io/v1). */
+const INSIGHTWEB_HOTJAR_CLIENT_ID     = 'INSIGHTWEB_HOTJAR_CLIENT_ID';
+const INSIGHTWEB_HOTJAR_CLIENT_SECRET = 'INSIGHTWEB_HOTJAR_CLIENT_SECRET';
+const INSIGHTWEB_HOTJAR_TOKEN_URL     = 'https://api.hotjar.io/v1/oauth/token';
+
+/**
+ * Exchange Hotjar API client_id + client_secret for a short-lived Bearer access token.
+ *
+ * @param string $client_id     Hotjar OAuth client ID.
+ * @param string $client_secret Hotjar OAuth client secret.
+ * @return string|WP_Error Access token or error.
+ */
+function insightweb_hotjar_oauth_token( string $client_id = '', string $client_secret = '' ) {
+	$client_id     = '' !== $client_id ? $client_id : ( function_exists( 'insightweb_key' ) ? insightweb_key( INSIGHTWEB_HOTJAR_CLIENT_ID ) : '' );
+	$client_secret = '' !== $client_secret ? $client_secret : ( function_exists( 'insightweb_key' ) ? insightweb_key( INSIGHTWEB_HOTJAR_CLIENT_SECRET ) : '' );
+	if ( '' === $client_id || '' === $client_secret ) {
+		return new WP_Error( 'insightweb_hotjar_creds', __( 'Save both Hotjar API Client ID and Client Secret first.', 'insightweb' ) );
+	}
+	$res = wp_remote_post(
+		INSIGHTWEB_HOTJAR_TOKEN_URL,
+		array(
+			'timeout' => 20,
+			'headers' => array(
+				'Content-Type' => 'application/x-www-form-urlencoded',
+				'Accept'       => 'application/json',
+			),
+			'body'    => array(
+				'grant_type'    => 'client_credentials',
+				'client_id'     => $client_id,
+				'client_secret' => $client_secret,
+			),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		$msg = function_exists( 'insightweb_key_scrub' ) ? insightweb_key_scrub( $res->get_error_message(), $client_secret ) : $res->get_error_message();
+		return new WP_Error( 'insightweb_hotjar_http', $msg );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	if ( 200 === $code && is_array( $body ) && ! empty( $body['access_token'] ) ) {
+		return (string) $body['access_token'];
+	}
+	/* translators: %d: HTTP status code. */
+	return new WP_Error( 'insightweb_hotjar_auth', sprintf( __( 'Hotjar OAuth refused the credentials (HTTP %d). Check Client ID and Client Secret in Hotjar Organization API settings.', 'insightweb' ), $code ) );
+}
+
+/**
+ * Test the Hotjar REST API OAuth credentials against https://api.hotjar.io/v1/oauth/token.
+ *
+ * @param string $value Unused (reads both Client ID and Client Secret from saved keys).
+ * @return true|WP_Error
+ */
+function insightweb_hotjar_api_test( string $value = '' ) {
+	$tok = insightweb_hotjar_oauth_token();
+	return is_wp_error( $tok ) ? $tok : true;
+}
+
+/** The Site ID and REST API OAuth rows in Settings → Connections. */
 add_filter(
 	'insightweb_keys',
 	function ( $list ) {
@@ -104,6 +161,20 @@ add_filter(
 			'label'   => __( 'Hotjar Site ID (website analytics)', 'insightweb' ),
 			'help'    => __( 'Hotjar → your Sites page: the Site ID is the number to the left of your site\'s address. It runs only after a consent tool allows analytics. A check looks at the shape of the ID only.', 'insightweb' ),
 			'test'    => 'insightweb_hotjar_key_test',
+			'used_by' => 'hotjar',
+		);
+		$list[] = array(
+			'id'      => INSIGHTWEB_HOTJAR_CLIENT_ID,
+			'label'   => __( 'Hotjar API Client ID (optional)', 'insightweb' ),
+			'help'    => __( 'Hotjar → Organization settings → API. Used with Client Secret for OAuth 2.0 access to https://api.hotjar.io/v1.', 'insightweb' ),
+			'test'    => 'insightweb_hotjar_api_test',
+			'used_by' => 'hotjar',
+		);
+		$list[] = array(
+			'id'      => INSIGHTWEB_HOTJAR_CLIENT_SECRET,
+			'label'   => __( 'Hotjar API Client Secret (optional)', 'insightweb' ),
+			'help'    => __( 'Hotjar → Organization settings → API. Paired with Client ID for OAuth 2.0 client_credentials.', 'insightweb' ),
+			'test'    => 'insightweb_hotjar_api_test',
 			'used_by' => 'hotjar',
 		);
 		return $list;
