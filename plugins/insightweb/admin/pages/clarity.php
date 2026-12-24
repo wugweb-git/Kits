@@ -94,6 +94,37 @@ add_action(
 				. '</tr></tbody></table>';
 			echo '<p class="description">' . esc_html( $meta ) . '</p></section>';
 		}
+		$hj_id   = function_exists( 'insightweb_key' ) && defined( 'INSIGHTWEB_HOTJAR_KEY' ) ? insightweb_key( INSIGHTWEB_HOTJAR_KEY ) : '';
+		$hj_cid  = function_exists( 'insightweb_key' ) && defined( 'INSIGHTWEB_HOTJAR_CLIENT_ID' ) ? insightweb_key( INSIGHTWEB_HOTJAR_CLIENT_ID ) : '';
+		$hj_csec = function_exists( 'insightweb_key' ) && defined( 'INSIGHTWEB_HOTJAR_CLIENT_SECRET' ) ? insightweb_key( INSIGHTWEB_HOTJAR_CLIENT_SECRET ) : '';
+		$amp_key = function_exists( 'insightweb_key' ) && defined( 'INSIGHTWEB_AMPLITUDE_KEY' ) ? insightweb_key( INSIGHTWEB_AMPLITUDE_KEY ) : '';
+		if ( '' !== $hj_id || '' !== $amp_key ) {
+			echo '<section class="insightweb-section insightweb-behavior-tags"><h2>' . esc_html__( 'Behavior & event tags', 'insightweb' ) . '</h2>';
+			echo '<table class="widefat striped"><thead><tr>'
+				. '<th>' . esc_html__( 'Tool', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Tag status', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Events tracked (after consent)', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'API access', 'insightweb' ) . '</th>'
+				. '</tr></thead><tbody>';
+			if ( '' !== $hj_id ) {
+				echo '<tr>'
+					. '<td><strong>' . esc_html__( 'Hotjar', 'insightweb' ) . '</strong></td>'
+					. '<td>' . esc_html( sprintf( /* translators: %s: Hotjar Site ID. */ __( 'Active (Site ID %s)', 'insightweb' ), $hj_id ) ) . '</td>'
+					. '<td>' . esc_html( 'phone_clicked, email_clicked, whatsapp_clicked, cta_clicked, outbound_link_clicked, form_submitted' ) . '</td>'
+					. '<td>' . esc_html( ( '' !== $hj_cid && '' !== $hj_csec ) ? __( 'OAuth configured (api.hotjar.io/v1)', 'insightweb' ) : __( 'Tag & events only (add Client ID / Secret for API)', 'insightweb' ) ) . '</td>'
+					. '</tr>';
+			}
+			if ( '' !== $amp_key ) {
+				$amp_events = defined( 'INSIGHTWEB_AMPLITUDE_EVENTS' ) ? implode( ', ', (array) INSIGHTWEB_AMPLITUDE_EVENTS ) : '';
+				echo '<tr>'
+					. '<td><strong>' . esc_html__( 'Amplitude', 'insightweb' ) . '</strong></td>'
+					. '<td>' . esc_html__( 'Active (consent-gated)', 'insightweb' ) . '</td>'
+					. '<td>' . esc_html( $amp_events ) . '</td>'
+					. '<td>' . esc_html__( 'Project API key (front-end events)', 'insightweb' ) . '</td>'
+					. '</tr>';
+			}
+			echo '</tbody></table></section>';
+		}
 		$table = new InsightWeb_SI_Clarity_Table();
 		$table->prepare_items();
 		$table->views();
