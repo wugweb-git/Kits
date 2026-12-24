@@ -56,7 +56,7 @@ add_action(
 	'admin_post_insightweb_backups_delete',
 	function () {
 		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'insightweb_backups_delete' ) ) {
-			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+			wp_die( esc_html__( 'You do not have permission to do this. Ask a site administrator to give you access.', 'insightweb' ), 403 );
 		}
 		$deleted = insightweb_backup_delete_all( insightweb_backup_dir() );
 		wp_safe_redirect( add_query_arg( array( 'saved' => 'backups', 'deleted' => $deleted ), insightweb_si_return_url( 'settings' ) ) );
