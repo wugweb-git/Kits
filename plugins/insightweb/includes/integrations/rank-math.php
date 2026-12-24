@@ -209,3 +209,27 @@ function insightweb_si_gsc_days_stored( array $days ): array {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %s per day.
 	return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT d FROM %i WHERE src = 'gsc' AND metric = 'total' AND period = 'day' AND d IN (" . implode( ', ', array_fill( 0, count( $days ), '%s' ) ) . ')', array_merge( array( insightweb_si_table( 'obs' ) ), array_values( $days ) ) ) ) );
 }
+
+/**
+ * Read-only snapshot of Rank Math Content AI options stored locally in WordPress (never writes to Rank Math).
+ *
+ * @return array{active: bool, outputs: int, prompts: int, viewed: bool}
+ */
+function insightweb_rm_content_ai_snapshot(): array {
+	if ( ! defined( 'RANK_MATH_VERSION' ) ) {
+		return array(
+			'active'  => false,
+			'outputs' => 0,
+			'prompts' => 0,
+			'viewed'  => false,
+		);
+	}
+	$outputs = get_option( 'rank_math_content_ai_outputs', array() );
+	$prompts = get_option( 'rank_math_content_ai_prompts', array() );
+	return array(
+		'active'  => true,
+		'outputs' => is_array( $outputs ) ? count( $outputs ) : 0,
+		'prompts' => is_array( $prompts ) ? count( $prompts ) : 0,
+		'viewed'  => (bool) get_option( 'rank_math_content_ai_viewed', false ),
+	);
+}

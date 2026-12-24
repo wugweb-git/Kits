@@ -50,3 +50,64 @@ function insightweb_google_ads_test( string $value ) {
 		)
 	);
 }
+
+/**
+ * Google Ads Keyword Planner: fetch keyword ideas & search volume (v22 generateKeywordIdeas).
+ *
+ * @param string[] $seeds  Seed keywords (up to 20).
+ * @param string   $geo    Geo target constant ID (default 2840 = United States).
+ * @param string   $lang   Language constant ID (default 1000 = English).
+ * @param string   $bearer OAuth 2.0 Bearer token with adwords scope.
+ * @return array<int, array<string, mixed>>|WP_Error
+ */
+function insightweb_google_ads_keyword_ideas( array $seeds, string $geo = '2840', string $lang = '1000', string $bearer = '' ) {
+	$dev = function_exists( 'insightweb_key' ) ? insightweb_key( 'INSIGHTWEB_GOOGLE_ADS_KEY' ) : '';
+	$cid = function_exists( 'insightweb_key' ) ? preg_replace( '/\D+/', '', insightweb_key( 'INSIGHTWEB_GOOGLE_ADS_CUSTOMER_ID' ) ) : '';
+	if ( '' === $dev || '' === $cid || '' === $bearer ) {
+		return new WP_Error( 'insightweb_google_ads_planner', __( 'Keyword Planner requires a Google Ads developer token, 10-digit customer ID, and OAuth Bearer token.', 'insightweb' ) );
+	}
+	$seeds = array_values( array_filter( array_slice( array_map( 'trim', $seeds ), 0, 20 ) ) );
+	if ( ! $seeds ) {
+		return array();
+	}
+	$url  = INSIGHTWEB_GOOGLE_ADS_HOST . '/customers/' . rawurlencode( $cid ) . ':generateKeywordIdeas';
+	$body = array(
+		'language'           => 'languageConstants/' . preg_replace( '/\D+/', '', $lang ),
+		'geoTargetConstants' => array( 'geoTargetConstants/' . preg_replace( '/\D+/', '', $geo ) ),
+		'keywordSeed'        => array( 'keywords' => $seeds ),
+	);
+	$res = wp_remote_post(
+		$url,
+		array(
+			'timeout' => 30,
+			'headers' => array(
+				'Authorization'   => 'Bearer ' . $bearer,
+				'developer-token' => $dev,
+				'Content-Type'    => 'application/json',
+				'Accept'          => 'application/json',
+			),
+			'body'    => wp_json_encode( $body ),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return $res;
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	$data = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	if ( 200 !== $code || ! is_array( $data ) ) {
+		/* translators: %d: HTTP status code. */
+		return new WP_Error( 'insightweb_google_ads_planner', sprintf( __( 'Google Ads Keyword Planner answered %d.', 'insightweb' ), $code ) );
+	}
+	$out = array();
+	foreach ( (array) ( $data['results'] ?? array() ) as $row ) {
+		$m     = (array) ( $row['keywordIdeaMetrics'] ?? array() );
+		$out[] = array(
+			'keyword'     => (string) ( $row['text'] ?? '' ),
+			'volume'      => isset( $m['avgMonthlySearches'] ) ? (int) $m['avgMonthlySearches'] : null,
+			'competition' => (string) ( $m['competition'] ?? '' ),
+			'low_bid'     => isset( $m['lowTopOfPageBidMicros'] ) ? round( (float) $m['lowTopOfPageBidMicros'] / 1000000, 2 ) : null,
+			'high_bid'    => isset( $m['highTopOfPageBidMicros'] ) ? round( (float) $m['highTopOfPageBidMicros'] / 1000000, 2 ) : null,
+		);
+	}
+	return $out;
+}
