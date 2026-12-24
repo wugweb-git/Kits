@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_GOOGLE_ADS_HOST = 'https://googleads.googleapis.com/v18';
+const INSIGHTWEB_GOOGLE_ADS_HOST = 'https://googleads.googleapis.com/v22';
 
 /**
  * Tests a Google Ads developer token.
