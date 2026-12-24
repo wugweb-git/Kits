@@ -71,7 +71,8 @@ add_action(
 			'rankweb_gallery_box',
 			$post_type,
 			'normal',
-			'low' // shown in the block editor's box area too: this is the box most people will use
+			'low',
+			array( '__back_compat_meta_box' => true ) // classic editor only: block editor uses the RankWeb sidebar
 		);
 	},
 	10,

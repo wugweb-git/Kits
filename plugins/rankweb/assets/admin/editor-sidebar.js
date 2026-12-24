@@ -9,7 +9,7 @@
 	const { registerPlugin } = wp.plugins;
 	// PluginSidebar moved from wp.editPost to wp.editor in WordPress 6.6; the old place only warns.
 	const { PluginSidebar, PluginSidebarMoreMenuItem } = wp.editor && wp.editor.PluginSidebar ? wp.editor : wp.editPost;
-	const { TextControl, TextareaControl, ToggleControl, SelectControl, Button } = wp.components;
+	const { TextControl, TextareaControl, ToggleControl, SelectControl, Button, TabPanel } = wp.components;
 	const { useSelect, useDispatch } = wp.data;
 	const { useState, useEffect, useRef, createElement: el, Fragment } = wp.element;
 	const { __, sprintf } = wp.i18n;
@@ -216,14 +216,138 @@
 			} ) );
 		}
 
-		// Only RankWeb's own head reads these; under Rank Math they would save and do nothing.
-		const headFields = printsHead ? [
+		const ownerNote = el( 'p', { key: 'owner', className: 'rankweb-owner-note' }, __( 'Rank Math writes this page\'s head: set robots, canonical, schema and the share card in Rank Math\'s panel.', 'rankweb' ) );
+
+		const generalTab = el(
+			Fragment,
+			null,
+			el(
+				'div',
+				{ className: 'rankweb-score-card' },
+				el( 'span', { className: 'rankweb-score-card__label' }, __( 'SEO Score', 'rankweb' ) ),
+				el( 'span', { className: 'rankweb-score-pill ' + modelClass }, modelText )
+			),
+			modelNote ? el( 'p', { className: 'rankweb-score-note' }, modelNote ) : null,
+			rows.length ? el(
+				'ul',
+				{ className: 'rankweb-parts', 'aria-label': __( 'Score by part', 'rankweb' ) },
+				rows.map( function( r ) {
+					return el(
+						'li',
+						{ key: r.key, className: 'rankweb-part' },
+						el(
+							'details',
+							null,
+							el(
+								'summary',
+								{ className: 'rankweb-part__head' },
+								el( 'span', { className: 'rankweb-part__name' }, 'C6' === r.key ? __( 'Governance (shown, not counted)', 'rankweb' ) : r.name ),
+								el( 'span', { className: 'rankweb-part__score' }, null === r.score ? __( 'no data', 'rankweb' ) : r.score )
+							),
+							r.checks.length ? el(
+								'ul',
+								{ className: 'rankweb-checklist' },
+								r.checks.map( function( c ) {
+									return el(
+										'li',
+										{ key: c.key, className: 'rankweb-check-item' },
+										el( 'span', { className: 'rankweb-check-icon rankweb-check-icon--' + c.state, 'aria-hidden': 'true' } ),
+										el( 'span', null, c.name + ': ' + checkValue( c ) )
+									);
+								} )
+							) : null
+						)
+					);
+				} )
+			) : null,
+			el( TextControl, Object.assign( helped( 'rank_math_title', __( 'SEO title', 'rankweb' ), __( 'The title shown in search results; empty uses the page title.', 'rankweb' ) ), {
+				value: seoTitle,
+				placeholder: title,
+				help: counter( shownTitle.length, TITLE_MAX ),
+				onChange: function( v ) { setMeta( 'rank_math_title', v ); }
+			} ) ),
+			el( TextareaControl, Object.assign( helped( 'rank_math_description', __( 'Meta description', 'rankweb' ), __( 'The text shown under the title in search results.', 'rankweb' ) ), {
+				value: seoDesc,
+				help: counter( shownDesc.length, DESC_MAX ),
+				onChange: function( v ) { setMeta( 'rank_math_description', v ); }
+			} ) ),
+			text( 'rank_math_focus_keyword', __( 'Focus keyword', 'rankweb' ), __( 'The main search this page aims to rank for.', 'rankweb' ) ),
+			data.postType === 'post' && categories && categories.length > 1 && el(
+				SelectControl,
+				Object.assign( helped( '_rankweb_primary_category', __( 'Primary category', 'rankweb' ), __( 'Used in the address and the breadcrumbs.', 'rankweb' ) ), {
+					value: meta._rankweb_primary_category || '',
+					options: [ { label: __( 'Automatic', 'rankweb' ), value: '' } ].concat( categories.map( function( c ) { return { label: c.name, value: String( c.id ) }; } ) ),
+					onChange: function( v ) { setMeta( '_rankweb_primary_category', v ); }
+				} )
+			),
+			el(
+				'div',
+				{ className: 'rankweb-block' },
+				el( 'strong', { className: 'rankweb-block__title' }, __( 'Google SERP Preview', 'rankweb' ) ),
+				el(
+					'div',
+					{ className: 'rankweb-mode', role: 'group', 'aria-label': __( 'Preview size', 'rankweb' ) },
+					el( Button, { size: 'small', variant: previewMode === 'desktop' ? 'primary' : 'secondary', 'aria-pressed': previewMode === 'desktop', onClick: function() { setPreviewMode( 'desktop' ); } }, __( 'Desktop', 'rankweb' ) ),
+					el( Button, { size: 'small', variant: previewMode === 'mobile' ? 'primary' : 'secondary', 'aria-pressed': previewMode === 'mobile', onClick: function() { setPreviewMode( 'mobile' ); } }, __( 'Mobile', 'rankweb' ) )
+				),
+				el(
+					'div',
+					{ className: 'rankweb-serp-preview' + ( previewMode === 'mobile' ? ' rankweb-serp-preview--mobile' : '' ) },
+					el( 'div', { className: 'rankweb-serp-preview__url' }, displayUrl ),
+					el( 'div', { className: 'rankweb-serp-preview__title' }, shownTitle || __( 'Post Title Example', 'rankweb' ) ),
+					el( 'div', { className: 'rankweb-serp-preview__desc' }, shownDesc )
+				)
+			)
+		);
+
+		const schemaTab = printsHead ? el(
+			Fragment,
+			null,
 			el( SelectControl, Object.assign( { key: 'schema' }, helped( 'schema', __( 'Schema type', 'rankweb' ), __( 'The type printed in the page\'s structured data (JSON-LD).', 'rankweb' ) ), {
 				value: schemaType,
 				options: schemaTypes.map( function( t ) { return { label: t, value: t }; } ),
 				onChange: function( v ) { setMeta( '_rankweb_schema_type', v ); }
 			} ) ),
-			el( Fragment, { key: 'robots' },
+			el( 'p', { className: 'rankweb-owner-note' }, __( 'RankWeb emits valid JSON-LD @graph automatically for this page. Edit custom templates under RankWeb → Schema.', 'rankweb' ) )
+		) : ownerNote;
+
+		const socialTab = el(
+			Fragment,
+			null,
+			printsHead ? el(
+				Fragment,
+				null,
+				text( '_rankweb_og_image', __( 'Share image address', 'rankweb' ), __( 'Used when the page is shared; empty uses the featured image.', 'rankweb' ), 'url' ),
+				text( '_rankweb_og_title', __( 'Share title', 'rankweb' ), __( 'Used in Open Graph and Twitter tags; empty uses the page title.', 'rankweb' ) ),
+				text( '_rankweb_og_description', __( 'Share description', 'rankweb' ), __( 'Used in Open Graph and Twitter tags; empty uses the description.', 'rankweb' ) )
+			) : ownerNote,
+			el(
+				'div',
+				{ className: 'rankweb-block' },
+				el( 'strong', { className: 'rankweb-block__title' }, __( 'Social share preview', 'rankweb' ) ),
+				el(
+					'div',
+					{ className: 'rankweb-social-preview' },
+					imageUrl
+						? el( 'img', { className: 'rankweb-social-preview__image', src: imageUrl, alt: '' } )
+						: el( 'div', { className: 'rankweb-social-preview__image rankweb-social-preview__image--empty' }, __( 'No featured image: the share card falls back to the site image.', 'rankweb' ) ),
+					el(
+						'div',
+						{ className: 'rankweb-social-preview__body' },
+						el( 'div', { className: 'rankweb-social-preview__host' }, siteHost.toUpperCase() ),
+						el( 'div', { className: 'rankweb-social-preview__title' }, shownTitle || __( 'Post Title Example', 'rankweb' ) ),
+						el( 'div', { className: 'rankweb-social-preview__desc' }, shownDesc )
+					)
+				)
+			)
+		);
+
+		const advancedTab = el(
+			Fragment,
+			null,
+			printsHead ? el(
+				Fragment,
+				null,
 				toggle( '_rankweb_noindex', __( 'Keep out of search results', 'rankweb' ), __( 'Adds noindex and leaves the page out of the sitemap.', 'rankweb' ) ),
 				toggle( '_rankweb_nofollow', __( 'Do not follow links on this page', 'rankweb' ), __( 'Adds nofollow: search engines are asked not to follow the links on the page.', 'rankweb' ) ),
 				toggle( '_rankweb_noarchive', __( 'Do not show a cached copy', 'rankweb' ), __( 'Adds noarchive.', 'rankweb' ) ),
@@ -234,14 +358,30 @@
 					value: meta._rankweb_max_snippet || '',
 					onChange: function( v ) { setMeta( '_rankweb_max_snippet', v ); }
 				} ) ),
-				text( '_rankweb_canonical', __( 'Canonical address', 'rankweb' ), __( 'Leave empty for the page itself; set it when this page repeats another.', 'rankweb' ), 'url' ),
-				text( '_rankweb_og_image', __( 'Share image address', 'rankweb' ), __( 'Used when the page is shared; empty uses the featured image.', 'rankweb' ), 'url' ),
-				text( '_rankweb_og_title', __( 'Share title', 'rankweb' ), __( 'Used in Open Graph and Twitter tags; empty uses the page title.', 'rankweb' ) ),
-				text( '_rankweb_og_description', __( 'Share description', 'rankweb' ), __( 'Used in Open Graph and Twitter tags; empty uses the description.', 'rankweb' ) )
-			)
-		] : [
-			el( 'p', { key: 'owner', className: 'rankweb-owner-note' }, __( 'Rank Math writes this page\'s head: set robots, canonical, schema and the share card in Rank Math\'s panel.', 'rankweb' ) )
+				text( '_rankweb_canonical', __( 'Canonical address', 'rankweb' ), __( 'Leave empty for the page itself; set it when this page repeats another.', 'rankweb' ), 'url' )
+			) : ownerNote,
+			text( '_rankweb_redirect', __( 'Send visitors to (301 redirect)', 'rankweb' ), __( 'Visitors and search engines go to this address: this site, or a site listed in Redirect tools settings. Leave empty for none.', 'rankweb' ), 'url' )
+		);
+
+		const tabs = [
+			{ name: 'general', title: __( 'General', 'rankweb' ) },
+			{ name: 'schema', title: __( 'Schema', 'rankweb' ) },
+			{ name: 'social', title: __( 'Social', 'rankweb' ) },
+			{ name: 'advanced', title: __( 'Advanced', 'rankweb' ) }
 		];
+
+		function renderTab( tab ) {
+			if ( 'schema' === tab.name ) {
+				return schemaTab;
+			}
+			if ( 'social' === tab.name ) {
+				return socialTab;
+			}
+			if ( 'advanced' === tab.name ) {
+				return advancedTab;
+			}
+			return generalTab;
+		}
 
 		return el(
 			Fragment,
@@ -257,104 +397,9 @@
 				el(
 					'div',
 					{ className: 'rankweb-sidebar-content' },
-					el(
-						'div',
-						{ className: 'rankweb-score-card' },
-						el( 'span', { className: 'rankweb-score-card__label' }, __( 'SEO Score', 'rankweb' ) ),
-						el( 'span', { className: 'rankweb-score-pill ' + modelClass }, modelText )
-					),
-					modelNote ? el( 'p', { className: 'rankweb-score-note' }, modelNote ) : null,
-					rows.length ? el(
-						'ul',
-						{ className: 'rankweb-parts', 'aria-label': __( 'Score by part', 'rankweb' ) },
-						rows.map( function( r ) {
-							return el(
-								'li',
-								{ key: r.key, className: 'rankweb-part' },
-								el(
-									'details',
-									null,
-									el(
-										'summary',
-										{ className: 'rankweb-part__head' },
-										el( 'span', { className: 'rankweb-part__name' }, 'C6' === r.key ? __( 'Governance (shown, not counted)', 'rankweb' ) : r.name ),
-										el( 'span', { className: 'rankweb-part__score' }, null === r.score ? __( 'no data', 'rankweb' ) : r.score )
-									),
-									r.checks.length ? el(
-										'ul',
-										{ className: 'rankweb-checklist' },
-										r.checks.map( function( c ) {
-											return el(
-												'li',
-												{ key: c.key, className: 'rankweb-check-item' },
-												el( 'span', { className: 'rankweb-check-icon rankweb-check-icon--' + c.state, 'aria-hidden': 'true' } ),
-												el( 'span', null, c.name + ': ' + checkValue( c ) )
-											);
-										} )
-									) : null
-								)
-							);
-						} )
-					) : null,
-					el( TextControl, Object.assign( helped( 'rank_math_title', __( 'SEO title', 'rankweb' ), __( 'The title shown in search results; empty uses the page title.', 'rankweb' ) ), {
-						value: seoTitle,
-						placeholder: title,
-						help: counter( shownTitle.length, TITLE_MAX ),
-						onChange: function( v ) { setMeta( 'rank_math_title', v ); }
-					} ) ),
-					el( TextareaControl, Object.assign( helped( 'rank_math_description', __( 'Meta description', 'rankweb' ), __( 'The text shown under the title in search results.', 'rankweb' ) ), {
-						value: seoDesc,
-						help: counter( shownDesc.length, DESC_MAX ),
-						onChange: function( v ) { setMeta( 'rank_math_description', v ); }
-					} ) ),
-					text( 'rank_math_focus_keyword', __( 'Focus keyword', 'rankweb' ), __( 'The main search this page aims to rank for.', 'rankweb' ) ),
-					headFields,
-					text( '_rankweb_redirect', __( 'Send visitors to (301 redirect)', 'rankweb' ), __( 'Visitors and search engines go to this address: this site, or a site listed in Redirect tools settings. Leave empty for none.', 'rankweb' ), 'url' ),
-					data.postType === 'post' && categories && categories.length > 1 && el(
-						SelectControl,
-						Object.assign( helped( '_rankweb_primary_category', __( 'Primary category', 'rankweb' ), __( 'Used in the address and the breadcrumbs.', 'rankweb' ) ), {
-							value: meta._rankweb_primary_category || '',
-							options: [ { label: __( 'Automatic', 'rankweb' ), value: '' } ].concat( categories.map( function( c ) { return { label: c.name, value: String( c.id ) }; } ) ),
-							onChange: function( v ) { setMeta( '_rankweb_primary_category', v ); }
-						} )
-					),
-					el(
-						'div',
-						{ className: 'rankweb-block' },
-						el( 'strong', { className: 'rankweb-block__title' }, __( 'Google SERP Preview', 'rankweb' ) ),
-						el(
-							'div',
-							{ className: 'rankweb-mode', role: 'group', 'aria-label': __( 'Preview size', 'rankweb' ) },
-							el( Button, { size: 'small', variant: previewMode === 'desktop' ? 'primary' : 'secondary', 'aria-pressed': previewMode === 'desktop', onClick: function() { setPreviewMode( 'desktop' ); } }, __( 'Desktop', 'rankweb' ) ),
-							el( Button, { size: 'small', variant: previewMode === 'mobile' ? 'primary' : 'secondary', 'aria-pressed': previewMode === 'mobile', onClick: function() { setPreviewMode( 'mobile' ); } }, __( 'Mobile', 'rankweb' ) )
-						),
-						el(
-							'div',
-							{ className: 'rankweb-serp-preview' + ( previewMode === 'mobile' ? ' rankweb-serp-preview--mobile' : '' ) },
-							el( 'div', { className: 'rankweb-serp-preview__url' }, displayUrl ),
-							el( 'div', { className: 'rankweb-serp-preview__title' }, shownTitle || __( 'Post Title Example', 'rankweb' ) ),
-							el( 'div', { className: 'rankweb-serp-preview__desc' }, shownDesc )
-						)
-					),
-					el(
-						'div',
-						{ className: 'rankweb-block' },
-						el( 'strong', { className: 'rankweb-block__title' }, __( 'Social share preview', 'rankweb' ) ),
-						el(
-							'div',
-							{ className: 'rankweb-social-preview' },
-							imageUrl
-								? el( 'img', { className: 'rankweb-social-preview__image', src: imageUrl, alt: '' } )
-								: el( 'div', { className: 'rankweb-social-preview__image rankweb-social-preview__image--empty' }, __( 'No featured image: the share card falls back to the site image.', 'rankweb' ) ),
-							el(
-								'div',
-								{ className: 'rankweb-social-preview__body' },
-								el( 'div', { className: 'rankweb-social-preview__host' }, siteHost.toUpperCase() ),
-								el( 'div', { className: 'rankweb-social-preview__title' }, shownTitle || __( 'Post Title Example', 'rankweb' ) ),
-								el( 'div', { className: 'rankweb-social-preview__desc' }, shownDesc )
-							)
-						)
-					)
+					TabPanel
+						? el( TabPanel, { className: 'rankweb-sidebar-tabs', activeClass: 'is-active', tabs: tabs }, renderTab )
+						: el( Fragment, null, generalTab, schemaTab, socialTab, advancedTab )
 				)
 			)
 		);

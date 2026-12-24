@@ -1031,7 +1031,8 @@ add_action(
 			},
 			$post_type,
 			'normal',
-			'low'
+			'low',
+			array( '__back_compat_meta_box' => true ) // classic editor only: block editor uses the RankWeb sidebar
 		);
 	},
 	10,

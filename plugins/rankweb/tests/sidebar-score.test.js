@@ -47,7 +47,16 @@ check( rows[ 2 ].score === 88, 'Governance (C6) shows its own figure' );
 // The old client-side score (a 600-word rule, a base of 10) is gone: the server's six parts are the only score.
 check( ! /calculateSeoScore|600\+? words/.test( source ), 'the old client-side score rules are gone' );
 // Under Rank Math, the fields only RankWeb's own head prints are not offered.
-check( /printsHead \? \[/.test( source ) && /_rankweb_noindex/.test( source.split( 'printsHead ? [' )[ 1 ].split( '] : [' )[ 0 ] ), 'robots, canonical, schema and share fields sit behind printsHead' );
+check(
+	( /printsHead \? el\(/.test( source ) || /printsHead \? \[/.test( source ) ) &&
+	source.includes( 'const schemaTab = printsHead ?' ) &&
+	source.includes( '_rankweb_schema_type' ) &&
+	source.includes( 'printsHead ? el(' ) &&
+	source.includes( '_rankweb_noindex' ) &&
+	source.includes( '_rankweb_og_image' ) &&
+	source.includes( '_rankweb_canonical' ),
+	'robots, canonical, schema and share fields sit behind printsHead'
+);
 check( /\?fresh=0/.test( source ), 'the sidebar reads the stored score; saving works it out once' );
 check( ! /help: __\(/.test( source ), 'help text sits in a "?" tip, not under the field' );
 
