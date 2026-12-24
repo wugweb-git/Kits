@@ -70,7 +70,7 @@ add_action(
 			__( 'Structured data (Google)', 'rankweb' ),
 			'rankweb_gallery_box',
 			$post_type,
-			'normal',
+			'side',
 			'low',
 			array( '__back_compat_meta_box' => true ) // classic editor only: block editor uses the RankWeb sidebar
 		);

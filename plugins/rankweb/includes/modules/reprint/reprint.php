@@ -26,7 +26,7 @@ add_action(
 				__( 'Reprint & Canonical Attribution (RankWeb)', 'rankweb' ),
 				'rankweb_render_reprint_box',
 				$screen,
-				'normal',
+				'side',
 				'default',
 				array( '__back_compat_meta_box' => true ) // classic editor only: block editor uses the RankWeb sidebar
 			);

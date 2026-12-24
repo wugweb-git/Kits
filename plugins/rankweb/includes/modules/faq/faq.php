@@ -1030,7 +1030,7 @@ add_action(
 				}
 			},
 			$post_type,
-			'normal',
+			'side',
 			'low',
 			array( '__back_compat_meta_box' => true ) // classic editor only: block editor uses the RankWeb sidebar
 		);

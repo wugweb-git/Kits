@@ -63,7 +63,7 @@ add_action(
 			__( 'Custom schema (JSON-LD)', 'rankweb' ),
 			'rankweb_schema_custom_box',
 			$post_type,
-			'normal',
+			'side',
 			'low',
 			array( '__back_compat_meta_box' => true ) // classic editor only: core hides back-compat boxes in the block editor
 		);
