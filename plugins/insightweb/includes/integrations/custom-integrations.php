@@ -285,7 +285,7 @@ function insightweb_custom_key_entries(): array {
 			'label'   => $d['label'],
 			'help'    => __( 'An integration you added. It is stored and tested here.', 'insightweb' ),
 			'used_by' => 'custom-' . $slug,
-			'kind'    => 'url' === $d['type'] ? 'url' : 'secret',
+			'kind'    => ( 'url' === $d['type'] && 'openseo' !== ( $d['kind'] ?? '' ) && 'openseo' !== $slug ) ? 'url' : 'secret',
 			'test'    => static fn( string $v ) => insightweb_custom_test( $d, $v ),
 		);
 	}

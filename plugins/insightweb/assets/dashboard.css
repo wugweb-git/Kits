@@ -1190,6 +1190,7 @@
 #insightweb_dashboard .iw-add:has(input[name="service"][value="sitekit:analytics-4"]:checked) .iw-guide__text[data-svc="sitekit:analytics-4"],
 #insightweb_dashboard .iw-add:has(input[name="service"][value="sitekit:pagespeed-insights"]:checked) .iw-guide__text[data-svc="sitekit:pagespeed-insights"],
 #insightweb_dashboard .iw-add:has(input[name="service"][value="sitekit:adsense"]:checked) .iw-guide__text[data-svc="sitekit:adsense"] { display: block; }
+#insightweb_dashboard .iw-add:has(input[name="service"][value="sitekit:ads"]:checked) .iw-guide__text[data-svc="sitekit:ads"] { display: block; }
 #insightweb_dashboard .iw-search { margin: 0 0 var(--insightweb-gap); }
 #insightweb_dashboard .iw-search label { display: grid; gap: var(--insightweb-space-half); max-width: 24rem; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
 #insightweb_dashboard li.insightweb-row[hidden] { display: none; }
