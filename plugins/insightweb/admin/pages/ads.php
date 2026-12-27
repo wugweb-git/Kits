@@ -114,6 +114,39 @@ add_action(
 			}
 			echo '</tbody></table>';
 		}
+		echo '<h2>' . esc_html__( 'AdSense (Site Kit)', 'insightweb' ) . '</h2>';
+		$adsense_rows = array();
+		if ( function_exists( 'insightweb_si_ready' ) && insightweb_si_ready() && function_exists( 'insightweb_si_table' ) ) {
+			global $wpdb;
+			$since        = gmdate( 'Y-m-d', strtotime( '-27 days' ) );
+			$adsense_rows = (array) $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT metric, SUM(value) AS total, COUNT(*) AS days, MAX(d) AS max_d FROM %i WHERE src = 'adsense' AND period = 'day' AND d >= %s GROUP BY metric",
+					insightweb_si_table( 'obs' ),
+					$since
+				),
+				OBJECT_K
+			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only aggregate.
+		}
+		if ( ! $adsense_rows ) {
+			echo '<p class="description">' . esc_html__( 'No AdSense rows stored yet. Connect AdSense in Site Kit to populate daily earnings, impressions, CTR, and RPM.', 'insightweb' ) . '</p>';
+		} else {
+			$earn = isset( $adsense_rows['earnings'] ) ? number_format_i18n( (float) $adsense_rows['earnings']->total, 2 ) : insightweb_missing( 'not_yet' );
+			$aimp = isset( $adsense_rows['impressions'] ) ? number_format_i18n( (float) $adsense_rows['impressions']->total ) : insightweb_missing( 'not_yet' );
+			$actr = isset( $adsense_rows['ctr'] ) && (int) $adsense_rows['ctr']->days > 0 ? number_format_i18n( ( (float) $adsense_rows['ctr']->total / (int) $adsense_rows['ctr']->days ) * 100, 2 ) . '%' : insightweb_missing( 'not_yet' );
+			$arpm = isset( $adsense_rows['rpm'] ) && (int) $adsense_rows['rpm']->days > 0 ? number_format_i18n( (float) $adsense_rows['rpm']->total / (int) $adsense_rows['rpm']->days, 2 ) : insightweb_missing( 'not_yet' );
+			echo '<table class="widefat striped"><thead><tr>'
+				. '<th>' . esc_html__( 'Estimated earnings', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Impressions', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Page views CTR', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Page views RPM', 'insightweb' ) . '</th>'
+				. '</tr></thead><tbody><tr>'
+				. '<td>' . esc_html( $earn ) . '</td>'
+				. '<td>' . esc_html( $aimp ) . '</td>'
+				. '<td>' . esc_html( $actr ) . '</td>'
+				. '<td>' . esc_html( $arpm ) . '</td>'
+				. '</tr></tbody></table>';
+		}
 		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Manage connections', 'insightweb' ), 'plug', array( 'href' => add_query_arg( 'section', 'connections', insightweb_si_url( 'settings' ) ), 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</section>';
 	}
