@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<string,string>
  */
 function insightweb_role_choices( string $kind, array $synced ): array {
-	$all = 'taxonomy' === $kind ? get_taxonomies( array( 'show_ui' => true ), 'objects' ) : get_post_types( array( 'show_ui' => true ), 'objects' );
+	$all = 'taxonomy' === $kind ? get_taxonomies( array( 'public' => true ), 'objects' ) : get_post_types( array( 'public' => true ), 'objects' );
 	$out = array();
 	foreach ( $synced as $c ) {
 		$obj = $all[ $c[0] ] ?? null;

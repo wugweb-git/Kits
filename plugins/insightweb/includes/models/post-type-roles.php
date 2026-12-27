@@ -22,7 +22,7 @@ const INSIGHTWEB_ROLES_OPTION = 'insightweb_content_roles';
  * @return array<string, array{0:string, 1:string}>
  */
 function insightweb_role_defs(): array {
-	return array(
+	$defaults = array(
 		'news'          => array( __( 'News', 'insightweb' ), 'post_type' ),
 		'library'       => array( __( 'Library', 'insightweb' ), 'post_type' ),
 		'campaign'      => array( __( 'Campaign pages', 'insightweb' ), 'post_type' ),
@@ -31,6 +31,8 @@ function insightweb_role_defs(): array {
 		'press'         => array( __( 'Press', 'insightweb' ), 'post_type' ),
 		'campaign_link' => array( __( 'Campaign taxonomy', 'insightweb' ), 'taxonomy' ),
 	);
+	$defs     = function_exists( 'apply_filters' ) ? apply_filters( 'insightweb_role_defs', $defaults ) : $defaults;
+	return is_array( $defs ) ? $defs : $defaults;
 }
 
 /**
