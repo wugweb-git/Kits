@@ -83,9 +83,9 @@ function insightweb_ads_channel_capabilities(): array {
 		'meta'         => array( 'reader' => 'implemented', 'note' => 'Graph API /{ad_account_id}/insights (Authorization: Bearer)' ),
 		'pinterest'    => array( 'reader' => 'implemented', 'note' => 'Pinterest API v5 /ad_accounts/{id}/analytics' ),
 		'supermetrics' => array( 'reader' => 'implemented', 'note' => 'Requires INSIGHTWEB_SUPERMETRICS_KEY, INSIGHTWEB_SUPERMETRICS_DS_ID, INSIGHTWEB_SUPERMETRICS_ACCOUNTS' ),
-		'google'       => array( 'reader' => 'pending', 'note' => 'Google Ads v22 daily spend reader pending OAuth 2.0 Bearer token flow' ),
-		'microsoft'    => array( 'reader' => 'pending', 'note' => 'Microsoft Advertising Reporting API reader pending OAuth 2.0 flow' ),
-		'openai'       => array( 'reader' => 'pending', 'note' => 'OpenAI Ads reporting reader pending official Ads Reporting API access' ),
+		'google'       => array( 'reader' => 'implemented', 'note' => 'Google Ads v22 googleAds:searchStream (requires developer token, customer ID, INSIGHTWEB_GOOGLE_ADS_OAUTH_TOKEN)' ),
+		'microsoft'    => array( 'reader' => 'implemented', 'note' => 'Microsoft Ads Reporting v13 AccountPerformanceReport (requires INSIGHTWEB_MS_ADS_KEY, INSIGHTWEB_MS_ADS_CUSTOMER_ID, INSIGHTWEB_MS_ADS_OAUTH_TOKEN)' ),
+		'openai'       => array( 'reader' => 'implemented', 'note' => 'OpenAI Ads v1 insights (requires read-scoped Bearer token; write-only conversion key returns 401)' ),
 	);
 }
 add_action( INSIGHTWEB_ADS_CRON, 'insightweb_ads_daily_run' );
@@ -331,6 +331,151 @@ function insightweb_ads_default_fetcher( $metrics, string $channel, string $day 
 			'clicks'      => (float) ( $data[1][2] ?? 0 ),
 			'conversions' => (float) ( $data[1][3] ?? 0 ),
 		);
+	}
+	if ( 'google' === $channel ) {
+		$dev    = trim( (string) insightweb_key( 'INSIGHTWEB_GOOGLE_ADS_KEY' ) );
+		$cid    = preg_replace( '/\D+/', '', (string) insightweb_key( 'INSIGHTWEB_GOOGLE_ADS_CUSTOMER_ID' ) );
+		$bearer = trim( (string) insightweb_key( 'INSIGHTWEB_GOOGLE_ADS_OAUTH_TOKEN' ) );
+		if ( '' === $dev || '' === $cid || '' === $bearer || 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ) {
+			return null;
+		}
+		$hdrs = array(
+			'Authorization'   => 'Bearer ' . $bearer,
+			'developer-token' => $dev,
+			'Content-Type'    => 'application/json',
+			'Accept'          => 'application/json',
+		);
+		$login_cid = preg_replace( '/\D+/', '', (string) insightweb_key( 'INSIGHTWEB_GOOGLE_ADS_LOGIN_CUSTOMER_ID' ) );
+		if ( '' !== $login_cid ) {
+			$hdrs['login-customer-id'] = $login_cid;
+		}
+		$query = "SELECT metrics.cost_micros, metrics.impressions, metrics.clicks, metrics.conversions, metrics.conversions_value FROM customer WHERE segments.date = '{$day}'";
+		$res   = wp_remote_post(
+			'https://googleads.googleapis.com/v22/customers/' . rawurlencode( $cid ) . '/googleAds:searchStream',
+			array(
+				'timeout' => 25,
+				'headers' => $hdrs,
+				'body'    => wp_json_encode( array( 'query' => $query ) ),
+			)
+		);
+		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			return null;
+		}
+		$chunks = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+		if ( ! is_array( $chunks ) ) {
+			return null;
+		}
+		$sum = array( 'spend' => 0.0, 'impressions' => 0.0, 'clicks' => 0.0, 'conversions' => 0.0, 'value' => 0.0 );
+		$any = false;
+		foreach ( $chunks as $chunk ) {
+			foreach ( (array) ( $chunk['results'] ?? array() ) as $r ) {
+				$m                  = (array) ( $r['metrics'] ?? array() );
+				$sum['spend']      += ( (float) ( $m['costMicros'] ?? 0 ) ) / 1000000.0;
+				$sum['impressions'] += (float) ( $m['impressions'] ?? 0 );
+				$sum['clicks']     += (float) ( $m['clicks'] ?? 0 );
+				$sum['conversions'] += (float) ( $m['conversions'] ?? 0 );
+				$sum['value']      += (float) ( $m['conversionsValue'] ?? 0 );
+				$any                = true;
+			}
+		}
+		return $any ? $sum : null;
+	}
+	if ( 'microsoft' === $channel ) {
+		$dev    = trim( (string) insightweb_key( 'INSIGHTWEB_MS_ADS_KEY' ) );
+		$cid    = preg_replace( '/\D+/', '', (string) insightweb_key( 'INSIGHTWEB_MS_ADS_CUSTOMER_ID' ) );
+		$bearer = trim( (string) insightweb_key( 'INSIGHTWEB_MS_ADS_OAUTH_TOKEN' ) );
+		if ( '' === $dev || '' === $cid || '' === $bearer || 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ) {
+			return null;
+		}
+		$parts = explode( '-', $day );
+		$res   = wp_remote_post(
+			'https://reporting.api.bingads.microsoft.com/Reporting/v13/GenerateReport/Submit',
+			array(
+				'timeout' => 25,
+				'headers' => array(
+					'Authorization'   => 'Bearer ' . $bearer,
+					'DeveloperToken'  => $dev,
+					'CustomerId'      => $cid,
+					'Content-Type'    => 'application/json',
+					'Accept'          => 'application/json',
+				),
+				'body'    => wp_json_encode(
+					array(
+						'ReportRequest' => array(
+							'Type'        => 'AccountPerformanceReportRequest',
+							'Format'      => 'Csv',
+							'Aggregation' => 'Daily',
+							'Columns'     => array( 'Spend', 'Impressions', 'Clicks', 'Conversions', 'Revenue' ),
+							'Time'        => array(
+								'CustomDateRangeStart' => array( 'Day' => (int) $parts[2], 'Month' => (int) $parts[1], 'Year' => (int) $parts[0] ),
+								'CustomDateRangeEnd'   => array( 'Day' => (int) $parts[2], 'Month' => (int) $parts[1], 'Year' => (int) $parts[0] ),
+							),
+						),
+					)
+				),
+			)
+		);
+		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			return null;
+		}
+		$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+		$rows = (array) ( $body['data'] ?? array() );
+		if ( ! $rows || ! is_array( $rows[0] ?? null ) ) {
+			return null;
+		}
+		$r = $rows[0];
+		return array(
+			'spend'       => (float) ( $r['Spend'] ?? $r['spend'] ?? 0 ),
+			'impressions' => (float) ( $r['Impressions'] ?? $r['impressions'] ?? 0 ),
+			'clicks'      => (float) ( $r['Clicks'] ?? $r['clicks'] ?? 0 ),
+			'conversions' => (float) ( $r['Conversions'] ?? $r['conversions'] ?? 0 ),
+			'value'       => (float) ( $r['Revenue'] ?? $r['value'] ?? 0 ),
+		);
+	}
+	if ( 'openai' === $channel ) {
+		$tok = trim( (string) ( insightweb_key( 'INSIGHTWEB_OPENAI_ADS_KEY' ) ?: insightweb_key( 'INSIGHTWEB_OPENAI_TOKEN' ) ?: insightweb_key( 'INSIGHTWEB_CUSTOM_OPENAI' ) ) );
+		if ( '' === $tok || 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ) {
+			return null;
+		}
+		$base = defined( 'INSIGHTWEB_OPENAI_BASE' ) ? INSIGHTWEB_OPENAI_BASE : 'https://api.ads.openai.com/v1/';
+		$res  = wp_remote_get(
+			add_query_arg(
+				array(
+					'level'      => 'account',
+					'start_date' => $day,
+					'end_date'   => $day,
+				),
+				$base . 'insights'
+			),
+			array(
+				'timeout' => 20,
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $tok,
+					'Accept'        => 'application/json',
+				),
+			)
+		);
+		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			return null;
+		}
+		$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+		$rows = (array) ( $body['data'] ?? array() );
+		if ( ! $rows ) {
+			return null;
+		}
+		$sum = array( 'spend' => 0.0, 'impressions' => 0.0, 'clicks' => 0.0, 'conversions' => 0.0 );
+		$any = false;
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$sum['spend']       += (float) ( $row['spend'] ?? 0 );
+			$sum['impressions'] += (float) ( $row['impressions'] ?? 0 );
+			$sum['clicks']      += (float) ( $row['clicks'] ?? 0 );
+			$sum['conversions'] += (float) ( $row['conversions'] ?? 0 );
+			$any                 = true;
+		}
+		return $any ? $sum : null;
 	}
 	return null;
 }

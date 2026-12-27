@@ -63,6 +63,10 @@ function wp_remote_get( string $url, array $args = array() ) {
 	$GLOBALS['http_log'][] = array( 'url' => $url, 'args' => $args );
 	return ( $GLOBALS['http_fn'] )( $url, $args );
 }
+function wp_remote_post( string $url, array $args = array() ) {
+	$GLOBALS['http_log'][] = array( 'url' => $url, 'args' => $args, 'method' => 'POST' );
+	return ( $GLOBALS['http_fn'] )( $url, $args );
+}
 function wp_remote_retrieve_response_code( $r ): int { return (int) ( $r['code'] ?? 0 ); }
 function wp_remote_retrieve_body( $r ): string { return (string) ( $r['body'] ?? '' ); }
 
@@ -217,7 +221,32 @@ ok( true === ( $ad_dry['meta']['dry_run'] ?? false ) && true === ( $sr_dry['dry_
 
 $caps = insightweb_ads_channel_capabilities();
 ok( 'implemented' === $caps['meta']['reader'] && 'implemented' === $caps['pinterest']['reader'] && 'implemented' === $caps['supermetrics']['reader'], 'Meta, Pinterest, Supermetrics marked implemented' );
-ok( 'pending' === $caps['google']['reader'] && 'pending' === $caps['microsoft']['reader'] && 'pending' === $caps['openai']['reader'], 'Google, Microsoft, OpenAI marked pending' );
+ok( 'implemented' === $caps['google']['reader'] && 'implemented' === $caps['microsoft']['reader'] && 'implemented' === $caps['openai']['reader'], 'Google, Microsoft, OpenAI marked implemented' );
+
+// Google Ads v22 searchStream daily reader (missing OAuth -> null, 200 -> costMicros converted).
+$GLOBALS['keys'] = array( 'INSIGHTWEB_GOOGLE_ADS_KEY' => 'devtok1234567890', 'INSIGHTWEB_GOOGLE_ADS_CUSTOMER_ID' => '123-456-7890' );
+$GLOBALS['http_log'] = array();
+ok( null === insightweb_ads_default_fetcher( null, 'google', '2026-12-26' ), 'Google Ads daily reader skips cleanly without OAuth token' );
+$GLOBALS['keys']['INSIGHTWEB_GOOGLE_ADS_OAUTH_TOKEN'] = 'oauth-test-token';
+$GLOBALS['http_fn'] = fn() => array( 'code' => 200, 'body' => wp_json_encode( array( array( 'results' => array( array( 'metrics' => array( 'costMicros' => '2500000', 'impressions' => '100', 'clicks' => '12', 'conversions' => '2', 'conversionsValue' => '40' ) ) ) ) ) ) );
+$ga_out = insightweb_ads_default_fetcher( null, 'google', '2026-12-26' );
+ok( is_array( $ga_out ) && abs( $ga_out['spend'] - 2.5 ) < 0.001 && 12.0 === $ga_out['clicks'] && 40.0 === $ga_out['value'], 'Google Ads daily reader parses v22 searchStream costMicros and metrics' );
+
+// Microsoft Ads v13 daily reader (missing creds -> null, 200 -> parsed).
+$GLOBALS['keys'] = array();
+ok( null === insightweb_ads_default_fetcher( null, 'microsoft', '2026-12-26' ), 'Microsoft Ads daily reader skips cleanly without credentials' );
+$GLOBALS['keys'] = array( 'INSIGHTWEB_MS_ADS_KEY' => 'msdev', 'INSIGHTWEB_MS_ADS_CUSTOMER_ID' => '999', 'INSIGHTWEB_MS_ADS_OAUTH_TOKEN' => 'msoauth' );
+$GLOBALS['http_fn'] = fn() => array( 'code' => 200, 'body' => wp_json_encode( array( 'data' => array( array( 'Spend' => 7.25, 'Impressions' => 50, 'Clicks' => 5, 'Conversions' => 1, 'Revenue' => 19.5 ) ) ) ) );
+$ms_out = insightweb_ads_default_fetcher( null, 'microsoft', '2026-12-26' );
+ok( is_array( $ms_out ) && abs( $ms_out['spend'] - 7.25 ) < 0.001 && 5.0 === $ms_out['clicks'] && abs( $ms_out['value'] - 19.5 ) < 0.001, 'Microsoft Ads daily reader parses v13 report response' );
+
+// OpenAI Ads v1 daily reader (401 write-only -> null, 200 -> parsed).
+$GLOBALS['keys'] = array( 'INSIGHTWEB_OPENAI_ADS_KEY' => 'oai-test' );
+$GLOBALS['http_fn'] = fn() => array( 'code' => 401, 'body' => '{}' );
+ok( null === insightweb_ads_default_fetcher( null, 'openai', '2026-12-26' ), 'OpenAI Ads daily reader returns null on 401 write-only key' );
+$GLOBALS['http_fn'] = fn() => array( 'code' => 200, 'body' => wp_json_encode( array( 'data' => array( array( 'spend' => 12.5, 'impressions' => 200, 'clicks' => 8, 'conversions' => 1 ) ) ) ) );
+$oai_out = insightweb_ads_default_fetcher( null, 'openai', '2026-12-26' );
+ok( is_array( $oai_out ) && abs( $oai_out['spend'] - 12.5 ) < 0.001 && 8.0 === $oai_out['clicks'], 'OpenAI Ads daily reader parses v1 account insights' );
 
 // 7. Bug 25: Bing per-page crawl issue normalizer.
 $braw = array(

@@ -77,7 +77,17 @@ add_action(
 				. '</tr>';
 		}
 		echo '</tbody></table>';
-		$totals = function_exists( 'insightweb_ads_summary' ) ? insightweb_ads_summary( 28 ) : array();
+		$days = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display range filter.
+		if ( ! in_array( $days, array( 7, 28, 90, 180, 365 ), true ) ) {
+			$days = 28;
+		}
+		echo '<div class="insightweb-toolbar"><div class="insightweb-pills" role="group" aria-label="' . esc_attr__( 'Time range', 'insightweb' ) . '">';
+		foreach ( array( 7, 28, 90, 180, 365 ) as $d ) {
+			$on = $d === $days;
+			echo '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" href="' . esc_url( add_query_arg( 'range', $d, insightweb_si_url( 'ads' ) ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( sprintf( /* translators: %d: days. */ _n( '%d day', '%d days', $d, 'insightweb' ), $d ) ) . '</a>';
+		}
+		echo '</div></div>';
+		$totals = function_exists( 'insightweb_ads_summary' ) ? insightweb_ads_summary( $days ) : array();
 		echo '<h2>' . esc_html__( 'Campaign totals', 'insightweb' ) . '</h2>';
 		if ( ! $totals ) {
 			echo '<p class="description">' . esc_html__( 'No normalized ad spend rows recorded yet. Daily ingestion runs automatically once a channel reports metrics.', 'insightweb' ) . '</p>';
@@ -118,7 +128,7 @@ add_action(
 		$adsense_rows = array();
 		if ( function_exists( 'insightweb_si_ready' ) && insightweb_si_ready() && function_exists( 'insightweb_si_table' ) ) {
 			global $wpdb;
-			$since        = gmdate( 'Y-m-d', strtotime( '-27 days' ) );
+			$since        = gmdate( 'Y-m-d', strtotime( '-' . max( 0, $days - 1 ) . ' days' ) );
 			$adsense_rows = (array) $wpdb->get_results(
 				$wpdb->prepare(
 					"SELECT metric, SUM(value) AS total, COUNT(*) AS days, MAX(d) AS max_d FROM %i WHERE src = 'adsense' AND period = 'day' AND d >= %s GROUP BY metric",
