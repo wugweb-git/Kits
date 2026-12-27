@@ -123,6 +123,63 @@ function insightweb_ads_summary( int $days = 28 ): array {
 }
 
 /**
+ * Fetch paginated Meta Graph API list rows safely with Authorization headers only.
+ * Guards against non-Meta hosts (preventing token leakage), repeated cursors, empty pages, and unbounded loops.
+ *
+ * @param string               $first_url Initial Graph API URL (without access_token).
+ * @param array<string,string> $headers   Request headers including Authorization: Bearer.
+ * @param int                  $max_pages Maximum pages to follow.
+ * @return array<int, array<string, mixed>>
+ */
+function insightweb_meta_fetch_pages( string $first_url, array $headers, int $max_pages = 10 ): array {
+	$url     = $first_url;
+	$seen    = array();
+	$results = array();
+	for ( $page = 0; $page < $max_pages && '' !== $url; ++$page ) {
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		if ( 'graph.facebook.com' !== $host || isset( $seen[ $url ] ) ) {
+			break;
+		}
+		$seen[ $url ] = true;
+		$res          = wp_remote_get( $url, array( 'timeout' => 20, 'headers' => $headers ) );
+		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			break;
+		}
+		$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+		if ( ! is_array( $body ) ) {
+			break;
+		}
+		$rows = (array) ( $body['data'] ?? array() );
+		if ( ! $rows ) {
+			break;
+		}
+		foreach ( $rows as $r ) {
+			if ( is_array( $r ) ) {
+				$results[] = $r;
+			}
+		}
+		$next = (string) ( $body['paging']['next'] ?? '' );
+		if ( '' !== $next ) {
+			$next_host = strtolower( (string) wp_parse_url( $next, PHP_URL_HOST ) );
+			if ( 'graph.facebook.com' !== $next_host ) {
+				break;
+			}
+			// Never forward any access_token query parameter embedded by Graph paging links.
+			$parts = wp_parse_url( $next );
+			$query = array();
+			if ( ! empty( $parts['query'] ) ) {
+				parse_str( (string) $parts['query'], $query );
+				unset( $query['access_token'] );
+			}
+			$base = 'https://graph.facebook.com' . (string) ( $parts['path'] ?? '' );
+			$next = $query ? $base . '?' . http_build_query( $query, '', '&', PHP_QUERY_RFC3986 ) : $base;
+		}
+		$url = $next;
+	}
+	return $results;
+}
+
+/**
  * Fetch normalized daily ad metrics for configured channels via 'insightweb_ads_fetch_channel'.
  * Safely returns null when a channel lacks credentials or rejects the request.
  *
@@ -140,20 +197,16 @@ function insightweb_ads_default_fetcher( $metrics, string $channel, string $day 
 		if ( '' === $tok ) {
 			return null;
 		}
-		$ver  = defined( 'INSIGHTWEB_META_GRAPH' ) ? INSIGHTWEB_META_GRAPH : 'v27.0';
-		$hdrs = array(
+		$ver      = defined( 'INSIGHTWEB_META_GRAPH' ) ? INSIGHTWEB_META_GRAPH : 'v27.0';
+		$hdrs     = array(
 			'Authorization' => 'Bearer ' . $tok,
 			'Accept'        => 'application/json',
 		);
-		$acc_res = wp_remote_get(
+		$accounts = insightweb_meta_fetch_pages(
 			'https://graph.facebook.com/' . $ver . '/me/adaccounts?fields=id,account_id',
-			array( 'timeout' => 20, 'headers' => $hdrs )
+			$hdrs,
+			10
 		);
-		if ( is_wp_error( $acc_res ) || 200 !== (int) wp_remote_retrieve_response_code( $acc_res ) ) {
-			return null;
-		}
-		$acc_body = json_decode( (string) wp_remote_retrieve_body( $acc_res ), true );
-		$accounts = (array) ( $acc_body['data'] ?? array() );
 		if ( ! $accounts ) {
 			return null;
 		}
@@ -175,15 +228,8 @@ function insightweb_ads_default_fetcher( $metrics, string $channel, string $day 
 				),
 				'https://graph.facebook.com/' . $ver . '/' . rawurlencode( $act_id ) . '/insights'
 			);
-			$ins_res = wp_remote_get( $ins_url, array( 'timeout' => 20, 'headers' => $hdrs ) );
-			if ( is_wp_error( $ins_res ) || 200 !== (int) wp_remote_retrieve_response_code( $ins_res ) ) {
-				continue;
-			}
-			$ins_body = json_decode( (string) wp_remote_retrieve_body( $ins_res ), true );
-			foreach ( (array) ( $ins_body['data'] ?? array() ) as $row ) {
-				if ( ! is_array( $row ) ) {
-					continue;
-				}
+			$rows = insightweb_meta_fetch_pages( $ins_url, $hdrs, 10 );
+			foreach ( $rows as $row ) {
 				$sum['spend']       += (float) ( $row['spend'] ?? 0 );
 				$sum['impressions'] += (float) ( $row['impressions'] ?? 0 );
 				$sum['clicks']      += (float) ( $row['clicks'] ?? 0 );

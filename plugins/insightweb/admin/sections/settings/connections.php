@@ -440,7 +440,7 @@ function insightweb_connections_builtin_list(): array {
 			'provider'   => 'key',
 			'summary'    => __( 'Unified marketing and ads data via Supermetrics Query API (requires an API plan in Supermetrics Hub).', 'insightweb' ),
 			'source'     => 'supermetrics',
-			'keys'       => array( 'INSIGHTWEB_SUPERMETRICS_KEY' ),
+			'keys'       => array( 'INSIGHTWEB_SUPERMETRICS_KEY', 'INSIGHTWEB_SUPERMETRICS_DS_ID', 'INSIGHTWEB_SUPERMETRICS_ACCOUNTS' ),
 			'default_on' => false,
 		),
 		array(

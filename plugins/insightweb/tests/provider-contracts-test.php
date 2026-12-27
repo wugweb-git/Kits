@@ -1,10 +1,12 @@
 <?php
 /**
- * Regression and negative tests for PR #132 provider contract fixes and dry-run write protection:
+ * Regression and negative tests for PR #132 provider contracts, pagination, and dry-run write protection:
  * - Google Ads 401 is NEVER treated as successful authentication.
- * - Meta Insights calls /{act_id}/insights with Authorization: Bearer (never token in query string).
- * - Supermetrics skips requests when ds_id or ds_accounts are missing, sends both when present.
+ * - Meta Insights calls /{act_id}/insights with Authorization: Bearer (never token in URL), follows paging.next safely,
+ *   guards against repeated cursors & foreign hosts, and handles partial page failures.
+ * - Supermetrics UI registers DS_ID & ACCOUNTS keys; skips HTTP when either is missing; sends both when set.
  * - SE Ranking calls /v1/domain/overview/db with with_subdomains=1 and handles object/array shapes.
+ * - REAL amplitude.php reader tested directly: dry-run (0 HTTP, 0 writes), missing keys, US/EU endpoints, error handling.
  * - Dry runs for ads, amplitude, and seranking execute 0 HTTP requests and 0 observation writes.
  *
  * Usage: php plugins/insightweb/tests/provider-contracts-test.php
@@ -28,12 +30,15 @@ class WP_Error {
 }
 
 $GLOBALS['keys']     = array();
+$GLOBALS['options']  = array();
 $GLOBALS['http_log'] = array();
 $GLOBALS['obs_log']  = array();
 $GLOBALS['http_fn']  = null;
 
 function is_wp_error( $v ): bool { return $v instanceof WP_Error; }
 function __( $s ) { return $s; }
+function esc_html( $s ) { return (string) $s; }
+function esc_attr( $s ) { return (string) $s; }
 function add_action( $h, $cb, $p = 10, $a = 1 ) {}
 function add_filter( $h, $cb, $p = 10, $a = 1 ) {}
 function apply_filters( $h, $v, ...$args ) {
@@ -50,8 +55,9 @@ function home_url( $p = '/' ) { return 'https://example.test' . $p; }
 function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function add_query_arg( $args, $url ) { return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . http_build_query( $args ); }
 function insightweb_key( string $k ): string { return (string) ( $GLOBALS['keys'][ $k ] ?? '' ); }
+function insightweb_key_scrub( string $msg, string $secret ): string { return '' === $secret ? $msg : str_replace( $secret, '[redacted]', $msg ); }
 function insightweb_si_obs_put( ...$args ): bool { $GLOBALS['obs_log'][] = $args; return true; }
-function get_option( $k, $d = false ) { return $d; }
+function get_option( $k, $d = false ) { return $GLOBALS['options'][ $k ] ?? $d; }
 function wp_safe_remote_get( string $url, array $args = array() ) { return wp_remote_get( $url, $args ); }
 function wp_remote_get( string $url, array $args = array() ) {
 	$GLOBALS['http_log'][] = array( 'url' => $url, 'args' => $args );
@@ -60,12 +66,7 @@ function wp_remote_get( string $url, array $args = array() ) {
 function wp_remote_retrieve_response_code( $r ): int { return (int) ( $r['code'] ?? 0 ); }
 function wp_remote_retrieve_body( $r ): string { return (string) ( $r['body'] ?? '' ); }
 
-const INSIGHTWEB_AMPLITUDE_KEY        = 'INSIGHTWEB_AMPLITUDE_API_KEY';
-const INSIGHTWEB_AMPLITUDE_SECRET_KEY = 'INSIGHTWEB_AMPLITUDE_SECRET_KEY';
-const INSIGHTWEB_AMPLITUDE_OPTION     = 'insightweb_amplitude';
-const INSIGHTWEB_AMPLITUDE_CRON       = 'insightweb_amplitude_read';
-const INSIGHTWEB_AMPLITUDE_EVENTS     = array( 'Page Viewed' );
-
+require_once dirname( __DIR__ ) . '/includes/integrations/amplitude.php';
 require_once dirname( __DIR__ ) . '/includes/integrations/google-ads.php';
 require_once dirname( __DIR__ ) . '/includes/integrations/ads-ingest.php';
 require_once dirname( __DIR__ ) . '/includes/integrations/seranking.php';
@@ -85,28 +86,73 @@ function ok( bool $cond, string $label ): void {
 $GLOBALS['http_log'] = array();
 ok( is_wp_error( insightweb_google_ads_test( 'short' ) ) && 0 === count( $GLOBALS['http_log'] ), 'Google Ads rejects malformed token before HTTP' );
 $GLOBALS['http_fn'] = fn() => array( 'code' => 401, 'body' => '{}' );
-$res401 = insightweb_google_ads_test( 'valid-format-token-12345' );
-ok( is_wp_error( $res401 ), 'Google Ads 401 returns WP_Error (never true)' );
+ok( is_wp_error( insightweb_google_ads_test( 'valid-format-token-12345' ) ), 'Google Ads 401 returns WP_Error (never true)' );
 $GLOBALS['http_fn'] = fn() => array( 'code' => 200, 'body' => '{}' );
 ok( true === insightweb_google_ads_test( 'valid-format-token-12345' ), 'Google Ads 200 returns true' );
 
-// 2. Meta Insights: Bearer header only (never access_token in URL), calls /act_{id}/insights.
+// 2. Meta Insights: Bearer header only, multi-page accounts + insights, loop/host guards.
 $GLOBALS['http_log'] = array();
 $GLOBALS['keys']     = array( 'INSIGHTWEB_META_TOKEN' => 'META_SECRET_TOK' );
 $GLOBALS['http_fn']  = function ( string $url ) {
-	if ( false !== strpos( $url, '/me/adaccounts' ) ) {
-		return array( 'code' => 200, 'body' => json_encode( array( 'data' => array( array( 'id' => 'act_12345' ) ) ) ) );
+	if ( false !== strpos( $url, '/me/adaccounts' ) && false === strpos( $url, 'after=p2' ) ) {
+		return array(
+			'code' => 200,
+			'body' => json_encode( array(
+				'data'   => array( array( 'id' => 'act_111' ) ),
+				'paging' => array( 'next' => 'https://graph.facebook.com/v27.0/me/adaccounts?fields=id&after=p2&access_token=LEAK' ),
+			) ),
+		);
 	}
-	if ( false !== strpos( $url, '/act_12345/insights' ) ) {
-		return array( 'code' => 200, 'body' => json_encode( array( 'data' => array( array( 'spend' => '12.5', 'impressions' => '1000', 'clicks' => '25' ) ) ) ) );
+	if ( false !== strpos( $url, '/me/adaccounts' ) && false !== strpos( $url, 'after=p2' ) ) {
+		return array(
+			'code' => 200,
+			'body' => json_encode( array(
+				'data'   => array( array( 'id' => 'act_222' ) ),
+				'paging' => array( 'next' => 'https://evil.example/steal?after=p3' ),
+			) ),
+		);
+	}
+	if ( false !== strpos( $url, '/act_111/insights' ) ) {
+		return array( 'code' => 200, 'body' => json_encode( array( 'data' => array( array( 'spend' => '10.0', 'impressions' => '500', 'clicks' => '10' ) ) ) ) );
+	}
+	if ( false !== strpos( $url, '/act_222/insights' ) && false === strpos( $url, 'after=i2' ) ) {
+		return array(
+			'code' => 200,
+			'body' => json_encode( array(
+				'data'   => array( array( 'spend' => '2.5', 'impressions' => '500', 'clicks' => '15' ) ),
+				'paging' => array( 'next' => 'https://graph.facebook.com/v27.0/act_222/insights?after=i2' ),
+			) ),
+		);
+	}
+	if ( false !== strpos( $url, '/act_222/insights' ) && false !== strpos( $url, 'after=i2' ) ) {
+		return array( 'code' => 500, 'body' => 'server error' ); // partial failure on page 2 preserves page 1
 	}
 	return array( 'code' => 404, 'body' => '{}' );
 };
 $meta = insightweb_ads_default_fetcher( null, 'meta', '2026-12-26' );
-ok( is_array( $meta ) && 12.5 === $meta['spend'] && 1000.0 === $meta['impressions'] && 25.0 === $meta['clicks'], 'Meta Insights parses spend/impressions/clicks from /act_12345/insights' );
-ok( 2 === count( $GLOBALS['http_log'] ) && false === strpos( $GLOBALS['http_log'][0]['url'], 'META_SECRET_TOK' ) && false === strpos( $GLOBALS['http_log'][1]['url'], 'access_token' ), 'Meta token is in Authorization header, never in URL' );
+ok( is_array( $meta ) && 12.5 === $meta['spend'] && 1000.0 === $meta['impressions'] && 25.0 === $meta['clicks'], 'Meta Insights paginates accounts/insights and preserves page 1 on partial page-2 failure' );
+$leaked = false;
+$foreign = false;
+foreach ( $GLOBALS['http_log'] as $req ) {
+	if ( false !== strpos( $req['url'], 'access_token' ) || false !== strpos( $req['url'], 'META_SECRET_TOK' ) ) {
+		$leaked = true;
+	}
+	if ( false !== strpos( $req['url'], 'evil.example' ) ) {
+		$foreign = true;
+	}
+}
+ok( ! $leaked && ! $foreign, 'Meta pagination strips access_token from paging.next and refuses foreign hosts' );
 
-// 3. Supermetrics: skips HTTP without ds_id / ds_accounts; includes both when configured.
+// Repeated cursor guard.
+$GLOBALS['http_log'] = array();
+$GLOBALS['http_fn']  = fn( $url ) => array(
+	'code' => 200,
+	'body' => json_encode( array( 'data' => array( array( 'id' => 'act_1' ) ), 'paging' => array( 'next' => $url ) ) ),
+);
+$loop_rows = insightweb_meta_fetch_pages( 'https://graph.facebook.com/v27.0/me/adaccounts', array(), 10 );
+ok( 1 === count( $loop_rows ) && 1 === count( $GLOBALS['http_log'] ), 'Meta pagination stops immediately on repeated cursor' );
+
+// 3. Supermetrics: skips HTTP without ds_id / ds_accounts; includes both when configured; UI keys registered.
 $GLOBALS['http_log'] = array();
 $GLOBALS['keys']     = array( 'INSIGHTWEB_SUPERMETRICS_KEY' => 'sm_tok' );
 ok( null === insightweb_ads_default_fetcher( null, 'supermetrics', '2026-12-26' ) && 0 === count( $GLOBALS['http_log'] ), 'Supermetrics skips request when ds_id or ds_accounts missing' );
@@ -116,6 +162,9 @@ $GLOBALS['http_fn'] = fn() => array( 'code' => 200, 'body' => json_encode( array
 $sm = insightweb_ads_default_fetcher( null, 'supermetrics', '2026-12-26' );
 ok( is_array( $sm ) && 40.25 === $sm['spend'] && 3.0 === $sm['conversions'], 'Supermetrics parses normalized metrics when ds_id & ds_accounts set' );
 ok( false !== strpos( $GLOBALS['http_log'][0]['url'], 'ds_id=AW' ) && false !== strpos( $GLOBALS['http_log'][0]['url'], 'ds_accounts=123456' ), 'Supermetrics sends required ds_id and ds_accounts params' );
+$keys_php = (string) file_get_contents( dirname( __DIR__ ) . '/admin/sections/settings/keys.php' );
+$conn_php = (string) file_get_contents( dirname( __DIR__ ) . '/admin/sections/settings/connections.php' );
+ok( false !== strpos( $keys_php, 'INSIGHTWEB_SUPERMETRICS_DS_ID' ) && false !== strpos( $keys_php, 'INSIGHTWEB_SUPERMETRICS_ACCOUNTS' ) && false !== strpos( $conn_php, 'INSIGHTWEB_SUPERMETRICS_DS_ID' ), 'Supermetrics DS_ID and ACCOUNTS exposed in keys.php and connections.php' );
 
 // 4. SE Ranking: uses /domain/overview/db with with_subdomains=1, handles array response.
 $GLOBALS['http_log'] = array();
@@ -134,15 +183,37 @@ $sr = insightweb_seranking_run( false );
 ok( 4 === (int) $sr['rows'] && 4 === count( $GLOBALS['obs_log'] ), 'SE Ranking stores units_left + 3 organic metrics from /domain/overview/db' );
 ok( false !== strpos( $GLOBALS['http_log'][1]['url'], 'with_subdomains=1' ), 'SE Ranking passes with_subdomains=1' );
 
-// 5. Dry-run write & HTTP protection.
+// 5. Real Amplitude reader: dry-run, missing keys, EU endpoint, valid event counts, HTTP 401.
+$GLOBALS['http_log'] = array();
+$GLOBALS['obs_log']  = array();
+$GLOBALS['keys']     = array( 'INSIGHTWEB_AMPLITUDE_API_KEY' => 'amp_api', 'INSIGHTWEB_AMPLITUDE_SECRET_KEY' => 'amp_sec' );
+$amp_dry = insightweb_amplitude_run( true );
+ok( true === ( $amp_dry['dry_run'] ?? false ) && 0 === count( $GLOBALS['http_log'] ) && 0 === count( $GLOBALS['obs_log'] ), 'REAL insightweb_amplitude_run(true) executes 0 HTTP requests and 0 DB writes' );
+
+$GLOBALS['keys'] = array( 'INSIGHTWEB_AMPLITUDE_API_KEY' => 'amp_api' );
+$amp_miss = insightweb_amplitude_run( false );
+ok( 'missing_keys' === ( $amp_miss['skipped'] ?? '' ) && 0 === count( $GLOBALS['http_log'] ), 'Amplitude skips cleanly when Secret Key is missing' );
+
+$GLOBALS['keys']    = array( 'INSIGHTWEB_AMPLITUDE_API_KEY' => 'amp_api', 'INSIGHTWEB_AMPLITUDE_SECRET_KEY' => 'amp_sec' );
+$GLOBALS['options'] = array( 'insightweb_amplitude' => array( 'region' => 'eu' ) );
+$GLOBALS['http_fn'] = fn() => array( 'code' => 200, 'body' => json_encode( array( 'data' => array( 'series' => array( array( 3, 4 ) ) ) ) ) );
+$amp_ok = insightweb_amplitude_run( false );
+ok( count( INSIGHTWEB_AMPLITUDE_EVENTS ) === (int) $amp_ok['rows'] && count( INSIGHTWEB_AMPLITUDE_EVENTS ) === count( $GLOBALS['obs_log'] ), 'Amplitude stores all configured events from mocked response' );
+ok( false !== strpos( $GLOBALS['http_log'][0]['url'], 'analytics.eu.amplitude.com/api/2/events/segmentation' ), 'Amplitude routes EU region to analytics.eu.amplitude.com' );
+
+$GLOBALS['obs_log'] = array();
+$GLOBALS['http_fn'] = fn() => array( 'code' => 401, 'body' => '{}' );
+$amp_err = insightweb_amplitude_run( false );
+ok( ! empty( $amp_err['error'] ) && 0 === count( $GLOBALS['obs_log'] ), 'Amplitude 401 returns error with 0 corrupt writes' );
+
+// 6. Ads & SE Ranking dry-run protection + 6-channel capability honesty.
 $GLOBALS['http_log'] = array();
 $GLOBALS['obs_log']  = array();
 $ad_dry = insightweb_ads_daily_run( true );
 $sr_dry = insightweb_seranking_run( true );
-ok( 0 === count( $GLOBALS['http_log'] ) && 0 === count( $GLOBALS['obs_log'] ), 'Dry runs execute 0 HTTP requests and 0 observation writes' );
-ok( true === ( $ad_dry['meta']['dry_run'] ?? false ) && true === ( $sr_dry['dry_run'] ?? false ), 'Dry runs return structured dry_run flag' );
+ok( 0 === count( $GLOBALS['http_log'] ) && 0 === count( $GLOBALS['obs_log'] ), 'Ads and SE Ranking dry runs execute 0 HTTP requests and 0 observation writes' );
+ok( true === ( $ad_dry['meta']['dry_run'] ?? false ) && true === ( $sr_dry['dry_run'] ?? false ), 'Ads and SE Ranking dry runs return dry_run=true' );
 
-// 6. Six-channel Ads capability honesty.
 $caps = insightweb_ads_channel_capabilities();
 ok( 'implemented' === $caps['meta']['reader'] && 'implemented' === $caps['pinterest']['reader'] && 'implemented' === $caps['supermetrics']['reader'], 'Meta, Pinterest, Supermetrics marked implemented' );
 ok( 'pending' === $caps['google']['reader'] && 'pending' === $caps['microsoft']['reader'] && 'pending' === $caps['openai']['reader'], 'Google, Microsoft, OpenAI marked pending' );
