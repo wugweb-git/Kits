@@ -211,7 +211,7 @@ def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None
         meta += '<script type="application/ld+json">' + json.dumps(ld).replace("</", "<\\/") + "</script>\n"
     nav = ""
     if tabs:
-        cur = ' aria-current="page"'
+        cur = ' aria-current="location"'
         items = "".join(f'<li><a href="{esc(h)}"{cur if k == 0 else ""}>{esc(t)}</a></li>' for k, (t, h) in enumerate(tabs))
         nav = f'<nav class="tabs" aria-label="Sections"><ul>{items}</ul></nav>'
     return f"""<!doctype html>
