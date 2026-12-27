@@ -236,13 +236,6 @@ function insightweb_registered_settings(): array {
 			'sanitize_callback' => fn( $v ) => rest_sanitize_boolean( $v ) ? 1 : 0,
 			'show_in_rest'      => array( 'schema' => array( 'type' => 'boolean' ) ),
 		),
-		'insightweb_ref_icons_on'   => array(
-			'type'              => 'boolean',
-			'description'       => 'Fetch and show referring-site favicons and logos.',
-			'default'           => true,
-			'sanitize_callback' => fn( $v ) => rest_sanitize_boolean( $v ) ? 1 : 0,
-			'show_in_rest'      => array( 'schema' => array( 'type' => 'boolean' ) ),
-		),
 		'insightweb_tool_seeds'     => array(
 			'type'              => 'string',
 			'description'       => 'Seeds for keyword tools, one search per line.',

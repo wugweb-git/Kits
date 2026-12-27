@@ -15,16 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_REF_ICONS    = 'insightweb_ref_icons';
-const INSIGHTWEB_SI_REF_ICONS_ON = 'insightweb_ref_icons_on';
-
-/**
- * Whether referring-site favicon/logo fetching and display are enabled (default on).
- * Toggle via Settings option insightweb_ref_icons_on.
- */
-function insightweb_si_ref_icons_enabled(): bool {
-	return (bool) ( function_exists( 'get_option' ) ? get_option( INSIGHTWEB_SI_REF_ICONS_ON, 1 ) : 1 );
-}
+const INSIGHTWEB_SI_REF_ICONS = 'insightweb_ref_icons';
 
 /**
  * The site a GA4 source stands for: "ig" and l.instagram.com are Instagram, t.co is X, and so on. '' when the source is
@@ -70,9 +61,8 @@ function insightweb_si_ref_host( string $src ): string {
  */
 function insightweb_si_ref_icon( string $src ): string {
 	$host = insightweb_si_ref_host( $src );
-	$on   = insightweb_si_ref_icons_enabled();
-	$url  = $on && '' !== $host && function_exists( 'sourceweb_favicon_url' ) ? sourceweb_favicon_url( $host ) : '';
-	if ( $on && '' === $url && '' !== $host ) {
+	$url  = '' !== $host && function_exists( 'sourceweb_favicon_url' ) ? sourceweb_favicon_url( $host ) : '';
+	if ( '' === $url && '' !== $host ) {
 		$id  = (int) ( ( (array) get_option( INSIGHTWEB_SI_REF_ICONS, array() ) )[ $host ] ?? 0 );
 		$url = $id ? (string) wp_get_attachment_image_url( $id, 'thumbnail' ) : '';
 	}
@@ -511,10 +501,6 @@ function insightweb_favicon_fetch( $host ) {
 add_action(
 	'init',
 	function () {
-		if ( ! insightweb_si_ref_icons_enabled() ) {
-			wp_clear_scheduled_hook( 'insightweb_fetch_favicons' );
-			return;
-		}
 		if ( ! wp_next_scheduled( 'insightweb_fetch_favicons' ) ) {
 			wp_schedule_event( time() + 60, 'hourly', 'insightweb_fetch_favicons' );
 		}
@@ -525,9 +511,6 @@ add_action(
 add_action(
 	'insightweb_fetch_favicons',
 	function () {
-		if ( ! insightweb_si_ref_icons_enabled() ) {
-			return;
-		}
 		$want = array_slice( insightweb_si_ref_icons_wanted(), 0, 5 );
 		if ( ! $want ) {
 			return;
