@@ -1,9 +1,15 @@
 <?php
 /**
- * The not-indexed queue order (O9 phase 2, the pure part). Each not-indexed group is an entry; its value says how much
- * the group is worth looking at first: the 28-day impressions of its pages plus the role weight times the page count
- * (capped at 50), so a large group with no impressions does not outrank pages people already see. The weights are a
- * guess the owner has not set yet; the filter insightweb_index_role_weights changes them. Pure: no site data is read.
+ * The not-indexed queue order (O9 phase 2, approved 5-signal deterministic model).
+ *
+ * Replaces the rejected hub:3 / article:2 / listing:1 / other:1 weighting model and filter override.
+ * Each group is evaluated on five separate, measurable signals (never summing incompatible units like
+ * impressions + page count, and never overriding via filter):
+ *   1. existence   - eligible/indexable (2), unknown (1), or excluded/intended/redirect/noindex (0)
+ *   2. function    - commercial/service/home (3), case_study/portfolio/product (2), content/post (1), utility/other (0)
+ *   3. consumption - clicks & impressions kept separate, with unknown (null) distinct from zero (0)
+ *   4. discovery   - full (3: sitemap + linked), partial (2: one of the two), unknown (1), orphaned (0: neither)
+ *   5. importance  - supports a meaningful active site entity/service/project (1) vs none/unknown (0)
  *
  * @package insightweb
  */
@@ -13,25 +19,118 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The role weights of the queue: hub 3, article 2, listing 1, other 1 (filter insightweb_index_role_weights).
+ * Deprecated stub kept for caller signature compatibility.
+ * The rejected hub:3 / article:2 / listing:1 / other:1 weights and filter override have been removed.
  *
- * @return array<string,int|float>
+ * @return array<string,int|float> Always empty.
  */
 function insightweb_index_role_weights(): array {
-	return (array) apply_filters( 'insightweb_index_role_weights', array( 'hub' => 3, 'article' => 2, 'listing' => 1, 'other' => 1 ) );
+	return array();
 }
 
 /**
- * The value of one group (pure): impressions (unknown counts as 0) plus its role weight times min(pages, 50).
+ * Compute the five separate, measurable O9 signals for a not-indexed group or URL item (pure).
+ * No arbitrary multipliers, no filter override, no incompatible-unit addition.
  *
- * @param int                  $impr    Impressions in 28 days, all pages of the group together.
- * @param string               $role    hub, article, listing or other; an unknown role uses the other weight.
- * @param int                  $pages   Pages in the group.
- * @param array<string,int|float> $weights insightweb_index_role_weights().
+ * @param array<string,mixed> $item Group/URL attributes.
+ * @return array{
+ *     existence: int,
+ *     function: int,
+ *     consumption_known: bool,
+ *     has_traffic: int,
+ *     clicks: int|null,
+ *     impr: int|null,
+ *     discovery: int,
+ *     importance: int
+ * }
  */
-function insightweb_index_value( int $impr, string $role, int $pages, array $weights ): float {
-	$w = (float) ( $weights[ $role ] ?? $weights['other'] ?? 1 );
-	return (float) max( 0, $impr ) + $w * min( max( 0, $pages ), 50 );
+function insightweb_index_five_signals( array $item ): array {
+	// 1. Existence gate.
+	if ( isset( $item['existence'] ) && is_numeric( $item['existence'] ) ) {
+		$existence = max( 0, min( 2, (int) $item['existence'] ) );
+	} else {
+		$cls       = (string) ( $item['class'] ?? '' );
+		$existence = 'intended' === $cls ? 0 : 2;
+	}
+
+	// 2. Function (hardcoded deterministic IA role; never post-type multiplier).
+	$fn_map = array(
+		'commercial' => 3,
+		'service'    => 3,
+		'services'   => 3,
+		'home'       => 3,
+		'landing'    => 3,
+		'case_study' => 2,
+		'portfolio'  => 2,
+		'product'    => 2,
+		'content'    => 1,
+		'article'    => 1,
+		'post'       => 1,
+		'guide'      => 1,
+		'utility'    => 0,
+		'other'      => 0,
+	);
+	$fn_key   = strtolower( trim( (string) ( $item['function'] ?? $item['role'] ?? 'other' ) ) );
+	$function = $fn_map[ $fn_key ] ?? 0;
+
+	// 3. Consumption (keeps null/unknown strictly distinct from 0).
+	$clicks_known = array_key_exists( 'clicks', $item ) && null !== $item['clicks'];
+	$impr_known   = array_key_exists( 'impr', $item ) && null !== $item['impr'];
+	$clicks       = $clicks_known ? max( 0, (int) $item['clicks'] ) : null;
+	$impr         = $impr_known ? max( 0, (int) $item['impr'] ) : null;
+	$has_traffic  = ( ( $clicks ?? 0 ) > 0 || ( $impr ?? 0 ) > 0 ) ? 1 : 0;
+
+	// 4. Discovery (full=3, partial=2, unknown=1, orphaned=0).
+	$disc_map = array(
+		'full'     => 3,
+		'partial'  => 2,
+		'unknown'  => 1,
+		'orphaned' => 0,
+	);
+	if ( isset( $item['discovery'] ) && is_string( $item['discovery'] ) ) {
+		$discovery = $disc_map[ strtolower( trim( $item['discovery'] ) ) ] ?? 1;
+	} elseif ( array_key_exists( 'in_sitemap', $item ) && array_key_exists( 'linked', $item ) && null !== $item['in_sitemap'] && null !== $item['linked'] ) {
+		$sm        = (bool) $item['in_sitemap'];
+		$lk        = (bool) $item['linked'];
+		$discovery = ( $sm && $lk ) ? 3 : ( ( $sm || $lk ) ? 2 : 0 );
+	} else {
+		$discovery = 1; // unknown stays distinct from orphaned (0).
+	}
+
+	// 5. Importance (only true when tied to a meaningful active site entity/service/project).
+	$importance = ! empty( $item['active_entity'] ) ? 1 : 0;
+
+	return array(
+		'existence'         => $existence,
+		'function'          => $function,
+		'consumption_known' => ( $clicks_known || $impr_known ),
+		'has_traffic'       => $has_traffic,
+		'clicks'            => $clicks,
+		'impr'              => $impr,
+		'discovery'         => $discovery,
+		'importance'        => $importance,
+	);
+}
+
+/**
+ * Deterministic lexicographic comparator for two items using the approved 5-signal tuple (pure).
+ * Precedence: existence -> function -> consumption (traffic, clicks, impr, known) -> discovery -> importance -> id.
+ *
+ * @param array<string,mixed> $a First row (must carry 'signals' and 'id').
+ * @param array<string,mixed> $b Second row (must carry 'signals' and 'id').
+ */
+function insightweb_index_compare_five_signals( array $a, array $b ): int {
+	$sa = $a['signals'];
+	$sb = $b['signals'];
+	return ( $sb['existence'] <=> $sa['existence'] )
+		?: ( $sb['function'] <=> $sa['function'] )
+		?: ( $sb['has_traffic'] <=> $sa['has_traffic'] )
+		?: ( ( $sb['clicks'] ?? -1 ) <=> ( $sa['clicks'] ?? -1 ) )
+		?: ( ( $sb['impr'] ?? -1 ) <=> ( $sa['impr'] ?? -1 ) )
+		?: ( (int) $sb['consumption_known'] <=> (int) $sa['consumption_known'] )
+		?: ( $sb['discovery'] <=> $sa['discovery'] )
+		?: ( $sb['importance'] <=> $sa['importance'] )
+		?: strcmp( (string) ( $a['id'] ?? '' ), (string) ( $b['id'] ?? '' ) );
 }
 
 /**
@@ -50,30 +149,28 @@ function insightweb_index_action( string $class ): string {
 }
 
 /**
- * The queue: each item with its value, sorted by value (highest first, ties by id); intended groups listed apart and
- * never in the queue (pure). An item has id, class, impr, role and pages; any other key is carried through.
+ * The queue: each item carries its 5 separate signals and is sorted deterministically by the approved 5-signal
+ * precedence tuple (ties by id); intended groups are listed apart and never in the queue (pure).
  *
  * @param array[]                 $items   Groups.
- * @param array<string,int|float> $weights insightweb_index_role_weights().
+ * @param array<string,int|float> $unused  Retained for signature compatibility; ignored (no role weights).
  * @return array{queue: array[], intended: array[]}
  */
-function insightweb_index_queue( array $items, array $weights ): array {
+function insightweb_index_queue( array $items, array $unused = array() ): array {
+	unset( $unused );
 	$queue    = array();
 	$intended = array();
 	foreach ( $items as $it ) {
-		$row          = $it;
-		$row['value'] = insightweb_index_value( (int) ( $it['impr'] ?? 0 ), (string) ( $it['role'] ?? 'other' ), (int) ( $it['pages'] ?? 0 ), $weights );
+		$row            = $it;
+		$row['signals'] = insightweb_index_five_signals( $it );
 		if ( 'intended' === ( $it['class'] ?? '' ) ) {
 			$intended[] = $row;
 		} else {
 			$queue[] = $row;
 		}
 	}
-	$by_value = static function ( array $a, array $b ): int {
-		return ( $b['value'] <=> $a['value'] ) ?: strcmp( (string) $a['id'], (string) $b['id'] );
-	};
-	usort( $queue, $by_value );
-	usort( $intended, $by_value );
+	usort( $queue, 'insightweb_index_compare_five_signals' );
+	usort( $intended, 'insightweb_index_compare_five_signals' );
 	return array( 'queue' => $queue, 'intended' => $intended );
 }
 
