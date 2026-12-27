@@ -68,7 +68,7 @@ add_action(
 				/* translators: %s: date. */
 				$meta .= ' · ' . sprintf( __( 'last day %s', 'insightweb' ), mysql2date( 'j M Y', (string) $summary['last'] ) );
 			}
-			echo '<section class="insightweb-section insightweb-clarity-summary"><h2>' . esc_html__( 'Site totals (28 days)', 'insightweb' ) . '</h2>';
+			echo '<section class="insightweb-section insightweb-clarity-summary"><h2>' . esc_html__( 'Site totals', 'insightweb' ) . '</h2>';
 			echo '<table class="widefat striped"><thead><tr>'
 				. '<th>' . esc_html__( 'Sessions', 'insightweb' ) . '</th>'
 				. '<th>' . esc_html__( 'Users', 'insightweb' ) . '</th>'

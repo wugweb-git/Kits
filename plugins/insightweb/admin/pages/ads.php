@@ -78,7 +78,7 @@ add_action(
 		}
 		echo '</tbody></table>';
 		$totals = function_exists( 'insightweb_ads_summary' ) ? insightweb_ads_summary( 28 ) : array();
-		echo '<h2>' . esc_html__( 'Campaign totals (28 days)', 'insightweb' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Campaign totals', 'insightweb' ) . '</h2>';
 		if ( ! $totals ) {
 			echo '<p class="description">' . esc_html__( 'No normalized ad spend rows recorded yet. Daily ingestion runs automatically once a channel reports metrics.', 'insightweb' ) . '</p>';
 		} else {

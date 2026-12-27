@@ -92,7 +92,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 			'ref'      => __( 'Referrals (GA4)', 'insightweb' ),
 			'clarity'  => __( 'Clarity', 'insightweb' ),
 			'psi'      => __( 'PageSpeed (mobile / desktop)', 'insightweb' ),
-			'bing'     => __( 'Bing (90 days)', 'insightweb' ),
+			'bing'     => __( 'Bing', 'insightweb' ),
 			'index'    => __( 'Google index', 'insightweb' ),
 			'rm_score' => __( 'SEO score (Rank Math)', 'insightweb' ),
 			'note'     => __( 'Clarity note', 'insightweb' ),

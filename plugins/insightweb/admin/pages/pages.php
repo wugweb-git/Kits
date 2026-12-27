@@ -202,7 +202,7 @@ function insightweb_si_ai_search_section(): void {
 			);
 		}
 	}
-	echo '<h2 id="insightweb-ai-heading">' . esc_html__( 'AI search by page (28 days)', 'insightweb' ) . '</h2>';
+	echo '<h2 id="insightweb-ai-heading">' . esc_html__( 'AI search by page', 'insightweb' ) . '</h2>';
 	echo '<p class="description">' . esc_html__( 'Counts by AI user agent, not checked against an address. Pages a CDN or the server\'s page cache answers from a stored copy never reach WordPress, so they are not counted. More than 100 AI-crawled pages a day are counted as "(other)".', 'insightweb' ) . '</p>';
 	echo '<p class="description">' . esc_html( $since_line ? __( 'Data since: ', 'insightweb' ) . implode( '; ', $since_line ) . '.' : __( 'No AI search data stored yet.', 'insightweb' ) ) . '</p>';
 	if ( ! $cited_on ) {

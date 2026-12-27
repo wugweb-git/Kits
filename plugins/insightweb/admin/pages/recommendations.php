@@ -699,7 +699,7 @@ function insightweb_rec_render_indexing( array $rows ): void {
 		return;
 	}
 	$table = static function ( array $list, string $head ): string {
-		$out = '<h3>' . esc_html( $head ) . '</h3><table class="insightweb-table"><thead><tr><th>' . esc_html__( 'Group', 'insightweb' ) . '</th><th>' . esc_html__( 'Impressions (28 days)', 'insightweb' ) . '</th><th>' . esc_html__( 'Pages', 'insightweb' ) . '</th><th>' . esc_html__( 'Value', 'insightweb' ) . '</th><th>' . esc_html__( 'Action', 'insightweb' ) . '</th></tr></thead><tbody>';
+		$out = '<h3>' . esc_html( $head ) . '</h3><table class="insightweb-table"><thead><tr><th>' . esc_html__( 'Group', 'insightweb' ) . '</th><th>' . esc_html__( 'Impressions', 'insightweb' ) . '</th><th>' . esc_html__( 'Pages', 'insightweb' ) . '</th><th>' . esc_html__( 'Value', 'insightweb' ) . '</th><th>' . esc_html__( 'Action', 'insightweb' ) . '</th></tr></thead><tbody>';
 		foreach ( $list as $e ) {
 			$out .= '<tr><td>' . esc_html( $e['title'] ) . '</td><td class="insightweb-num">' . esc_html( number_format_i18n( (int) $e['impr'] ) ) . '</td><td class="insightweb-num">' . esc_html( number_format_i18n( (int) $e['pages'] ) ) . '</td><td class="insightweb-num">' . esc_html( number_format_i18n( (int) round( (float) $e['value'] ) ) ) . '</td><td>' . esc_html( insightweb_index_action( (string) $e['class'] ) ) . '</td></tr>';
 		}
