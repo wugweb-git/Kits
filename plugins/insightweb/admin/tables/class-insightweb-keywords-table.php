@@ -120,6 +120,16 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		);
 	}
 
+	/**
+	 * Optional evidence columns hidden by default on Keywords (Section 14.5.7.3).
+	 * Keeps collection, storage, scoring, export, and API payloads untouched; users can toggle via Screen Options or Radix picker.
+	 *
+	 * @return string[]
+	 */
+	public static function default_hidden_columns(): array {
+		return array( 'coverage', 'topic', 'bing', 'live', 'trends', 'volume', 'ubersuggest', 'vidiq', 'openseo', 'openseo_pos' );
+	}
+
 	/** Sortable columns and their first direction. */
 	protected function get_sortable_columns() {
 		return array(

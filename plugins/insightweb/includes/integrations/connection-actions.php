@@ -59,3 +59,48 @@ function insightweb_conn_usage( ?float $left, ?float $total ): array {
 	}
 	return array( 'known' => true, 'pct' => (int) min( 100, max( 0, round( $left / $total * 100 ) ) ) );
 }
+
+/**
+ * Multi-method connection registry (Section 14.5.6, pure): maps every provider supporting multiple
+ * connection methods to its ordered methods, fallback rule, and required credential fields.
+ * Never duplicates provider records.
+ *
+ * @return array<string, array{label: string, methods: array<int, array{id: string, label: string, fields: string[]}>, fallback: string}>
+ */
+function insightweb_conn_methods(): array {
+	return array(
+		'search-console' => array(
+			'label'    => 'Google Search Console',
+			'methods'  => array(
+				array( 'id' => 'service-account', 'label' => 'Google Service Account JSON', 'fields' => array( 'insightweb_google_sa' ) ),
+				array( 'id' => 'site-kit', 'label' => 'Site Kit (OAuth)', 'fields' => array( 'googlesitekit_search-console_settings' ) ),
+				array( 'id' => 'rank-math', 'label' => 'Rank Math Analytics (read-only backup)', 'fields' => array( 'rank_math_analytics_gsc' ) ),
+			),
+			'fallback' => 'service-account -> site-kit -> rank-math',
+		),
+		'ga4'            => array(
+			'label'    => 'Google Analytics 4',
+			'methods'  => array(
+				array( 'id' => 'service-account', 'label' => 'Google Service Account JSON', 'fields' => array( 'insightweb_google_sa' ) ),
+				array( 'id' => 'site-kit', 'label' => 'Site Kit (OAuth)', 'fields' => array( 'googlesitekit_analytics-4_settings' ) ),
+			),
+			'fallback' => 'service-account -> site-kit',
+		),
+		'pagespeed'      => array(
+			'label'    => 'PageSpeed Insights',
+			'methods'  => array(
+				array( 'id' => 'site-kit', 'label' => 'Site Kit', 'fields' => array( 'googlesitekit_pagespeed-insights_settings' ) ),
+				array( 'id' => 'api-key', 'label' => 'Direct PSI API Key', 'fields' => array( 'INSIGHTWEB_PSI_KEY' ) ),
+			),
+			'fallback' => 'site-kit -> api-key',
+		),
+		'google-ads'     => array(
+			'label'    => 'Google Ads',
+			'methods'  => array(
+				array( 'id' => 'oauth-api', 'label' => 'Google Ads v22 API (OAuth + dev token)', 'fields' => array( 'INSIGHTWEB_GOOGLE_ADS_KEY', 'INSIGHTWEB_GOOGLE_ADS_CUSTOMER_ID', 'INSIGHTWEB_GOOGLE_ADS_OAUTH_TOKEN' ) ),
+				array( 'id' => 'site-kit', 'label' => 'Site Kit Ads module', 'fields' => array( 'googlesitekit_ads_settings' ) ),
+			),
+			'fallback' => 'oauth-api -> site-kit',
+		),
+	);
+}
