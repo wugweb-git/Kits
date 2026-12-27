@@ -237,10 +237,14 @@ def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None
             f'<ul class="insightweb-topnav__list">{"".join(items)}</ul></nav>'
         )
 
-    top_header = "" if tabs else f\'''<header class="top"><div class="wrap bar">
-<a class="brand" href="{up}" aria-label="Kits by Wugweb home"><span class="brand-mark">K</span><span class="brand-word">Kits <small>by Wugweb</small></span></a>
-<nav class="site-nav" aria-label="Primary navigation"><a href="{up}">Products</a><a href="{up}plugins/">Plugins</a><a href="{up}registry/index.json">Registry</a><a href="https://github.com/{pi.GITHUB}">GitHub <span aria-hidden="true">↗</span></a></nav>
-</div></header>\'''
+    top_header = ""
+    if not tabs:
+        top_header = (
+            f'<header class="top"><div class="wrap bar">\\n'
+            f'<a class="brand" href="{up}" aria-label="Kits by Wugweb home"><span class="brand-mark">K</span><span class="brand-word">Kits <small>by Wugweb</small></span></a>\\n'
+            f'<nav class="site-nav" aria-label="Primary navigation"><a href="{up}">Products</a><a href="{up}plugins/">Plugins</a><a href="{up}registry/index.json">Registry</a><a href="https://github.com/{pi.GITHUB}">GitHub <span aria-hidden="true">↗</span></a></nav>\\n'
+            '</div></header>'
+        )
 
     return f"""<!doctype html>
 <html lang="en">
