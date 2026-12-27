@@ -76,3 +76,26 @@ function insightweb_index_queue( array $items, array $weights ): array {
 	usort( $intended, $by_value );
 	return array( 'queue' => $queue, 'intended' => $intended );
 }
+
+/**
+ * O9 Phase 3b recheck verdict (pure): judges whether a not-indexed group's action helped after day-21 / full recheck.
+ * Spec: unclear when fewer than 10 pages rechecked; worse when any page became an error; helped when at least 20%
+ * (filter insightweb_index_recheck_helped) of rechecked pages became indexed; otherwise same.
+ *
+ * @param int $before_indexed Pages indexed before the action.
+ * @param int $after_indexed  Pages indexed at recheck.
+ * @param int $errors         Pages that became an error at recheck.
+ * @param int $n              Total pages rechecked.
+ * @return string 'unclear'|'worse'|'helped'|'same'.
+ */
+function insightweb_index_recheck_verdict( int $before_indexed, int $after_indexed, int $errors, int $n ): string {
+	if ( $n < 10 ) {
+		return 'unclear';
+	}
+	if ( $errors > 0 ) {
+		return 'worse';
+	}
+	$threshold = (float) ( function_exists( 'apply_filters' ) ? apply_filters( 'insightweb_index_recheck_helped', 0.20 ) : 0.20 );
+	$gained    = $after_indexed - $before_indexed;
+	return ( $gained / $n ) >= $threshold ? 'helped' : 'same';
+}
