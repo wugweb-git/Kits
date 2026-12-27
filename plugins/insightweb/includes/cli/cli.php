@@ -79,7 +79,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 * the next 20 pages), bing-crawl (crawl figures), bing-kw (search volumes) or alerts (Google Alerts feeds).
 			 *
 			 * <source>
-			 * : ga4, psi, clarity, bing, gsc-types, inspect, bing-crawl, bing-kw, alerts, trends, ads, amplitude or seranking.
+			 * : ga4, psi, clarity, bing, gsc-types, gsc-branded, inspect, bing-crawl, bing-kw, alerts, trends, ads, amplitude or seranking.
 			 *
 			 * [--day=<Y-m-d>]
 			 * : GA4 only: one day.
@@ -126,6 +126,25 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					$out = insightweb_si_bing_run( array( 'dry' => $dry ) );
 				} elseif ( 'gsc-types' === $src ) {
 					$out = insightweb_si_gsc_types_run( $dry );
+				} elseif ( 'gsc-branded' === $src ) {
+					$start  = gmdate( 'Y-m-d', time() - ( 28 * DAY_IN_SECONDS ) );
+					$end    = gmdate( 'Y-m-d', time() - ( 3 * DAY_IN_SECONDS ) );
+					$active = function_exists( 'insightweb_gsa_active' ) && insightweb_gsa_active( 'search-console' ) && class_exists( 'InsightWeb_Google_SA' );
+					if ( $dry ) {
+						$out = array(
+							'dry_run'   => true,
+							'start'     => $start,
+							'end'       => $end,
+							'sa_ready'  => $active,
+							'dimension' => 'brandedClassification',
+						);
+					} elseif ( ! $active || ! function_exists( 'insightweb_si_gsc_sa_branded_query' ) ) {
+						$out = array( 'error' => 'Google service account Search Console client is not configured.' );
+					} else {
+						$sa  = new InsightWeb_Google_SA( 'search-console' );
+						$res = insightweb_si_gsc_sa_branded_query( $sa, $start, $end );
+						$out = is_wp_error( $res ) ? array( 'error' => $res->get_error_message() ) : array( 'start' => $start, 'end' => $end, 'rows' => $res );
+					}
 				} elseif ( 'inspect' === $src ) {
 					if ( $dry ) {
 						$out = array( 'next' => insightweb_si_inspect_todo( 20 ) );
@@ -171,7 +190,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				} elseif ( 'seranking' === $src ) {
 					$out = function_exists( 'insightweb_seranking_run' ) ? insightweb_seranking_run( $dry ) : array( 'error' => 'SE Ranking reader not loaded.' );
 				} else {
-					WP_CLI::error( 'Source must be ga4, psi, clarity, bing, gsc-types, inspect, bing-crawl, bing-kw, alerts, trends, ads, amplitude or seranking.' );
+					WP_CLI::error( 'Source must be ga4, psi, clarity, bing, gsc-types, gsc-branded, inspect, bing-crawl, bing-kw, alerts, trends, ads, amplitude or seranking.' );
 				}
 				foreach ( (array) $out as $k => $v ) {
 					if ( is_wp_error( $v ) ) {

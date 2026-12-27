@@ -108,8 +108,11 @@ add_action( INSIGHTWEB_SERANKING_CRON, 'insightweb_seranking_run' );
 add_action(
 	'init',
 	function () {
-		if ( '' !== ( function_exists( 'insightweb_key' ) ? insightweb_key( 'INSIGHTWEB_SERANKING_KEY' ) : '' ) && ! wp_next_scheduled( INSIGHTWEB_SERANKING_CRON ) ) {
+		$has_key = '' !== ( function_exists( 'insightweb_key' ) ? insightweb_key( 'INSIGHTWEB_SERANKING_KEY' ) : '' );
+		if ( $has_key && ! wp_next_scheduled( INSIGHTWEB_SERANKING_CRON ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', INSIGHTWEB_SERANKING_CRON );
+		} elseif ( ! $has_key && wp_next_scheduled( INSIGHTWEB_SERANKING_CRON ) && function_exists( 'wp_clear_scheduled_hook' ) ) {
+			wp_clear_scheduled_hook( INSIGHTWEB_SERANKING_CRON );
 		}
 	}
 );

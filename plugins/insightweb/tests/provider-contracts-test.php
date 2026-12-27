@@ -238,5 +238,15 @@ $gsc_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrati
 ok( false !== strpos( $gsc_src, 'function insightweb_si_gsc_shape_branded' ) && false !== strpos( $gsc_src, "'brandedClassification'" ), 'search-console.php implements B11 brandedClassification helper' );
 ok( false !== strpos( $gsc_src, "'rowLimit'   => 10" ) && false === strpos( substr( $gsc_src, (int) strpos( $gsc_src, 'function insightweb_si_gsc_sa_branded_query' ), 600 ), 'dimensionFilterGroups' ), 'B11 brandedClassification query does not combine with query filter' );
 
+// 9. Stale cron cleanup when disconnected + real Google SA class in CLI gsc-branded.
+$sr_src   = (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrations/seranking.php' );
+$amp_src  = (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrations/amplitude.php' );
+$rep_src  = (string) file_get_contents( dirname( __DIR__ ) . '/includes/cron/report-email.php' );
+$cli_src2 = (string) file_get_contents( dirname( __DIR__ ) . '/includes/cli/cli.php' );
+ok( false !== strpos( $sr_src, 'wp_clear_scheduled_hook( INSIGHTWEB_SERANKING_CRON )' ), 'SE Ranking clears stale cron when key removed' );
+ok( false !== strpos( $amp_src, 'wp_clear_scheduled_hook( INSIGHTWEB_AMPLITUDE_CRON )' ), 'Amplitude clears stale cron when secret removed' );
+ok( false !== strpos( $rep_src, 'wp_clear_scheduled_hook( INSIGHTWEB_REPORT_CRON )' ), 'Report email clears stale cron when switched off' );
+ok( false !== strpos( $cli_src2, "insightweb_gsa_active( 'search-console' )" ) && false !== strpos( $cli_src2, "new InsightWeb_Google_SA( 'search-console' )" ), 'CLI gsc-branded uses real insightweb_gsa_active and InsightWeb_Google_SA' );
+
 echo $fails ? "$fails failed\n" : "all ok\n";
 exit( $fails ? 1 : 0 );
