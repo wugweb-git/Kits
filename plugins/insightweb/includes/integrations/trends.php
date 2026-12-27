@@ -71,6 +71,13 @@ function insightweb_si_trends_refresh_now(): array {
 		if ( insightweb_si_trends_due( 'trends_related' ) ) {
 			$out['trends_related'] = insightweb_si_serpapi_related_run();
 		}
+	} elseif ( function_exists( 'insightweb_si_brightdata_on' ) && insightweb_si_brightdata_on() ) {
+		if ( insightweb_si_trends_due( 'trends_interest' ) && ! insightweb_si_brightdata_paused( 'trends_interest' ) ) {
+			$out['trends_interest_bd'] = insightweb_si_brightdata_interest_run();
+		}
+		if ( insightweb_si_trends_due( 'trends_related' ) ) {
+			$out['trends_related_bd'] = insightweb_si_brightdata_related_run();
+		}
 	}
 	return $out;
 }

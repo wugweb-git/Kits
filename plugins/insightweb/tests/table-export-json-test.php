@@ -48,6 +48,13 @@ $trends_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/integr
 check_eq( true, 1 === preg_match( "/'trends_rss'\\s*=>\\s*array\\(.*?'every'\\s*=>\\s*12\\s*\\*\\s*HOUR_IN_SECONDS/s", $rising_src ), 'trends_rss interval is 12 * HOUR_IN_SECONDS' );
 check_eq( true, false !== strpos( $trends_src, "'twicedaily'" ), 'trends cron schedules twicedaily' );
 check_eq( true, false !== strpos( $trends_src, 'function insightweb_si_trends_refresh_now' ), 'on-action trends refresh helper exists' );
+check_eq( true, false !== strpos( $trends_src, 'insightweb_si_brightdata_interest_run' ), 'on-action trends refresh supports Bright Data fallback' );
+
+// Verify CLI calls real reader functions and exports real keyword columns (no hardcoded zeros).
+$cli_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/cli/cli.php' );
+check_eq( true, false !== strpos( $cli_src, 'insightweb_amplitude_run()' ) && false === strpos( $cli_src, 'insightweb_amplitude_read_run' ), 'CLI fetch amplitude calls real insightweb_amplitude_run()' );
+check_eq( true, false !== strpos( $cli_src, 'insightweb_seranking_run()' ) && false === strpos( $cli_src, 'insightweb_seranking_weekly_run' ), 'CLI fetch seranking calls real insightweb_seranking_run()' );
+check_eq( true, false !== strpos( $cli_src, 'SELECT label, priority, status, clicks28, impr28, live_pos' ) && false === strpos( $cli_src, '0 AS clicks' ), 'CLI export keywords reads real stored columns' );
 
 echo $fails ? "$fails failed\n" : "all ok\n";
 exit( $fails ? 1 : 0 );

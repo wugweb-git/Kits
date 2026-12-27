@@ -1,6 +1,7 @@
 <?php
 /**
- * WP-CLI, one root: wp insightweb status | dry-run | run | fetch <source> [--dry] | links add | rising [top] | crawl [--dry-run]
+ * WP-CLI, one root: wp insightweb status | dry-run | run | fetch <source> [--dry] | integrations [--format=table|json]
+ * | export [--source=ads|keywords|connections] [--format=json|csv] [--days=28] | links add | rising [top] | crawl [--dry-run]
  * | rollup | rec-run | keyphrase-guard | delete-data --yes. The older `wp insightweb-rising` and `wp insightweb-crawl` still work (aliases).
  *
  * `dry-run` writes nothing: it reads the seed, Rank Math, Sourcing and one day of Search Console (through Site Kit, as
@@ -78,7 +79,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 * the next 20 pages), bing-crawl (crawl figures), bing-kw (search volumes) or alerts (Google Alerts feeds).
 			 *
 			 * <source>
-			 * : ga4, psi, clarity, bing, gsc-types, inspect, bing-crawl, bing-kw or alerts.
+			 * : ga4, psi, clarity, bing, gsc-types, inspect, bing-crawl, bing-kw, alerts, trends, ads, amplitude or seranking.
 			 *
 			 * [--day=<Y-m-d>]
 			 * : GA4 only: one day.
@@ -157,9 +158,9 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				} elseif ( 'ads' === $src ) {
 					$out = function_exists( 'insightweb_ads_daily_run' ) ? insightweb_ads_daily_run() : array( 'error' => 'Ads ingest module not loaded.' );
 				} elseif ( 'amplitude' === $src ) {
-					$out = function_exists( 'insightweb_amplitude_read_run' ) ? insightweb_amplitude_read_run() : array( 'error' => 'Amplitude reader not loaded.' );
+					$out = function_exists( 'insightweb_amplitude_run' ) ? insightweb_amplitude_run() : array( 'error' => 'Amplitude reader not loaded.' );
 				} elseif ( 'seranking' === $src ) {
-					$out = function_exists( 'insightweb_seranking_weekly_run' ) ? insightweb_seranking_weekly_run() : array( 'error' => 'SE Ranking reader not loaded.' );
+					$out = function_exists( 'insightweb_seranking_run' ) ? insightweb_seranking_run() : array( 'error' => 'SE Ranking reader not loaded.' );
 				} else {
 					WP_CLI::error( 'Source must be ga4, psi, clarity, bing, gsc-types, inspect, bing-crawl, bing-kw, alerts, trends, ads, amplitude or seranking.' );
 				}
@@ -230,9 +231,9 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					}
 				} elseif ( 'keywords' === $source && insightweb_si_ready() ) {
 					global $wpdb;
-					$cols = array( 'label' => 'Keyword', 'clicks' => 'Clicks', 'impr' => 'Impressions', 'pos' => 'Position' );
+					$cols = array( 'label' => 'Keyword', 'priority' => 'Priority', 'status' => 'Status', 'clicks28' => 'Clicks (28d)', 'impr28' => 'Impressions (28d)', 'live_pos' => 'Position' );
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-					$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT label, 0 AS clicks, 0 AS impr, 0 AS pos FROM %i ORDER BY id DESC LIMIT 500', insightweb_si_table( 'keywords' ) ), ARRAY_A );
+					$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT label, priority, status, clicks28, impr28, live_pos FROM %i ORDER BY clicks28 DESC, impr28 DESC LIMIT 500', insightweb_si_table( 'keywords' ) ), ARRAY_A );
 				} elseif ( 'connections' === $source ) {
 					$cols = array( 'id' => 'ID', 'label' => 'Label', 'provider' => 'Provider' );
 					$rows = array();
