@@ -231,5 +231,12 @@ ok( 2 === count( $brows ) && 'https://example.test/broken' === $brows[0]['url'] 
 ok( array() === insightweb_si_bing_shape_crawl_issues( 'invalid', 50 ), 'Bing GetCrawlIssues returns empty array on malformed input' );
 ok( 1 === count( insightweb_si_bing_shape_crawl_issues( $braw, 1 ) ), 'Bing GetCrawlIssues respects row cap limit' );
 
+// 8. Bug 25 uninstall cleanup + B11 GSC brandedClassification helper.
+$schema_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/db/schema.php' );
+ok( false !== strpos( $schema_src, 'insightweb_bing_crawl_issues' ), 'schema.php deletes insightweb_bing_crawl_issues on reset/uninstall' );
+$gsc_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrations/search-console.php' );
+ok( false !== strpos( $gsc_src, 'function insightweb_si_gsc_shape_branded' ) && false !== strpos( $gsc_src, "'brandedClassification'" ), 'search-console.php implements B11 brandedClassification helper' );
+ok( false !== strpos( $gsc_src, "'rowLimit'   => 10" ) && false === strpos( substr( $gsc_src, (int) strpos( $gsc_src, 'function insightweb_si_gsc_sa_branded_query' ), 600 ), 'dimensionFilterGroups' ), 'B11 brandedClassification query does not combine with query filter' );
+
 echo $fails ? "$fails failed\n" : "all ok\n";
 exit( $fails ? 1 : 0 );
