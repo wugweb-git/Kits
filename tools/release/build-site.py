@@ -180,6 +180,19 @@ def card(title: str, inner: str, ident: str = "") -> str:
     return f'<section class="card"{i} aria-labelledby="h-{ident or esc(title).lower().replace(" ", "-")}"><h2 id="h-{ident or esc(title).lower().replace(" ", "-")}">{esc(title)}</h2>{inner}</section>'
 
 
+def screenshots_html(body: str) -> str:
+    """Render the numbered readme screenshot captions with the matching product assets."""
+    out = []
+    for m in re.finditer(r"^\s*(\d+)\.\s+(.+?)\s*$", body, re.M):
+        number, caption = m.group(1), m.group(2)
+        src = f"assets/screenshot-{int(number)}.png"
+        out.append(
+            f'<figure class="product-shot"><a href="{src}"><img src="{src}" alt="{esc(caption)}" loading="lazy" decoding="async"></a>'
+            f'<figcaption><span class="shot-number">{int(number):02d}</span>{esc(caption)}</figcaption></figure>'
+        )
+    return '<div class="shot-grid">' + "".join(out) + '</div>' if out else text_to_html(body)
+
+
 def tile(label: str, value: str, sub: str = "", href: str = "") -> str:
     v = f'<a href="{esc(href)}">{esc(value)}</a>' if href else esc(value)
     s = f'<span class="tile-sub">{esc(sub)}</span>' if sub else ""
@@ -191,16 +204,48 @@ def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None
     url = f"{pi.PAGES}/{path}"
     meta = ""
     if desc:
-        meta += f'<meta name="description" content="{esc(desc)}">\n<meta property="og:description" content="{esc(desc)}">\n'
-    meta += f'<link rel="canonical" href="{esc(url)}">\n<meta property="og:title" content="{esc(title)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="{esc(url)}">\n<meta name="twitter:card" content="summary">\n<meta name="theme-color" content="#141414">\n'
-    meta += '<link rel="icon" href="' + up + 'assets/icon.svg" type="image/svg+xml">\n'
+        meta += f'<meta name="description" content="{esc(desc)}">\\n<meta property="og:description" content="{esc(desc)}">\\n'
+    meta += f'<link rel="canonical" href="{esc(url)}">\\n<meta property="og:title" content="{esc(title)}">\\n<meta property="og:type" content="website">\\n<meta property="og:url" content="{esc(url)}">\\n<meta name="twitter:card" content="summary">\\n<meta name="theme-color" content="#141414">\\n'
+    meta += '<link rel="icon" href="' + up + 'assets/icon.svg" type="image/svg+xml">\\n'
     if ld:
-        meta += '<script type="application/ld+json">' + json.dumps(ld).replace("</", "<\\/") + "</script>\n"
+        meta += '<script type="application/ld+json">' + json.dumps(ld).replace("</", "<\\/") + "</script>\\n"
+
     nav = ""
     if tabs:
-        cur = ' aria-current="page"'
-        items = "".join(f'<li><a href="{esc(h)}"{cur if k == 0 else ""}>{esc(t)}</a></li>' for k, (t, h) in enumerate(tabs))
-        nav = f'<nav class="tabs" aria-label="Sections"><ul>{items}</ul></nav>'
+        icon_names = ("dashboard", "image", "download", "help", "plug", "history", "settings", "sparkles")
+        icon_paths = (
+            '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+            '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+            '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+            '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
+            '<path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/>',
+            '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+            '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+            '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>',
+        )
+        items = []
+        for k, (label, href) in enumerate(tabs):
+            aria = ' aria-current="page"' if k == 0 else ""
+            current = " is-current" if k == 0 else ""
+            items.append(
+                f'<li><a class="insightweb-topnav__link{current}" href="{esc(href)}"{aria}>'
+                f'<svg class="insightweb-ico insightweb-ico--{icon_names[k]}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{icon_paths[k]}</svg><span>{esc(label)}</span></a></li>'
+            )
+        nav = (
+            '<nav class="insightweb-topnav" aria-label="InsightWeb product sections">'
+            '<a class="insightweb-topnav__brand" href="#main" aria-label="InsightWeb"><span class="insightweb-topnav__insight">insight</span><span class="insightweb-topnav__web">web</span></a>'
+            f'<ul class="insightweb-topnav__list">{"".join(items)}</ul></nav>'
+        )
+
+    top_header = ""
+    if not tabs:
+        top_header = (
+            f'<header class="top"><div class="wrap bar">\\n'
+            f'<a class="brand" href="{up}" aria-label="Kits by Wugweb home"><span class="brand-mark">K</span><span class="brand-word">Kits <small>by Wugweb</small></span></a>\\n'
+            f'<nav class="site-nav" aria-label="Primary navigation"><a href="{up}">Products</a><a href="{up}plugins/">Plugins</a><a href="{up}registry/index.json">Registry</a><a href="https://github.com/{pi.GITHUB}">GitHub <span aria-hidden="true">↗</span></a></nav>\\n'
+            '</div></header>'
+        )
+
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -209,19 +254,18 @@ def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None
 <title>{esc(title)}</title>
 {meta}<link rel="stylesheet" href="{up}assets/style.css">
 </head>
-<body>
+<body class="pw-ui">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap bar"><a class="brand" href="{up}">Kits <span>by Wugweb</span></a>
-<nav aria-label="Site"><a href="{up}">Products</a><a href="{up}registry/index.json">Registry</a><a href="https://github.com/{pi.GITHUB}">Source</a></nav></div></header>
-<div class="appheader"><div class="wrap">{header}{nav}</div></div>
+{top_header}
+{nav}
+<div class="appheader"><div class="wrap">{header}</div></div>
 <main id="main" class="wrap">
 {body}
 </main>
-<footer class="wrap foot"><p>Kits by Wugweb. GPL-2.0-or-later. <a href="https://github.com/{pi.GITHUB}">{pi.GITHUB}</a></p></footer>
+<footer class="wrap foot"><a class="foot-brand" href="{up}">Kits by Wugweb</a><span>Product licensing and source details are listed on each product page.</span><a href="https://github.com/{pi.GITHUB}">GitHub repository ↗</a></footer>
 </body>
 </html>
 """
-
 
 def product_page(i: dict, rel: dict | None) -> str:
     theme = i["type"] == "theme"
@@ -249,7 +293,7 @@ def product_page(i: dict, rel: dict | None) -> str:
     if i["description_long"].strip():
         cards.append(card("Description", text_to_html(i["description_long"]), "description"))
     if i["screenshots"].strip():
-        cards.append(card("Screenshots", text_to_html(i["screenshots"]), "screenshots"))
+        cards.append(card("Screenshots", screenshots_html(i["screenshots"]), "screenshots"))
     if i["installation"].strip():
         cards.append(card("Installation", text_to_html(i["installation"]), "installation"))
     if i["faq"].strip():
@@ -272,10 +316,18 @@ def product_page(i: dict, rel: dict | None) -> str:
     cards.append(card("Details" if not theme else "Theme details", f'<table class="facts">{rows}</table>', "details"))
     if i["credits"].strip():
         cards.append(card("Credits and copyright", text_to_html(i["credits"]), "credits"))
-    tabs = [(t, "#" + h) for t, h, present in (("Download", "download", True), ("Description", "description", bool(i["description_long"].strip())), ("FAQ", "faq", bool(i["faq"].strip())), ("Changelog", "changelog", bool(i["changelog"].strip())), ("Details", "details", True)) if present]
-    header = (f'<div class="ah"><div class="ah-icon" aria-hidden="true">{esc(i["name"][:1])}</div><div><p class="kind">{esc(i["type"].capitalize())}</p>'
-              f'<h1>{esc(i["name"])} <span class="ver">{esc(i["version"])}</span></h1><p class="lead">{esc(i["short_description"])}</p>'
-              + (f'<p class="ah-cta"><a class="btn" href="{esc(rel["download"].get("commercial") or "#download")}">Download {esc(rel["version"])}</a></p>' if rel else '<p class="ah-cta"><a class="btn btn-2" href="#download">Release status</a></p>') + '</div></div>')
+    tabs = [(t, "#" + h) for t, h, present in (
+        ("Overview", "description", bool(i["description_long"].strip())),
+        ("Screenshots", "screenshots", bool(i["screenshots"].strip())),
+        ("Installation", "installation", bool(i["installation"].strip())),
+        ("FAQ", "faq", bool(i["faq"].strip())),
+        ("External services", "external-services", bool(i["external_services"].strip())),
+        ("Changelog", "changelog", bool(i["changelog"].strip())),
+        ("Details", "details", True),
+        ("Credits", "credits", bool(i["credits"].strip())),
+    ) if present]
+    header = (f'<header class="insightweb-head"><div class="insightweb-head__row"><h1 class="insightweb-head__title">{esc(i["name"])} <span class="ver">{esc(i["version"])}</span></h1><p class="insightweb-head__meta">{esc(i["type"].capitalize())} <span aria-hidden="true">·</span> Kits by Wugweb</p></div><p class="lead">{esc(i["short_description"])}</p>'
+              + (f'<p class="ah-cta"><a class="btn" href="{esc(rel["download"].get("commercial") or "#download")}">Download {esc(rel["version"])}</a></p>' if rel else '<p class="ah-cta"><a class="btn btn-2" href="#download">Release status</a></p>') + '</header>')
     ld = {"@context": "https://schema.org", "@type": "WebApplication" if False else ("SoftwareApplication"), "name": i["name"], "softwareVersion": (rel or {}).get("version") or i["version"],
           "description": i["short_description"], "applicationCategory": "WordPress " + i["type"], "operatingSystem": "WordPress " + (i["requires_wp"] + "+" if i["requires_wp"] else ""),
           "license": i["license_uri"] or None, "url": i["page"], "author": {"@type": "Organization", "name": i["author"] or "Wugweb"}}
@@ -348,6 +400,15 @@ def main() -> int:
         rel = facts.get(i["slug"])
         d = out / ("themes" if i["type"] == "theme" else "plugins") / i["slug"]
         d.mkdir(parents=True)
+        product_assets = d / "assets"
+        product_assets.mkdir(exist_ok=True)
+        source_assets = pi.folder(i["slug"]) / "assets"
+        for asset in ("icon-128x128.png", "icon.svg", "banner-772x250.png", "banner-1544x500.png"):
+            src = source_assets / asset
+            if src.is_file():
+                shutil.copy2(src, product_assets / ("product-icon.png" if asset == "icon-128x128.png" else asset))
+        for src in source_assets.glob("screenshot-*.png"):
+            shutil.copy2(src, product_assets / src.name)
         (d / "index.html").write_text(product_page(i, rel), encoding="utf-8")
         e = registry_entry(i, rel)
         entries[i["slug"]] = e

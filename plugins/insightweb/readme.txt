@@ -20,7 +20,7 @@ InsightWeb measures how your site performs in search. It reads telemetry data an
 * Search Console through Site Kit (daily sync), plus Discover, Google News, and URL Inspection.
 * GA4 through Site Kit (read-only), PageSpeed Insights, Microsoft Clarity, and Bing Webmaster, each active only when its key or connection is configured.
 * Trending terms, quick wins, conflicts, Backlinks view, crawler access checks, server figures, and a monthly check list.
-* Tabs: Overview, Keywords, Recommendations, Trending, Pages, Backlinks, Clarity, Server, Check list and Settings (the direct build also has More from Kits). Skills is the last entry of the Settings menu. Other plugins can add a tab (filter `insightweb_si_tabs`).
+* Tabs: Overview, Keywords, Recommendations, Trending, Pages, Links, Clarity, Ads, Site Health (Server and Check list), Settings, and More from Kits (direct build only). Settings contains Connections, Schedule, Numbers, Import, Reports and counting, Content types, Data, and Skills. The final tab order can include tabs registered by other plugins through `insightweb_si_tabs`.
 * Site Health integration, a WordPress Dashboard widget, and `wp insightweb` WP-CLI commands (`wp insightweb psi-repair --dry-run` shows the PageSpeed monthly repair without changing anything). Site Health also says when InsightWeb's scheduled jobs are overdue, and gives the server cron line that runs them when WP-Cron is switched off or its request to the site is blocked.
 
 = Standalone & Optional Integrations =
@@ -47,7 +47,7 @@ Clarity, Bing Webmaster, PageSpeed, and Google Alerts keys are configured under 
 
 = Source code =
 
-The plugin's own JavaScript (in `assets/`) is shipped unminified, as written; there is no build step. The bundled PDF.js in `assets/admin/pdfjs/` is a minified copy of the library, whose source is at https://github.com/mozilla/pdf.js. The plugin's source is public at https://github.com/wugweb-git/Kits/tree/main/plugins/insightweb.
+Most of the plugin's JavaScript in `assets/` is shipped as authored. The Radix UI enhancement layer is built from `src/radix/` with Vite (`vite.radix.config.mjs`) into the minified `assets/admin/insightweb-radix.js` and `assets/admin/insightweb-radix.css` bundle. The bundled PDF.js in `assets/admin/pdfjs/` is a minified copy of the library, whose source is at https://github.com/mozilla/pdf.js. The plugin's source is public at https://github.com/wugweb-git/Kits/tree/main/plugins/insightweb.
 
 == Installation ==
 
@@ -110,7 +110,7 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 3. Settings, Connected services: Search Console, Analytics, PageSpeed, Clarity, Bing Webmaster and Google Alerts.
 4. Trending: terms that are growing in search, with their source, growth, first and last seen dates and Noted and Dismiss actions.
 5. Pages: each page with its impressions, clicks, average position and the number of keywords it owns.
-6. Backlinks: sites that link to this site, with the linked page, anchor text and number of links.
+6. Links: referring sites and link evidence, including the linked page, anchor text and link count.
 
 == Credits ==
 

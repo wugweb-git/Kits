@@ -1,62 +1,355 @@
-:root{--white:#fff;--g1:#f4f4f4;--g2:#dfdfdf;--g3:#bababa;--g6:#636363;--g7:#4a4a4a;--ink:#141414;--accent:#ffc300;--r-c:8px;--r-card:12px}
+:root{
+  color-scheme:light;
+  --paper:#f6f6f3;
+  --surface:#fff;
+  --surface-soft:#ededeb;
+  --line:#deded9;
+  --line-strong:#c9c9c2;
+  --ink:#171816;
+  --muted:#666963;
+  --muted-2:#858981;
+  --accent:#f4c400;
+  --accent-soft:#fff5c7;
+  --radius-sm:8px;
+  --radius-md:14px;
+  --radius-lg:22px;
+  --shadow:0 12px 34px rgba(20,22,18,.055);
+  --content:1160px;
+}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--g1);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:62rem;margin:0 auto;padding:0 1.5rem}
-.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--white);padding:.5rem 1rem}
-.skip:focus{left:1rem;top:1rem;z-index:10}
-a{color:var(--ink);text-underline-offset:.2em;overflow-wrap:anywhere}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
-.top{background:var(--ink);color:var(--white)}
-.bar{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between;padding-top:.75rem;padding-bottom:.75rem}
-.top a{color:var(--white);text-decoration:none}
-.top a:focus-visible{outline-color:var(--white)}
-.brand{font-weight:700}.brand span{font-weight:400;color:var(--g3)}
-.top nav a{margin-left:1.25rem}.top nav a:hover{text-decoration:underline}
-.appheader{background:var(--white);border-bottom:1px solid var(--g2)}
-.ah{display:flex;gap:1rem;align-items:center;padding:1.5rem 0 1rem}
-.ah-icon{flex:none;width:3.25rem;height:3.25rem;border-radius:var(--r-card);background:var(--ink);color:var(--white);display:grid;place-items:center;font-weight:700;font-size:1.5rem}
-h1{font-size:1.75rem;line-height:1.2;margin:0}
-.ver{font-size:.875rem;font-weight:600;color:var(--g7);background:var(--g1);border:1px solid var(--g2);border-radius:9999px;padding:.1rem .6rem;vertical-align:middle}
-.lead{margin:.25rem 0 0;color:var(--g7)}
-.kind{margin:0;color:var(--g6);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:.75rem}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:140px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-underline-offset:.2em;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:3px}
+.wrap{width:min(100% - 48px,var(--content));margin-inline:auto}
+.skip{position:absolute;left:-999px;top:0;z-index:100;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px}
+.skip:focus{left:16px;top:12px}
+.top{position:relative;z-index:20;background:#171816;color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}
+.bar{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;flex:none}
+.brand-mark{width:36px;height:36px;display:grid;place-items:center;background:var(--accent);color:var(--ink);font-weight:850;font-size:19px;border-radius:11px}
+.brand-word{font-size:17px;line-height:1.1;font-weight:760;letter-spacing:-.035em}
+.brand-word small{display:block;margin-top:4px;color:#b7b9b1;font-size:10px;font-weight:550;letter-spacing:.09em;text-transform:uppercase}
+.site-nav{display:flex;align-items:center;gap:8px}
+.site-nav a{padding:9px 13px;border-radius:8px;color:#e3e4df;text-decoration:none;font-size:13px;font-weight:620;transition:background .16s ease,color .16s ease}
+.site-nav a:hover,.site-nav a:focus-visible{background:#2a2c27;color:#fff}
+.site-nav a:last-child{margin-left:6px;border:1px solid #4b4e46}
+.appheader{position:relative;background:rgba(255,255,255,.98);border-bottom:1px solid var(--line);box-shadow:0 4px 14px rgba(20,22,18,.035)}
+.ah{display:flex;align-items:center;gap:22px;padding:30px 0 26px}
+.ah-icon{display:block;flex:none;width:88px;height:88px;object-fit:contain;border-radius:20px;background:#fff;box-shadow:0 5px 20px rgba(20,22,18,.08)}
+.ah-copy{min-width:0}
+.kind{margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:760;letter-spacing:.105em;text-transform:uppercase}
+.eyebrow-sep{padding:0 5px;color:#b3b5ad}
+h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.055em;font-weight:790}
+.ver{display:inline-block;vertical-align:middle;margin-left:8px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface-soft);color:var(--muted);font-size:12px;font-weight:700;letter-spacing:0}
+.lead{max-width:760px;margin:10px 0 0;color:#555950;font-size:16px;line-height:1.55}
+.ah-cta{margin:16px 0 0}
+.ah-cta .btn{margin:0}
+.tabs{position:sticky;top:0;z-index:15;border-top:1px solid #eeefeb;background:rgba(255,255,255,.98);backdrop-filter:blur(14px)}
+.tabs ul{display:flex;align-items:stretch;gap:4px;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:thin}
 .tabs li{flex:none}
-.tabs ul{display:flex;gap:.25rem;list-style:none;margin:0;padding:0;overflow-x:auto}
-.tabs a{display:block;white-space:nowrap;padding:.6rem 1rem;color:var(--g7);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
-.tabs a:hover{color:var(--ink);border-bottom-color:var(--g3)}
-.tabs a[aria-current=page]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
-main{padding-top:1.5rem;padding-bottom:1rem}
-.tiles{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;gap:1rem;grid-template-columns:repeat(4,1fr)}
-.tiles-wide{grid-template-columns:repeat(3,1fr)}
-.tile{background:var(--white);border:1px solid var(--g2);border-radius:var(--r-card);padding:1rem 1.25rem;display:flex;flex-direction:column;gap:.15rem}
-.tile-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--g6);font-weight:600}
-.tile-value{font-size:1.75rem;font-weight:700;line-height:1.2}
-.tile-sub{font-size:.875rem;color:var(--g7)}
-.tile-desc{font-size:.875rem;color:var(--g7);margin-top:.5rem}
-.card{background:var(--white);border:1px solid var(--g2);border-radius:var(--r-card);padding:1.25rem 1.5rem;margin:0 0 1rem;scroll-margin-top:1rem}
-.card h2{font-size:1.125rem;margin:0 0 .75rem}
-h3{font-size:1rem;margin:1.25rem 0 .25rem}
-table{border-collapse:collapse;width:100%}
-th,td{text-align:left;vertical-align:top;padding:.5rem .75rem;border-bottom:1px solid var(--g2)}
-.facts th{width:11rem;color:var(--g6);font-weight:500}
-code{background:var(--g1);padding:.1em .35em;border-radius:4px;font-size:.9em;overflow-wrap:anywhere}
-.muted{color:var(--g6)}
-.sha{font:.8125rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--g6);overflow-wrap:anywhere}
-.dl{list-style:none;padding:0;margin:0}.dl li{margin:.75rem 0}
-.btn{display:inline-block;min-height:2.5rem;padding:.5rem 1.1rem;border-radius:var(--r-c);background:var(--ink);color:var(--white);font-weight:600;text-decoration:none;border:1px solid var(--ink);margin-right:.5rem}
-.btn:hover{background:var(--g7)}
-.btn-2{background:var(--white);color:var(--ink);border-color:var(--g3)}
-.btn-2:hover{background:var(--g1)}
-.faq{border-bottom:1px solid var(--g2);padding:.5rem 0}
-.faq summary{cursor:pointer;font-weight:600;padding:.25rem 0}
-ul{padding-left:1.25rem}
-.foot{margin-top:2rem;padding-top:1rem;padding-bottom:2rem;border-top:1px solid var(--g2);color:var(--g6);font-size:.875rem}
-@media (max-width:1199px){.tiles,.tiles-wide{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:767px){.wrap{padding:0 1rem}.tiles,.tiles-wide{grid-template-columns:1fr}.facts th{width:8rem}.ah{align-items:flex-start}}
-.ah-cta{margin:.75rem 0 0}.ah-cta .btn{margin:0}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-html{scroll-behavior:smooth}
-.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 2px var(--accent)}
-h2.tile-value{margin:0}
-.tile a{text-underline-offset:.2em}
-@media (forced-colors:active){.btn{border:2px solid ButtonText}.tabs a[aria-current=page]{border-bottom-color:Highlight}}
+.tabs a{display:block;white-space:nowrap;padding:15px 14px 13px;border-bottom:3px solid transparent;color:var(--muted);font-size:13px;font-weight:650;text-decoration:none}
+.tabs a:hover{color:var(--ink);background:#f8f8f5;border-bottom-color:var(--line-strong)}
+.tabs a[aria-current]{color:var(--ink);border-bottom-color:var(--accent)}
+main{padding-top:34px;padding-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;margin:0 0 24px;padding:0}
+.tiles-wide{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{min-width:0;display:flex;flex-direction:column;gap:4px;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:0 2px 8px rgba(20,22,18,.025)}
+.tile-label{color:var(--muted-2);font-size:10px;font-weight:760;letter-spacing:.1em;text-transform:uppercase}
+.tile-value{margin:2px 0 0;font-size:26px;line-height:1.2;font-weight:760;letter-spacing:-.045em}
+.tile-sub{color:var(--muted);font-size:12px}
+.tile-desc{margin-top:8px;color:#565a52;font-size:13px;line-height:1.55}
+.card{margin:0 0 16px;padding:26px 30px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow);scroll-margin-top:150px}
+.card h2{margin:0 0 16px;font-size:21px;line-height:1.25;letter-spacing:-.035em}
+.card h3{margin:24px 0 8px;font-size:16px;line-height:1.35;letter-spacing:-.015em}
+.card p{max-width:900px;margin:0 0 13px;color:#42463f}
+.card p:last-child{margin-bottom:0}
+.card ul{padding-left:22px;margin:10px 0 16px}
+.card li{padding-left:3px;margin:6px 0}
+.card li::marker{color:#a18a00}
+.card a:not(.btn){text-decoration-thickness:1px;text-decoration-color:#a9aaa3}
+.card a:not(.btn):hover{text-decoration-color:currentColor}
+.facts{width:100%;border-collapse:collapse}
+.facts th,.facts td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.facts th{width:190px;color:var(--muted);font-size:13px;font-weight:620}
+.facts td{font-size:14px}
+code{padding:2px 6px;border:1px solid #e8e8e3;border-radius:5px;background:#f4f4f1;font-size:.88em;overflow-wrap:anywhere}
+.muted{color:var(--muted)}
+.sha{display:inline-block;margin-top:5px;color:var(--muted);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.dl{list-style:none;padding:0;margin:0}
+.dl li{margin:12px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 17px;border:1px solid var(--ink);border-radius:9px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;text-decoration:none;transition:transform .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px);background:#343630;color:#fff}
+.btn-2{background:#fff;color:var(--ink);border-color:var(--line-strong)}
+.btn-2:hover{background:var(--surface-soft);color:var(--ink)}
+.shot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.product-shot{min-width:0;margin:0;padding:10px;border:1px solid var(--line);border-radius:13px;background:#fafaf8}
+.product-shot a{display:block;overflow:hidden;border-radius:8px;background:#e9eae5}
+.product-shot img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:#e9eae5;transition:transform .2s ease}
+.product-shot a:hover img{transform:scale(1.015)}
+.product-shot figcaption{display:flex;gap:10px;align-items:flex-start;padding:12px 5px 4px;color:#51554d;font-size:12px;line-height:1.5}
+.shot-number{flex:none;color:#8b7900;font-size:11px;font-weight:800;letter-spacing:.04em}
+.faq{padding:15px 0;border-bottom:1px solid var(--line)}
+.faq:first-child{padding-top:2px}
+.faq summary{cursor:pointer;color:var(--ink);font-weight:680}
+.faq p{margin:12px 0 0}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:34px;padding-top:22px;padding-bottom:32px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.foot a{text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.foot-brand{color:var(--ink);font-weight:750}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles-wide{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+  .wrap{width:min(100% - 32px,var(--content))}
+  .bar{min-height:66px;align-items:flex-start;justify-content:center;flex-direction:column;gap:8px;padding-top:12px;padding-bottom:12px}
+  .site-nav{width:100%;gap:2px;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+  .site-nav a{padding:7px 9px;font-size:12px}
+  .site-nav a:last-child{margin-left:0}
+  .ah{align-items:flex-start;gap:14px;padding:22px 0 18px}
+  .ah-icon{width:62px;height:62px;border-radius:14px}
+  h1{font-size:30px}
+  .lead{font-size:14px}
+  .tabs a{padding:12px 11px 10px;font-size:12px}
+  main{padding-top:22px}
+  .tiles,.tiles-wide{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:14px}
+  .tile-value{font-size:22px}
+  .card{padding:20px 18px;border-radius:16px}
+  .shot-grid{grid-template-columns:1fr}
+  .facts th{width:120px}
+  .facts th,.facts td{padding:9px 7px;font-size:12px}
+  .foot{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:380px){.tiles,.tiles-wide{grid-template-columns:1fr}.ah-icon{width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@media(forced-colors:active){.btn{border:2px solid ButtonText}.tabs a[aria-current]{border-bottom-color:Highlight}}
+
+
+/* InsightWeb public product page: the navigation and brand tokens are taken from the plugin admin layer. */
+body.pw-ui {
+	color-scheme: light;
+	/* 1. Primitives */
+	--insightweb-gray-0: #fff; --insightweb-gray-50: #fafafa; --insightweb-gray-100: #f6f6f6; --insightweb-gray-150: #ececec; --insightweb-gray-200: #d0d0d0; --insightweb-gray-400: #8a8a8a; --insightweb-gray-600: #52575c; --insightweb-gray-800: #3a3a3a; --insightweb-gray-900: #1a1a1a;
+	--insightweb-mono-0: #e6e6e6; --insightweb-mono-1: #dcdcdc; --insightweb-mono-2: #d2d2d2; --insightweb-mono-3: #ececec; --insightweb-mono-4: #e0e0e0; --insightweb-mono-5: #d8d8d8;
+	--insightweb-space-1: 4px; --insightweb-space-2: 8px; --insightweb-space-3: 12px; --insightweb-space-4: 16px; --insightweb-space-5: 24px; --insightweb-space-6: 32px; --insightweb-space-7: 48px; --insightweb-space-8: 64px;
+	--insightweb-radius-1: 8px; --insightweb-radius-2: 16px; --insightweb-radius-3: 24px; --insightweb-radius-full: 999px;
+	--insightweb-fs-1: .75rem; --insightweb-fs-2: .8125rem; --insightweb-fs-3: .875rem; --insightweb-fs-4: 1rem; --insightweb-fs-5: 1.125rem; --insightweb-fs-6: 1.5rem; --insightweb-fs-7: 2rem; --insightweb-fs-h2: 1.25rem;
+	--insightweb-fw-regular: 400; --insightweb-fw-medium: 500; --insightweb-fw-semibold: 600; --insightweb-fw-bold: 700;
+	--insightweb-lh-none: 1; --insightweb-lh-tight: 1.2; --insightweb-lh-snug: 1.35; --insightweb-lh-body: 1.5; --insightweb-ls-normal: 0; --insightweb-ls-tight: -.01em;
+	--insightweb-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	--insightweb-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, Monaco, monospace;
+	--insightweb-shadow-overlay: 0 8px 24px rgba(0, 0, 0, .18);
+	--insightweb-dur: 160ms; --insightweb-dur-slow: 240ms;
+	--insightweb-z-overlay: 9999;
+	/* 2. Aliases: colour */
+	--insightweb-surface: var(--insightweb-gray-0); --insightweb-surface-soft: var(--insightweb-gray-100); --insightweb-surface-hover: var(--insightweb-gray-50);
+	--insightweb-text: var(--insightweb-gray-900); --insightweb-text-muted: var(--insightweb-gray-600);
+	--insightweb-border: var(--insightweb-gray-200); --insightweb-border-soft: var(--insightweb-gray-150); --insightweb-border-strong: var(--insightweb-gray-400);
+	--insightweb-accent: var(--insightweb-gray-900); --insightweb-accent-text: var(--insightweb-gray-0); --insightweb-accent-hover: var(--insightweb-gray-800);
+	--insightweb-focus: var(--insightweb-gray-900);
+	--insightweb-bar-track: var(--insightweb-gray-150);
+	/* Aliases: type roles (font shorthand: weight size/line-height family) */
+	--insightweb-text-display: var(--insightweb-fw-semibold) var(--insightweb-fs-7)/var(--insightweb-lh-tight) var(--insightweb-font-sans);
+	--insightweb-text-title: var(--insightweb-fw-semibold) var(--insightweb-fs-6)/var(--insightweb-lh-tight) var(--insightweb-font-sans);
+	--insightweb-text-heading: var(--insightweb-fw-semibold) var(--insightweb-fs-h2)/var(--insightweb-lh-snug) var(--insightweb-font-sans);
+	--insightweb-text-subheading: var(--insightweb-fw-semibold) var(--insightweb-fs-4)/var(--insightweb-lh-snug) var(--insightweb-font-sans);
+	--insightweb-text-label-strong: var(--insightweb-fw-semibold) var(--insightweb-fs-3)/var(--insightweb-lh-snug) var(--insightweb-font-sans);
+	--insightweb-text-body: var(--insightweb-fw-regular) var(--insightweb-fs-3)/var(--insightweb-lh-body) var(--insightweb-font-sans);
+	--insightweb-text-label: var(--insightweb-fw-semibold) var(--insightweb-fs-2)/var(--insightweb-lh-snug) var(--insightweb-font-sans);
+	--insightweb-text-meta: var(--insightweb-fw-regular) var(--insightweb-fs-2)/var(--insightweb-lh-snug) var(--insightweb-font-sans);
+	--insightweb-text-caption: var(--insightweb-fw-regular) var(--insightweb-fs-1)/var(--insightweb-lh-snug) var(--insightweb-font-sans);
+	--insightweb-text-code: var(--insightweb-fw-regular) var(--insightweb-fs-2)/var(--insightweb-lh-body) var(--insightweb-font-mono);
+	--insightweb-text-button: var(--insightweb-fw-medium) var(--insightweb-fs-2)/var(--insightweb-lh-tight) var(--insightweb-font-sans);
+	/* Aliases: radius, space by role, sizes */
+	--insightweb-radius-btn: var(--insightweb-radius-1); --insightweb-radius-chip: var(--insightweb-radius-full); --insightweb-radius-card: var(--insightweb-radius-2); --insightweb-radius-panel: var(--insightweb-radius-3);
+	--insightweb-gap-tight: var(--insightweb-space-2); --insightweb-gap: var(--insightweb-space-3); --insightweb-gap-loose: var(--insightweb-space-4); --insightweb-gap-icon: var(--insightweb-space-1);
+	--insightweb-pad-control: var(--insightweb-space-4); --insightweb-pad-field-y: var(--insightweb-space-1); --insightweb-pad-field-x: var(--insightweb-space-3);
+	--insightweb-pad-card: var(--insightweb-space-4) var(--insightweb-space-5); --insightweb-pad-panel: var(--insightweb-space-5) var(--insightweb-space-6);
+	--insightweb-pad-cell-y: var(--insightweb-space-3); --insightweb-pad-cell-x: var(--insightweb-space-4);
+	--insightweb-section-space: var(--insightweb-space-6); --insightweb-page-pad: var(--insightweb-space-4);
+	--insightweb-h-control: 36px; --insightweb-h-control-sm: 32px; --insightweb-h-control-lg: 44px; --insightweb-h-row: 44px; --insightweb-h-row-dense: 36px;
+	--insightweb-bw: 1px; --insightweb-nudge: .15em; --insightweb-space-half: 2px; --insightweb-bw-bar: 4px;
+	--insightweb-w-row-status: 11rem; --insightweb-w-row-actions: 20rem; --insightweb-w-page: 1280px; --insightweb-w-label: 220px; --insightweb-w-prose: 70ch; --insightweb-w-field-s: 6rem; --insightweb-w-field-m: 20rem;
+	/* 3. Semantic: text, bg, border, icon per state */
+	--insightweb-success-bg: #e8f5ed; --insightweb-success-border: #7fbf98; --insightweb-success-text: #0b5a2a; --insightweb-success-icon: #157a3c;
+	--insightweb-error-bg: #fdeded; --insightweb-error-border: #e29a98; --insightweb-error-text: #9f1f1c; --insightweb-error-icon: #c62828;
+	--insightweb-warning-bg: #fff4dc; --insightweb-warning-border: #d9ac4a; --insightweb-warning-text: #6a4300; --insightweb-warning-icon: #935f00;
+	--insightweb-info-bg: #e8f1fa; --insightweb-info-border: #8db3d6; --insightweb-info-text: #0a4a7d; --insightweb-info-icon: #1565a8;
+	--insightweb-neutral-bg: #f0f0f0; --insightweb-neutral-border: #b5b5b5; --insightweb-neutral-text: #3a3a3a; --insightweb-neutral-icon: #5c5c5c;
+	/* Charts: a six-colour series palette (each 3:1 or better on white and separated under protan, deutan and tritan simulation), a sequential and a diverging ramp */
+	--insightweb-series-1: #3213ae; --insightweb-series-2: #1788d3; --insightweb-series-3: #bc2f67; --insightweb-series-4: #7a1f1f; --insightweb-series-5: #561f7a; --insightweb-series-6: #d31717;
+	--insightweb-seq-1: #eaf1f8; --insightweb-seq-2: #bcd4ea; --insightweb-seq-3: #7fa9d1; --insightweb-seq-4: #3f78ad; --insightweb-seq-5: #174a7a;
+	--insightweb-div-neg-2: #b45309; --insightweb-div-neg-1: #e8a35e; --insightweb-div-mid: #f2f2f2; --insightweb-div-pos-1: #7fa9d1; --insightweb-div-pos-2: #174a7a;
+	/* Old names, kept as aliases */
+	--pw-ink: var(--insightweb-text); --pw-mute: var(--insightweb-text-muted); --pw-line: var(--insightweb-border); --pw-line-soft: var(--insightweb-border-soft); --pw-soft: var(--insightweb-surface-soft); --pw-hover: var(--insightweb-surface-hover); --pw-surface: var(--insightweb-surface);
+	--pw-control-border: var(--insightweb-border-strong); --pw-accent: var(--insightweb-accent); --pw-accent-ink: var(--insightweb-accent-text); --pw-accent-hover: var(--insightweb-accent-hover); --pw-focus: var(--insightweb-focus);
+	--pw-success-bg: var(--insightweb-success-bg); --pw-success-border: var(--insightweb-success-border); --pw-success-ink: var(--insightweb-success-text);
+	--pw-error-bg: var(--insightweb-error-bg); --pw-error-border: var(--insightweb-error-border); --pw-error-ink: var(--insightweb-error-text);
+	--pw-warning-bg: var(--insightweb-warning-bg); --pw-warning-border: var(--insightweb-warning-border); --pw-warning-ink: var(--insightweb-warning-text);
+	--pw-info-bg: var(--insightweb-info-bg); --pw-info-border: var(--insightweb-info-border); --pw-info-ink: var(--insightweb-info-text);
+	--pw-neutral-bg: var(--insightweb-neutral-bg); --pw-neutral-border: var(--insightweb-neutral-border); --pw-neutral-ink: var(--insightweb-neutral-text);
+	--pw-mono-0: var(--insightweb-mono-0); --pw-mono-1: var(--insightweb-mono-1); --pw-mono-2: var(--insightweb-mono-2); --pw-mono-3: var(--insightweb-mono-3); --pw-mono-4: var(--insightweb-mono-4); --pw-mono-5: var(--insightweb-mono-5);
+	--pw-r-btn: var(--insightweb-radius-btn); --pw-r-chip: var(--insightweb-radius-chip); --pw-r-card: var(--insightweb-radius-card); --pw-r-panel: var(--insightweb-radius-panel);
+	--pw-s1: var(--insightweb-space-1); --pw-s2: var(--insightweb-space-2); --pw-s3: var(--insightweb-space-3); --pw-s4: var(--insightweb-space-4); --pw-s5: 20px; --pw-s6: 28px;
+	--pw-fs-xs: var(--insightweb-fs-1); --pw-fs-s: var(--insightweb-fs-2); --pw-fs-m: var(--insightweb-fs-3); --pw-fs-l: var(--insightweb-fs-4); --pw-fs-xl: var(--insightweb-fs-6);
+	--pw-h-ctl: var(--insightweb-h-control); --pw-bw: var(--insightweb-bw); --pw-w-page: var(--insightweb-w-page); --pw-w-label: var(--insightweb-w-label); --pw-w-prose: var(--insightweb-w-prose);
+	--pw-shadow-overlay: var(--insightweb-shadow-overlay); --pw-z-overlay: var(--insightweb-z-overlay); --pw-dur: var(--insightweb-dur);
+}
+/* One dark bar under the WordPress admin bar: the wordmark, then every tab with its icon. The tabs never wrap or scroll sideways.
+   --insightweb-fs-brand is the wordmark size: the mock-up's wordmark ink (108 px at 2000 px = 77.8 CSS px), plus 15 %. */
+body.pw-ui .insightweb-topnav { --insightweb-fs-brand: 1.07rem; --insightweb-h-topnav: 3.6rem; position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0 var(--insightweb-gap); box-sizing: border-box; min-height: var(--insightweb-h-topnav); margin: 0; padding: 0 var(--insightweb-gap-loose); background: var(--insightweb-nav-bg); color: var(--insightweb-nav-text); }
+/* A brand name is never mirrored: in right-to-left the wordmark still reads insightweb (direction and isolation, at every width). */
+body.pw-ui .insightweb-topnav__brand { direction: ltr; unicode-bidi: isolate; display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: var(--insightweb-gap-tight) var(--insightweb-gap-icon); border-radius: var(--insightweb-radius-btn); color: var(--insightweb-nav-text); font: var(--insightweb-fw-bold) var(--insightweb-fs-brand)/1 var(--insightweb-font-sans); text-decoration: none; }
+body.pw-ui .insightweb-topnav__brand:hover { color: var(--insightweb-nav-text); text-decoration: none; }
+body.pw-ui .insightweb-topnav__insight { color: var(--insightweb-nav-text); }
+body.pw-ui .insightweb-topnav__web { color: var(--insightweb-nav-text-muted); }
+body.pw-ui .insightweb-topnav__list { display: flex; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; align-items: stretch; min-width: 0; margin: 0; padding: 0; list-style: none; }
+body.pw-ui .insightweb-topnav__list > li { display: flex; margin: 0; }
+body.pw-ui .insightweb-topnav__link { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); min-height: var(--insightweb-h-control-lg); padding: 0 var(--insightweb-gap-tight); white-space: nowrap; color: var(--insightweb-nav-text-soft); font: var(--insightweb-text-button); text-decoration: none; box-shadow: inset 0 -2px 0 transparent; }
+body.pw-ui .insightweb-topnav__link:hover { color: var(--insightweb-nav-text); background: var(--insightweb-nav-hover-bg); text-decoration: none; }
+body.pw-ui .insightweb-topnav__link.is-current, body.pw-ui .insightweb-topnav__link[aria-current="page"] { color: var(--insightweb-nav-text); font-weight: var(--insightweb-fw-semibold); box-shadow: inset 0 -2px 0 var(--insightweb-nav-text); }
+body.pw-ui .insightweb-topnav a:focus-visible, body.pw-ui .insightweb-topnav button:focus-visible { outline: 2px solid var(--insightweb-nav-text); outline-offset: -2px; box-shadow: none; }
+body.pw-ui .insightweb-topnav__toggle { display: none; align-items: center; gap: var(--insightweb-gap-icon); min-height: var(--insightweb-h-control-lg); margin-left: auto; padding: 0 var(--insightweb-gap); border: 0; border-radius: var(--insightweb-radius-btn); background: transparent; color: var(--insightweb-nav-text); font: var(--insightweb-text-button); cursor: pointer; }
+body.pw-ui .insightweb-topnav__toggle:hover, body.pw-ui .insightweb-topnav__toggle[aria-expanded="true"] { background: var(--insightweb-nav-hover-bg); }
+/* Drop-downs: a group (Search, Site Health, Settings) is a parent with its children. With a script the parent is a button, and its children
+   open below it on click, Enter or Space; without one the parent is a link to its first child and the children stay in the bar. */
+body.pw-ui .insightweb-topnav__group { position: relative; display: flex; align-items: stretch; }
+body.pw-ui .insightweb-topnav__sub { display: none; margin: 0; padding: 0; list-style: none; }
+body.pw-ui .insightweb-topnav__sub > li { display: flex; margin: 0; }
+body.pw-ui .insightweb-topnav__parent { display: none; align-items: center; gap: var(--insightweb-gap-icon); border: 0; border-radius: var(--insightweb-radius-btn); background: transparent; cursor: pointer; }
+body.pw-ui .insightweb-topnav__parent:hover { background: var(--insightweb-nav-hover-bg); }
+body.pw-ui .insightweb-topnav__parent .insightweb-ico { width: .75rem; height: .75rem; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__parent-link { display: none; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__parent { display: inline-flex; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__sub { display: none; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin-top: var(--insightweb-gap-icon); padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-nav-bg); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); animation: insightweb-nav-in 150ms ease-out; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub > li { width: 100%; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
+body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset 3px 0 0 var(--insightweb-nav-text); }
+/* Without a script the bar shows the same ten top-level items, and each group's children are hidden until the group has focus or the pointer is over
+   it: then they show in a panel under the parent (the parent is a link to the group's first child, so a click still lands somewhere). */
+body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__group:focus-within .insightweb-topnav__sub, body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__group:hover .insightweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin: 0; padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-nav-bg); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); }
+body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__sub > li { width: 100%; }
+body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__sub .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
+body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset 3px 0 0 var(--insightweb-nav-text); }
+@media (max-width: 600px) {
+  body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__group { position: static; }
+  body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__sub { left: 0; right: 0; min-width: 0; }
+}
+@keyframes insightweb-nav-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { animation: none; } }
+/* Open state: the chevron turns over, so an open group and a closed one differ at a glance (transform only). */
+body.pw-ui .insightweb-topnav__parent .insightweb-ico { transition: transform 150ms ease-out; }
+body.pw-ui .insightweb-topnav__parent[aria-expanded="true"] .insightweb-ico { transform: rotate(180deg); }
+/* The open child's name beside its group. It shows only in the narrow Menu, and only while the group is closed: there a closed group would otherwise
+   hide where the visitor is (the group is marked, the section is not). The open panel marks the child itself. */
+body.pw-ui .insightweb-topnav__where { display: none; }
+/* A click on a tab or section starts a page load; the line along the bar's lower edge says so until the next page replaces this one (transform only). It is mid grey, not white: the bar's lower edge meets the light page, and white would vanish there. */
+body.pw-ui .insightweb-topnav.is-pending::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--insightweb-nav-text-muted); transform-origin: left center; animation: insightweb-nav-wait 6s cubic-bezier(.1, .6, .2, 1) forwards; pointer-events: none; }
+@keyframes insightweb-nav-wait { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
+@media (prefers-reduced-motion: reduce) {
+  body.pw-ui .insightweb-topnav__parent .insightweb-ico { transition: none; }
+  body.pw-ui .insightweb-topnav.is-pending::after { animation: none; transform: none; }
+}
+/* Windows high contrast and other forced colours remove box-shadow, which draws the current tab's underline, the current section's bar and the
+   panel's edge. An underline and a border take their place (the focus ring is an outline and stays). */
+@media (forced-colors: active) {
+  body.pw-ui .insightweb-topnav__link.is-current, body.pw-ui .insightweb-topnav__link[aria-current="page"], body.pw-ui .insightweb-topnav__parent[aria-current="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
+  body.pw-ui .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub, body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__group:focus-within .insightweb-topnav__sub, body.pw-ui .insightweb-topnav:not(.is-js) .insightweb-topnav__group:hover .insightweb-topnav__sub, body.pw-ui .insightweb-topnav.is-js.is-open .insightweb-topnav__list { border: 1px solid CanvasText; }
+  body.pw-ui .insightweb-topnav.is-pending::after { background: Highlight; forced-color-adjust: none; }
+}
+/* Set apart: Skills, the last entry of the Settings drop-down, sits under a rule (it is a screen of its own, the entries above it are the sections
+   of the Settings screen; Law of Common Region); More from Kits is the lighter, promotional item at the end of the bar. */
+body.pw-ui .insightweb-topnav__sub > li.insightweb-topnav__sub-end { margin-top: var(--insightweb-gap-tight); border-top: 1px solid var(--insightweb-nav-border); }
+body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link { font-weight: var(--insightweb-fw-regular); color: var(--insightweb-nav-text-muted); }
+body.pw-ui .insightweb-topnav__promo .insightweb-topnav__link:hover { color: var(--insightweb-nav-text); }
+/* Three tiers (measured with the drop-downs closed, 18 Dec 2026, on the ten-item bar: Skills moved into Settings). The bar is the plugin area: W - 160 px
+   with the WordPress menu open, W - 36 px folded. Full row: the wordmark 98 px, the ten items with their eight icons and the chevrons, a 12 px gap and
+   52 px of bar padding (36 left, 16 right) need 1137.3 px, so it fits from 1299 px (menu open) and 1175 px (folded), 1.7 px to spare. Compact row: the
+   eight icons before the top-level labels go (14 px and a 4 px gap each; the labels, the chevrons and every route stay), and the row needs 993.3 px, so it
+   fits from 1155 px (menu open) and 1031 px (folded), 1.7 px to spare: 1280 px laptops keep a row with the WordPress menu open, 1366 px keep the icons.
+   Below that the bar shows the wordmark and a Menu button, and the groups open in the Menu as an accordion (its rows keep their icons). With no script
+   the tabs stay on the bar, wrapped onto a second line. */
+@media (min-width: 1155px) and (max-width: 1298px) {
+  body.pw-ui:not(.folded) .insightweb-topnav__list > li > a.insightweb-topnav__link > .insightweb-ico:first-child { display: none; }
+}
+@media (min-width: 1031px) and (max-width: 1174px) {
+  body.pw-ui.folded .insightweb-topnav__list > li > a.insightweb-topnav__link > .insightweb-ico:first-child { display: none; }
+}
+@media (max-width: 1154px) {
+  body.pw-ui:not(.folded) .insightweb-topnav { flex-wrap: wrap; }
+  body.pw-ui:not(.folded) .insightweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js { flex-wrap: nowrap; }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__list { display: none; }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__toggle { display: inline-flex; }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--insightweb-gap-icon); padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-nav-bg); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__list > li { width: 100%; }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--insightweb-nav-text); }
+}
+@media (max-width: 1030px) {
+  body.pw-ui.folded .insightweb-topnav { flex-wrap: wrap; }
+  body.pw-ui.folded .insightweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
+  body.pw-ui.folded .insightweb-topnav.is-js { flex-wrap: nowrap; }
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__list { display: none; }
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__toggle { display: inline-flex; }
+  body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--insightweb-gap-icon); padding: var(--insightweb-gap-tight) 0; background: var(--insightweb-nav-bg); border-radius: var(--insightweb-radius-1); box-shadow: var(--insightweb-shadow-overlay); }
+  body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__list > li { width: 100%; }
+  body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--insightweb-gap-loose); box-shadow: none; }
+  body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--insightweb-nav-text); }
+}
+
+/* The Menu (narrow screens, where the tabs do not fit on the bar): the same groups as an accordion inside it; no fly-outs. Its targets
+   are the control height (44 px) or more. */
+@media (max-width: 1154px) {
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group { flex-direction: column; width: 100%; }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: space-between; padding: 0 var(--insightweb-gap-loose); }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-left: calc(var(--insightweb-gap-loose) * 2); }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group:not(.is-open) .insightweb-topnav__where { display: inline; margin-inline-start: auto; color: var(--insightweb-nav-text-muted); font-weight: var(--insightweb-fw-regular); }
+  body.pw-ui:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__where + .insightweb-ico { margin-inline-start: var(--insightweb-gap-icon); }
+}
+@media (max-width: 1030px) {
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group { flex-direction: column; width: 100%; }
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: space-between; padding: 0 var(--insightweb-gap-loose); }
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-left: calc(var(--insightweb-gap-loose) * 2); }
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__group:not(.is-open) .insightweb-topnav__where { display: inline; margin-inline-start: auto; color: var(--insightweb-nav-text-muted); font-weight: var(--insightweb-fw-regular); }
+  body.pw-ui.folded .insightweb-topnav.is-js .insightweb-topnav__where + .insightweb-ico { margin-inline-start: var(--insightweb-gap-icon); }
+}
+/* Right to left (a WordPress site in Arabic, Hebrew, Persian or Urdu sets body.rtl): the bar's physical left and right rules mirror. */
+body.pw-ui.rtl .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub, body.pw-ui.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__group:focus-within .insightweb-topnav__sub, body.pw-ui.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__group:hover .insightweb-topnav__sub { right: 0; left: auto; }
+body.pw-ui.rtl .insightweb-topnav__toggle { margin-right: auto; margin-left: 0; }
+/* WordPress pads #wpcontent on the right in RTL, so the bar's offset and the wordmark's inset (set for the left further down, under "The bar runs the full width") move to the right: left alone, the bar sits 10 to 20 px off and the page is wider than the window. */
+@media (min-width: 783px) { body.pw-ui.rtl .insightweb-topnav { margin-right: -20px; margin-left: 0; padding-right: 36px; padding-left: var(--insightweb-gap-loose); } }
+@media (max-width: 782px) { body.pw-ui.rtl .insightweb-topnav { margin-right: -10px; margin-left: 0; padding-right: 18px; padding-left: var(--insightweb-gap-loose); } }
+body.pw-ui.rtl .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link.is-current, body.pw-ui.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset -3px 0 0 var(--insightweb-nav-text); }
+body.pw-ui.rtl .insightweb-topnav.is-pending::after { transform-origin: right center; }
+@media (max-width: 1154px) {
+  body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset -3px 0 0 var(--insightweb-nav-text); }
+  body.pw-ui.rtl:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-right: calc(var(--insightweb-gap-loose) * 2); padding-left: var(--insightweb-gap-loose); }
+}
+@media (max-width: 1030px) {
+  body.pw-ui.rtl.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, body.pw-ui.rtl.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset -3px 0 0 var(--insightweb-nav-text); }
+  body.pw-ui.rtl.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-right: calc(var(--insightweb-gap-loose) * 2); padding-left: var(--insightweb-gap-loose); }
+}
+/* Header: the tab name as the page title, and the connected count beside it. */
+body.pw-ui .insightweb-head__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--insightweb-gap-tight) var(--insightweb-gap-loose); }
+
+/* Footer: one quiet line at the very bottom of every tab: the version and the last update. */
+body.pw-ui .insightweb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-icon) var(--insightweb-gap); margin: var(--insightweb-section-space) 0 0; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+body.pw-ui .insightweb-foot > span + span::before { content: "\00b7"; margin-right: var(--insightweb-gap); color: var(--insightweb-border-strong); }
+
+
+
+/* Public documentation adapts the plugin navigation to the product page's existing section anchors. */
+body.pw-ui .insightweb-topnav{width:100%;padding-inline:max(24px,calc((100vw - 1160px)/2));}
+body.pw-ui .insightweb-topnav__brand{font-size:1.07rem;}
+body.pw-ui .insightweb-topnav__list{gap:0;}
+body.pw-ui .insightweb-topnav__link{font-size:13px;}
+body.pw-ui .insightweb-topnav__toggle{font-size:13px;}
+body.pw-ui .appheader{background:#fff;border:0;box-shadow:none;}
+body.pw-ui .ah{padding-top:32px;}
+body.pw-ui .ah-icon{background:#f5f5f2;box-shadow:none;}
+body.pw-ui .tabs{display:none;}
+@media(max-width:680px){body.pw-ui .insightweb-topnav{padding-inline:16px;}body.pw-ui .ah{padding-top:22px;}}
