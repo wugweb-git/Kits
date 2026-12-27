@@ -248,5 +248,10 @@ ok( false !== strpos( $amp_src, 'wp_clear_scheduled_hook( INSIGHTWEB_AMPLITUDE_C
 ok( false !== strpos( $rep_src, 'wp_clear_scheduled_hook( INSIGHTWEB_REPORT_CRON )' ), 'Report email clears stale cron when switched off' );
 ok( false !== strpos( $cli_src2, "insightweb_gsa_active( 'search-console' )" ) && false !== strpos( $cli_src2, "new InsightWeb_Google_SA( 'search-console' )" ), 'CLI gsc-branded uses real insightweb_gsa_active and InsightWeb_Google_SA' );
 
+// 10. A13: custom-integrations.php blocks http:// on save (value + test_url) AND before wp_safe_remote_get().
+$ci_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrations/custom-integrations.php' );
+ok( 2 === preg_match_all( "/\^https:\\/\\//", $ci_src ), 'A13 validates https:// on both value and test_url at save time' );
+ok( false !== strpos( $ci_src, "0 !== stripos( \$url, 'https://' )" ) && strpos( $ci_src, "0 !== stripos( \$url, 'https://' )" ) < strpos( $ci_src, 'wp_safe_remote_get(' ), 'A13 blocks legacy http:// rows before wp_safe_remote_get()' );
+
 echo $fails ? "$fails failed\n" : "all ok\n";
 exit( $fails ? 1 : 0 );
