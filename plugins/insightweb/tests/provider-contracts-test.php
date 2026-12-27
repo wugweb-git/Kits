@@ -275,7 +275,7 @@ $cli_src2 = (string) file_get_contents( dirname( __DIR__ ) . '/includes/cli/cli.
 ok( false !== strpos( $sr_src, 'wp_clear_scheduled_hook( INSIGHTWEB_SERANKING_CRON )' ), 'SE Ranking clears stale cron when key removed' );
 ok( false !== strpos( $amp_src, 'wp_clear_scheduled_hook( INSIGHTWEB_AMPLITUDE_CRON )' ), 'Amplitude clears stale cron when secret removed' );
 ok( false !== strpos( $rep_src, 'wp_clear_scheduled_hook( INSIGHTWEB_REPORT_CRON )' ), 'Report email clears stale cron when switched off' );
-ok( false !== strpos( $cli_src2, "insightweb_gsa_active( 'search-console' )" ) && false !== strpos( $cli_src2, "new InsightWeb_Google_SA( 'search-console' )" ), 'CLI gsc-branded uses real insightweb_gsa_active and InsightWeb_Google_SA' );
+ok( false !== strpos( $cli_src2, "insightweb_si_with_module(" ) && false !== strpos( $cli_src2, "'search-console'" ) && false !== strpos( $cli_src2, "insightweb_gsa_active( 'search-console' )" ), 'CLI gsc-branded uses insightweb_si_with_module (Service Account + Site Kit fallback)' );
 
 // 10. A13: custom-integrations.php blocks http:// on save (value + test_url) AND before wp_safe_remote_get().
 $ci_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrations/custom-integrations.php' );
