@@ -180,6 +180,19 @@ def card(title: str, inner: str, ident: str = "") -> str:
     return f'<section class="card"{i} aria-labelledby="h-{ident or esc(title).lower().replace(" ", "-")}"><h2 id="h-{ident or esc(title).lower().replace(" ", "-")}">{esc(title)}</h2>{inner}</section>'
 
 
+def screenshots_html(body: str) -> str:
+    """Render the numbered readme screenshot captions with the matching product assets."""
+    out = []
+    for m in re.finditer(r"^\s*(\d+)\.\s+(.+?)\s*$", body, re.M):
+        number, caption = m.group(1), m.group(2)
+        src = f"assets/screenshot-{int(number)}.png"
+        out.append(
+            f'<figure class="product-shot"><a href="{src}"><img src="{src}" alt="{esc(caption)}" loading="lazy" decoding="async"></a>'
+            f'<figcaption><span class="shot-number">{int(number):02d}</span>{esc(caption)}</figcaption></figure>'
+        )
+    return '<div class="shot-grid">' + "".join(out) + '</div>' if out else text_to_html(body)
+
+
 def tile(label: str, value: str, sub: str = "", href: str = "") -> str:
     v = f'<a href="{esc(href)}">{esc(value)}</a>' if href else esc(value)
     s = f'<span class="tile-sub">{esc(sub)}</span>' if sub else ""
@@ -211,13 +224,15 @@ def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap bar"><a class="brand" href="{up}">Kits <span>by Wugweb</span></a>
-<nav aria-label="Site"><a href="{up}">Products</a><a href="{up}registry/index.json">Registry</a><a href="https://github.com/{pi.GITHUB}">Source</a></nav></div></header>
+<header class="top"><div class="wrap bar">
+<a class="brand" href="{up}" aria-label="Kits by Wugweb home"><span class="brand-mark">K</span><span class="brand-word">Kits <small>by Wugweb</small></span></a>
+<nav class="site-nav" aria-label="Primary navigation"><a href="{up}">Products</a><a href="{up}plugins/">Plugins</a><a href="{up}registry/index.json">Registry</a><a href="https://github.com/{pi.GITHUB}">GitHub <span aria-hidden="true">↗</span></a></nav>
+</div></header>
 <div class="appheader"><div class="wrap">{header}{nav}</div></div>
 <main id="main" class="wrap">
 {body}
 </main>
-<footer class="wrap foot"><p>Kits by Wugweb. GPL-2.0-or-later. <a href="https://github.com/{pi.GITHUB}">{pi.GITHUB}</a></p></footer>
+<footer class="wrap foot"><a class="foot-brand" href="{up}">Kits by Wugweb</a><span>Product licensing and source details are listed on each product page.</span><a href="https://github.com/{pi.GITHUB}">GitHub repository ↗</a></footer>
 </body>
 </html>
 """
@@ -249,7 +264,7 @@ def product_page(i: dict, rel: dict | None) -> str:
     if i["description_long"].strip():
         cards.append(card("Description", text_to_html(i["description_long"]), "description"))
     if i["screenshots"].strip():
-        cards.append(card("Screenshots", text_to_html(i["screenshots"]), "screenshots"))
+        cards.append(card("Screenshots", screenshots_html(i["screenshots"]), "screenshots"))
     if i["installation"].strip():
         cards.append(card("Installation", text_to_html(i["installation"]), "installation"))
     if i["faq"].strip():
@@ -272,8 +287,17 @@ def product_page(i: dict, rel: dict | None) -> str:
     cards.append(card("Details" if not theme else "Theme details", f'<table class="facts">{rows}</table>', "details"))
     if i["credits"].strip():
         cards.append(card("Credits and copyright", text_to_html(i["credits"]), "credits"))
-    tabs = [(t, "#" + h) for t, h, present in (("Download", "download", True), ("Description", "description", bool(i["description_long"].strip())), ("FAQ", "faq", bool(i["faq"].strip())), ("Changelog", "changelog", bool(i["changelog"].strip())), ("Details", "details", True)) if present]
-    header = (f'<div class="ah"><div class="ah-icon" aria-hidden="true">{esc(i["name"][:1])}</div><div><p class="kind">{esc(i["type"].capitalize())}</p>'
+    tabs = [(t, "#" + h) for t, h, present in (
+        ("Overview", "description", bool(i["description_long"].strip())),
+        ("Screenshots", "screenshots", bool(i["screenshots"].strip())),
+        ("Installation", "installation", bool(i["installation"].strip())),
+        ("FAQ", "faq", bool(i["faq"].strip())),
+        ("External services", "external-services", bool(i["external_services"].strip())),
+        ("Changelog", "changelog", bool(i["changelog"].strip())),
+        ("Details", "details", True),
+        ("Credits", "credits", bool(i["credits"].strip())),
+    ) if present]
+    header = (f'<div class="ah"><img class="ah-icon" src="assets/product-icon.png" alt="" width="88" height="88"><div class="ah-copy"><p class="kind">{esc(i["type"].capitalize())} <span class="eyebrow-sep">/</span> Kits by Wugweb</p>'
               f'<h1>{esc(i["name"])} <span class="ver">{esc(i["version"])}</span></h1><p class="lead">{esc(i["short_description"])}</p>'
               + (f'<p class="ah-cta"><a class="btn" href="{esc(rel["download"].get("commercial") or "#download")}">Download {esc(rel["version"])}</a></p>' if rel else '<p class="ah-cta"><a class="btn btn-2" href="#download">Release status</a></p>') + '</div></div>')
     ld = {"@context": "https://schema.org", "@type": "WebApplication" if False else ("SoftwareApplication"), "name": i["name"], "softwareVersion": (rel or {}).get("version") or i["version"],
@@ -348,6 +372,15 @@ def main() -> int:
         rel = facts.get(i["slug"])
         d = out / ("themes" if i["type"] == "theme" else "plugins") / i["slug"]
         d.mkdir(parents=True)
+        product_assets = d / "assets"
+        product_assets.mkdir(exist_ok=True)
+        source_assets = pi.folder(i["slug"]) / "assets"
+        for asset in ("icon-128x128.png", "icon.svg", "banner-772x250.png", "banner-1544x500.png"):
+            src = source_assets / asset
+            if src.is_file():
+                shutil.copy2(src, product_assets / ("product-icon.png" if asset == "icon-128x128.png" else asset))
+        for src in source_assets.glob("screenshot-*.png"):
+            shutil.copy2(src, product_assets / src.name)
         (d / "index.html").write_text(product_page(i, rel), encoding="utf-8")
         e = registry_entry(i, rel)
         entries[i["slug"]] = e
