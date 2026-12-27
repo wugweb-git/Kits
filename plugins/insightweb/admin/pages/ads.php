@@ -70,6 +70,43 @@ add_action(
 				. '</tr>';
 		}
 		echo '</tbody></table>';
+		$totals = function_exists( 'insightweb_ads_summary' ) ? insightweb_ads_summary( 28 ) : array();
+		echo '<h2>' . esc_html__( 'Campaign totals (28 days)', 'insightweb' ) . '</h2>';
+		if ( ! $totals ) {
+			echo '<p class="description">' . esc_html__( 'No normalized ad spend rows recorded yet. Daily ingestion runs automatically once a channel reports metrics.', 'insightweb' ) . '</p>';
+		} else {
+			echo '<table class="widefat striped"><thead><tr>'
+				. '<th>' . esc_html__( 'Channel', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Spend', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Impressions', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Clicks', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'CTR', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'CPC', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Conversions', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'ROAS', 'insightweb' ) . '</th>'
+				. '</tr></thead><tbody>';
+			foreach ( $totals as $ch => $m ) {
+				$spend = (float) ( $m['spend'] ?? 0 );
+				$impr  = (float) ( $m['impressions'] ?? 0 );
+				$clk   = (float) ( $m['clicks'] ?? 0 );
+				$conv  = (float) ( $m['conversions'] ?? 0 );
+				$val   = (float) ( $m['value'] ?? 0 );
+				$ctr   = $impr > 0 ? number_format_i18n( ( $clk / $impr ) * 100, 2 ) . '%' : insightweb_missing( 'not_yet' );
+				$cpc   = $clk > 0 ? number_format_i18n( $spend / $clk, 2 ) : insightweb_missing( 'not_yet' );
+				$roas  = $spend > 0 ? number_format_i18n( $val / $spend, 2 ) . 'x' : insightweb_missing( 'not_yet' );
+				echo '<tr>'
+					. '<td><strong>' . esc_html( ucfirst( $ch ) ) . '</strong></td>'
+					. '<td>' . esc_html( number_format_i18n( $spend, 2 ) ) . '</td>'
+					. '<td>' . esc_html( number_format_i18n( $impr ) ) . '</td>'
+					. '<td>' . esc_html( number_format_i18n( $clk ) ) . '</td>'
+					. '<td>' . esc_html( $ctr ) . '</td>'
+					. '<td>' . esc_html( $cpc ) . '</td>'
+					. '<td>' . esc_html( number_format_i18n( $conv ) ) . '</td>'
+					. '<td>' . esc_html( $roas ) . '</td>'
+					. '</tr>';
+			}
+			echo '</tbody></table>';
+		}
 		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Manage connections', 'insightweb' ), 'plug', array( 'href' => add_query_arg( 'section', 'connections', insightweb_si_url( 'settings' ) ), 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</section>';
 	}

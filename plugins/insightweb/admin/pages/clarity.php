@@ -116,11 +116,16 @@ add_action(
 			}
 			if ( '' !== $amp_key ) {
 				$amp_events = defined( 'INSIGHTWEB_AMPLITUDE_EVENTS' ) ? implode( ', ', (array) INSIGHTWEB_AMPLITUDE_EVENTS ) : '';
+				$amp_sec    = function_exists( 'insightweb_key' ) && defined( 'INSIGHTWEB_AMPLITUDE_SECRET_KEY' ) ? insightweb_key( INSIGHTWEB_AMPLITUDE_SECRET_KEY ) : '';
+				$amp_totals = '' !== $amp_sec && function_exists( 'insightweb_amplitude_event_totals' ) ? insightweb_amplitude_event_totals( 28 ) : array();
+				$amp_api    = '' !== $amp_sec
+					? ( $amp_totals ? sprintf( /* translators: %d: total event count. */ __( 'Read-back active (%d events, 28d)', 'insightweb' ), array_sum( $amp_totals ) ) : __( 'Secret Key saved (awaiting first daily read)', 'insightweb' ) )
+					: __( 'Project API key only (add Secret Key for read-back)', 'insightweb' );
 				echo '<tr>'
 					. '<td><strong>' . esc_html__( 'Amplitude', 'insightweb' ) . '</strong></td>'
 					. '<td>' . esc_html__( 'Active (consent-gated)', 'insightweb' ) . '</td>'
 					. '<td>' . esc_html( $amp_events ) . '</td>'
-					. '<td>' . esc_html__( 'Project API key (front-end events)', 'insightweb' ) . '</td>'
+					. '<td>' . esc_html( $amp_api ) . '</td>'
 					. '</tr>';
 			}
 			echo '</tbody></table></section>';

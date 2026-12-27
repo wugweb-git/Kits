@@ -241,6 +241,128 @@ function insightweb_amplitude_save( array $extra ): void {
 }
 add_action( 'insightweb_keys_extra_saved', 'insightweb_amplitude_save' );
 
+const INSIGHTWEB_AMPLITUDE_SECRET_KEY = 'INSIGHTWEB_AMPLITUDE_SECRET_KEY';
+const INSIGHTWEB_AMPLITUDE_CRON       = 'insightweb_amplitude_read';
+
+/**
+ * Fetch yesterday's event total from Amplitude Dashboard REST API using API key + Secret key.
+ *
+ * @param string $event Event name (e.g. "Page Viewed").
+ * @param string $day   Date in Y-m-d (UTC).
+ * @return int|WP_Error Total event count for the day.
+ */
+function insightweb_amplitude_fetch_event( string $event, string $day ) {
+	$api    = function_exists( 'insightweb_key' ) ? insightweb_key( INSIGHTWEB_AMPLITUDE_KEY ) : '';
+	$secret = function_exists( 'insightweb_key' ) ? insightweb_key( INSIGHTWEB_AMPLITUDE_SECRET_KEY ) : '';
+	if ( '' === $api || '' === $secret ) {
+		return new WP_Error( 'insightweb_amplitude_creds', __( 'Save both Amplitude Project API Key and Secret Key to read events.', 'insightweb' ) );
+	}
+	$s   = insightweb_amplitude_settings( get_option( INSIGHTWEB_AMPLITUDE_OPTION, array() ) );
+	$url = ( 'eu' === ( $s['region'] ?? 'us' ) )
+		? 'https://analytics.eu.amplitude.com/api/2/events/segmentation'
+		: 'https://amplitude.com/api/2/events/segmentation';
+	$ymd = str_replace( '-', '', $day );
+	$res = wp_remote_get(
+		add_query_arg(
+			array(
+				'e'     => wp_json_encode( array( 'event_type' => $event ) ),
+				'start' => $ymd,
+				'end'   => $ymd,
+				'm'     => 'totals',
+			),
+			$url
+		),
+		array(
+			'timeout' => 20,
+			'headers' => array(
+				'Authorization' => 'Basic ' . base64_encode( $api . ':' . $secret ),
+				'Accept'        => 'application/json',
+			),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		$msg = function_exists( 'insightweb_key_scrub' ) ? insightweb_key_scrub( $res->get_error_message(), $secret ) : $res->get_error_message();
+		return new WP_Error( 'insightweb_amplitude_http', $msg );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	if ( 200 !== $code || ! is_array( $body ) ) {
+		/* translators: %d: HTTP status code. */
+		return new WP_Error( 'insightweb_amplitude_api', sprintf( __( 'Amplitude API answered %d.', 'insightweb' ), $code ) );
+	}
+	$series = $body['data']['series'][0] ?? array();
+	return is_array( $series ) ? (int) array_sum( array_map( 'intval', $series ) ) : 0;
+}
+
+/**
+ * Test the optional Amplitude Secret Key against the Dashboard REST API.
+ *
+ * @param string $value Unused (reads both API key and Secret key).
+ * @return true|WP_Error
+ */
+function insightweb_amplitude_secret_test( string $value = '' ) {
+	$r = insightweb_amplitude_fetch_event( 'Page Viewed', gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ) );
+	return is_wp_error( $r ) ? $r : true;
+}
+
+/**
+ * Daily cron: pull Amplitude event totals into wp_insightweb_obs (src = 'amplitude', period = 'day').
+ *
+ * @return array<string, int|string>
+ */
+function insightweb_amplitude_run(): array {
+	$api    = function_exists( 'insightweb_key' ) ? insightweb_key( INSIGHTWEB_AMPLITUDE_KEY ) : '';
+	$secret = function_exists( 'insightweb_key' ) ? insightweb_key( INSIGHTWEB_AMPLITUDE_SECRET_KEY ) : '';
+	if ( '' === $api || '' === $secret || ! function_exists( 'insightweb_si_obs_put' ) ) {
+		return array( 'rows' => 0, 'skipped' => 'missing_keys' );
+	}
+	$day   = gmdate( 'Y-m-d', time() - DAY_IN_SECONDS );
+	$saved = 0;
+	foreach ( INSIGHTWEB_AMPLITUDE_EVENTS as $ev ) {
+		$count = insightweb_amplitude_fetch_event( $ev, $day );
+		if ( is_wp_error( $count ) ) {
+			return array( 'rows' => $saved, 'error' => $count->get_error_message() );
+		}
+		$metric = 'ev_' . sanitize_key( str_replace( ' ', '_', strtolower( $ev ) ) );
+		if ( insightweb_si_obs_put( 0, '', 'amplitude', $metric, 'day', $day, array( 'value' => (float) $count ) ) ) {
+			++$saved;
+		}
+	}
+	return array( 'rows' => $saved, 'day' => $day );
+}
+add_action( INSIGHTWEB_AMPLITUDE_CRON, 'insightweb_amplitude_run' );
+
+add_action(
+	'init',
+	function () {
+		if ( '' !== ( function_exists( 'insightweb_key' ) ? insightweb_key( INSIGHTWEB_AMPLITUDE_SECRET_KEY ) : '' ) && ! wp_next_scheduled( INSIGHTWEB_AMPLITUDE_CRON ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', INSIGHTWEB_AMPLITUDE_CRON );
+		}
+	}
+);
+
+/**
+ * Sum stored Amplitude event totals over the last $days days.
+ *
+ * @param int $days Window size in days.
+ * @return array<string, int>
+ */
+function insightweb_amplitude_event_totals( int $days = 28 ): array {
+	global $wpdb;
+	if ( ! function_exists( 'insightweb_si_table' ) ) {
+		return array();
+	}
+	$since = gmdate( 'Y-m-d', time() - ( max( 1, $days ) * DAY_IN_SECONDS ) );
+	$tbl   = insightweb_si_table( 'obs' );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT metric, SUM(value) AS total FROM %i WHERE src = 'amplitude' AND period = 'day' AND d >= %s GROUP BY metric", $tbl, $since ), ARRAY_A );
+	$out  = array();
+	foreach ( $rows as $r ) {
+		$out[ (string) $r['metric'] ] = (int) round( (float) $r['total'] );
+	}
+	return $out;
+}
+
 /** The key's row in Settings → Connections → Other keys. */
 add_filter(
 	'insightweb_keys',
@@ -253,6 +375,13 @@ add_filter(
 			'test'    => 'insightweb_amplitude_key_test',
 			'used_by' => 'amplitude',
 			'extra'   => 'insightweb_amplitude_row_html',
+		);
+		$list[] = array(
+			'id'      => INSIGHTWEB_AMPLITUDE_SECRET_KEY,
+			'label'   => __( 'Amplitude Secret Key (optional, read-back)', 'insightweb' ),
+			'help'    => __( 'Amplitude → Settings → Projects → Secret key. Enables daily event count read-back into InsightWeb.', 'insightweb' ),
+			'test'    => 'insightweb_amplitude_secret_test',
+			'used_by' => 'amplitude',
 		);
 		return $list;
 	}
