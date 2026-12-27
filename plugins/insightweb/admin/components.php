@@ -609,7 +609,7 @@ function insightweb_filters_open( array $keys ): void {
 
 /** Close the filters group opened by insightweb_filters_open(). */
 function insightweb_filters_close(): void {
-	echo '</div></details>' . insightweb_submit( __( 'Apply', 'insightweb' ), 'check', '', 'filter_action' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built. The one Apply of the bar: it submits the bulk action and the filters together.
+	echo '</div></details>' . insightweb_submit( __( 'Apply filters', 'insightweb' ), 'check', '', 'filter_action' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 /**

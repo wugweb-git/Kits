@@ -152,16 +152,16 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		return 'label';
 	}
 
-	/** Priority overrides, tracking and reopened suggestions: the only changes this list makes, to its own table. */
+	/** Priority overrides, tracking and reopened suggestions grouped cleanly (Section 14.5.7.4). */
 	protected function get_bulk_actions() {
 		return $this->bulk_with_export( array(
-			'override_p1'    => __( 'Set priority P1', 'insightweb' ),
-			'override_p2'    => __( 'Set priority P2', 'insightweb' ),
-			'override_p3'    => __( 'Set priority P3', 'insightweb' ),
-			'override_clear' => __( 'Use the calculated priority', 'insightweb' ),
-			'untrack'        => __( 'Stop tracking', 'insightweb' ),
-			'track'          => __( 'Track again', 'insightweb' ),
-			'reopen'         => __( 'Reopen suggestion', 'insightweb' ),
+			'override_p1'    => __( 'Priority: Set P1', 'insightweb' ),
+			'override_p2'    => __( 'Priority: Set P2', 'insightweb' ),
+			'override_p3'    => __( 'Priority: Set P3', 'insightweb' ),
+			'override_clear' => __( 'Priority: Reset to calculated', 'insightweb' ),
+			'track'          => __( 'Tracking: Track keyword', 'insightweb' ),
+			'untrack'        => __( 'Tracking: Stop tracking', 'insightweb' ),
+			'reopen'         => __( 'Recommendation: Reopen suggestion', 'insightweb' ),
 		) );
 	}
 
