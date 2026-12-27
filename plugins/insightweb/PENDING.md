@@ -2,7 +2,7 @@
 
 ## Status, 27 Dec 2026 (1.8.0 — `feature/insightweb-section-16-closure`)
 
-> **Notion availability note:** Notion was **not accessible** during this audit. The Section 16 / 16.4 register referenced in project briefs is not stored in this repository (`docs/insightweb/` or `plugins/insightweb/`). Every status below is derived strictly from repository source code, Git history, `CHANGELOG.md`, specs, and executed tests — nothing is fabricated from Notion.
+> **Notion note:** Reconciled directly against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` (Sections 14.2, 14.3, 14.3.1, 14.5, and Build Plans B5–B12 / O9), plus repository source code, Git history, executed tests, and read-only SSH checks on `test.wugweb.com` & `wugweb.com`. Notion itself is not edited automatically.
 
 ### Evidence-Backed Open-Item Register (1.8.0 Audit)
 
@@ -31,7 +31,12 @@
 | **Clarity UTC quota handling & `numOfDays=3`** | **DONE** | `gmdate('Y-m-d')` tracking, `hit_429` short-circuit, 28d site totals + Behavior & AI Visibility deep links on `tab=clarity`. |
 | **Weekly `insightweb_report_cron` email** | **IMPLEMENTED — VALIDATION PENDING** | Enabled weekly on `test.wugweb.com` & `wugweb.com` (`next=2026-12-28T08:55:00Z`); SMTP delivery confirmation pending. |
 | **Multisite activation / cleanup passes** | **DONE** | Network-safe setup and batched uninstall cleanup (`site-cleanup.php`, verified by CI multisite Playground suites). |
-| **O9 role weights (`hub`/`article`/`listing`, `3/2/1`)** | **REJECTED** | Owner rejected `hub`/`article`/`listing` and `3/2/1` because those classifications do not exist on the test site. Must be hardcoded around real site page attributes after owner validation. |
+| **O9 5-signal deterministic model & Phase 3b helpers** | **DONE** | Owner approved 5-signal model (`2774bdd8`) replacing rejected `hub/article/listing` `3/2/1` weights (`index-queue-test.php` **12/12**); Phase 3b verdict (`a7d240b0`) + `day_7`/`day_21` schedule, 200-page cap, sitemap helpers (`6f69b0dc`). |
+| **Bug 27 Trending/Rising market selector UI** | **DONE** | Non-autoloaded `insightweb_rising_market`, sanitizer, Market card, and isolated-`eval` guard (`4b6c6460`, `34602742`; `rising-market-ui-test.php` **6/6**, `neutral-defaults-test.php` **all ok**). |
+| **B12 (`30/0.8/1.2`), Bug 12 carry-over, Bug 20 AdSense panel** | **DONE** | Confirmed by owner (`7fb1936d`): `rec-track-test.php` **25/25**, `bug-intended-carry-test.php` **16/16**, read-only AdSense (Site Kit) table on `admin/pages/ads.php` (`adsense-read-test.php` **17/17**). |
+| **Section 14.5.1–14.5.3 (GA4 key events, Rank Math score, canonical)** | **DONE** | `c0de71e0` (`section-14-5-evidence-test.php` **14/14**): GA4 `key_events` slice/reader, Rank Math missing vs `0` evidence, read-only canonical collector wired into duplicate evidence. |
+| **B10 device click curve & B11 `brandedClassification` storage** | **DONE** | `6f69b0dc` (`b10-b11-o9-helpers-test.php` **11/11**): `insightweb_si_ctr_curve_by_device()`, non-autoloaded `insightweb_gsc_branded` store/get + `schema.php` cleanup. |
+| **Clean UI window labels & AJAX 7/28/90 range swap** | **DONE** | `d929681a`, `a84f1b73`, `2a038d43` cleaned Overview/Ads/Clarity/Pages/Recommendations/table labels; AJAX `insightweb_overview_top` range/metric swap with no-JS link fallback. |
 | **PR #10 (`agent/brand-os-evidence-audit`)** | **DEFERRED** | Build fixed (`a5c34c44`, CI **green**); kept as **Draft** until owner approves merge. |
 | **Manual Safari & VoiceOver screen-reader QA** | **DEFERRED** | Explicitly deferred by owner; Chrome responsive QA (`1440px`/`768px`/`375px`) completed on 13/13 active tabs. |
 | **Failing provider keys (`PSI`, `Ahrefs`, `Semrush`, `OpenRush`, `Pinterest`)** | **OWNER ACTION REQUIRED** | Provider-side 400/401/expired credentials; rotate or replace in Connections. Also rotate the previously pasted OpenSEO key when convenient. |

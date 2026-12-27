@@ -59,7 +59,11 @@ function insightweb_page_overview(): void {
 	$shape = insightweb_overview_shape( insightweb_overview_facts() );
 	// With no figures yet the top section draws the same layout, empty, and says why; the boxes below stay, as on the earlier Overview.
 	if ( function_exists( 'insightweb_section_overview_top' ) ) {
+		$top_nonce = wp_create_nonce( 'insightweb_overview_top' );
+		echo '<div id="insightweb-overview-top" data-iw-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-iw-top-nonce="' . esc_attr( $top_nonce ) . '">';
 		insightweb_section_overview_top( insightweb_dashboard_payload() );
+		echo '</div>';
+		echo '<script>(function(){var wrap=document.getElementById("insightweb-overview-top");if(!wrap||!window.fetch){return;}wrap.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[data-iw-range],a[data-iw-metric]"):null;if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0){return;}e.preventDefault();var href=a.getAttribute("href")||"";var u;try{u=new URL(href,window.location.href);}catch(_){window.location.href=href;return;}var q=new URLSearchParams({action:"insightweb_overview_top",nonce:wrap.getAttribute("data-iw-top-nonce")||"",range:a.getAttribute("data-iw-range")||u.searchParams.get("range")||"28",metric:a.getAttribute("data-iw-metric")||u.searchParams.get("metric")||"clicks"});wrap.setAttribute("aria-busy","true");fetch(wrap.getAttribute("data-iw-ajax")+"?"+q.toString(),{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){if(j&&j.success&&j.data&&typeof j.data.html==="string"){wrap.innerHTML=j.data.html;if(window.history&&window.history.replaceState){window.history.replaceState(null,"",href);}}else{window.location.href=href;}}).catch(function(){window.location.href=href;}).finally(function(){wrap.removeAttribute("aria-busy");});});})();</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static progressive-enhancement script.
 	}
 	foreach ( $shape['counters'] as $c ) {
 		echo '<div class="postbox"><div class="inside iw-counter"><strong class="iw-counter__value">' . esc_html( $c['value'] ) . '</strong><span class="iw-counter__body"><span class="iw-counter__label">' . insightweb_icon( 'warning' ) . ' ' . esc_html( $c['label'] ) . '</span><span class="iw-counter__purpose">' . esc_html( $c['purpose'] ) . '</span></span>' . insightweb_btn( (string) $c['button']['label'], 'arrow-right', array( 'href' => $c['button']['href'] ) ) . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
@@ -127,3 +131,32 @@ function insightweb_overview_mini_table( array $rows, array $cols ): void {
 	}
 	echo '</tbody></table>';
 }
+
+/**
+ * AJAX handler for swapping the Overview 7 / 28 / 90 day range & chart metric without a full page reload.
+ * Keeps full-page links as a no-JS fallback.
+ */
+add_action(
+	'wp_ajax_insightweb_overview_top',
+	function () {
+		if ( ! current_user_can( insightweb_si_cap() ) ) {
+			wp_send_json_error( array( 'message' => __( 'Not allowed.', 'insightweb' ) ), 403 );
+		}
+		check_ajax_referer( 'insightweb_overview_top', 'nonce' );
+		$range = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28;
+		if ( ! in_array( $range, array( 7, 28, 90 ), true ) ) {
+			$range = 28;
+		}
+		$metric = isset( $_GET['metric'] ) ? sanitize_key( wp_unslash( $_GET['metric'] ) ) : 'clicks';
+		if ( ! in_array( $metric, array( 'clicks', 'impr', 'pos' ), true ) ) {
+			$metric = 'clicks';
+		}
+		$_GET['range']  = (string) $range;
+		$_GET['metric'] = $metric;
+		ob_start();
+		if ( function_exists( 'insightweb_section_overview_top' ) ) {
+			insightweb_section_overview_top( insightweb_dashboard_payload() );
+		}
+		wp_send_json_success( array( 'html' => (string) ob_get_clean() ) );
+	}
+);
