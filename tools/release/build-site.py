@@ -211,9 +211,16 @@ def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None
         meta += '<script type="application/ld+json">' + json.dumps(ld).replace("</", "<\\/") + "</script>\n"
     nav = ""
     if tabs:
-        cur = ' aria-current="location"'
-        items = "".join(f'<li><a href="{esc(h)}"{cur if k == 0 else ""}>{esc(t)}</a></li>' for k, (t, h) in enumerate(tabs))
-        nav = f'<nav class="tabs" aria-label="Sections"><ul>{items}</ul></nav>'
+        items = "".join(
+            f'<li><a class="insightweb-topnav__link{" is-current" if k == 0 else ""}" href="{esc(h)}"'
+            f'{" aria-current=\"page\"" if k == 0 else ""}>{esc(t)}</a></li>'
+            for k, (t, h) in enumerate(tabs)
+        )
+        nav = (
+            '<nav class="insightweb-topnav" aria-label="InsightWeb product sections">'
+            '<a class="insightweb-topnav__brand" href="#main" aria-label="InsightWeb"><span class="insightweb-topnav__insight">insight</span><span class="insightweb-topnav__web">web</span></a>'
+            f'<ul class="insightweb-topnav__list">{items}</ul></nav>'
+        )
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -222,13 +229,13 @@ def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None
 <title>{esc(title)}</title>
 {meta}<link rel="stylesheet" href="{up}assets/style.css">
 </head>
-<body>
+<body class="pw-ui">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap bar">
+{"" if tabs else f'<header class="top"><div class="wrap bar">
 <a class="brand" href="{up}" aria-label="Kits by Wugweb home"><span class="brand-mark">K</span><span class="brand-word">Kits <small>by Wugweb</small></span></a>
 <nav class="site-nav" aria-label="Primary navigation"><a href="{up}">Products</a><a href="{up}plugins/">Plugins</a><a href="{up}registry/index.json">Registry</a><a href="https://github.com/{pi.GITHUB}">GitHub <span aria-hidden="true">↗</span></a></nav>
-</div></header>
-<div class="appheader"><div class="wrap">{header}{nav}</div></div>
+</div></header>'}
+{f'<div class="appheader"><div class="wrap">{header}{nav}</div></div>' if not tabs else f'<div class="appheader"><div class="wrap">{header}</div></div>'}
 <main id="main" class="wrap">
 {body}
 </main>
@@ -297,7 +304,7 @@ def product_page(i: dict, rel: dict | None) -> str:
         ("Details", "details", True),
         ("Credits", "credits", bool(i["credits"].strip())),
     ) if present]
-    header = (f'<div class="ah"><img class="ah-icon" src="assets/product-icon.png" alt="" width="88" height="88"><div class="ah-copy"><p class="kind">{esc(i["type"].capitalize())} <span class="eyebrow-sep">/</span> Kits by Wugweb</p>'
+    header = (f'<div class="ah"><img class="ah-icon" src="assets/icon.svg" alt="" width="88" height="88"><div class="ah-copy"><p class="kind">{esc(i["type"].capitalize())} <span class="eyebrow-sep">/</span> Kits by Wugweb</p>'
               f'<h1>{esc(i["name"])} <span class="ver">{esc(i["version"])}</span></h1><p class="lead">{esc(i["short_description"])}</p>'
               + (f'<p class="ah-cta"><a class="btn" href="{esc(rel["download"].get("commercial") or "#download")}">Download {esc(rel["version"])}</a></p>' if rel else '<p class="ah-cta"><a class="btn btn-2" href="#download">Release status</a></p>') + '</div></div>')
     ld = {"@context": "https://schema.org", "@type": "WebApplication" if False else ("SoftwareApplication"), "name": i["name"], "softwareVersion": (rel or {}).get("version") or i["version"],
