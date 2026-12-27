@@ -78,6 +78,20 @@ function insightweb_screen_frame(): void {
 	echo '<hr class="wp-header-end">'; // WordPress moves its notices to just after this marker, under the page title.
 
 	if ( 'overview' === $tab ) {
+		$requested_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
+		if ( '' !== $requested_tab && 'sourcing' !== $requested_tab && $requested_tab !== $tab ) {
+			wp_admin_notice(
+				sprintf(
+					/* translators: %s: requested tab slug. */
+					esc_html__( 'The "%s" tab is not available right now. Showing Overview instead.', 'insightweb' ),
+					esc_html( $requested_tab )
+				),
+				array(
+					'type'               => 'info',
+					'additional_classes' => array( 'inline' ),
+				)
+			);
+		}
 		insightweb_screen_action_notices(); // the per-source "last updated" notices are the Schedule on Settings now; the Overview shows only what needs a decision
 		insightweb_page_overview();
 	} elseif ( 'keywords' === $tab ) {
