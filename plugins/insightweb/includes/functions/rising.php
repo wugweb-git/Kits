@@ -42,7 +42,7 @@ function insightweb_si_rising_sources(): array {
 	return array(
 		'trends_rss'      => array(
 			'label'  => __( 'Trends: trending now', 'insightweb' ),
-			'every'  => DAY_IN_SECONDS,
+			'every'  => 12 * HOUR_IN_SECONDS,
 			'worker' => true,
 		),
 		'wikipedia'       => array(

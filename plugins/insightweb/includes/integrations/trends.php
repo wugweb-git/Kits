@@ -34,12 +34,46 @@ add_filter( 'insightweb_si_cron_hooks', fn( $h ) => array_merge( (array) $h, arr
 add_action(
 	'init',
 	function () {
-		if ( ! get_option( 'insightweb_off' ) && ! wp_next_scheduled( INSIGHTWEB_SI_TRENDS_CRON ) ) {
-			wp_schedule_event( ( new DateTimeImmutable( 'tomorrow 06:45', wp_timezone() ) )->getTimestamp(), 'daily', INSIGHTWEB_SI_TRENDS_CRON );
+		if ( get_option( 'insightweb_off' ) ) {
+			return;
+		}
+		if ( ! wp_next_scheduled( INSIGHTWEB_SI_TRENDS_CRON ) ) {
+			wp_schedule_event( ( new DateTimeImmutable( 'tomorrow 06:45', wp_timezone() ) )->getTimestamp(), 'twicedaily', INSIGHTWEB_SI_TRENDS_CRON );
+		} else {
+			$ev = wp_get_scheduled_event( INSIGHTWEB_SI_TRENDS_CRON );
+			if ( is_object( $ev ) && 'twicedaily' !== $ev->schedule ) {
+				wp_unschedule_event( $ev->timestamp, INSIGHTWEB_SI_TRENDS_CRON );
+				wp_schedule_event( time() + HOUR_IN_SECONDS, 'twicedaily', INSIGHTWEB_SI_TRENDS_CRON );
+			}
 		}
 	}
 );
 add_action( INSIGHTWEB_SI_TRENDS_CRON, fn() => insightweb_si_trends_cron() );
+
+/**
+ * On-action Google Trends refresh: bypasses the 12-hour interval for trends_rss when explicitly requested by an owner
+ * or WP-CLI command, while keeping paid provider guards intact.
+ *
+ * @return array<string, mixed>
+ */
+function insightweb_si_trends_refresh_now(): array {
+	$out = array();
+	if ( get_option( 'insightweb_off' ) || ! function_exists( 'insightweb_si_rising_receive' ) ) {
+		return $out;
+	}
+	if ( insightweb_si_trends_rss_on() ) {
+		$out['trends_rss'] = insightweb_si_trends_rss_run();
+	}
+	if ( insightweb_si_serpapi_on() ) {
+		if ( insightweb_si_trends_due( 'trends_interest' ) ) {
+			$out['trends_interest'] = insightweb_si_serpapi_interest_run();
+		}
+		if ( insightweb_si_trends_due( 'trends_related' ) ) {
+			$out['trends_related'] = insightweb_si_serpapi_related_run();
+		}
+	}
+	return $out;
+}
 
 /** The retry state of the Trends sources (per source: period, retries, day, done terms). */
 const INSIGHTWEB_TRENDS_STATE = 'insightweb_trends_state';
@@ -48,7 +82,7 @@ const INSIGHTWEB_TRENDS_RETRIES = 3;
 /** The Trends sources that are paid, so retried in steps. */
 const INSIGHTWEB_SI_TRENDS_PAID = array( 'trends_interest', 'trends_related' );
 
-/** The daily run: the RSS feed, then SerpApi interest and related searches when each is due. */
+/** The twicedaily (12-hour) run: the RSS feed, then SerpApi interest and related searches when each is due. */
 function insightweb_si_trends_cron(): array {
 	$out = array();
 	if ( get_option( 'insightweb_off' ) || ! function_exists( 'insightweb_si_rising_receive' ) ) {

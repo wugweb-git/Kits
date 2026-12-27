@@ -60,6 +60,37 @@ function insightweb_table_csv_name( string $table, string $date ): string {
 }
 
 /**
+ * The JSON text of rows: an array of associative objects keyed by visible column label.
+ *
+ * @param array<string,string> $columns Column key => header label (hidden columns left out by caller).
+ * @param array[]|object[]     $rows    The rows to write, in order.
+ * @param callable             $cell    ( row, column key ) => the cell's plain text, as the table shows it.
+ */
+function insightweb_table_json( array $columns, array $rows, callable $cell ): string {
+	$out = array();
+	foreach ( $rows as $r ) {
+		$item = array();
+		foreach ( $columns as $key => $label ) {
+			$item[ $label ] = (string) call_user_func( $cell, $r, $key );
+		}
+		$out[] = $item;
+	}
+	return (string) ( function_exists( 'wp_json_encode' )
+		? wp_json_encode( $out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES )
+		: json_encode( $out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+}
+
+/**
+ * The download's file name for JSON exports: insightweb-<table>-<date>.json.
+ *
+ * @param string $table Table slug, such as sourcing-keywords.
+ * @param string $date  Y-m-d.
+ */
+function insightweb_table_json_name( string $table, string $date ): string {
+	return 'insightweb-' . $table . '-' . $date . '.json';
+}
+
+/**
  * The table state in an address (page, sort, search, view, window), for an export that is read back from the address its form was
  * on: only the keys a list table reads, each value plain text. Never an action, a nonce, the screen or the box.
  *

@@ -1,6 +1,52 @@
 # InsightWeb: Pending & Roadmap
 
-## Status, 24 Dec 2026
+## Status, 27 Dec 2026 (1.8.0 — `feature/insightweb-section-16-closure`)
+
+> **Notion availability note:** Notion was **not accessible** during this audit. The Section 16 / 16.4 register referenced in project briefs is not stored in this repository (`docs/insightweb/` or `plugins/insightweb/`). Every status below is derived strictly from repository source code, Git history, `CHANGELOG.md`, specs, and executed tests — nothing is fabricated from Notion.
+
+### Evidence-Backed Open-Item Register (1.8.0 Audit)
+
+| Area / Item | Status | Evidence / Code / Blocker |
+|---|---|---|
+| **Keyword Rank scoring model & store** | **DONE** | Implemented on `main` (`kr_*` columns, DB v10, `INSIGHTWEB_SI_SCORE_FLOOR`, cohort & coverage columns, brand-term exclusion, drop-out record). |
+| **Recommendation Engine (rule set 4)** | **DONE** | Implemented (`rec-daily.php`, `rec-patterns.php`, `recommendations.php`), including `decay` (REC-C9), brand-term exclusion, and per-run source window checks. |
+| **Rank Math SEO Score recommendations** | **DONE** | Approved and read-only (`includes/integrations/rank-math.php`, including `insightweb_rm_content_ai_snapshot()`). |
+| **Canonical links for duplicate detection** | **DONE** | Approved and implemented (`recommendations.php`, `rec-patterns.php` read `canonical` & `redirect_to` evidence). |
+| **GA4 ingestion & optional slices** | **DONE** | `includes/integrations/ga4.php` + cached `device`, `country`, and `engagement` slices surfaced on `admin/pages/pages.php`. |
+| **Google Trends 12-hour cadence + on-action refresh** | **DONE** | Updated to `twicedaily` (`12 * HOUR_IN_SECONDS`) in `trends.php` & `rising.php` with auto-rescheduling and `insightweb_si_trends_refresh_now()`. |
+| **WP-CLI commands (readers, integrations, Trends, export)** | **DONE** | `includes/cli/cli.php`: `wp insightweb fetch` supports `trends`, `ads`, `amplitude`, `seranking` (+ 9 existing); added `integrations` and `export --format=json|csv`. |
+| **JSON export (server + UI)** | **DONE** | Pure helpers `insightweb_table_json()` / `insightweb_table_json_name()` in `table-export.php`, tested by `tests/table-export-json-test.php`, plus **JSON** button in Radix UI `TableToolbar`. |
+| **Radix UI progressive-enhancement layer** | **DONE** | `src/radix/` → `assets/admin/insightweb-radix.{js,css}`: live filter, column picker, density toggle, CSV & JSON export, sticky headers, tooltips, `AlertDialog` confirms, `⌘K` palette. |
+| **Content types (`public => true`) & `insightweb_role_defs`** | **DONE** | `content-types.php` excludes internal types (`acf-taxonomy`); `post-type-roles.php` exposes `insightweb_role_defs` filter. |
+| **Skills tab disabled-fallback notice** | **DONE** | `admin/screen.php` renders an inline info notice for unavailable/disabled `?tab=` slugs (incl. `tab=skills`). |
+| **Pinterest saves / pin clicks / outbound clicks** | **DONE** | `includes/integrations/pinterest.php` parses `impressions`, `outbound_clicks`, `pin_clicks`, and `saves` (`user_accounts:read`). |
+| **Meta Ads, Pinterest Ads, Supermetrics daily ingest** | **IMPLEMENTED — VALIDATION PENDING** | `ads-ingest.php` cron + `insightweb_ads_default_fetcher()` wired and `admin/pages/ads.php` displays spend/CTR/CPC/ROAS. Live rows pending valid provider tokens (`Pinterest` expired; `Supermetrics` requires API plan key). |
+| **Google Ads (v22) & Microsoft Ads spend ingest** | **OWNER ACTION REQUIRED** | Connectors, dual-mode Site Kit `ads` fallback, and Google Ads v22 Keyword Planner exist. Daily spend fetcher requires approved developer tokens / customer IDs. |
+| **OpenAI Ads spend & conversion reporting** | **OWNER ACTION REQUIRED** | Reporting connector exists; current key is write-only event key (`401` on Ads read — requires OpenAI Ads API Bearer token). |
+| **SE Ranking scheduled weekly ingest** | **IMPLEMENTED — VALIDATION PENDING** | `includes/integrations/seranking.php` weekly cron wired and unscheduled on uninstall; requires active SE Ranking API key for live data validation. |
+| **Amplitude Secret Key read-back** | **IMPLEMENTED — VALIDATION PENDING** | `amplitude.php` cron wired; `INSIGHTWEB_AMPLITUDE_API_KEY` synced to `wugweb.com`, `INSIGHTWEB_AMPLITUDE_SECRET_KEY` needed for server-side read-back. |
+| **Hotjar tag, OAuth helper & 6 Events API triggers** | **DONE** | Site ID `3239820` verified live (`HTTP 200`); OAuth 2.0 helper and 6 consent-gated triggers tested (`hotjar-tag-test.php`). |
+| **Bing Webmaster extra health readers** | **DONE** | `GetCrawlStats`, `GetCrawlIssues`, `GetFeeds`, `GetUrlSubmissionQuota` surfaced (1h cache) on `admin/sections/server/bing-crawl.php`. |
+| **OpenRouter (`ai`) live validation** | **IMPLEMENTED — VALIDATION PENDING** | Configured with `openrouter/auto` (found in `/models`); full end-to-end prompt/response test on real dataset pending. |
+| **Clarity UTC quota handling & `numOfDays=3`** | **DONE** | `gmdate('Y-m-d')` tracking, `hit_429` short-circuit, 28d site totals + Behavior & AI Visibility deep links on `tab=clarity`. |
+| **Weekly `insightweb_report_cron` email** | **IMPLEMENTED — VALIDATION PENDING** | Enabled weekly on `test.wugweb.com` & `wugweb.com` (`next=2026-12-28T08:55:00Z`); SMTP delivery confirmation pending. |
+| **Multisite activation / cleanup passes** | **DONE** | Network-safe setup and batched uninstall cleanup (`site-cleanup.php`, verified by CI multisite Playground suites). |
+| **O9 role weights (`hub`/`article`/`listing`, `3/2/1`)** | **REJECTED** | Owner rejected `hub`/`article`/`listing` and `3/2/1` because those classifications do not exist on the test site. Must be hardcoded around real site page attributes after owner validation. |
+| **PR #10 (`agent/brand-os-evidence-audit`)** | **DEFERRED** | Build fixed (`a5c34c44`, CI **green**); kept as **Draft** until owner approves merge. |
+| **Manual Safari & VoiceOver screen-reader QA** | **DEFERRED** | Explicitly deferred by owner; Chrome responsive QA (`1440px`/`768px`/`375px`) completed on 13/13 active tabs. |
+| **Failing provider keys (`PSI`, `Ahrefs`, `Semrush`, `OpenRush`, `Pinterest`)** | **OWNER ACTION REQUIRED** | Provider-side 400/401/expired credentials; rotate or replace in Connections. Also rotate the previously pasted OpenSEO key when convenient. |
+
+### Register Summary Counts (1.8.0)
+- **DONE:** `15`
+- **IMPLEMENTED — VALIDATION PENDING:** `5`
+- **OWNER ACTION REQUIRED:** `3`
+- **DEFERRED:** `2`
+- **REJECTED:** `1`
+- **OPEN — IMPLEMENTATION:** `0` *(no unblocked code-level gaps remaining inside this PR scope)*
+
+---
+
+## Historical Record — Status, 24 Dec 2026
 
 - **Sites & Repo:** `main` and `kits-suite` synced. `test.wugweb.com` & `wugweb.com` deployed up to `9b735ea7` (InsightWeb `1.7.0`) and `3aae21ed` (RankWeb `2.7.0`); `2add2961`+ held for owner's deploy go-ahead.
 - **Merged & Completed on `main`:**

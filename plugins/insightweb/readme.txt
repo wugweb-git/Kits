@@ -4,7 +4,7 @@ Tags: search console, analytics, keywords, pagespeed, seo
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -124,6 +124,15 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * An Amplitude tag for the site's pages, off until a project key is saved under Settings → Connections. It runs only after a consent tool allows analytics (see External services).
 * Google Trends read by the site itself, both off until connected: the Google Trends RSS feed (trending searches, daily, no key) and SerpApi (Trends interest monthly, rising related searches weekly, with a SerpApi key). Both store the same Rising and Trends rows as the outside worker. Bright Data (Trends, when SerpApi has not answered) and Glimpse (monthly search volume, shown beside Keyword Planner volumes and used in the score), both off until connected.
 
+= 1.8.0 =
+* Added: Radix UI progressive-enhancement layer (table live filter, column visibility picker, row density toggle, CSV & JSON export, sticky headers, accessible tooltips, AlertDialog confirms, and `⌘K` command palette).
+* Added: Pure JSON table export helpers (`insightweb_table_json()`, `insightweb_table_json_name()`) and unit test (`tests/table-export-json-test.php`).
+* Changed: Google Trends RSS refresh cadence updated to 12 hours (`twicedaily`) with automatic rescheduling and an on-action refresh helper (`insightweb_si_trends_refresh_now()`).
+* Added: WP-CLI `wp insightweb fetch` support for `trends`, `ads`, `amplitude`, and `seranking`, plus `wp insightweb integrations` and `wp insightweb export --format=json|csv`.
+* Added: Ads tab (`admin/pages/ads.php`), daily Ads ingest cron, Amplitude Secret Key read-back, SE Ranking weekly cron, Google Ads v22 Keyword Planner, Bing live health on Server tab, GA4 optional slices on Pages, and weekly report email cron.
+* Fixed: Content-type choices filtered to `public => true` post types plus `insightweb_role_defs` filter; inline info notice for unavailable/disabled tabs (incl. `?tab=skills`).
+* Reconciled `PENDING.md` against repository evidence (Notion was unavailable).
+
 = 1.7.0 =
 * Recommendations ranked by one unit: about how many extra clicks in 28 days, times confidence and ease. Three places: Fix first, Ranked by priority, and Investigate (what cannot be ranked yet, with the missing input named).
 * Recommendations are stored: each issue keeps one id, its evidence, its history and the owner's decision (act, investigate, monitor, hold), apart from the rules' decision. A daily run (also wp insightweb rec-run) checks done items about 20 days later, against the rest of the site and reopens held items on their review date.
@@ -207,6 +216,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * Standalone release with native admin UI fallback, daily telemetry cron, credential status diagnostics, and honest empty-state dashboard tiles.
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+Radix UI layer (table filters, column picker, density, CSV & JSON export, tooltips, AlertDialog, `⌘K`), Trends 12-hour refresh, expanded WP-CLI (`fetch`, `integrations`, `export`), public-only content-type choices, and reconciled `PENDING.md`.
 
 = 1.7.0 =
 Recommendations ranked, stored and checked; the daily job fills them, or run wp insightweb rec-run.
