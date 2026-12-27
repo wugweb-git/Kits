@@ -636,7 +636,7 @@ const mountedRoots = new WeakMap<HTMLTableElement, Root>();
 
 function enhanceTables() {
 	const tables = Array.from(
-		document.querySelectorAll<HTMLTableElement>('.wrap table.wp-list-table, .wrap table.insightweb-table'),
+		document.querySelectorAll<HTMLTableElement>('.wrap table.wp-list-table, .wrap table.insightweb-table, .wrap table.widefat'),
 	);
 	tables.forEach((table, idx) => {
 		if (mountedRoots.has(table)) return;
