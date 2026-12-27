@@ -11,8 +11,11 @@
  *
  * The code is Hotjar's, from its documentation "What is the Hotjar Tracking Code?"
  * (https://help.hotjar.com/hc/en-us/articles/36820044421393-What-is-the-Hotjar-Tracking-Code): the queue, the Site ID (hjid),
- * the snippet version (hjsv, 6) and the loader https://static.hotjar.com/c/hotjar-<id>.js?sv=<version>. The tag only: no events,
- * no identify calls, no other settings. Nothing is printed without a valid Site ID (digits only), and never in the admin.
+ * the snippet version (hjsv, 6) and the loader https://static.hotjar.com/c/hotjar-<id>.js?sv=<version>. Alongside the
+ * loader, the same consent-gated tag emits six browser-side `hj('event', ...)` calls (`phone_clicked`, `email_clicked`,
+ * `whatsapp_clicked`, `cta_clicked`, `outbound_link_clicked`, `form_submitted`). These are browser-tag events, not
+ * server-side Events API ingestion; no identify calls and no Hotjar analytics import run here. `insightweb_hotjar_key_test()`
+ * validates Site ID format locally (digits only, no HTTP request). Nothing is printed without a valid Site ID, and never in admin.
  *
  * @package insightweb
  */

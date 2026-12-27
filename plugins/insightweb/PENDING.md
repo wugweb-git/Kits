@@ -25,7 +25,7 @@
 | **OpenAI Ads spend & conversion reporting** | **OWNER ACTION REQUIRED** | Reporting connector exists; current key is write-only event key (`401` on Ads read — requires OpenAI Ads API Bearer token). |
 | **SE Ranking scheduled weekly ingest** | **IMPLEMENTED — VALIDATION PENDING** | `includes/integrations/seranking.php` weekly cron wired and unscheduled on uninstall; requires active SE Ranking API key for live data validation. |
 | **Amplitude Secret Key read-back** | **IMPLEMENTED — VALIDATION PENDING** | `amplitude.php` cron wired; `INSIGHTWEB_AMPLITUDE_API_KEY` synced to `wugweb.com`, `INSIGHTWEB_AMPLITUDE_SECRET_KEY` needed for server-side read-back. |
-| **Hotjar tag, OAuth helper & 6 Events API triggers** | **DONE** | Site ID `3239820` verified live (`HTTP 200`); OAuth 2.0 helper and 6 consent-gated triggers tested (`hotjar-tag-test.php`). |
+| **Hotjar tag, OAuth helper & 6 browser-tag events** | **IMPLEMENTED** | `insightweb_hotjar_key_test()` validates numeric Site ID format locally (no HTTP request). Consent-gated browser tag emits 6 `hj('event', ...)` calls (`phone_clicked`, `email_clicked`, `whatsapp_clicked`, `cta_clicked`, `outbound_link_clicked`, `form_submitted`); these are browser-tag events, not server-side analytics ingestion (`hotjar-tag-test.php`). |
 | **Bing Webmaster extra health readers** | **DONE** | `GetCrawlStats`, `GetCrawlIssues`, `GetFeeds`, `GetUrlSubmissionQuota` surfaced (1h cache) on `admin/sections/server/bing-crawl.php`. |
 | **OpenRouter (`ai`) live validation** | **IMPLEMENTED — VALIDATION PENDING** | Configured with `openrouter/auto` (found in `/models`); full end-to-end prompt/response test on real dataset pending. |
 | **Clarity UTC quota handling & `numOfDays=3`** | **DONE** | `gmdate('Y-m-d')` tracking, `hit_429` short-circuit, 28d site totals + Behavior & AI Visibility deep links on `tab=clarity`. |
@@ -56,7 +56,7 @@
     - `Google Ads`: bumped from sunset `v18` → `v22`, dual-mode Site Kit `ads` module + key fallback (`sitekit:ads` CSS guide rule added).
     - `Microsoft Ads` (`microsoft-ads`): built-in connection + developer token/customer ID keys + dedicated **`Ads`** tab (`admin/pages/ads.php`) unifying `Google Ads`, `Microsoft Ads`, `Meta`, `Pinterest`, `OpenAI Ads`, and `Supermetrics`.
     - `SE Ranking` (`seranking`) & `Supermetrics` (`supermetrics`): built-in connections with live HTTP test endpoints and SVG icons.
-    - `Hotjar`: Site ID `3239820` verified (`HTTP 200`), OAuth 2.0 `client_id`/`client_secret` (`api.hotjar.io/v1/oauth/token`), 6 consent-gated Events API triggers.
+    - `Hotjar`: local numeric Site ID format check (no HTTP request in `insightweb_hotjar_key_test()`), OAuth 2.0 `client_id`/`client_secret` helper (`api.hotjar.io/v1/oauth/token`), 6 consent-gated browser-tag `hj('event', ...)` calls (not server-side ingestion).
     - `Clarity`: UTC quota tracking (`gmdate`), `hit_429` short-circuit, `numOfDays=3`, site-wide 28-day summary + Behavior tags summary + Brand Agent / AI Visibility deep links on `tab=clarity`.
     - `Bing Webmaster`: added `GetCrawlStats`, `GetCrawlIssues`, `GetFeeds`, `GetUrlSubmissionQuota`, `GetPageQueryStats`, and `GetKeywordStats` helpers.
     - `GA4`: added optional `device`, `country`, and `engagement` report slices (`engagementRate`, `bounceRate`, `userEngagementDuration`, `newVsReturning`).
