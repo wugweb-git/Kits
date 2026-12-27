@@ -59,7 +59,17 @@ add_action(
 		if ( ! current_user_can( insightweb_si_cap() ) || ! class_exists( 'InsightWeb_SI_Clarity_Table' ) ) {
 			return;
 		}
-		$summary = function_exists( 'insightweb_si_clarity_summary' ) && function_exists( 'insightweb_si_clarity_on' ) && insightweb_si_clarity_on() ? (array) insightweb_si_clarity_summary( 28 ) : array();
+		$range = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display range filter.
+		if ( ! in_array( $range, array( 7, 28, 90 ), true ) ) {
+			$range = 28;
+		}
+		echo '<div class="insightweb-toolbar"><div class="insightweb-pills" role="group" aria-label="' . esc_attr__( 'Time range', 'insightweb' ) . '">';
+		foreach ( array( 7, 28, 90 ) as $d ) {
+			$on = $d === $range;
+			echo '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" href="' . esc_url( add_query_arg( 'range', $d, insightweb_si_url( 'clarity' ) ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( sprintf( /* translators: %d: days. */ _n( '%d day', '%d days', $d, 'insightweb' ), $d ) ) . '</a>';
+		}
+		echo '</div></div>';
+		$summary = function_exists( 'insightweb_si_clarity_summary' ) && function_exists( 'insightweb_si_clarity_on' ) && insightweb_si_clarity_on() ? (array) insightweb_si_clarity_summary( $range ) : array();
 		if ( ! empty( $summary['days'] ) ) {
 			$days = (int) $summary['days'];
 			/* translators: %s: number of days. */

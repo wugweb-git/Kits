@@ -48,15 +48,16 @@ add_action(
  *
  * @return array<string, array<string, mixed>> path => figures.
  */
-function insightweb_si_pages_data(): array {
+function insightweb_si_pages_data( int $days = 28 ): array {
 	global $wpdb;
 	if ( ! insightweb_si_ready() ) {
 		return array();
 	}
+	$days = in_array( $days, array( 7, 28, 90 ), true ) ? $days : 28;
 	$o    = insightweb_si_table( 'obs' );
 	$k    = insightweb_si_table( 'keywords' );
 	$end  = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-1 day' );
-	$from = $end->modify( '-27 days' )->format( 'Y-m-d' );
+	$from = $end->modify( '-' . ( $days - 1 ) . ' days' )->format( 'Y-m-d' );
 	$to   = $end->format( 'Y-m-d' );
 	$out  = array();
 	$set  = function ( string $path, string $field, $value ) use ( &$out ) {
@@ -68,7 +69,7 @@ function insightweb_si_pages_data(): array {
 	// Every page key goes through one join form, so Analytics, Search Console and the rest give one row per page (item 7d).
 	$key  = fn( $page ) => insightweb_si_page_join_key( (string) $page, insightweb_si_slash_mode() );
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- $skip only (insightweb_si_ga4_skip_sql(), esc_sql'd constant dates).
-	foreach ( insightweb_si_page_metrics( array(), 28 ) as $page => $m ) { // the same figures as the Overview's pages
+	foreach ( insightweb_si_page_metrics( array(), $days ) as $page => $m ) { // the same figures as the Overview's pages
 		foreach ( $m as $field => $v ) {
 			$set( $key( $page ), $field, $v );
 		}
