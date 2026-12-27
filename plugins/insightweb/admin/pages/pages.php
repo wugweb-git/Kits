@@ -48,10 +48,13 @@ add_action(
  *
  * @return array<string, array<string, mixed>> path => figures.
  */
-function insightweb_si_pages_data( int $days = 28 ): array {
+function insightweb_si_pages_data( ?int $days = null ): array {
 	global $wpdb;
 	if ( ! insightweb_si_ready() ) {
 		return array();
+	}
+	if ( null === $days ) {
+		$days = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display range filter.
 	}
 	$days = in_array( $days, array( 7, 28, 90 ), true ) ? $days : 28;
 	$o    = insightweb_si_table( 'obs' );
@@ -334,6 +337,16 @@ add_action(
 			insightweb_si_ai_search_section();
 			return;
 		}
+		$range = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display range filter.
+		if ( ! in_array( $range, array( 7, 28, 90 ), true ) ) {
+			$range = 28;
+		}
+		echo '<div class="insightweb-toolbar"><div class="insightweb-pills" role="group" aria-label="' . esc_attr__( 'Time range', 'insightweb' ) . '">';
+		foreach ( array( 7, 28, 90 ) as $d ) {
+			$on = $d === $range;
+			echo '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" href="' . esc_url( add_query_arg( 'range', $d, $base ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( sprintf( /* translators: %d: days. */ _n( '%d day', '%d days', $d, 'insightweb' ), $d ) ) . '</a>';
+		}
+		echo '</div></div>';
 		$table = new InsightWeb_SI_Pages_Table();
 		$table->prepare_items();
 		$table->views();
@@ -347,7 +360,7 @@ add_action(
 				echo '<p class="description">' . esc_html( insightweb_index_coverage_line( $cov, $line, __( '%d day', 'insightweb' ), __( '%d days', 'insightweb' ), 'number_format_i18n' ) ) . '</p>';
 			}
 		}
-		echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="pages">';
+		echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="pages"><input type="hidden" name="range" value="' . esc_attr( (string) $range ) . '">';
 		insightweb_table_toolbar( $table, __( 'Search pages', 'insightweb' ), 'insightweb-pages' );
 		echo '</form>';
 		if ( function_exists( 'insightweb_si_ga4_day_reports' ) && function_exists( 'insightweb_si_sitekit_module' ) ) {

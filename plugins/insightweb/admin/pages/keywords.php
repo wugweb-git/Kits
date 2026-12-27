@@ -18,6 +18,26 @@ add_filter(
 	3
 );
 
+// Sync the 10 optional evidence columns (Section 14.5.7.3) with WordPress Screen Options by default.
+add_filter(
+	'default_hidden_columns',
+	function ( array $hidden, $screen ) {
+		if ( ! is_object( $screen ) || false === strpos( (string) ( $screen->id ?? '' ), 'insightweb' ) ) {
+			return $hidden;
+		}
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- screen tab check only.
+		if ( 'keywords' !== $tab || ! class_exists( 'InsightWeb_SI_Keywords_Table' ) ) {
+			return $hidden;
+		}
+		if ( method_exists( 'InsightWeb_SI_Keywords_Table', 'default_hidden_columns' ) ) {
+			return array_values( array_unique( array_merge( $hidden, InsightWeb_SI_Keywords_Table::default_hidden_columns() ) ) );
+		}
+		return $hidden;
+	},
+	10,
+	2
+);
+
 /** Bulk and row priority overrides. The only write this screen makes, and only to Search Insights' own table. */
 function insightweb_keywords_save_overrides(): void {
 	$action = '';
