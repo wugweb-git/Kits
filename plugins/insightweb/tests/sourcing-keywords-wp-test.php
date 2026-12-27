@@ -2,7 +2,7 @@
 /**
  * Keywords → Sourcing keywords on a throwaway WordPress with InsightWeb active: the sub-tab renders with SourceWeb absent (no rows: one plain
  * empty state, no table, no bulk bar) and with SourceWeb's function present (its report's sourcing-role keywords, never InsightWeb's own role bits) (counts, Search
- * column, the News/Library split as a tooltip); the old address tab=sourcing lands on the sub-tab; the bar still holds ten items and no
+ * column, the News/Library split as a tooltip); the old address tab=sourcing lands on the sub-tab; the bar holds eleven items (including Ads) and no
  * top-level sourcing item; the page prints no PHP notice. Made-up data only.
  *
  * RUN ON A THROWAWAY INSTALL ONLY: it deletes every keyword and observation.
@@ -96,9 +96,9 @@ $ok( 'keywords' === insightweb_si_tab() && false !== strpos( $old, 'Topic Word' 
 $plain = $render( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'keywords' ) );
 $ok( false === strpos( $plain, 'Sourcing keywords</h' ) && false === strpos( $plain, 'name="sk[]"' ), 'the plain Keywords address is the keyword list, not the sourcing one' );
 
-// The bar: still ten items, no top-level sourcing item.
+// The bar: eleven items (including the Ads tab), no top-level sourcing item.
 $tree = insightweb_si_nav_tree( insightweb_si_tab_all() );
-$ok( 10 === count( $tree ), 'the bar holds ten items (' . count( $tree ) . ')' );
+$ok( 11 === count( $tree ), 'the bar holds eleven items (' . count( $tree ) . ')' );
 $ok( ! in_array( 'sourcing', array_column( $tree, 'key' ), true ), 'no top-level sourcing item' );
 
 // A standard list table: checkbox column with select-all, search, pagination, Screen Options (owner, 18 Dec 2026).
