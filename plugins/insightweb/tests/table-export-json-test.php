@@ -52,8 +52,8 @@ check_eq( true, false !== strpos( $trends_src, 'insightweb_si_brightdata_interes
 
 // Verify CLI calls real reader functions and exports real keyword columns (no hardcoded zeros).
 $cli_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/cli/cli.php' );
-check_eq( true, false !== strpos( $cli_src, 'insightweb_amplitude_run()' ) && false === strpos( $cli_src, 'insightweb_amplitude_read_run' ), 'CLI fetch amplitude calls real insightweb_amplitude_run()' );
-check_eq( true, false !== strpos( $cli_src, 'insightweb_seranking_run()' ) && false === strpos( $cli_src, 'insightweb_seranking_weekly_run' ), 'CLI fetch seranking calls real insightweb_seranking_run()' );
+check_eq( true, false !== strpos( $cli_src, 'insightweb_amplitude_run( $dry )' ) && false === strpos( $cli_src, 'insightweb_amplitude_read_run' ), 'CLI fetch amplitude calls real insightweb_amplitude_run( $dry )' );
+check_eq( true, false !== strpos( $cli_src, 'insightweb_seranking_run( $dry )' ) && false === strpos( $cli_src, 'insightweb_seranking_weekly_run' ), 'CLI fetch seranking calls real insightweb_seranking_run( $dry )' );
 check_eq( true, false !== strpos( $cli_src, 'SELECT label, priority, status, clicks28, impr28, live_pos' ) && false === strpos( $cli_src, '0 AS clicks' ), 'CLI export keywords reads real stored columns' );
 
 echo $fails ? "$fails failed\n" : "all ok\n";

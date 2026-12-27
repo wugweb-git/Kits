@@ -50,12 +50,21 @@ function insightweb_seranking_get( string $path, array $query = array() ) {
 }
 
 /**
- * Weekly cron: pull SE Ranking subscription quota & domain overview into wp_insightweb_obs.
+ * Weekly cron: pull SE Ranking subscription quota & domain overview (/v1/domain/overview/db) into wp_insightweb_obs.
  *
- * @return array<string, int|string>
+ * @param bool $dry When true, write nothing and trigger no external requests.
+ * @return array<string, mixed>
  */
-function insightweb_seranking_run(): array {
+function insightweb_seranking_run( bool $dry = false ): array {
 	$key = function_exists( 'insightweb_key' ) ? insightweb_key( 'INSIGHTWEB_SERANKING_KEY' ) : '';
+	if ( $dry ) {
+		return array(
+			'dry_run'    => true,
+			'rows'       => 0,
+			'configured' => '' !== $key,
+			'endpoints'  => array( '/account/subscription', '/domain/overview/db' ),
+		);
+	}
 	if ( '' === $key || ! function_exists( 'insightweb_si_obs_put' ) ) {
 		return array( 'rows' => 0, 'skipped' => 'missing_key' );
 	}
@@ -73,14 +82,16 @@ function insightweb_seranking_run(): array {
 	$host = preg_replace( '/^www\./i', '', $host );
 	if ( '' !== $host ) {
 		$ov = insightweb_seranking_get(
-			'/domain/overview',
+			'/domain/overview/db',
 			array(
-				'source' => 'us',
-				'domain' => $host,
+				'source'          => 'us',
+				'domain'          => $host,
+				'with_subdomains' => 1,
 			)
 		);
 		if ( ! is_wp_error( $ov ) && is_array( $ov ) ) {
-			$org = (array) ( $ov['organic'] ?? $ov );
+			$entry = ( isset( $ov[0] ) && is_array( $ov[0] ) ) ? $ov[0] : $ov;
+			$org   = (array) ( $entry['organic'] ?? $entry );
 			foreach ( array( 'keywords_count', 'traffic_sum', 'price_sum' ) as $m ) {
 				if ( isset( $org[ $m ] ) && is_numeric( $org[ $m ] ) ) {
 					if ( insightweb_si_obs_put( 0, '', 'seranking', $m, 'week', $day, array( 'value' => (float) $org[ $m ] ) ) ) {

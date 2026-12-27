@@ -39,13 +39,27 @@ function insightweb_ads_store_day( string $channel, string $day, array $metrics 
 
 /**
  * Daily cron: run every registered ads channel reader filter ('insightweb_ads_fetch_channel').
+ * In dry-run mode, reports which channels have active readers/credentials without making HTTP calls or writing rows.
  *
- * @return array<string, int> Channel => rows written.
+ * @param bool $dry When true, write nothing and trigger no external requests.
+ * @return array<string, mixed> Channel => rows written (or dry-run plan).
  */
-function insightweb_ads_daily_run(): array {
-	$day     = gmdate( 'Y-m-d', time() - DAY_IN_SECONDS );
-	$results = array();
-	foreach ( array( 'google', 'microsoft', 'meta', 'pinterest', 'openai', 'supermetrics' ) as $ch ) {
+function insightweb_ads_daily_run( bool $dry = false ): array {
+	$day      = gmdate( 'Y-m-d', time() - DAY_IN_SECONDS );
+	$statuses = insightweb_ads_channel_capabilities();
+	$results  = array();
+	if ( $dry ) {
+		foreach ( $statuses as $ch => $cap ) {
+			$results[ $ch ] = array(
+				'dry_run' => true,
+				'day'     => $day,
+				'reader'  => $cap['reader'],
+				'note'    => $cap['note'],
+			);
+		}
+		return $results;
+	}
+	foreach ( array_keys( $statuses ) as $ch ) {
 		/**
 		 * Filter: fetch normalized daily ad metrics for one channel.
 		 * Expected return: array{spend?: float, impressions?: float, clicks?: float, conversions?: float, value?: float}|null.
@@ -56,6 +70,23 @@ function insightweb_ads_daily_run(): array {
 		}
 	}
 	return $results;
+}
+
+/**
+ * Honest capability matrix for the six Ads channels shown on the Ads tab.
+ * Never claim a channel is implemented merely because it appears in a loop.
+ *
+ * @return array<string, array{reader: string, note: string}>
+ */
+function insightweb_ads_channel_capabilities(): array {
+	return array(
+		'meta'         => array( 'reader' => 'implemented', 'note' => 'Graph API /{ad_account_id}/insights (Authorization: Bearer)' ),
+		'pinterest'    => array( 'reader' => 'implemented', 'note' => 'Pinterest API v5 /ad_accounts/{id}/analytics' ),
+		'supermetrics' => array( 'reader' => 'implemented', 'note' => 'Requires INSIGHTWEB_SUPERMETRICS_KEY, INSIGHTWEB_SUPERMETRICS_DS_ID, INSIGHTWEB_SUPERMETRICS_ACCOUNTS' ),
+		'google'       => array( 'reader' => 'pending', 'note' => 'Google Ads v22 daily spend reader pending OAuth 2.0 Bearer token flow' ),
+		'microsoft'    => array( 'reader' => 'pending', 'note' => 'Microsoft Advertising Reporting API reader pending OAuth 2.0 flow' ),
+		'openai'       => array( 'reader' => 'pending', 'note' => 'OpenAI Ads reporting reader pending official Ads Reporting API access' ),
+	);
 }
 add_action( INSIGHTWEB_ADS_CRON, 'insightweb_ads_daily_run' );
 
@@ -109,28 +140,57 @@ function insightweb_ads_default_fetcher( $metrics, string $channel, string $day 
 		if ( '' === $tok ) {
 			return null;
 		}
-		$res = wp_remote_get(
-			add_query_arg(
-				array(
-					'fields'       => 'account_id,spend,impressions,clicks',
-					'time_range'   => wp_json_encode( array( 'since' => $day, 'until' => $day ) ),
-					'access_token' => $tok,
-				),
-				'https://graph.facebook.com/v21.0/me/adaccounts'
-			),
-			array( 'timeout' => 20 )
+		$ver  = defined( 'INSIGHTWEB_META_GRAPH' ) ? INSIGHTWEB_META_GRAPH : 'v27.0';
+		$hdrs = array(
+			'Authorization' => 'Bearer ' . $tok,
+			'Accept'        => 'application/json',
 		);
-		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+		$acc_res = wp_remote_get(
+			'https://graph.facebook.com/' . $ver . '/me/adaccounts?fields=id,account_id',
+			array( 'timeout' => 20, 'headers' => $hdrs )
+		);
+		if ( is_wp_error( $acc_res ) || 200 !== (int) wp_remote_retrieve_response_code( $acc_res ) ) {
 			return null;
 		}
-		$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
-		$sum  = array( 'spend' => 0.0, 'impressions' => 0.0, 'clicks' => 0.0 );
-		foreach ( (array) ( $body['data'] ?? array() ) as $acc ) {
-			$sum['spend']       += (float) ( $acc['spend'] ?? 0 );
-			$sum['impressions'] += (float) ( $acc['impressions'] ?? 0 );
-			$sum['clicks']      += (float) ( $acc['clicks'] ?? 0 );
+		$acc_body = json_decode( (string) wp_remote_retrieve_body( $acc_res ), true );
+		$accounts = (array) ( $acc_body['data'] ?? array() );
+		if ( ! $accounts ) {
+			return null;
 		}
-		return ( $sum['spend'] > 0 || $sum['impressions'] > 0 || $sum['clicks'] > 0 ) ? $sum : null;
+		$sum = array( 'spend' => 0.0, 'impressions' => 0.0, 'clicks' => 0.0 );
+		$any = false;
+		foreach ( $accounts as $acc ) {
+			$act_id = (string) ( $acc['id'] ?? '' );
+			if ( '' === $act_id && ! empty( $acc['account_id'] ) ) {
+				$act_id = 'act_' . preg_replace( '/\D+/', '', (string) $acc['account_id'] );
+			}
+			if ( '' === $act_id || 1 !== preg_match( '/^act_\d+$/', $act_id ) ) {
+				continue;
+			}
+			$ins_url = add_query_arg(
+				array(
+					'fields'     => 'spend,impressions,clicks',
+					'level'      => 'account',
+					'time_range' => wp_json_encode( array( 'since' => $day, 'until' => $day ) ),
+				),
+				'https://graph.facebook.com/' . $ver . '/' . rawurlencode( $act_id ) . '/insights'
+			);
+			$ins_res = wp_remote_get( $ins_url, array( 'timeout' => 20, 'headers' => $hdrs ) );
+			if ( is_wp_error( $ins_res ) || 200 !== (int) wp_remote_retrieve_response_code( $ins_res ) ) {
+				continue;
+			}
+			$ins_body = json_decode( (string) wp_remote_retrieve_body( $ins_res ), true );
+			foreach ( (array) ( $ins_body['data'] ?? array() ) as $row ) {
+				if ( ! is_array( $row ) ) {
+					continue;
+				}
+				$sum['spend']       += (float) ( $row['spend'] ?? 0 );
+				$sum['impressions'] += (float) ( $row['impressions'] ?? 0 );
+				$sum['clicks']      += (float) ( $row['clicks'] ?? 0 );
+				$any                 = true;
+			}
+		}
+		return $any ? $sum : null;
 	}
 	if ( 'pinterest' === $channel ) {
 		$tok = insightweb_key( 'INSIGHTWEB_PINTEREST_TOKEN' ) ?: insightweb_key( 'INSIGHTWEB_CUSTOM_PINTEREST' );
@@ -185,13 +245,17 @@ function insightweb_ads_default_fetcher( $metrics, string $channel, string $day 
 		);
 	}
 	if ( 'supermetrics' === $channel ) {
-		$tok = insightweb_key( 'INSIGHTWEB_SUPERMETRICS_KEY' );
-		if ( '' === $tok ) {
+		$tok      = insightweb_key( 'INSIGHTWEB_SUPERMETRICS_KEY' );
+		$ds_id    = trim( (string) insightweb_key( 'INSIGHTWEB_SUPERMETRICS_DS_ID' ) );
+		$accounts = trim( (string) insightweb_key( 'INSIGHTWEB_SUPERMETRICS_ACCOUNTS' ) );
+		if ( '' === $tok || '' === $ds_id || '' === $accounts ) {
 			return null;
 		}
 		$res = wp_remote_get(
 			add_query_arg(
 				array(
+					'ds_id'           => $ds_id,
+					'ds_accounts'     => $accounts,
 					'date_range_type' => 'custom',
 					'start_date'      => $day,
 					'end_date'        => $day,

@@ -36,13 +36,14 @@ add_action(
 			return;
 		}
 		$channels = array(
-			'google-ads'    => array( __( 'Google Ads', 'insightweb' ), __( 'Site Kit Ads module or developer token (v22)', 'insightweb' ) ),
-			'microsoft-ads' => array( __( 'Microsoft Ads', 'insightweb' ), __( 'Developer token + customer ID', 'insightweb' ) ),
-			'meta'          => array( __( 'Meta Ads', 'insightweb' ), __( 'Marketing API access token', 'insightweb' ) ),
-			'pinterest'     => array( __( 'Pinterest Ads', 'insightweb' ), __( 'Pinterest API v5 access token', 'insightweb' ) ),
-			'openai'        => array( __( 'OpenAI Ads', 'insightweb' ), __( 'OpenAI Ads reporting key', 'insightweb' ) ),
-			'supermetrics'  => array( __( 'Supermetrics', 'insightweb' ), __( 'Multi-channel aggregator (API plan)', 'insightweb' ) ),
+			'google-ads'    => array( 'google', __( 'Google Ads', 'insightweb' ), __( 'Site Kit Ads module or developer token (v22)', 'insightweb' ) ),
+			'microsoft-ads' => array( 'microsoft', __( 'Microsoft Ads', 'insightweb' ), __( 'Developer token + customer ID', 'insightweb' ) ),
+			'meta'          => array( 'meta', __( 'Meta Ads', 'insightweb' ), __( 'Marketing API access token', 'insightweb' ) ),
+			'pinterest'     => array( 'pinterest', __( 'Pinterest Ads', 'insightweb' ), __( 'Pinterest API v5 access token', 'insightweb' ) ),
+			'openai'        => array( 'openai', __( 'OpenAI Ads', 'insightweb' ), __( 'OpenAI Ads reporting key', 'insightweb' ) ),
+			'supermetrics'  => array( 'supermetrics', __( 'Supermetrics', 'insightweb' ), __( 'API key + ds_id + ds_accounts', 'insightweb' ) ),
 		);
+		$caps     = function_exists( 'insightweb_ads_channel_capabilities' ) ? insightweb_ads_channel_capabilities() : array();
 		$conns    = function_exists( 'insightweb_connections' ) ? insightweb_connections() : array();
 		$checks   = defined( 'INSIGHTWEB_CHECKS_OPTION' ) ? (array) get_option( INSIGHTWEB_CHECKS_OPTION, array() ) : array();
 		echo '<section class="insightweb-section insightweb-ads-overview"><h2>' . esc_html__( 'Paid channels & ad connectors', 'insightweb' ) . '</h2>';
@@ -50,10 +51,12 @@ add_action(
 		echo '<table class="widefat striped"><thead><tr>'
 			. '<th>' . esc_html__( 'Channel', 'insightweb' ) . '</th>'
 			. '<th>' . esc_html__( 'Auth method', 'insightweb' ) . '</th>'
+			. '<th>' . esc_html__( 'Ingest reader', 'insightweb' ) . '</th>'
 			. '<th>' . esc_html__( 'Status', 'insightweb' ) . '</th>'
 			. '<th>' . esc_html__( 'Last check', 'insightweb' ) . '</th>'
 			. '</tr></thead><tbody>';
 		foreach ( $channels as $id => $meta ) {
+			$cap   = $caps[ $meta[0] ] ?? array( 'reader' => 'pending', 'note' => '' );
 			$row   = $conns[ $id ] ?? null;
 			$chk   = $checks[ $id ] ?? $checks[ 'custom-' . $id ] ?? null;
 			$state = is_array( $chk ) && isset( $chk['ok'] )
@@ -62,9 +65,13 @@ add_action(
 			$when  = is_array( $chk ) && ! empty( $chk['at'] )
 				? sprintf( /* translators: %s: time ago. */ __( '%s ago', 'insightweb' ), human_time_diff( (int) $chk['at'], time() ) )
 				: __( 'Not checked yet', 'insightweb' );
+			$reader_label = 'implemented' === ( $cap['reader'] ?? '' )
+				? __( 'Implemented', 'insightweb' )
+				: __( 'Pending OAuth/API', 'insightweb' );
 			echo '<tr>'
-				. '<td><strong>' . esc_html( $meta[0] ) . '</strong></td>'
-				. '<td>' . esc_html( $meta[1] ) . '</td>'
+				. '<td><strong>' . esc_html( $meta[1] ) . '</strong></td>'
+				. '<td>' . esc_html( $meta[2] ) . '</td>'
+				. '<td>' . esc_html( $reader_label ) . '</td>'
 				. '<td>' . esc_html( $state ) . '</td>'
 				. '<td>' . esc_html( $when ) . '</td>'
 				. '</tr>';

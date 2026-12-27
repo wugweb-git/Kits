@@ -37,9 +37,14 @@ function insightweb_google_ads_test( string $value ) {
 		return $res;
 	}
 	$code = (int) wp_remote_retrieve_response_code( $res );
-	if ( 200 === $code || 401 === $code ) {
-		// 401 indicates the endpoint is reachable and awaiting OAuth user bearer; developer token format is accepted.
+	if ( 200 === $code ) {
 		return true;
+	}
+	if ( 401 === $code ) {
+		return new WP_Error(
+			'insightweb_key_test',
+			__( 'Google Ads answered 401 (authentication failed). A developer token alone is not sufficient; an OAuth 2.0 Bearer token with the adwords scope is required.', 'insightweb' )
+		);
 	}
 	return new WP_Error(
 		'insightweb_key_test',

@@ -308,11 +308,20 @@ function insightweb_amplitude_secret_test( string $value = '' ) {
 /**
  * Daily cron: pull Amplitude event totals into wp_insightweb_obs (src = 'amplitude', period = 'day').
  *
- * @return array<string, int|string>
+ * @param bool $dry When true, write nothing and trigger no external requests.
+ * @return array<string, mixed>
  */
-function insightweb_amplitude_run(): array {
+function insightweb_amplitude_run( bool $dry = false ): array {
 	$api    = function_exists( 'insightweb_key' ) ? insightweb_key( INSIGHTWEB_AMPLITUDE_KEY ) : '';
 	$secret = function_exists( 'insightweb_key' ) ? insightweb_key( INSIGHTWEB_AMPLITUDE_SECRET_KEY ) : '';
+	if ( $dry ) {
+		return array(
+			'dry_run'    => true,
+			'rows'       => 0,
+			'configured' => '' !== $api && '' !== $secret,
+			'events'     => defined( 'INSIGHTWEB_AMPLITUDE_EVENTS' ) ? INSIGHTWEB_AMPLITUDE_EVENTS : array(),
+		);
+	}
 	if ( '' === $api || '' === $secret || ! function_exists( 'insightweb_si_obs_put' ) ) {
 		return array( 'rows' => 0, 'skipped' => 'missing_keys' );
 	}

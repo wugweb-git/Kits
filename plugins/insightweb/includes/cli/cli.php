@@ -154,13 +154,22 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				} elseif ( 'alerts' === $src ) {
 					$out = insightweb_si_alerts_run( $dry );
 				} elseif ( 'trends' === $src ) {
-					$out = function_exists( 'insightweb_si_trends_refresh_now' ) ? insightweb_si_trends_refresh_now() : insightweb_si_trends_cron();
+					if ( $dry ) {
+						$out = array(
+							'dry_run'   => true,
+							'rss_on'    => function_exists( 'insightweb_si_trends_rss_on' ) && insightweb_si_trends_rss_on(),
+							'serpapi'   => function_exists( 'insightweb_si_serpapi_on' ) && insightweb_si_serpapi_on(),
+							'brightdata' => function_exists( 'insightweb_si_brightdata_on' ) && insightweb_si_brightdata_on(),
+						);
+					} else {
+						$out = function_exists( 'insightweb_si_trends_refresh_now' ) ? insightweb_si_trends_refresh_now() : insightweb_si_trends_cron();
+					}
 				} elseif ( 'ads' === $src ) {
-					$out = function_exists( 'insightweb_ads_daily_run' ) ? insightweb_ads_daily_run() : array( 'error' => 'Ads ingest module not loaded.' );
+					$out = function_exists( 'insightweb_ads_daily_run' ) ? insightweb_ads_daily_run( $dry ) : array( 'error' => 'Ads ingest module not loaded.' );
 				} elseif ( 'amplitude' === $src ) {
-					$out = function_exists( 'insightweb_amplitude_run' ) ? insightweb_amplitude_run() : array( 'error' => 'Amplitude reader not loaded.' );
+					$out = function_exists( 'insightweb_amplitude_run' ) ? insightweb_amplitude_run( $dry ) : array( 'error' => 'Amplitude reader not loaded.' );
 				} elseif ( 'seranking' === $src ) {
-					$out = function_exists( 'insightweb_seranking_run' ) ? insightweb_seranking_run() : array( 'error' => 'SE Ranking reader not loaded.' );
+					$out = function_exists( 'insightweb_seranking_run' ) ? insightweb_seranking_run( $dry ) : array( 'error' => 'SE Ranking reader not loaded.' );
 				} else {
 					WP_CLI::error( 'Source must be ga4, psi, clarity, bing, gsc-types, inspect, bing-crawl, bing-kw, alerts, trends, ads, amplitude or seranking.' );
 				}
