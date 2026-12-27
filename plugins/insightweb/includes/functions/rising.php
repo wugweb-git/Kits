@@ -262,8 +262,8 @@ function insightweb_si_rising_market(): array {
 		'ceid'     => $cc . ':' . $lang,
 		'timezone' => '' !== $tz ? $tz : 'UTC',
 	);
-	$saved = function_exists( 'get_option' ) ? get_option( INSIGHTWEB_SI_RISING_MARKET_OPT, array() ) : array();
-	$saved = is_array( $saved ) ? insightweb_si_rising_market_sanitize( $saved ) : array();
+	$saved = function_exists( 'get_option' ) ? get_option( defined( 'INSIGHTWEB_SI_RISING_MARKET_OPT' ) ? INSIGHTWEB_SI_RISING_MARKET_OPT : 'insightweb_rising_market', array() ) : array();
+	$saved = is_array( $saved ) && function_exists( 'insightweb_si_rising_market_sanitize' ) ? insightweb_si_rising_market_sanitize( $saved ) : array();
 	$set   = apply_filters( 'insightweb_si_rising_market', array() );
 	$set   = is_array( $set ) ? $set : array();
 	$out   = array();
