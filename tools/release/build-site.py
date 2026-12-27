@@ -211,9 +211,21 @@ def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None
         meta += '<script type="application/ld+json">' + json.dumps(ld).replace("</", "<\\/") + "</script>\n"
     nav = ""
     if tabs:
+        icon_names = ("dashboard", "image", "download", "help", "plug", "history", "settings", "sparkles")
+        icon_paths = (
+            '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+            '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+            '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+            '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
+            '<path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/>',
+            '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+            '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+            '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>',
+        )
         items = "".join(
             f'<li><a class="insightweb-topnav__link{" is-current" if k == 0 else ""}" href="{esc(h)}"'
-            f'{" aria-current=\"page\"" if k == 0 else ""}>{esc(t)}</a></li>'
+            f'{" aria-current=\"page\"" if k == 0 else ""}>'
+            f'<svg class="insightweb-ico insightweb-ico--{icon_names[k]}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{icon_paths[k]}</svg><span>{esc(t)}</span></a></li>'
             for k, (t, h) in enumerate(tabs)
         )
         nav = (
@@ -235,7 +247,8 @@ def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None
 <a class="brand" href="{up}" aria-label="Kits by Wugweb home"><span class="brand-mark">K</span><span class="brand-word">Kits <small>by Wugweb</small></span></a>
 <nav class="site-nav" aria-label="Primary navigation"><a href="{up}">Products</a><a href="{up}plugins/">Plugins</a><a href="{up}registry/index.json">Registry</a><a href="https://github.com/{pi.GITHUB}">GitHub <span aria-hidden="true">↗</span></a></nav>
 </div></header>'}
-{f'<div class="appheader"><div class="wrap">{header}{nav}</div></div>' if not tabs else f'<div class="appheader"><div class="wrap">{header}</div></div>'}
+{nav}
+{f'<div class="appheader"><div class="wrap">{header}</div></div>' if tabs else f'<div class="appheader"><div class="wrap">{header}</div></div>'}
 <main id="main" class="wrap">
 {body}
 </main>
@@ -304,9 +317,8 @@ def product_page(i: dict, rel: dict | None) -> str:
         ("Details", "details", True),
         ("Credits", "credits", bool(i["credits"].strip())),
     ) if present]
-    header = (f'<div class="ah"><img class="ah-icon" src="assets/icon.svg" alt="" width="88" height="88"><div class="ah-copy"><p class="kind">{esc(i["type"].capitalize())} <span class="eyebrow-sep">/</span> Kits by Wugweb</p>'
-              f'<h1>{esc(i["name"])} <span class="ver">{esc(i["version"])}</span></h1><p class="lead">{esc(i["short_description"])}</p>'
-              + (f'<p class="ah-cta"><a class="btn" href="{esc(rel["download"].get("commercial") or "#download")}">Download {esc(rel["version"])}</a></p>' if rel else '<p class="ah-cta"><a class="btn btn-2" href="#download">Release status</a></p>') + '</div></div>')
+    header = (f'<header class="insightweb-head"><div class="insightweb-head__row"><h1 class="insightweb-head__title">{esc(i["name"])} <span class="ver">{esc(i["version"])}</span></h1><p class="insightweb-head__meta">{esc(i["type"].capitalize())} <span aria-hidden="true">·</span> Kits by Wugweb</p></div><p class="lead">{esc(i["short_description"])}</p>'
+              + (f'<p class="ah-cta"><a class="btn" href="{esc(rel["download"].get("commercial") or "#download")}">Download {esc(rel["version"])}</a></p>' if rel else '<p class="ah-cta"><a class="btn btn-2" href="#download">Release status</a></p>') + '</header>')
     ld = {"@context": "https://schema.org", "@type": "WebApplication" if False else ("SoftwareApplication"), "name": i["name"], "softwareVersion": (rel or {}).get("version") or i["version"],
           "description": i["short_description"], "applicationCategory": "WordPress " + i["type"], "operatingSystem": "WordPress " + (i["requires_wp"] + "+" if i["requires_wp"] else ""),
           "license": i["license_uri"] or None, "url": i["page"], "author": {"@type": "Organization", "name": i["author"] or "Wugweb"}}
