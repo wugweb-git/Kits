@@ -74,6 +74,35 @@ add_action(
 		}
 		echo '<h3>' . esc_html__( 'Bing crawl (12 weeks)', 'insightweb' ) . '</h3>';
 		insightweb_section_server_bing_crawl();
+		if ( function_exists( 'insightweb_si_bing_crawl_issues' ) && function_exists( 'insightweb_si_bing_feeds' ) && function_exists( 'insightweb_si_bing_quota' ) ) {
+			$snap = get_transient( 'insightweb_bing_live_summary' );
+			if ( ! is_array( $snap ) ) {
+				$stats  = insightweb_si_bing_crawl_stats();
+				$issues = insightweb_si_bing_crawl_issues();
+				$feeds  = insightweb_si_bing_feeds();
+				$quota  = insightweb_si_bing_quota();
+				$snap   = array(
+					'stats'  => is_wp_error( $stats ) ? null : count( (array) $stats ),
+					'issues' => is_wp_error( $issues ) ? null : count( (array) $issues ),
+					'feeds'  => is_wp_error( $feeds ) ? null : count( (array) $feeds ),
+					'quota'  => is_wp_error( $quota ) ? null : (int) ( ( (array) $quota )['DailyQuota'] ?? 0 ),
+				);
+				set_transient( 'insightweb_bing_live_summary', $snap, HOUR_IN_SECONDS );
+			}
+			echo '<h3>' . esc_html__( 'Bing Webmaster health (live snapshot)', 'insightweb' ) . '</h3>';
+			echo '<table class="widefat striped"><thead><tr>'
+				. '<th>' . esc_html__( 'Crawl stat points', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Crawl issues', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Sitemaps / feeds', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Daily URL submission quota', 'insightweb' ) . '</th>'
+				. '</tr></thead><tbody><tr>'
+				. '<td>' . esc_html( null !== $snap['stats'] ? number_format_i18n( (int) $snap['stats'] ) : insightweb_missing( 'not_yet' ) ) . '</td>'
+				. '<td>' . esc_html( null !== $snap['issues'] ? number_format_i18n( (int) $snap['issues'] ) : insightweb_missing( 'not_yet' ) ) . '</td>'
+				. '<td>' . esc_html( null !== $snap['feeds'] ? number_format_i18n( (int) $snap['feeds'] ) : insightweb_missing( 'not_yet' ) ) . '</td>'
+				. '<td>' . esc_html( null !== $snap['quota'] ? number_format_i18n( (int) $snap['quota'] ) : insightweb_missing( 'not_yet' ) ) . '</td>'
+				. '</tr></tbody></table>';
+			echo '<p class="description">' . esc_html__( 'Cached for 1 hour from Bing Webmaster GetCrawlStats, GetCrawlIssues, GetFeeds, and GetUrlSubmissionQuota.', 'insightweb' ) . '</p>';
+		}
 	},
 	21
 );

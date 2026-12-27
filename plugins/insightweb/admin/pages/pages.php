@@ -349,6 +349,38 @@ add_action(
 		echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="pages">';
 		insightweb_table_toolbar( $table, __( 'Search pages', 'insightweb' ), 'insightweb-pages' );
 		echo '</form>';
+		if ( function_exists( 'insightweb_si_ga4_day_reports' ) && function_exists( 'insightweb_si_sitekit_module' ) ) {
+			$ga_snap = get_transient( 'insightweb_ga4_slices_summary' );
+			if ( ! is_array( $ga_snap ) ) {
+				$mod = insightweb_si_sitekit_module( 'analytics-4' );
+				if ( $mod ) {
+					$day = gmdate( 'Y-m-d', time() - ( 2 * DAY_IN_SECONDS ) );
+					$rep = insightweb_si_ga4_day_reports( $mod, $day );
+					if ( is_array( $rep ) ) {
+						$ga_snap = array(
+							'day'        => $day,
+							'device'     => array_slice( (array) ( $rep['device'] ?? array() ), 0, 10 ),
+							'country'    => array_slice( (array) ( $rep['country'] ?? array() ), 0, 10 ),
+							'engagement' => array_slice( (array) ( $rep['engagement'] ?? array() ), 0, 10 ),
+						);
+						set_transient( 'insightweb_ga4_slices_summary', $ga_snap, HOUR_IN_SECONDS );
+					}
+				}
+			}
+			if ( is_array( $ga_snap ) && ( ! empty( $ga_snap['device'] ) || ! empty( $ga_snap['country'] ) || ! empty( $ga_snap['engagement'] ) ) ) {
+				echo '<section class="insightweb-section insightweb-ga4-slices"><h2>' . esc_html__( 'GA4 device, country & engagement snapshot', 'insightweb' ) . '</h2>';
+				/* translators: %s: date string. */
+				echo '<p class="description">' . esc_html( sprintf( __( 'Cached for 1 hour · sample day %s.', 'insightweb' ), (string) ( $ga_snap['day'] ?? '' ) ) ) . '</p>';
+				echo '<table class="widefat striped"><thead><tr>'
+					. '<th>' . esc_html__( 'Slice', 'insightweb' ) . '</th>'
+					. '<th>' . esc_html__( 'Rows returned (top 10)', 'insightweb' ) . '</th>'
+					. '</tr></thead><tbody>'
+					. '<tr><td><strong>' . esc_html__( 'Device category', 'insightweb' ) . '</strong></td><td>' . esc_html( number_format_i18n( count( (array) ( $ga_snap['device'] ?? array() ) ) ) ) . '</td></tr>'
+					. '<tr><td><strong>' . esc_html__( 'Country', 'insightweb' ) . '</strong></td><td>' . esc_html( number_format_i18n( count( (array) ( $ga_snap['country'] ?? array() ) ) ) ) . '</td></tr>'
+					. '<tr><td><strong>' . esc_html__( 'Engagement & new/returning', 'insightweb' ) . '</strong></td><td>' . esc_html( number_format_i18n( count( (array) ( $ga_snap['engagement'] ?? array() ) ) ) ) . '</td></tr>'
+					. '</tbody></table></section>';
+			}
+		}
 	}
 );
 
