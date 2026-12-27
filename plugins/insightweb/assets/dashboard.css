@@ -711,8 +711,8 @@
 #insightweb_dashboard .insightweb-row__keys { grid-column: 1 / -1; flex: 1 0 100%; display: block; width: 100%; margin: 0; padding: 0 0 var(--insightweb-gap) 0; }
 #insightweb_dashboard .insightweb-row__keys form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap); }
 #insightweb_dashboard .insightweb-row__keys .insightweb-keyrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap); margin: 0; }
-#insightweb_dashboard .insightweb-row__keys .insightweb-keyrow__label { font-weight: var(--insightweb-fw-semibold); white-space: nowrap; }
-#insightweb_dashboard .insightweb-row__keys .insightweb-key-input { min-width: 16rem; }
+#insightweb_dashboard .insightweb-row__keys .insightweb-keyrow__label { font-weight: var(--insightweb-fw-semibold); white-space: normal; flex: 0 1 auto; }
+#insightweb_dashboard .insightweb-row__keys .insightweb-key-input { min-width: 17rem; }
 #insightweb_dashboard .insightweb-row__keys .insightweb-actions { margin: 0; }
 #insightweb_dashboard .insightweb-row__keys > .insightweb-subhead { font-weight: var(--insightweb-fw-semibold); margin: 0 0 var(--insightweb-gap); }
 

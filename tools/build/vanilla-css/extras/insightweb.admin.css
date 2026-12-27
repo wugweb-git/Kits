@@ -207,8 +207,8 @@ body.pw-ui .insightweb-score { display: inline-flex; align-items: center; gap: v
 body.pw-ui .insightweb-row__keys { grid-column: 1 / -1; flex: 1 0 100%; display: block; width: 100%; margin: 0; padding: 0 0 var(--insightweb-gap) 0; }
 body.pw-ui .insightweb-row__keys form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap); }
 body.pw-ui .insightweb-row__keys .insightweb-keyrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap); margin: 0; }
-body.pw-ui .insightweb-row__keys .insightweb-keyrow__label { font-weight: var(--insightweb-fw-semibold); white-space: nowrap; }
-body.pw-ui .insightweb-row__keys .insightweb-key-input { min-width: 16rem; }
+body.pw-ui .insightweb-row__keys .insightweb-keyrow__label { font-weight: var(--insightweb-fw-semibold); white-space: normal; flex: 0 1 auto; }
+body.pw-ui .insightweb-row__keys .insightweb-key-input { min-width: 17rem; }
 body.pw-ui .insightweb-row__keys .insightweb-actions { margin: 0; }
 body.pw-ui .insightweb-row__keys > .insightweb-subhead { font-weight: var(--insightweb-fw-semibold); margin: 0 0 var(--insightweb-gap); }
 

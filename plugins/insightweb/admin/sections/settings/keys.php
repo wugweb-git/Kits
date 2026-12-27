@@ -977,7 +977,7 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 			$rows   .= '<input type="url" id="' . esc_attr( $field_id ) . '" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" value="' . esc_attr( $cur_url ) . '" placeholder="https://" spellcheck="false"' . ( $focus ? ' autofocus' : '' ) . '><!--iw-save-->';
 			$focus   = false; // only the first field takes the focus
 		} else {
-			$ph    = 'insightweb' === $where ? __( 'Saved · paste new key to replace…', 'insightweb' ) : __( 'Paste key…', 'insightweb' );
+			$ph    = 'insightweb' === $where ? __( 'Saved · paste to replace…', 'insightweb' ) : __( 'Paste key…', 'insightweb' );
 			$rows .= insightweb_secret_input( 'keys[' . $name . ']', $field_id, (string) $fields[ $name ][0], $ph, $focus ? ' autofocus' : '' ) . '<!--iw-save-->';
 			$focus = false; // only the first field takes the focus
 		}
@@ -1069,7 +1069,7 @@ function insightweb_conn_other_key_rows_html( string $key_focus = '' ): string {
 		if ( 'config' === $where ) {
 			$form .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>';
 		} else {
-			$ph    = 'insightweb' === $where ? __( 'Saved · paste new key to replace…', 'insightweb' ) : __( 'Paste key…', 'insightweb' );
+			$ph    = 'insightweb' === $where ? __( 'Saved · paste to replace…', 'insightweb' ) : __( 'Paste key…', 'insightweb' );
 			$form .= insightweb_secret_input( 'keys[' . $name . ']', $field_id, (string) $f[0], $ph );
 			$form .= insightweb_submit( __( 'Save key', 'insightweb' ), 'save', 'primary' );
 		}
