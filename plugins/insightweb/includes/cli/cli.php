@@ -127,23 +127,34 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				} elseif ( 'gsc-types' === $src ) {
 					$out = insightweb_si_gsc_types_run( $dry );
 				} elseif ( 'gsc-branded' === $src ) {
-					$start  = gmdate( 'Y-m-d', time() - ( 28 * DAY_IN_SECONDS ) );
-					$end    = gmdate( 'Y-m-d', time() - ( 3 * DAY_IN_SECONDS ) );
-					$active = function_exists( 'insightweb_gsa_active' ) && insightweb_gsa_active( 'search-console' ) && class_exists( 'InsightWeb_Google_SA' );
+					$start   = gmdate( 'Y-m-d', time() - ( 28 * DAY_IN_SECONDS ) );
+					$end     = gmdate( 'Y-m-d', time() - ( 3 * DAY_IN_SECONDS ) );
+					$sa_on   = function_exists( 'insightweb_gsa_active' ) && insightweb_gsa_active( 'search-console' ) && class_exists( 'InsightWeb_Google_SA' );
+					$sk_set  = get_option( 'googlesitekit_search-console_settings', array() );
+					$sk_on   = class_exists( '\Google\Site_Kit\Core\Modules\Modules' ) && is_array( $sk_set ) && ! empty( $sk_set['ownerID'] ) && ! empty( $sk_set['propertyID'] );
+					$via     = $sa_on ? 'service-account' : ( $sk_on ? 'site-kit' : 'none' );
 					if ( $dry ) {
 						$out = array(
-							'dry_run'   => true,
-							'start'     => $start,
-							'end'       => $end,
-							'sa_ready'  => $active,
-							'dimension' => 'brandedClassification',
+							'dry_run'       => true,
+							'start'         => $start,
+							'end'           => $end,
+							'sa_ready'      => $sa_on,
+							'sitekit_ready' => $sk_on,
+							'property'      => is_array( $sk_set ) ? (string) ( $sk_set['propertyID'] ?? '' ) : '',
+							'via'           => $via,
+							'dimension'     => 'brandedClassification',
 						);
-					} elseif ( ! $active || ! function_exists( 'insightweb_si_gsc_sa_branded_query' ) ) {
-						$out = array( 'error' => 'Google service account Search Console client is not configured.' );
+					} elseif ( ! function_exists( 'insightweb_si_with_module' ) || ! function_exists( 'insightweb_si_gsc_sa_branded_query' ) ) {
+						$out = array( 'error' => 'Search Console branded query helper is not available.' );
 					} else {
-						$sa  = new InsightWeb_Google_SA( 'search-console' );
-						$res = insightweb_si_gsc_sa_branded_query( $sa, $start, $end );
-						$out = is_wp_error( $res ) ? array( 'error' => $res->get_error_message() ) : array( 'start' => $start, 'end' => $end, 'rows' => $res );
+						$res = insightweb_si_with_module(
+							'search-console',
+							fn( $client ) => insightweb_si_gsc_sa_branded_query( $client, $start, $end )
+						);
+						if ( ! is_wp_error( $res ) && function_exists( 'insightweb_si_gsc_store_branded' ) ) {
+							insightweb_si_gsc_store_branded( $res, $start, $end );
+						}
+						$out = is_wp_error( $res ) ? array( 'error' => $res->get_error_message() ) : array( 'start' => $start, 'end' => $end, 'via' => $via, 'rows' => $res );
 					}
 				} elseif ( 'inspect' === $src ) {
 					if ( $dry ) {
