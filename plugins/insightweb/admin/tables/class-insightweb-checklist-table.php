@@ -46,7 +46,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 			'top3'   => __( 'Top 3 domains', 'insightweb' ),
 			'paa'    => __( 'People also ask', 'insightweb' ),
 			'pos28'  => __( 'Search Console position', 'insightweb' ),
-			'impr28' => __( 'Impressions (28 days)', 'insightweb' ),
+			'impr28' => __( 'Impressions', 'insightweb' ),
 		);
 	}
 

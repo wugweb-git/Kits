@@ -83,14 +83,14 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 	protected function column_labels(): array {
 		$labels = array(
 			'path'     => __( 'Page', 'insightweb' ),
-			'impr'     => __( 'Impressions (28 days)', 'insightweb' ),
+			'impr'     => __( 'Impressions', 'insightweb' ),
 			'clicks'   => __( 'Clicks', 'insightweb' ),
 			'pos'      => __( 'Position', 'insightweb' ),
 			'keywords' => __( 'Keywords owned', 'insightweb' ),
 			'organic'  => __( 'Organic sessions (GA4)', 'insightweb' ),
 			'ai'       => __( 'AI referrals', 'insightweb' ),
 			'ref'      => __( 'Referrals (GA4)', 'insightweb' ),
-			'clarity'  => __( 'Clarity (28 days)', 'insightweb' ),
+			'clarity'  => __( 'Clarity', 'insightweb' ),
 			'psi'      => __( 'PageSpeed (mobile / desktop)', 'insightweb' ),
 			'bing'     => __( 'Bing (90 days)', 'insightweb' ),
 			'index'    => __( 'Google index', 'insightweb' ),

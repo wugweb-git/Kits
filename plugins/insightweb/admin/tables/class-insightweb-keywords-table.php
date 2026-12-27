@@ -104,7 +104,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			'status'      => __( 'Status', 'insightweb' ),
 			'topic'       => __( 'Topic', 'insightweb' ),
 			'page'        => __( 'Page', 'insightweb' ),
-			'impr28'      => __( 'Impressions (28 days)', 'insightweb' ),
+			'impr28'      => __( 'Impressions', 'insightweb' ),
 			'clicks28'    => __( 'Clicks', 'insightweb' ),
 			'pos28'       => __( 'Position', 'insightweb' ),
 			'change'      => __( 'Change', 'insightweb' ),
