@@ -69,11 +69,13 @@ chk( 1 === substr_count( $js, $id ), 'the Site ID is in the code once' );
 chk( 1 === preg_match( '/hjid:' . $id . ',/', $js ) && false === strpos( $js, '"' . $id ) && false === strpos( $js, "'" . $id ), 'the Site ID is a bare number, never inside quotes' );
 chk( 1 === preg_match_all( '#https?://#', $js, $urls ) && 'https://' === $urls[0][0], 'one address in the code, and it is https' );
 
-// The tag only: no events, no identify calls, no extra settings.
-foreach ( array( "hj('event'", "hj('identify'", 'hj("event"', 'stateChange', 'hj.q.push', 'hjSiteSettings', 'localStorage', 'document.cookie', 'addEventListener', 'XMLHttpRequest', 'fetch(' ) as $no ) {
+// Events API click/form triggers are enabled (owner request, 24 Dec 2026); no identify calls or extra storage/network calls.
+foreach ( array( "hj('identify'", 'stateChange', 'hj.q.push', 'hjSiteSettings', 'localStorage', 'document.cookie', 'XMLHttpRequest', 'fetch(' ) as $no ) {
 	chk( false === strpos( $js, $no ), 'no extras: the code has no ' . $no );
 }
-chk( 0 === preg_match( '/\bhj\(/', $js ), 'the code never calls hj() itself: no events, no identify' );
+foreach ( array( 'phone_clicked', 'email_clicked', 'whatsapp_clicked', 'cta_clicked', 'outbound_link_clicked', 'form_submitted' ) as $ev ) {
+	chk( false !== strpos( $js, $ev ), 'events: triggers ' . $ev );
+}
 chk( $html === insightweb_hotjar_tag( $id ), 'the same ID gives the same tag each time' );
 chk( false !== strpos( insightweb_hotjar_tag( '9' ), 'hjid:9,hjsv:6' ), 'a one-digit Site ID is carried as it is' );
 
