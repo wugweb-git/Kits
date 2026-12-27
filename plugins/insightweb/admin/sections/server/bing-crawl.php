@@ -102,6 +102,31 @@ add_action(
 				. '<td>' . esc_html( null !== $snap['quota'] ? number_format_i18n( (int) $snap['quota'] ) : insightweb_missing( 'not_yet' ) ) . '</td>'
 				. '</tr></tbody></table>';
 			echo '<p class="description">' . esc_html__( 'Cached for 1 hour from Bing Webmaster GetCrawlStats, GetCrawlIssues, GetFeeds, and GetUrlSubmissionQuota.', 'insightweb' ) . '</p>';
+			$stored_issues = defined( 'INSIGHTWEB_SI_BING_ISSUES_OPT' ) ? (array) get_option( INSIGHTWEB_SI_BING_ISSUES_OPT, array() ) : array();
+			echo '<h3>' . esc_html__( 'Bing crawl issues by page', 'insightweb' ) . '</h3>';
+			if ( ! $stored_issues ) {
+				echo '<p class="description">' . esc_html__( 'No per-page Bing crawl issues stored yet (updated during the weekly Bing crawl run).', 'insightweb' ) . '</p>';
+			} else {
+				echo '<table class="widefat striped"><thead><tr>'
+					. '<th>' . esc_html__( 'URL', 'insightweb' ) . '</th>'
+					. '<th>' . esc_html__( 'HTTP code', 'insightweb' ) . '</th>'
+					. '<th>' . esc_html__( 'Issue', 'insightweb' ) . '</th>'
+					. '<th>' . esc_html__( 'Inbound links', 'insightweb' ) . '</th>'
+					. '</tr></thead><tbody>';
+				foreach ( $stored_issues as $ir ) {
+					if ( ! is_array( $ir ) || empty( $ir['url'] ) ) {
+						continue;
+					}
+					echo '<tr>'
+						. '<td><a href="' . esc_url( (string) $ir['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( (string) $ir['url'] ) . '</a></td>'
+						. '<td>' . esc_html( ! empty( $ir['http_code'] ) ? (string) (int) $ir['http_code'] : insightweb_missing( 'not_yet' ) ) . '</td>'
+						. '<td>' . esc_html( '' !== (string) ( $ir['issue'] ?? '' ) ? (string) $ir['issue'] : insightweb_missing( 'not_yet' ) ) . '</td>'
+						. '<td>' . esc_html( number_format_i18n( (int) ( $ir['in_links'] ?? 0 ) ) ) . '</td>'
+						. '</tr>';
+				}
+				echo '</tbody></table>';
+				echo '<p class="description">' . esc_html__( 'Up to 50 pages stored from the latest weekly Bing GetCrawlIssues run.', 'insightweb' ) . '</p>';
+			}
 		}
 	},
 	21

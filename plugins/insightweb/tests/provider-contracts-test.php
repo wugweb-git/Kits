@@ -67,6 +67,7 @@ function wp_remote_retrieve_response_code( $r ): int { return (int) ( $r['code']
 function wp_remote_retrieve_body( $r ): string { return (string) ( $r['body'] ?? '' ); }
 
 require_once dirname( __DIR__ ) . '/includes/integrations/amplitude.php';
+require_once dirname( __DIR__ ) . '/includes/integrations/bing-crawl.php';
 require_once dirname( __DIR__ ) . '/includes/integrations/google-ads.php';
 require_once dirname( __DIR__ ) . '/includes/integrations/ads-ingest.php';
 require_once dirname( __DIR__ ) . '/includes/integrations/seranking.php';
@@ -217,6 +218,18 @@ ok( true === ( $ad_dry['meta']['dry_run'] ?? false ) && true === ( $sr_dry['dry_
 $caps = insightweb_ads_channel_capabilities();
 ok( 'implemented' === $caps['meta']['reader'] && 'implemented' === $caps['pinterest']['reader'] && 'implemented' === $caps['supermetrics']['reader'], 'Meta, Pinterest, Supermetrics marked implemented' );
 ok( 'pending' === $caps['google']['reader'] && 'pending' === $caps['microsoft']['reader'] && 'pending' === $caps['openai']['reader'], 'Google, Microsoft, OpenAI marked pending' );
+
+// 7. Bug 25: Bing per-page crawl issue normalizer.
+$braw = array(
+	array( 'Url' => 'https://example.test/broken', 'HttpCode' => 404, 'Issues' => 'NotFound', 'InLinks' => 3 ),
+	array( 'Url' => 'not-a-url', 'HttpCode' => 500, 'Issues' => 'Bad' ),
+	'malformed',
+	array( 'Url' => 'https://example.test/slow', 'HttpCode' => 503, 'Issues' => 'Timeout', 'InLinks' => 1 ),
+);
+$brows = insightweb_si_bing_shape_crawl_issues( $braw, 50 );
+ok( 2 === count( $brows ) && 'https://example.test/broken' === $brows[0]['url'] && 404 === $brows[0]['http_code'] && 3 === $brows[0]['in_links'], 'Bing GetCrawlIssues shapes valid per-page rows and skips invalid entries' );
+ok( array() === insightweb_si_bing_shape_crawl_issues( 'invalid', 50 ), 'Bing GetCrawlIssues returns empty array on malformed input' );
+ok( 1 === count( insightweb_si_bing_shape_crawl_issues( $braw, 1 ) ), 'Bing GetCrawlIssues respects row cap limit' );
 
 echo $fails ? "$fails failed\n" : "all ok\n";
 exit( $fails ? 1 : 0 );

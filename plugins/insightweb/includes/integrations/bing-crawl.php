@@ -23,6 +23,7 @@ const INSIGHTWEB_SI_BING_KW_NEXT    = 'insightweb_bing_kw_next'; // Where the ne
 const INSIGHTWEB_SI_BING_KW_MORE    = 'insightweb_bing_kw_more'; // The follow-up step a run the budget cut short books (A18).
 const INSIGHTWEB_SI_BING_KW_STEP    = 300; // Seconds until that follow-up: 5 minutes, as PageSpeed and URL Inspection.
 const INSIGHTWEB_SI_BING_KW_PASS    = 'insightweb_bing_kw_pass'; // This month's pass: the month and how many keywords it covered.
+const INSIGHTWEB_SI_BING_ISSUES_OPT = 'insightweb_bing_crawl_issues'; // Per-page Bing crawl issues from GetCrawlIssues (Bug 25).
 const INSIGHTWEB_SI_BING_CRAWL_MAP  = array(
 	'CrawledPages'       => 'crawl-pages',
 	'CrawlErrors'        => 'crawl-errors',
@@ -111,7 +112,8 @@ function insightweb_si_bing_crawl_run_unguarded( bool $dry = false ): array {
 		++$rows;
 		$up_to = max( $up_to, $d );
 	}
-	$info = array(
+	$issue_rows = is_wp_error( $issues ) ? array() : insightweb_si_bing_shape_crawl_issues( $issues, 50 );
+	$info       = array(
 		'rows'   => $rows,
 		'issues' => is_wp_error( $issues ) ? null : count( (array) $issues ),
 	);
@@ -122,9 +124,45 @@ function insightweb_si_bing_crawl_run_unguarded( bool $dry = false ): array {
 		$info['warnings'] = array( $issues->get_error_message() );
 	}
 	if ( ! $dry ) {
+		if ( ! is_wp_error( $issues ) ) {
+			update_option( INSIGHTWEB_SI_BING_ISSUES_OPT, $issue_rows, false );
+		}
 		insightweb_si_run_ok( 'bing_crawl', $info );
 	}
 	return $info;
+}
+
+/**
+ * Normalize Bing GetCrawlIssues entries into per-page rows (Bug 25). Pure: no WordPress DB/HTTP calls.
+ *
+ * @param mixed $raw   Decoded response from GetCrawlIssues.
+ * @param int   $limit Maximum rows to keep (default 50).
+ * @return array<int, array{url: string, http_code: int, issue: string, in_links: int}>
+ */
+function insightweb_si_bing_shape_crawl_issues( $raw, int $limit = 50 ): array {
+	if ( ! is_array( $raw ) ) {
+		return array();
+	}
+	$out = array();
+	foreach ( $raw as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$url = trim( (string) ( $row['Url'] ?? $row['url'] ?? '' ) );
+		if ( '' === $url || 0 !== strpos( $url, 'http' ) ) {
+			continue;
+		}
+		$out[] = array(
+			'url'       => $url,
+			'http_code' => (int) ( $row['HttpCode'] ?? $row['http_code'] ?? 0 ),
+			'issue'     => trim( (string) ( $row['Issues'] ?? $row['Issue'] ?? $row['issue'] ?? '' ) ),
+			'in_links'  => (int) ( $row['InLinks'] ?? $row['in_links'] ?? 0 ),
+		);
+		if ( count( $out ) >= max( 1, $limit ) ) {
+			break;
+		}
+	}
+	return $out;
 }
 add_action( INSIGHTWEB_SI_BING_CRAWL_CRON, fn() => insightweb_si_bing_crawl_run() );
 
