@@ -260,6 +260,38 @@ function insightweb_si_median_curve( array $rows, int $min_n = 5 ): array {
 }
 
 /**
+ * B10 device-split click curve (pure): median click rate per rounded position (1 to 20) grouped by device
+ * (desktop, mobile, tablet). Excludes brand rows (index 3 truthy) and keeps the existing $min_n=5 bucket
+ * sufficiency rule (never pools across devices, never adds an arbitrary impression floor).
+ *
+ * @param array $rows  Rows of [pos, clicks, impr, brand (optional), device (optional)].
+ * @param int   $min_n Fewest rows a position bucket needs inside a device.
+ * @return array<string, array<int, float>> device => (position => click rate).
+ */
+function insightweb_si_ctr_curve_by_device( array $rows, int $min_n = 5 ): array {
+	$buckets = array(
+		'desktop' => array(),
+		'mobile'  => array(),
+		'tablet'  => array(),
+	);
+	foreach ( $rows as $r ) {
+		if ( ! empty( $r[3] ) ) {
+			continue; // brand term excluded (B10).
+		}
+		$dev = strtolower( trim( (string) ( $r[4] ?? '' ) ) );
+		if ( ! isset( $buckets[ $dev ] ) ) {
+			continue;
+		}
+		$buckets[ $dev ][] = array( (float) ( $r[0] ?? 0 ), (int) ( $r[1] ?? 0 ), (int) ( $r[2] ?? 0 ) );
+	}
+	$out = array();
+	foreach ( $buckets as $dev => $list ) {
+		$out[ $dev ] = insightweb_si_median_curve( $list, max( 1, $min_n ) );
+	}
+	return $out;
+}
+
+/**
  * This site's typical click rate by rounded position (1 to 20) for pages, built the same way as the term curve but from
  * the by-page rows: pages with at least 10 impressions over 28 days, at least 5 pages per position. Kept for a day.
  * Used by the low click-rate rule (REC-C2), so pages are compared with pages.

@@ -151,3 +151,82 @@ function insightweb_index_section_line( array $cov, string $line ): string {
 	}
 	return sprintf( $line, (int) $cov['indexed'], (int) $cov['inspected'] );
 }
+
+/**
+ * O9 Phase 3b recheck schedule metadata (pure): computes deterministic day-7 and day-21 check dates (Y-m-d)
+ * from the date an action was taken. Never calls Google's Indexing API.
+ *
+ * @param string $group_id    Not-indexed group ID.
+ * @param string $action_date Action date (Y-m-d).
+ * @return array{group_id: string, action_date: string, day_7: string, day_21: string}
+ */
+function insightweb_index_recheck_schedule_meta( string $group_id, string $action_date ): array {
+	$ts = strtotime( $action_date . ' 00:00:00 UTC' );
+	if ( false === $ts ) {
+		return array(
+			'group_id'    => $group_id,
+			'action_date' => '',
+			'day_7'       => '',
+			'day_21'      => '',
+		);
+	}
+	return array(
+		'group_id'    => $group_id,
+		'action_date' => gmdate( 'Y-m-d', $ts ),
+		'day_7'       => gmdate( 'Y-m-d', $ts + 7 * 86400 ),
+		'day_21'      => gmdate( 'Y-m-d', $ts + 21 * 86400 ),
+	);
+}
+
+/**
+ * O9 Phase 3b recheck sample cap (pure): preserves caller ordering and caps at 200 unique pages.
+ * Does not invent or apply role weights.
+ *
+ * @param string[] $pages Candidate URLs/paths in caller order.
+ * @param int      $cap   Max sample size (default 200, hard max 200).
+ * @return string[]
+ */
+function insightweb_index_recheck_sample( array $pages, int $cap = 200 ): array {
+	$limit = max( 0, min( 200, $cap ) );
+	$seen  = array();
+	$out   = array();
+	foreach ( $pages as $p ) {
+		$v = trim( (string) $p );
+		if ( '' === $v || isset( $seen[ $v ] ) ) {
+			continue;
+		}
+		$seen[ $v ] = true;
+		$out[]      = $v;
+		if ( count( $out ) >= $limit ) {
+			break;
+		}
+	}
+	return $out;
+}
+
+/**
+ * O9 Phase 3b sitemap membership check (pure): compares normalized URL path against a list of sitemap URLs.
+ *
+ * @param string   $url          Page URL or path.
+ * @param string[] $sitemap_urls URLs present in the site's sitemap(s).
+ * @return bool
+ */
+function insightweb_index_url_in_sitemap( string $url, array $sitemap_urls ): bool {
+	$norm = static function ( string $u ): string {
+		$p = (string) ( parse_url( trim( $u ), PHP_URL_PATH ) ?: '' );
+		if ( '' === $p ) {
+			return '';
+		}
+		return '/' . ltrim( strtolower( rtrim( $p, '/' ) ) . '/', '/' );
+	};
+	$target = $norm( $url );
+	if ( '' === $target ) {
+		return false;
+	}
+	foreach ( $sitemap_urls as $sm ) {
+		if ( $norm( (string) $sm ) === $target ) {
+			return true;
+		}
+	}
+	return false;
+}

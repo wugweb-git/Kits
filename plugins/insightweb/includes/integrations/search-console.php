@@ -219,6 +219,44 @@ function insightweb_si_gsc_sa_branded_query( $module, string $start, string $end
 	return insightweb_si_gsc_shape_branded( $res );
 }
 
+/** Option storing the latest B11 brandedClassification summary (non-autoloaded). */
+const INSIGHTWEB_SI_GSC_BRANDED_OPT = 'insightweb_gsc_branded';
+
+/**
+ * Persist normalized B11 brandedClassification totals (non-autoloaded).
+ *
+ * @param array  $data  Output of insightweb_si_gsc_shape_branded().
+ * @param string $start Start date (Y-m-d).
+ * @param string $end   End date (Y-m-d).
+ */
+function insightweb_si_gsc_store_branded( array $data, string $start, string $end ): bool {
+	$payload = array(
+		'start'      => $start,
+		'end'        => $end,
+		'updated_at' => gmdate( 'c' ),
+		'totals'     => $data,
+	);
+	return (bool) update_option( INSIGHTWEB_SI_GSC_BRANDED_OPT, $payload, false );
+}
+
+/**
+ * Read the latest stored B11 brandedClassification summary.
+ *
+ * @return array{start: string, end: string, updated_at: string, totals: array}
+ */
+function insightweb_si_gsc_get_branded(): array {
+	$raw = get_option( INSIGHTWEB_SI_GSC_BRANDED_OPT, array() );
+	if ( ! is_array( $raw ) ) {
+		$raw = array();
+	}
+	return array(
+		'start'      => (string) ( $raw['start'] ?? '' ),
+		'end'        => (string) ( $raw['end'] ?? '' ),
+		'updated_at' => (string) ( $raw['updated_at'] ?? '' ),
+		'totals'     => is_array( $raw['totals'] ?? null ) ? $raw['totals'] : array(),
+	);
+}
+
 /**
  * Fetch one day: site total, queries, queries by page.
  *
