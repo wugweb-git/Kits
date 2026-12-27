@@ -222,12 +222,15 @@ def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None
             '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
             '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>',
         )
-        items = "".join(
-            f'<li><a class="insightweb-topnav__link{" is-current" if k == 0 else ""}" href="{esc(h)}"'
-            f'{" aria-current=\"page\"" if k == 0 else ""}>'
-            f'<svg class="insightweb-ico insightweb-ico--{icon_names[k]}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{icon_paths[k]}</svg><span>{esc(t)}</span></a></li>'
-            for k, (t, h) in enumerate(tabs)
-        )
+        items_list = []
+        for k, (label, href) in enumerate(tabs):
+            aria = ' aria-current="page"' if k == 0 else ""
+            current = " is-current" if k == 0 else ""
+            items_list.append(
+                f'<li><a class="insightweb-topnav__link{current}" href="{esc(href)}"{aria}>'
+                f'<svg class="insightweb-ico insightweb-ico--{icon_names[k]}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{icon_paths[k]}</svg><span>{esc(label)}</span></a></li>'
+            )
+        items = "".join(items_list)
         nav = (
             '<nav class="insightweb-topnav" aria-label="InsightWeb product sections">'
             '<a class="insightweb-topnav__brand" href="#main" aria-label="InsightWeb"><span class="insightweb-topnav__insight">insight</span><span class="insightweb-topnav__web">web</span></a>'
