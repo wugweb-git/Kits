@@ -104,11 +104,11 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			'status'      => __( 'Status', 'insightweb' ),
 			'topic'       => __( 'Topic', 'insightweb' ),
 			'page'        => __( 'Page', 'insightweb' ),
-			'impr28'      => __( 'Impressions (28 days)', 'insightweb' ),
+			'impr28'      => __( 'Impressions', 'insightweb' ),
 			'clicks28'    => __( 'Clicks', 'insightweb' ),
 			'pos28'       => __( 'Position', 'insightweb' ),
 			'change'      => __( 'Change', 'insightweb' ),
-			'bing'        => __( 'Bing impressions (90 days)', 'insightweb' ),
+			'bing'        => __( 'Bing impressions', 'insightweb' ),
 			'live'        => __( 'Live check', 'insightweb' ),
 			'trends'      => __( 'Trends', 'insightweb' ),
 			'volume'      => __( 'Volume (imports)', 'insightweb' ),
@@ -118,6 +118,16 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			'openseo_pos' => __( 'OpenSEO position', 'insightweb' ),
 			'action'      => __( 'Suggested action', 'insightweb' ),
 		);
+	}
+
+	/**
+	 * Optional evidence columns hidden by default on Keywords (Section 14.5.7.3).
+	 * Keeps collection, storage, scoring, export, and API payloads untouched; users can toggle via Screen Options or Radix picker.
+	 *
+	 * @return string[]
+	 */
+	public static function default_hidden_columns(): array {
+		return array( 'coverage', 'topic', 'bing', 'live', 'trends', 'volume', 'ubersuggest', 'vidiq', 'openseo', 'openseo_pos' );
 	}
 
 	/** Sortable columns and their first direction. */
@@ -142,16 +152,16 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		return 'label';
 	}
 
-	/** Priority overrides, tracking and reopened suggestions: the only changes this list makes, to its own table. */
+	/** Priority overrides, tracking and reopened suggestions grouped cleanly (Section 14.5.7.4). */
 	protected function get_bulk_actions() {
 		return $this->bulk_with_export( array(
-			'override_p1'    => __( 'Set priority P1', 'insightweb' ),
-			'override_p2'    => __( 'Set priority P2', 'insightweb' ),
-			'override_p3'    => __( 'Set priority P3', 'insightweb' ),
-			'override_clear' => __( 'Use the calculated priority', 'insightweb' ),
-			'untrack'        => __( 'Stop tracking', 'insightweb' ),
-			'track'          => __( 'Track again', 'insightweb' ),
-			'reopen'         => __( 'Reopen suggestion', 'insightweb' ),
+			'override_p1'    => __( 'Priority: Set P1', 'insightweb' ),
+			'override_p2'    => __( 'Priority: Set P2', 'insightweb' ),
+			'override_p3'    => __( 'Priority: Set P3', 'insightweb' ),
+			'override_clear' => __( 'Priority: Reset to calculated', 'insightweb' ),
+			'track'          => __( 'Tracking: Track keyword', 'insightweb' ),
+			'untrack'        => __( 'Tracking: Stop tracking', 'insightweb' ),
+			'reopen'         => __( 'Recommendation: Reopen suggestion', 'insightweb' ),
 		) );
 	}
 
@@ -533,6 +543,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( (int) $item->dismissed ) {
 			$actions['reopen'] = insightweb_btn( __( 'Reopen suggestion', 'insightweb' ), 'refresh', array( 'href' => insightweb_si_kw_action_url( 'reopen', (int) $item->id ), 'size' => 'sm' ) );
 		} elseif ( '' !== (string) $item->action ) {
+			$actions['detail'] = insightweb_btn( __( 'Evidence', 'insightweb' ), 'info', array( 'href' => add_query_arg( array( 'kw_detail' => (int) $item->id ), insightweb_si_url( 'keywords' ) ), 'size' => 'sm' ) );
 			$actions['decide'] = insightweb_btn( __( 'Decide, with reason', 'insightweb' ), 'check', array( 'href' => add_query_arg( array( 'decide_kw' => (int) $item->id ), insightweb_si_url( 'keywords' ) ), 'size' => 'sm' ) );
 		}
 		// The text takes the room; the "…" menu sits at the end of the first line.

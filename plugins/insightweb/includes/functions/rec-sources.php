@@ -951,42 +951,154 @@ function insightweb_rec_redirect_map(): array {
 }
 
 /**
- * Duplicate safeguard evidence as feed rows (pure). Canonical links are not stored anywhere in the plugin, so every row
- * says canonical not_available; the engine groups two addresses only when both redirect to the same page (Notion,
- * REC-C3 safeguard) and lists the rest under Investigate.
+ * Duplicate safeguard evidence as feed rows (pure). Joins redirect targets with stored canonical URL evidence
+ * when available (read-only; never rewrites canonical tags). Keeps canonical_available false when none are stored.
  *
- * @param array $map  Old address => address it redirects to.
- * @param array $impr Path => 28-day impressions.
- * @param bool  $known Whether impressions are known.
+ * @param array $map        Old address => address it redirects to.
+ * @param array $impr       Path => 28-day impressions.
+ * @param bool  $known      Whether impressions are known.
+ * @param array $canonicals Optional path => canonical URL string OR array{canonical:string,source?:string,at?:string}.
  */
-function insightweb_rec_shape_duplicates( array $map, array $impr, bool $known ): array {
-	$rows = array();
-	foreach ( $map as $from => $to ) {
+function insightweb_rec_shape_duplicates( array $map, array $impr, bool $known, array $canonicals = array() ): array {
+	$canon_by_path = array();
+	foreach ( $canonicals as $p => $entry ) {
+		$path = (string) $p;
+		if ( '' === $path ) {
+			continue;
+		}
+		if ( is_array( $entry ) ) {
+			$c = trim( (string) ( $entry['canonical'] ?? '' ) );
+			if ( '' !== $c ) {
+				$canon_by_path[ $path ] = array(
+					'canonical' => $c,
+					'source'    => (string) ( $entry['source'] ?? 'post_meta' ),
+					'at'        => (string) ( $entry['at'] ?? '' ),
+				);
+			}
+		} elseif ( is_string( $entry ) && '' !== trim( $entry ) ) {
+			$canon_by_path[ $path ] = array(
+				'canonical' => trim( $entry ),
+				'source'    => 'post_meta',
+				'at'        => '',
+			);
+		}
+	}
+	$canon_available = $canon_by_path !== array();
+	$all_paths       = array_values( array_unique( array_merge( array_map( 'strval', array_keys( $map ) ), array_keys( $canon_by_path ) ) ) );
+	$rows            = array();
+	foreach ( $all_paths as $from ) {
+		$ce     = $canon_by_path[ $from ] ?? null;
 		$rows[] = array(
-			'target'        => (string) $from,
-			'redirects_to'  => (string) $to,
-			'canonical'     => 'not_available',
-			'impr'          => $known ? (int) ( $impr[ $from ]['impr'] ?? 0 ) : null,
+			'target'           => $from,
+			'redirects_to'     => (string) ( $map[ $from ] ?? '' ),
+			'canonical'        => null !== $ce ? $ce['canonical'] : 'not_available',
+			'canonical_source' => null !== $ce ? $ce['source'] : '',
+			'canonical_at'     => null !== $ce ? $ce['at'] : '',
+			'impr'             => $known ? (int) ( $impr[ $from ]['impr'] ?? 0 ) : null,
 		);
 	}
 	return array(
-		'canonical'           => 'not_available',
-		'canonical_available' => false,
-		'redirect_available'  => $rows !== array(),
+		'canonical'           => $canon_available ? 'available' : 'not_available',
+		'canonical_available' => $canon_available,
+		'redirect_available'  => $map !== array(),
 		'rows'                => $rows,
 	);
 }
 
 /**
- * Reader: the redirect evidence with impressions for the old addresses.
+ * Read-only collector for declared canonical URLs stored in SEO plugin post meta (Rank Math, Yoast, SEOPress).
+ * Never rewrites canonical tags.
+ *
+ * @return array<string, array{canonical: string, source: string, at: string}>
+ */
+function insightweb_rec_canonical_map(): array {
+	global $wpdb;
+	if ( ! isset( $wpdb ) || ! function_exists( 'insightweb_si_object_path' ) ) {
+		return array();
+	}
+	$meta_sources = array(
+		'rank_math_canonical_url'    => 'rank_math',
+		'_yoast_wpseo_canonical'     => 'yoast',
+		'_seopress_titles_canonical' => 'seopress',
+	);
+	$keys         = array_keys( $meta_sources );
+	$placeholders = implode( ', ', array_fill( 0, count( $keys ), '%s' ) );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- read-only.
+	$rows = (array) $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT m.post_id, m.meta_key, m.meta_value, p.post_modified_gmt FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_status = 'publish' WHERE m.meta_key IN ({$placeholders}) AND m.meta_value <> '' ORDER BY m.post_id ASC LIMIT 1000",
+			$keys
+		)
+	);
+	$out = array();
+	foreach ( $rows as $r ) {
+		$path = insightweb_si_object_path( 'post', (int) $r->post_id );
+		$val  = trim( (string) ( $r->meta_value ?? '' ) );
+		if ( '' === $path || '' === $val || isset( $out[ $path ] ) ) {
+			continue;
+		}
+		$out[ $path ] = array(
+			'canonical' => $val,
+			'source'    => $meta_sources[ (string) $r->meta_key ] ?? 'post_meta',
+			'at'        => (string) ( $r->post_modified_gmt ?? '' ),
+		);
+	}
+	return $out;
+}
+
+/**
+ * Pure evidence wrapper for Rank Math SEO Score per path (Section 14.5.2).
+ * Explicitly preserves missing (available=false, score=null) vs numeric zero (available=true, score=0).
+ * No threshold or scoring weight is applied here.
+ *
+ * @param string $path   Site-relative path.
+ * @param array  $scores Map of path => score from insightweb_si_rankmath_scores().
+ * @return array{available: bool, score: int|null, status: string, source: string}
+ */
+function insightweb_rec_rankmath_score_evidence( string $path, array $scores ): array {
+	if ( array_key_exists( $path, $scores ) && is_numeric( $scores[ $path ] ) ) {
+		return array(
+			'available' => true,
+			'score'     => max( 0, min( 100, (int) $scores[ $path ] ) ),
+			'status'    => 'scored',
+			'source'    => 'rank_math',
+		);
+	}
+	return array(
+		'available' => false,
+		'score'     => null,
+		'status'    => 'missing',
+		'source'    => 'rank_math',
+	);
+}
+
+/**
+ * Reader: Rank Math SEO Score evidence for a list of paths (read-only; preserves missing vs 0).
+ *
+ * @param string[] $paths Site-relative paths.
+ * @return array<string, array{available: bool, score: int|null, status: string, source: string}>
+ */
+function insightweb_rec_feed_rankmath_scores( array $paths ): array {
+	$scores = function_exists( 'insightweb_si_rankmath_scores' ) ? (array) insightweb_si_rankmath_scores() : array();
+	$out    = array();
+	foreach ( $paths as $p ) {
+		$path         = (string) $p;
+		$out[ $path ] = insightweb_rec_rankmath_score_evidence( $path, $scores );
+	}
+	return $out;
+}
+
+/**
+ * Reader: the redirect and canonical evidence with impressions for the affected addresses.
  *
  * @return array<string, mixed>
  */
 function insightweb_rec_feed_duplicate_evidence( bool $gsc_known ): array {
-	$map  = insightweb_rec_redirect_map();
-	$keys = array_keys( $map );
-	$impr = $gsc_known && $keys && function_exists( 'insightweb_si_page_metrics_for' ) ? insightweb_si_page_metrics_for( array_map( 'strval', $keys ), INSIGHTWEB_REC_WINDOW_DAYS ) : array();
-	return insightweb_rec_shape_duplicates( $map, $impr, $gsc_known );
+	$map        = insightweb_rec_redirect_map();
+	$canonicals = insightweb_rec_canonical_map();
+	$keys       = array_values( array_unique( array_merge( array_keys( $map ), array_keys( $canonicals ) ) ) );
+	$impr       = $gsc_known && $keys && function_exists( 'insightweb_si_page_metrics_for' ) ? insightweb_si_page_metrics_for( array_map( 'strval', $keys ), INSIGHTWEB_REC_WINDOW_DAYS ) : array();
+	return insightweb_rec_shape_duplicates( $map, $impr, $gsc_known, $canonicals );
 }
 
 /* ---------- Feed 9: content decay (Plan B9, rule decay, REC-C9) ---------- */

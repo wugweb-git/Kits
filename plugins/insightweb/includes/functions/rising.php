@@ -42,7 +42,7 @@ function insightweb_si_rising_sources(): array {
 	return array(
 		'trends_rss'      => array(
 			'label'  => __( 'Trends: trending now', 'insightweb' ),
-			'every'  => DAY_IN_SECONDS,
+			'every'  => 12 * HOUR_IN_SECONDS,
 			'worker' => true,
 		),
 		'wikipedia'       => array(
@@ -213,11 +213,39 @@ add_filter(
 	}
 );
 
+/** Option storing the owner-selected Trending/Rising market (country + language; non-autoloaded). */
+const INSIGHTWEB_SI_RISING_MARKET_OPT = 'insightweb_rising_market';
+
+/**
+ * Sanitize a country/language market input (Bug 27, pure).
+ * Accepts a 2-letter ASCII country code (optional region suffix like US-CA) and 2-letter language code.
+ *
+ * @param array<string,mixed> $raw Raw input.
+ * @return array<string,string> Clean override array (empty keys fall back to locale defaults).
+ */
+function insightweb_si_rising_market_sanitize( array $raw ): array {
+	$out     = array();
+	$country = strtoupper( trim( (string) ( $raw['country'] ?? '' ) ) );
+	if ( '' !== $country && 1 === preg_match( '/^[A-Z]{2}(?:-[A-Z0-9]{1,3})?$/', $country ) ) {
+		$out['country'] = $country;
+	}
+	$lang = strtolower( trim( (string) ( $raw['language'] ?? '' ) ) );
+	if ( '' !== $lang && 1 === preg_match( '/^[a-z]{2,3}$/', $lang ) ) {
+		$out['language'] = $lang;
+	}
+	if ( isset( $out['country'], $out['language'] ) ) {
+		$cc          = substr( $out['country'], 0, 2 );
+		$out['hl']   = $out['language'] . '-' . $cc;
+		$out['ceid'] = $cc . ':' . $out['language'];
+	}
+	return $out;
+}
+
 /**
  * The market of the Rising worker (Google Trends trending now, related searches and interest; GDELT; the Google News
  * edition; autocomplete) and of the live position check. Default: the site language, from the WordPress locale (en_GB gives
- * GB and en-GB; a locale with no country gives US and en-US), with the site's time zone. A site says otherwise with the
- * filter insightweb_si_rising_market (country, language, hl, ceid, timezone); a missing part keeps its default.
+ * GB and en-GB; a locale with no country gives US and en-US), with the site's time zone. The saved option
+ * (INSIGHTWEB_SI_RISING_MARKET_OPT, Bug 27) overrides the default; the filter insightweb_si_rising_market can override further.
  *
  * @return array{country: string, language: string, hl: string, ceid: string, timezone: string}
  */
@@ -234,15 +262,42 @@ function insightweb_si_rising_market(): array {
 		'ceid'     => $cc . ':' . $lang,
 		'timezone' => '' !== $tz ? $tz : 'UTC',
 	);
+	$saved = function_exists( 'get_option' ) ? get_option( defined( 'INSIGHTWEB_SI_RISING_MARKET_OPT' ) ? INSIGHTWEB_SI_RISING_MARKET_OPT : 'insightweb_rising_market', array() ) : array();
+	$saved = is_array( $saved ) && function_exists( 'insightweb_si_rising_market_sanitize' ) ? insightweb_si_rising_market_sanitize( $saved ) : array();
 	$set   = apply_filters( 'insightweb_si_rising_market', array() );
 	$set   = is_array( $set ) ? $set : array();
 	$out   = array();
 	foreach ( $def as $key => $value ) {
-		$given        = isset( $set[ $key ] ) ? trim( (string) $set[ $key ] ) : '';
-		$out[ $key ] = '' !== $given ? ( 'country' === $key ? strtoupper( $given ) : $given ) : $value;
+		$from_opt    = isset( $saved[ $key ] ) ? trim( (string) $saved[ $key ] ) : '';
+		$given       = isset( $set[ $key ] ) ? trim( (string) $set[ $key ] ) : '';
+		$pick        = '' !== $given ? $given : ( '' !== $from_opt ? $from_opt : $value );
+		$out[ $key ] = 'country' === $key ? strtoupper( $pick ) : $pick;
 	}
 	return $out;
 }
+
+/** Save handler for the Trending/Rising market selector form (Bug 27). */
+function insightweb_rising_market_save(): void {
+	if ( ! current_user_can( insightweb_si_cap() ) ) {
+		wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+	}
+	check_admin_referer( 'insightweb_rising_market' );
+	$clean = insightweb_si_rising_market_sanitize(
+		array(
+			'country'  => isset( $_POST['country'] ) ? sanitize_text_field( wp_unslash( $_POST['country'] ) ) : '',
+			'language' => isset( $_POST['language'] ) ? sanitize_text_field( wp_unslash( $_POST['language'] ) ) : '',
+		)
+	);
+	if ( empty( $clean ) ) {
+		delete_option( INSIGHTWEB_SI_RISING_MARKET_OPT );
+	} else {
+		update_option( INSIGHTWEB_SI_RISING_MARKET_OPT, $clean, false );
+	}
+	wp_safe_redirect( add_query_arg( 'market_saved', '1', insightweb_si_url( 'rising' ) ) );
+	exit;
+}
+
+add_action( 'admin_post_insightweb_rising_market', 'insightweb_rising_market_save' );
 
 /** Animal or other names the worker counts in the Sourcing spikes; none by default (filter insightweb_si_species). */
 function insightweb_si_species(): array {

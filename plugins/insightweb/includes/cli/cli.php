@@ -1,6 +1,7 @@
 <?php
 /**
- * WP-CLI, one root: wp insightweb status | dry-run | run | fetch <source> [--dry] | links add | rising [top] | crawl [--dry-run]
+ * WP-CLI, one root: wp insightweb status | dry-run | run | fetch <source> [--dry] | integrations [--format=table|json]
+ * | export [--source=ads|keywords|connections] [--format=json|csv] [--days=28] | links add | rising [top] | crawl [--dry-run]
  * | rollup | rec-run | keyphrase-guard | delete-data --yes. The older `wp insightweb-rising` and `wp insightweb-crawl` still work (aliases).
  *
  * `dry-run` writes nothing: it reads the seed, Rank Math, Sourcing and one day of Search Console (through Site Kit, as
@@ -78,7 +79,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 * the next 20 pages), bing-crawl (crawl figures), bing-kw (search volumes) or alerts (Google Alerts feeds).
 			 *
 			 * <source>
-			 * : ga4, psi, clarity, bing, gsc-types, inspect, bing-crawl, bing-kw or alerts.
+			 * : ga4, psi, clarity, bing, gsc-types, gsc-branded, inspect, bing-crawl, bing-kw, alerts, trends, ads, amplitude or seranking.
 			 *
 			 * [--day=<Y-m-d>]
 			 * : GA4 only: one day.
@@ -125,6 +126,36 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					$out = insightweb_si_bing_run( array( 'dry' => $dry ) );
 				} elseif ( 'gsc-types' === $src ) {
 					$out = insightweb_si_gsc_types_run( $dry );
+				} elseif ( 'gsc-branded' === $src ) {
+					$start   = gmdate( 'Y-m-d', time() - ( 28 * DAY_IN_SECONDS ) );
+					$end     = gmdate( 'Y-m-d', time() - ( 3 * DAY_IN_SECONDS ) );
+					$sa_on   = function_exists( 'insightweb_gsa_active' ) && insightweb_gsa_active( 'search-console' ) && class_exists( 'InsightWeb_Google_SA' );
+					$sk_set  = get_option( 'googlesitekit_search-console_settings', array() );
+					$sk_on   = class_exists( '\Google\Site_Kit\Core\Modules\Modules' ) && is_array( $sk_set ) && ! empty( $sk_set['ownerID'] ) && ! empty( $sk_set['propertyID'] );
+					$via     = $sa_on ? 'service-account' : ( $sk_on ? 'site-kit' : 'none' );
+					if ( $dry ) {
+						$out = array(
+							'dry_run'       => true,
+							'start'         => $start,
+							'end'           => $end,
+							'sa_ready'      => $sa_on,
+							'sitekit_ready' => $sk_on,
+							'property'      => is_array( $sk_set ) ? (string) ( $sk_set['propertyID'] ?? '' ) : '',
+							'via'           => $via,
+							'dimension'     => 'brandedClassification',
+						);
+					} elseif ( ! function_exists( 'insightweb_si_with_module' ) || ! function_exists( 'insightweb_si_gsc_sa_branded_query' ) ) {
+						$out = array( 'error' => 'Search Console branded query helper is not available.' );
+					} else {
+						$res = insightweb_si_with_module(
+							'search-console',
+							fn( $client ) => insightweb_si_gsc_sa_branded_query( $client, $start, $end )
+						);
+						if ( ! is_wp_error( $res ) && function_exists( 'insightweb_si_gsc_store_branded' ) ) {
+							insightweb_si_gsc_store_branded( $res, $start, $end );
+						}
+						$out = is_wp_error( $res ) ? array( 'error' => $res->get_error_message() ) : array( 'start' => $start, 'end' => $end, 'via' => $via, 'rows' => $res );
+					}
 				} elseif ( 'inspect' === $src ) {
 					if ( $dry ) {
 						$out = array( 'next' => insightweb_si_inspect_todo( 20 ) );
@@ -152,8 +183,25 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					$out = insightweb_si_bing_kw_run( $dry );
 				} elseif ( 'alerts' === $src ) {
 					$out = insightweb_si_alerts_run( $dry );
+				} elseif ( 'trends' === $src ) {
+					if ( $dry ) {
+						$out = array(
+							'dry_run'   => true,
+							'rss_on'    => function_exists( 'insightweb_si_trends_rss_on' ) && insightweb_si_trends_rss_on(),
+							'serpapi'   => function_exists( 'insightweb_si_serpapi_on' ) && insightweb_si_serpapi_on(),
+							'brightdata' => function_exists( 'insightweb_si_brightdata_on' ) && insightweb_si_brightdata_on(),
+						);
+					} else {
+						$out = function_exists( 'insightweb_si_trends_refresh_now' ) ? insightweb_si_trends_refresh_now() : insightweb_si_trends_cron();
+					}
+				} elseif ( 'ads' === $src ) {
+					$out = function_exists( 'insightweb_ads_daily_run' ) ? insightweb_ads_daily_run( $dry ) : array( 'error' => 'Ads ingest module not loaded.' );
+				} elseif ( 'amplitude' === $src ) {
+					$out = function_exists( 'insightweb_amplitude_run' ) ? insightweb_amplitude_run( $dry ) : array( 'error' => 'Amplitude reader not loaded.' );
+				} elseif ( 'seranking' === $src ) {
+					$out = function_exists( 'insightweb_seranking_run' ) ? insightweb_seranking_run( $dry ) : array( 'error' => 'SE Ranking reader not loaded.' );
 				} else {
-					WP_CLI::error( 'Source must be ga4, psi, clarity, bing, gsc-types, inspect, bing-crawl, bing-kw or alerts.' );
+					WP_CLI::error( 'Source must be ga4, psi, clarity, bing, gsc-types, gsc-branded, inspect, bing-crawl, bing-kw, alerts, trends, ads, amplitude or seranking.' );
 				}
 				foreach ( (array) $out as $k => $v ) {
 					if ( is_wp_error( $v ) ) {
@@ -164,6 +212,78 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				if ( $dry ) {
 					WP_CLI::success( 'Dry run done. Nothing was written.' );
 				}
+			}
+
+			/**
+			 * List built-in connections/integrations, their configured state, and last check result.
+			 *
+			 * [--format=<format>]
+			 * : Output format: table (default) or json.
+			 */
+			public function integrations( $args, $assoc ) {
+				$format = (string) ( $assoc['format'] ?? 'table' );
+				$conns  = function_exists( 'insightweb_connections' ) ? insightweb_connections() : array();
+				$checks = defined( 'INSIGHTWEB_CHECKS_OPTION' ) ? (array) get_option( INSIGHTWEB_CHECKS_OPTION, array() ) : array();
+				$rows   = array();
+				foreach ( $conns as $id => $meta ) {
+					$chk    = $checks[ $id ] ?? $checks[ 'custom-' . $id ] ?? null;
+					$status = is_array( $chk ) && isset( $chk['ok'] ) ? ( ! empty( $chk['ok'] ) ? 'ok' : 'error' ) : 'unchecked';
+					$rows[] = array(
+						'id'       => (string) $id,
+						'label'    => (string) ( $meta['label'] ?? $id ),
+						'provider' => (string) ( $meta['provider'] ?? 'key' ),
+						'status'   => $status,
+						'checked'  => is_array( $chk ) && ! empty( $chk['at'] ) ? wp_date( 'Y-m-d H:i', (int) $chk['at'] ) : 'never',
+					);
+				}
+				if ( 'json' === $format ) {
+					WP_CLI::log( (string) wp_json_encode( $rows, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+					return;
+				}
+				foreach ( $rows as $r ) {
+					WP_CLI::log( sprintf( '%-18s %-10s %-10s %s', $r['id'], $r['provider'], $r['status'], $r['checked'] ) );
+				}
+			}
+
+			/**
+			 * Export stored InsightWeb data as JSON or CSV.
+			 *
+			 * [--source=<source>]
+			 * : ads (default), keywords or connections.
+			 *
+			 * [--format=<format>]
+			 * : json (default) or csv.
+			 *
+			 * [--days=<days>]
+			 * : Window in days for ads summary (default 28).
+			 */
+			public function export( $args, $assoc ) {
+				$source = sanitize_key( (string) ( $assoc['source'] ?? 'ads' ) );
+				$format = 'csv' === strtolower( (string) ( $assoc['format'] ?? 'json' ) ) ? 'csv' : 'json';
+				$days   = max( 1, (int) ( $assoc['days'] ?? 28 ) );
+				if ( 'ads' === $source && function_exists( 'insightweb_ads_summary' ) ) {
+					$raw  = insightweb_ads_summary( $days );
+					$cols = array( 'channel' => 'Channel', 'spend' => 'Spend', 'impressions' => 'Impressions', 'clicks' => 'Clicks', 'conversions' => 'Conversions', 'value' => 'Value' );
+					$rows = array();
+					foreach ( $raw as $ch => $m ) {
+						$rows[] = array_merge( array( 'channel' => $ch ), $m );
+					}
+				} elseif ( 'keywords' === $source && insightweb_si_ready() ) {
+					global $wpdb;
+					$cols = array( 'label' => 'Keyword', 'priority' => 'Priority', 'status' => 'Status', 'clicks28' => 'Clicks (28d)', 'impr28' => 'Impressions (28d)', 'live_pos' => 'Position' );
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT label, priority, status, clicks28, impr28, live_pos FROM %i ORDER BY clicks28 DESC, impr28 DESC LIMIT 500', insightweb_si_table( 'keywords' ) ), ARRAY_A );
+				} elseif ( 'connections' === $source ) {
+					$cols = array( 'id' => 'ID', 'label' => 'Label', 'provider' => 'Provider' );
+					$rows = array();
+					foreach ( ( function_exists( 'insightweb_connections' ) ? insightweb_connections() : array() ) as $id => $meta ) {
+						$rows[] = array( 'id' => (string) $id, 'label' => (string) ( $meta['label'] ?? $id ), 'provider' => (string) ( $meta['provider'] ?? 'key' ) );
+					}
+				} else {
+					WP_CLI::error( 'Source must be ads, keywords or connections.' );
+				}
+				$cell = fn( $r, $k ) => (string) ( $r[ $k ] ?? '' );
+				WP_CLI::log( 'csv' === $format ? insightweb_table_csv( $cols, $rows, $cell ) : insightweb_table_json( $cols, $rows, $cell ) );
 			}
 
 			/**

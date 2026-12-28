@@ -133,8 +133,11 @@ add_action( INSIGHTWEB_REPORT_CRON, fn() => insightweb_report_run() );
 add_action(
 	'init',
 	function () {
-		if ( ! get_option( 'insightweb_off' ) && insightweb_report_settings()['on'] && ! wp_next_scheduled( INSIGHTWEB_REPORT_CRON ) ) {
+		$active = ! get_option( 'insightweb_off' ) && insightweb_report_settings()['on'];
+		if ( $active && ! wp_next_scheduled( INSIGHTWEB_REPORT_CRON ) ) {
 			wp_schedule_event( ( new DateTimeImmutable( 'next monday 08:55', wp_timezone() ) )->getTimestamp(), 'weekly', INSIGHTWEB_REPORT_CRON );
+		} elseif ( ! $active && wp_next_scheduled( INSIGHTWEB_REPORT_CRON ) && function_exists( 'wp_clear_scheduled_hook' ) ) {
+			wp_clear_scheduled_hook( INSIGHTWEB_REPORT_CRON );
 		}
 	}
 );

@@ -166,6 +166,98 @@ function insightweb_si_gsc_split_qp( $module, string $day, array $qp, array $pag
 }
 
 /**
+ * Normalize Google Search Console brandedClassification rows (B11 official API dimension). Pure.
+ * Only BRANDED and NON_BRANDED keys are accepted; unknown/malformed rows are ignored.
+ *
+ * @param mixed $rows API response rows (objects or arrays with keys, clicks, impressions).
+ * @return array<string, array{clicks: int, impressions: int}>
+ */
+function insightweb_si_gsc_shape_branded( $rows ): array {
+	$out = array();
+	if ( ! is_array( $rows ) ) {
+		return $out;
+	}
+	foreach ( $rows as $row ) {
+		$r    = is_object( $row ) ? (array) $row : ( is_array( $row ) ? $row : array() );
+		$keys = (array) ( $r['keys'] ?? array() );
+		$cls  = strtoupper( trim( (string) ( $keys[0] ?? '' ) ) );
+		if ( 'BRANDED' !== $cls && 'NON_BRANDED' !== $cls ) {
+			continue;
+		}
+		$out[ $cls ] = array(
+			'clicks'      => (int) ( $out[ $cls ]['clicks'] ?? 0 ) + (int) ( $r['clicks'] ?? 0 ),
+			'impressions' => (int) ( $out[ $cls ]['impressions'] ?? 0 ) + (int) ( $r['impressions'] ?? 0 ),
+		);
+	}
+	return $out;
+}
+
+/**
+ * Query Search Console branded vs non-branded totals through the service account (B11).
+ * Official API rule: brandedClassification cannot be combined with a query filter in the same request.
+ * Does NOT modify the Site Kit reader path. Ineligible properties return WP_Error cleanly.
+ *
+ * @param object $module InsightWeb_Google_SA instance.
+ * @param string $start  Start date (Y-m-d).
+ * @param string $end    End date (Y-m-d).
+ * @return array<string, array{clicks: int, impressions: int}>|WP_Error
+ */
+function insightweb_si_gsc_sa_branded_query( $module, string $start, string $end ) {
+	if ( ! is_object( $module ) || ! method_exists( $module, 'get_data' ) ) {
+		return new WP_Error( 'insightweb_gsc_branded', __( 'Service account Search Console client is not available.', 'insightweb' ) );
+	}
+	$args = array(
+		'startDate'  => $start,
+		'endDate'    => $end,
+		'dimensions' => array( 'brandedClassification' ),
+		'rowLimit'   => 10,
+	);
+	$res  = $module->get_data( 'searchanalytics', $args );
+	if ( is_wp_error( $res ) ) {
+		return $res;
+	}
+	return insightweb_si_gsc_shape_branded( $res );
+}
+
+/** Option storing the latest B11 brandedClassification summary (non-autoloaded). */
+const INSIGHTWEB_SI_GSC_BRANDED_OPT = 'insightweb_gsc_branded';
+
+/**
+ * Persist normalized B11 brandedClassification totals (non-autoloaded).
+ *
+ * @param array  $data  Output of insightweb_si_gsc_shape_branded().
+ * @param string $start Start date (Y-m-d).
+ * @param string $end   End date (Y-m-d).
+ */
+function insightweb_si_gsc_store_branded( array $data, string $start, string $end ): bool {
+	$payload = array(
+		'start'      => $start,
+		'end'        => $end,
+		'updated_at' => gmdate( 'c' ),
+		'totals'     => $data,
+	);
+	return (bool) update_option( INSIGHTWEB_SI_GSC_BRANDED_OPT, $payload, false );
+}
+
+/**
+ * Read the latest stored B11 brandedClassification summary.
+ *
+ * @return array{start: string, end: string, updated_at: string, totals: array}
+ */
+function insightweb_si_gsc_get_branded(): array {
+	$raw = get_option( INSIGHTWEB_SI_GSC_BRANDED_OPT, array() );
+	if ( ! is_array( $raw ) ) {
+		$raw = array();
+	}
+	return array(
+		'start'      => (string) ( $raw['start'] ?? '' ),
+		'end'        => (string) ( $raw['end'] ?? '' ),
+		'updated_at' => (string) ( $raw['updated_at'] ?? '' ),
+		'totals'     => is_array( $raw['totals'] ?? null ) ? $raw['totals'] : array(),
+	);
+}
+
+/**
  * Fetch one day: site total, queries, queries by page.
  *
  * @param object $module Site Kit's Search Console module.

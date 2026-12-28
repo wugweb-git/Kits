@@ -1,6 +1,7 @@
 <?php
 /**
- * The carry-over from an "unknown" not-indexed item to the "intended" one for the same section (bug 12 follow-up). Pure:
+ * The carry-over from an "unknown" not-indexed item to the "intended" one for the same section (bug 12 follow-up).
+ * Confirmed by owner (27 Dec 2026): carry rejected/deferred/done/checked and non-none owner decisions. Pure:
  * no WordPress calls, so the plain test runs it on its own (tests/bug-intended-carry-test.php). The store uses it once, when
  * it creates intended:<section> (includes/db/rec-store.php, insightweb_rec_upsert_issue()).
  *

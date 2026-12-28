@@ -48,15 +48,19 @@ add_action(
  *
  * @return array<string, array<string, mixed>> path => figures.
  */
-function insightweb_si_pages_data(): array {
+function insightweb_si_pages_data( ?int $days = null ): array {
 	global $wpdb;
 	if ( ! insightweb_si_ready() ) {
 		return array();
 	}
+	if ( null === $days ) {
+		$days = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display range filter.
+	}
+	$days = in_array( $days, array( 7, 28, 90 ), true ) ? $days : 28;
 	$o    = insightweb_si_table( 'obs' );
 	$k    = insightweb_si_table( 'keywords' );
 	$end  = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-1 day' );
-	$from = $end->modify( '-27 days' )->format( 'Y-m-d' );
+	$from = $end->modify( '-' . ( $days - 1 ) . ' days' )->format( 'Y-m-d' );
 	$to   = $end->format( 'Y-m-d' );
 	$out  = array();
 	$set  = function ( string $path, string $field, $value ) use ( &$out ) {
@@ -68,7 +72,7 @@ function insightweb_si_pages_data(): array {
 	// Every page key goes through one join form, so Analytics, Search Console and the rest give one row per page (item 7d).
 	$key  = fn( $page ) => insightweb_si_page_join_key( (string) $page, insightweb_si_slash_mode() );
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- $skip only (insightweb_si_ga4_skip_sql(), esc_sql'd constant dates).
-	foreach ( insightweb_si_page_metrics( array(), 28 ) as $page => $m ) { // the same figures as the Overview's pages
+	foreach ( insightweb_si_page_metrics( array(), $days ) as $page => $m ) { // the same figures as the Overview's pages
 		foreach ( $m as $field => $v ) {
 			$set( $key( $page ), $field, $v );
 		}
@@ -202,7 +206,7 @@ function insightweb_si_ai_search_section(): void {
 			);
 		}
 	}
-	echo '<h2 id="insightweb-ai-heading">' . esc_html__( 'AI search by page (28 days)', 'insightweb' ) . '</h2>';
+	echo '<h2 id="insightweb-ai-heading">' . esc_html__( 'AI search by page', 'insightweb' ) . '</h2>';
 	echo '<p class="description">' . esc_html__( 'Counts by AI user agent, not checked against an address. Pages a CDN or the server\'s page cache answers from a stored copy never reach WordPress, so they are not counted. More than 100 AI-crawled pages a day are counted as "(other)".', 'insightweb' ) . '</p>';
 	echo '<p class="description">' . esc_html( $since_line ? __( 'Data since: ', 'insightweb' ) . implode( '; ', $since_line ) . '.' : __( 'No AI search data stored yet.', 'insightweb' ) ) . '</p>';
 	if ( ! $cited_on ) {
@@ -333,6 +337,11 @@ add_action(
 			insightweb_si_ai_search_section();
 			return;
 		}
+		$range = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display range filter.
+		if ( ! in_array( $range, array( 7, 28, 90 ), true ) ) {
+			$range = 28;
+		}
+		echo '<div class="insightweb-toolbar">' . insightweb_time_filter( $range, $base, array( 7, 28, 90 ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		$table = new InsightWeb_SI_Pages_Table();
 		$table->prepare_items();
 		$table->views();
@@ -346,7 +355,7 @@ add_action(
 				echo '<p class="description">' . esc_html( insightweb_index_coverage_line( $cov, $line, __( '%d day', 'insightweb' ), __( '%d days', 'insightweb' ), 'number_format_i18n' ) ) . '</p>';
 			}
 		}
-		echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="pages">';
+		echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="pages"><input type="hidden" name="range" value="' . esc_attr( (string) $range ) . '">';
 		insightweb_table_toolbar( $table, __( 'Search pages', 'insightweb' ), 'insightweb-pages' );
 		echo '</form>';
 		if ( function_exists( 'insightweb_si_ga4_day_reports' ) && function_exists( 'insightweb_si_sitekit_module' ) ) {

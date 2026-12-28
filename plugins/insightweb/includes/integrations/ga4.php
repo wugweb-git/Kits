@@ -309,11 +309,15 @@ function insightweb_si_ga4_fetch_day( $module, string $day ) {
 			'dimensions' => array( 'landingPage', 'newVsReturning' ),
 			'metrics'    => array( 'sessions', 'bounceRate', 'engagementRate', 'userEngagementDuration', 'keyEvents' ),
 		),
+		'key_events' => array(
+			'dimensions' => array( 'eventName', 'landingPage' ),
+			'metrics'    => array( 'keyEvents' ),
+		),
 	);
 	$out  = array();
 	foreach ( $reqs as $key => $args ) {
 		$rows = insightweb_si_ga4_report( $module, $base + $args );
-		if ( is_wp_error( $rows ) && in_array( $key, array( 'ref', 'social', 'device', 'country', 'engagement' ), true ) ) {
+		if ( is_wp_error( $rows ) && in_array( $key, array( 'ref', 'social', 'device', 'country', 'engagement', 'key_events' ), true ) ) {
 			$out['warnings'][] = $key . ': ' . $rows->get_error_message(); // Optional slices never stop the core three.
 			$rows              = array();
 		} elseif ( is_wp_error( $rows ) ) {
@@ -374,7 +378,92 @@ function insightweb_si_ga4_obs_rows( array $data ): array {
 			$add( 'ref_key', $path, $src, (float) ( $r[1][2] ?? 0 ) );
 		}
 	}
+	foreach ( insightweb_si_ga4_key_event_rows( (array) ( $data['key_events'] ?? array() ) ) as $row ) {
+		$add( 'key_event', $row[0], $row[1], $row[2] );
+	}
 	return array_values( $out );
+}
+
+/**
+ * Normalize GA4 keyEvents rows (dimensions: eventName, landingPage; metrics: keyEvents) into [path, event, count].
+ * Pure: merges duplicate paths (query strings stripped). Never invents query-level conversion attribution.
+ *
+ * @param array $rows Raw rows from insightweb_si_ga4_report().
+ * @return array<int, array{0: string, 1: string, 2: float}>
+ */
+function insightweb_si_ga4_key_event_rows( array $rows ): array {
+	$agg = array();
+	foreach ( $rows as $r ) {
+		$event = mb_substr( sanitize_text_field( (string) ( $r[0][0] ?? '' ) ), 0, 100 );
+		$path  = function_exists( 'insightweb_si_landing_path' )
+			? insightweb_si_landing_path( (string) ( $r[0][1] ?? '' ) )
+			: (string) ( wp_parse_url( (string) ( $r[0][1] ?? '' ), PHP_URL_PATH ) ?: '' );
+		$val   = (float) ( $r[1][0] ?? 0 );
+		if ( '' === $event || '(not set)' === $event || '' === $path || $val <= 0 ) {
+			continue;
+		}
+		$k = $path . '|' . $event;
+		if ( ! isset( $agg[ $k ] ) ) {
+			$agg[ $k ] = array( $path, $event, 0.0 );
+		}
+		$agg[ $k ][2] += $val;
+	}
+	return array_values( $agg );
+}
+
+/**
+ * Stored daily GA4 key events aggregated by canonical landing page path and event name.
+ *
+ * @param string $path Optional single landing page path filter.
+ * @param int    $days Lookback window in days (default 28).
+ * @return array<string, array{total: float, events: array<string, float>}>
+ */
+function insightweb_si_ga4_key_events_by_page( string $path = '', int $days = 28 ): array {
+	global $wpdb;
+	if ( ! isset( $wpdb ) || ! function_exists( 'insightweb_si_table' ) ) {
+		return array();
+	}
+	$days  = max( 1, min( 365, $days ) );
+	$since = gmdate( 'Y-m-d', strtotime( '-' . ( $days - 1 ) . ' days' ) );
+	$table = insightweb_si_table( 'obs' );
+	if ( '' !== $path ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only aggregate.
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT page, txt, SUM(value) AS total FROM %i WHERE src = 'ga4' AND metric = 'key_event' AND d >= %s AND page = %s GROUP BY page, txt",
+				$table,
+				$since,
+				$path
+			)
+		);
+	} else {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only aggregate.
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT page, txt, SUM(value) AS total FROM %i WHERE src = 'ga4' AND metric = 'key_event' AND d >= %s GROUP BY page, txt",
+				$table,
+				$since
+			)
+		);
+	}
+	$out = array();
+	foreach ( $rows as $r ) {
+		$p = (string) ( $r->page ?? '' );
+		$e = (string) ( $r->txt ?? '' );
+		$v = (float) ( $r->total ?? 0 );
+		if ( '' === $p || '' === $e ) {
+			continue;
+		}
+		if ( ! isset( $out[ $p ] ) ) {
+			$out[ $p ] = array(
+				'total'  => 0.0,
+				'events' => array(),
+			);
+		}
+		$out[ $p ]['total']       += $v;
+		$out[ $p ]['events'][ $e ] = ( $out[ $p ]['events'][ $e ] ?? 0.0 ) + $v;
+	}
+	return $out;
 }
 
 /**

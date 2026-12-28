@@ -2,6 +2,15 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## 1.8.0 (27 Dec 2026)
+
+- Added: Radix UI progressive-enhancement layer (`src/radix/`, built to `assets/admin/insightweb-radix.js` & `.css`) adding live row filtering, column visibility popovers, row density selector, CSV & JSON exports, sticky headers, accessible tooltips, AlertDialog confirms, and `⌘K` command palette over all InsightWeb admin screens.
+- Added: Pure JSON table export helpers (`insightweb_table_json()`, `insightweb_table_json_name()`) in `includes/functions/table-export.php` and `tests/table-export-json-test.php`.
+- Changed: Google Trends RSS refresh cadence updated from `daily` (24h) to `twicedaily` (12h) with automatic rescheduling of existing events and an on-action refresh helper (`insightweb_si_trends_refresh_now()`).
+- Added: Extended WP-CLI `wp insightweb fetch` with `trends`, `ads`, `amplitude`, and `seranking`, and added `wp insightweb integrations` and `wp insightweb export --source=ads|keywords|connections --format=json|csv`.
+- Docs: Reconciled `PENDING.md` with an evidence-backed Section 16 / repository open-item register (noting Notion was unavailable).
+- Includes all previously unreleased 1.7.0 → 1.8.0 work on `main` (Ads tab & ingest cron, Amplitude Secret Key read-back, SE Ranking weekly cron, OpenSEO MCP auth, Hotjar OAuth & Events API, Bing extra health readers, GA4 extra slices, Clarity `numOfDays=3` & UTC quota handling, `public => true` content-type filtering, `insightweb_role_defs` filter, unavailable-tab notice, and Chrome responsive QA fixes).
+
 ## Unreleased
 
 - Fixed: the "?" help tip no longer overlaps the top of a control on its line (7 px over the Keep backup files menu at 375 px); it sits above the button by half the difference between a control and the button, plus 4 px.

@@ -281,9 +281,16 @@
 	border-color: var(--iw-rx-danger-hover);
 }
 
-/* ── Enhanced Table Density & Sticky Headers ─────────────────────────────── */
+/* ── Enhanced Table Density, Visual Tokens & Sticky Headers ─────────────── */
 .iw-rx-table-enhanced {
 	font-variant-numeric: tabular-nums;
+	border: 1px solid var(--iw-rx-border) !important;
+	border-radius: var(--iw-rx-radius) !important;
+	border-collapse: separate !important;
+	border-spacing: 0 !important;
+	background: var(--iw-rx-bg) !important;
+	box-shadow: var(--iw-rx-shadow-sm);
+	overflow: clip;
 }
 
 .iw-rx-table-enhanced thead th {
@@ -293,6 +300,107 @@
 	background: var(--iw-rx-surface);
 	backdrop-filter: blur(6px);
 	box-shadow: inset 0 -1px 0 var(--iw-rx-border);
+	color: var(--iw-rx-ink-muted) !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	padding-top: 9px !important;
+	padding-bottom: 9px !important;
+	white-space: nowrap;
+}
+
+.iw-rx-table-enhanced tbody td,
+.iw-rx-table-enhanced tbody th {
+	border-bottom: 1px solid var(--iw-rx-border) !important;
+	vertical-align: middle;
+	color: var(--iw-rx-ink);
+	transition: background-color 110ms ease;
+}
+
+.iw-rx-table-enhanced tbody tr:last-child td,
+.iw-rx-table-enhanced tbody tr:last-child th {
+	border-bottom: 0 !important;
+}
+
+.iw-rx-table-enhanced tbody tr:hover > td,
+.iw-rx-table-enhanced tbody tr:hover > th {
+	background: var(--iw-rx-surface-hover) !important;
+}
+
+.iw-rx-table-enhanced tbody .button,
+.iw-rx-table-enhanced tbody .button-small {
+	min-height: 26px;
+	padding: 0 9px;
+	font-size: 12px;
+	line-height: 24px;
+	border-radius: var(--iw-rx-radius-sm);
+	border-color: var(--iw-rx-border-strong);
+}
+
+.iw-rx-toolbar-host {
+	margin-top: 8px;
+}
+
+/* ── Segmented Controls (replaces pill spam across tabs, filters & buttons) ─ */
+.pw-ui .insightweb-pills {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+	padding: 3px;
+	border-radius: 7px;
+	background: var(--iw-rx-surface);
+	border: 1px solid var(--iw-rx-border);
+	box-shadow: none;
+}
+
+.pw-ui .insightweb-pill--choice,
+.pw-ui a.insightweb-pill--choice,
+.pw-ui span.insightweb-pill--choice {
+	display: inline-flex;
+	align-items: center;
+	height: 26px;
+	padding: 0 10px;
+	border: 0 !important;
+	border-radius: 5px !important;
+	background: transparent !important;
+	color: var(--iw-rx-ink-muted) !important;
+	font-size: 12.5px;
+	font-weight: 500;
+	line-height: 1;
+	text-decoration: none;
+	box-shadow: none !important;
+	transition: background-color 120ms ease, color 120ms ease;
+}
+
+.pw-ui .insightweb-pill--choice:hover,
+.pw-ui a.insightweb-pill--choice:hover {
+	background: var(--iw-rx-surface-hover) !important;
+	color: var(--iw-rx-ink) !important;
+}
+
+.pw-ui .insightweb-pill--choice.is-on,
+.pw-ui a.insightweb-pill--choice.is-on,
+.pw-ui span.insightweb-pill--choice.is-on {
+	background: var(--iw-rx-bg) !important;
+	color: var(--iw-rx-ink) !important;
+	font-weight: 600;
+	box-shadow: var(--iw-rx-shadow-sm) !important;
+}
+
+.pw-ui .insightweb-subtabs a,
+.pw-ui .insightweb-btn,
+.pw-ui .button,
+.pw-ui .button-primary,
+.pw-ui .button-secondary {
+	border-radius: 6px !important;
+}
+
+.pw-ui .iw-rx-count-pill {
+	border-radius: 5px !important;
+	background: var(--iw-rx-surface-hover);
+	border: 1px solid var(--iw-rx-border);
 }
 
 @media screen and (max-width: 782px) {

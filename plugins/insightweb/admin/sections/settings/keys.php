@@ -155,6 +155,8 @@ function insightweb_key_registry(): array {
 		'INSIGHTWEB_OPENAI_CONVERSION_KEY' => array( __( 'OpenAI Conversion API key', 'insightweb' ), 'openai-conversion' ),
 		'INSIGHTWEB_SERANKING_KEY'         => array( __( 'SE Ranking API key', 'insightweb' ), 'seranking' ),
 		'INSIGHTWEB_SUPERMETRICS_KEY'      => array( __( 'Supermetrics API key', 'insightweb' ), 'supermetrics' ),
+		'INSIGHTWEB_SUPERMETRICS_DS_ID'    => array( __( 'Supermetrics data source ID', 'insightweb' ), 'supermetrics' ),
+		'INSIGHTWEB_SUPERMETRICS_ACCOUNTS' => array( __( 'Supermetrics account IDs', 'insightweb' ), 'supermetrics' ),
 		'INSIGHTWEB_MICROSOFT_ADS_TOKEN'   => array( __( 'Microsoft Ads developer token', 'insightweb' ), 'microsoft-ads' ),
 		'INSIGHTWEB_MICROSOFT_ADS_CUSTOMER_ID' => array( __( 'Microsoft Ads customer ID', 'insightweb' ), 'microsoft-ads' ),
 	);
@@ -172,6 +174,12 @@ function insightweb_key_registry(): array {
 			} elseif ( 'INSIGHTWEB_SUPERMETRICS_KEY' === $kid ) {
 				$entry['help'] = __( 'Supermetrics Hub (hub.supermetrics.com) → API keys (Admin/Owner role on an API plan). Sent as Authorization: Bearer.', 'insightweb' );
 				$entry['test'] = 'insightweb_key_test_supermetrics';
+			} elseif ( 'INSIGHTWEB_SUPERMETRICS_DS_ID' === $kid ) {
+				$entry['help'] = __( 'Required Supermetrics data source ID (for example: AW for Google Ads, FA for Facebook Ads).', 'insightweb' );
+				$entry['kind'] = 'text';
+			} elseif ( 'INSIGHTWEB_SUPERMETRICS_ACCOUNTS' === $kid ) {
+				$entry['help'] = __( 'Required comma-separated Supermetrics account IDs for the chosen data source.', 'insightweb' );
+				$entry['kind'] = 'text';
 			}
 			$list[] = $entry;
 		}

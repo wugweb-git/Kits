@@ -6,7 +6,8 @@
  * Unclear verdicts are not finished checks. The factor reorders the ranked list when it is read (rec-view.php,
  * insightweb_rec_view_open_rows). Stored priorities are never rewritten, and nothing is stored.
  *
- * The three numbers below are the owner's to confirm; change them here only.
+ * Confirmed by owner (27 Dec 2026): 30 finished checks per rule, 0.8 floor, 1.2 ceiling.
+ * Change these three constants here only.
  *
  * @package insightweb
  */

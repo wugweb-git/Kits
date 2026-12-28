@@ -102,6 +102,35 @@ function exportTableCsv(table: HTMLTableElement, hiddenCols: Set<number>): void 
 	URL.revokeObjectURL(url);
 }
 
+function exportTableJson(table: HTMLTableElement, hiddenCols: Set<number>): void {
+	const headers: string[] = [];
+	const headerCells = Array.from(table.querySelectorAll('thead tr:first-child th, thead tr:first-child td'));
+	headerCells.forEach((cell, i) => {
+		headers.push((cell.textContent || '').replace(/Sort (ascending|descending)\.?/gi, '').replace(/\s+/g, ' ').trim());
+	});
+	const out: Record<string, string>[] = [];
+	table.querySelectorAll('tbody tr').forEach((tr) => {
+		if (tr.classList.contains('iw-rx-row-hidden') || tr.classList.contains('no-items')) return;
+		const row: Record<string, string> = {};
+		Array.from(tr.children).forEach((td, i) => {
+			if (!hiddenCols.has(i) && headers[i]) {
+				row[headers[i]] = (td.textContent || '').replace(/\s+/g, ' ').trim();
+			}
+		});
+		if (Object.keys(row).length > 0) out.push(row);
+	});
+	const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json;charset=utf-8;' });
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement('a');
+	a.href = url;
+	const params = new URLSearchParams(window.location.search);
+	a.download = `insightweb-${params.get('tab') || 'overview'}.json`;
+	document.body.appendChild(a);
+	a.click();
+	document.body.removeChild(a);
+	URL.revokeObjectURL(url);
+}
+
 /* ── 1. Data Table Toolbar (Radix Popover + DropdownMenu + Checkbox) ─────── */
 
 function TableToolbar({ table, tableId }: { table: HTMLTableElement; tableId: string }) {
@@ -318,6 +347,26 @@ function TableToolbar({ table, tableId }: { table: HTMLTableElement; tableId: st
 						<Tooltip.Portal>
 							<Tooltip.Content className="iw-rx-tooltip" sideOffset={6}>
 								Download currently visible rows &amp; columns as CSV
+								<Tooltip.Arrow className="iw-rx-tooltip-arrow" />
+							</Tooltip.Content>
+						</Tooltip.Portal>
+					</Tooltip.Root>
+
+					<Tooltip.Root>
+						<Tooltip.Trigger asChild>
+							<button
+								type="button"
+								className="iw-rx-btn"
+								aria-label="Export visible rows as JSON"
+								onClick={() => exportTableJson(table, hiddenCols)}
+							>
+								<Download size={14} aria-hidden="true" />
+								<span>JSON</span>
+							</button>
+						</Tooltip.Trigger>
+						<Tooltip.Portal>
+							<Tooltip.Content className="iw-rx-tooltip" sideOffset={6}>
+								Download currently visible rows &amp; columns as JSON
 								<Tooltip.Arrow className="iw-rx-tooltip-arrow" />
 							</Tooltip.Content>
 						</Tooltip.Portal>
@@ -587,7 +636,7 @@ const mountedRoots = new WeakMap<HTMLTableElement, Root>();
 
 function enhanceTables() {
 	const tables = Array.from(
-		document.querySelectorAll<HTMLTableElement>('.wrap table.wp-list-table, .wrap table.insightweb-table'),
+		document.querySelectorAll<HTMLTableElement>('.wrap table.wp-list-table, .wrap table.insightweb-table, .wrap table.widefat'),
 	);
 	tables.forEach((table, idx) => {
 		if (mountedRoots.has(table)) return;

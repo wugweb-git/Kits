@@ -59,7 +59,12 @@ add_action(
 		if ( ! current_user_can( insightweb_si_cap() ) || ! class_exists( 'InsightWeb_SI_Clarity_Table' ) ) {
 			return;
 		}
-		$summary = function_exists( 'insightweb_si_clarity_summary' ) && function_exists( 'insightweb_si_clarity_on' ) && insightweb_si_clarity_on() ? (array) insightweb_si_clarity_summary( 28 ) : array();
+		$range = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display range filter.
+		if ( ! in_array( $range, array( 7, 28, 90 ), true ) ) {
+			$range = 28;
+		}
+		echo '<div class="insightweb-toolbar">' . insightweb_time_filter( $range, insightweb_si_url( 'clarity' ), array( 7, 28, 90 ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		$summary = function_exists( 'insightweb_si_clarity_summary' ) && function_exists( 'insightweb_si_clarity_on' ) && insightweb_si_clarity_on() ? (array) insightweb_si_clarity_summary( $range ) : array();
 		if ( ! empty( $summary['days'] ) ) {
 			$days = (int) $summary['days'];
 			/* translators: %s: number of days. */
@@ -68,7 +73,7 @@ add_action(
 				/* translators: %s: date. */
 				$meta .= ' · ' . sprintf( __( 'last day %s', 'insightweb' ), mysql2date( 'j M Y', (string) $summary['last'] ) );
 			}
-			echo '<section class="insightweb-section insightweb-clarity-summary"><h2>' . esc_html__( 'Site totals (28 days)', 'insightweb' ) . '</h2>';
+			echo '<section class="insightweb-section insightweb-clarity-summary"><h2>' . esc_html__( 'Site totals', 'insightweb' ) . '</h2>';
 			echo '<table class="widefat striped"><thead><tr>'
 				. '<th>' . esc_html__( 'Sessions', 'insightweb' ) . '</th>'
 				. '<th>' . esc_html__( 'Users', 'insightweb' ) . '</th>'

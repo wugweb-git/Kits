@@ -1,15 +1,13 @@
 <?php
 /**
- * The not-indexed queue order (O9 phase 2, the pure part) with no WordPress:
+ * The not-indexed queue order (O9 phase 2, approved 5-signal deterministic model) with no WordPress:
  *
- * 1. The weights: hub 3, article 2, listing 1, other 1, through the filter insightweb_index_role_weights.
- * 2. The value: 28-day impressions plus role weight x min(pages, 50); unknown impressions count as 0.
- * 3. A large group with no impressions does not outrank a small group people see; two groups with no impressions rank
- *    by role weight x capped page count.
- * 4. The action text by class: one for each class, and an unknown class reads as "other".
- * 5. The queue: sorted by value, ties by id; intended groups listed apart and never in the queue.
- * 6. The live rule output is unchanged: insightweb_rec_not_indexed_group() returns the same bytes as before this change
- *    (the hashes were taken from origin/main before the change).
+ * 1. Rejected hub:3 / article:2 / listing:1 / other:1 weights and filter override are removed.
+ * 2. All five signals are separate, measurable values (no incompatible-unit addition).
+ * 3. Precedence: existence -> function -> consumption -> discovery -> importance -> deterministic id tie-break.
+ * 4. Unknown consumption (null) stays distinguishable from zero (0); unknown discovery (1) stays distinct from orphaned (0).
+ * 5. Intended groups are listed apart and never enter the active queue.
+ * 6. The live rule output hashes from insightweb_rec_not_indexed_group() remain unchanged.
  *
  * Usage: php plugins/insightweb/tests/index-queue-test.php
  *
@@ -54,7 +52,6 @@ if ( ! function_exists( 'add_filter' ) ) {
 	function add_filter() {}
 }
 if ( ! function_exists( 'apply_filters' ) ) {
-	/** Stub: a filter runs only when a test has added one to $GLOBALS['iq_filters']. */
 	function apply_filters( $hook, $value = null ) {
 		if ( isset( $GLOBALS['iq_filters'][ $hook ] ) ) {
 			return $GLOBALS['iq_filters'][ $hook ]( $value );
@@ -75,7 +72,6 @@ if ( ! function_exists( 'set_transient' ) ) {
 	}
 }
 
-/** One check: prints ok or FAIL, counts failures. */
 function iq_chk( bool $ok, string $what ): void {
 	echo ( $ok ? 'ok   ' : 'FAIL ' ) . $what . "\n";
 	if ( ! $ok ) {
@@ -88,50 +84,46 @@ require_once __DIR__ . '/../includes/functions/recommendation-log.php';
 require_once __DIR__ . '/../includes/functions/recommendations.php';
 require_once __DIR__ . '/../includes/functions/index-queue.php';
 
-// 1. Weights.
-$w = insightweb_index_role_weights();
-iq_chk( 3 === $w['hub'] && 2 === $w['article'] && 1 === $w['listing'] && 1 === $w['other'], 'weights: hub 3, article 2, listing 1, other 1' );
-$GLOBALS['iq_filters']['insightweb_index_role_weights'] = fn( $v ) => array_merge( $v, array( 'listing' => 10 ) );
-iq_chk( 10 === insightweb_index_role_weights()['listing'], 'weights: the filter changes a weight' );
+// 1. Rejected weights and filter override are gone.
+$GLOBALS['iq_filters']['insightweb_index_role_weights'] = fn( $v ) => array( 'listing' => 999 );
+iq_chk( array() === insightweb_index_role_weights(), 'rejected role weights removed and filter override ignored' );
 unset( $GLOBALS['iq_filters']['insightweb_index_role_weights'] );
 
-// 2. Value.
-$w = insightweb_index_role_weights();
-iq_chk( 315.0 === insightweb_index_value( 300, 'hub', 5, $w ), 'value: 300 impressions, hub of 5 pages = 315' );
-iq_chk( 50.0 === insightweb_index_value( 0, 'listing', 400, $w ), 'value: listing of 400 pages, no impressions = 50 (pages capped at 50)' );
-iq_chk( 0.0 === insightweb_index_value( 0, 'other', 0, $w ), 'value: nothing known, nothing counted = 0' );
+// 2. Five signals stay separate and preserve unknown vs zero.
+$s_unk = insightweb_index_five_signals( array( 'id' => 'u', 'class' => 'unknown', 'function' => 'commercial', 'impr' => null, 'clicks' => null ) );
+iq_chk( 2 === $s_unk['existence'] && 3 === $s_unk['function'] && false === $s_unk['consumption_known'] && null === $s_unk['impr'] && 1 === $s_unk['discovery'] && 0 === $s_unk['importance'], 'signals: unknown consumption stays null (distinct from 0) and unknown discovery is 1' );
 
-// 3. No-impression groups rank by role x capped pages; a seen page group outranks them.
-$hub   = insightweb_index_value( 0, 'hub', 4, $w );
-$list  = insightweb_index_value( 0, 'listing', 60, $w );
-$art   = insightweb_index_value( 0, 'article', 3, $w );
-iq_chk( $list > $hub && $hub > $art, 'no impressions: listing of 60 (50) > hub of 4 (12) > article of 3 (6)' );
-iq_chk( insightweb_index_value( 300, 'hub', 5, $w ) > insightweb_index_value( 0, 'listing', 400, $w ), 'a hub of 5 pages with 300 impressions outranks a listing of 400 with none' );
-iq_chk( insightweb_index_value( 0, 'other', 7, $w ) === insightweb_index_value( 0, 'other', 7, $w ), 'value is the same for the same input' );
+$s_zero = insightweb_index_five_signals( array( 'id' => 'z', 'class' => 'unknown', 'function' => 'commercial', 'impr' => 0, 'clicks' => 0, 'in_sitemap' => false, 'linked' => false, 'active_entity' => true ) );
+iq_chk( true === $s_zero['consumption_known'] && 0 === $s_zero['impr'] && 0 === $s_zero['discovery'] && 1 === $s_zero['importance'], 'signals: known zero consumption, orphaned discovery (0), and active_entity importance (1) preserved' );
 
-// 4. Action text by class.
+// 3. Action text by class.
 $classes = array( 'unknown', 'google_choice', 'intended', 'other' );
 $texts   = array_map( 'insightweb_index_action', $classes );
 iq_chk( count( array_unique( $texts ) ) === 4 && array_reduce( $texts, fn( $ok, $t ) => $ok && '' !== $t, true ), 'action: a distinct, non-empty text for each class' );
 iq_chk( insightweb_index_action( 'no-such-class' ) === insightweb_index_action( 'other' ), 'action: an unknown class reads as other' );
 iq_chk( false !== stripos( insightweb_index_action( 'unknown' ), 'sitemap' ), 'action: unknown mentions the sitemap' );
 
-// 5. Queue: sorted by value, ties by id, intended apart.
+// 4. Queue ordering: existence -> function -> consumption -> discovery -> importance -> id; intended apart.
 $items = array(
-	array( 'id' => 'b', 'class' => 'google_choice', 'impr' => 300, 'role' => 'hub', 'pages' => 5 ),
-	array( 'id' => 'a', 'class' => 'unknown', 'impr' => 0, 'role' => 'listing', 'pages' => 400 ),
-	array( 'id' => 'c', 'class' => 'intended', 'impr' => 9000, 'role' => 'hub', 'pages' => 50 ),
-	array( 'id' => 'd', 'class' => 'other', 'impr' => 0, 'role' => 'listing', 'pages' => 400 ),
-	array( 'id' => 'e', 'class' => 'unknown', 'impr' => 10, 'role' => 'other', 'pages' => 1 ),
+	array( 'id' => 'content-clicks', 'class' => 'unknown', 'function' => 'content', 'clicks' => 20, 'impr' => 500, 'discovery' => 'full', 'active_entity' => true ),
+	array( 'id' => 'service-nodata', 'class' => 'unknown', 'function' => 'commercial', 'clicks' => null, 'impr' => null, 'discovery' => 'partial', 'active_entity' => true ),
+	array( 'id' => 'case-full',      'class' => 'unknown', 'function' => 'case_study', 'clicks' => 0, 'impr' => 10, 'discovery' => 'full' ),
+	array( 'id' => 'case-orphaned',  'class' => 'unknown', 'function' => 'case_study', 'clicks' => 0, 'impr' => 10, 'discovery' => 'orphaned' ),
+	array( 'id' => 'intended-high',  'class' => 'intended', 'function' => 'commercial', 'clicks' => 999, 'impr' => 9000, 'discovery' => 'full', 'active_entity' => true ),
+	array( 'id' => 'utility-tie-b',  'class' => 'other', 'function' => 'utility', 'clicks' => 0, 'impr' => 0, 'discovery' => 'orphaned' ),
+	array( 'id' => 'utility-tie-a',  'class' => 'other', 'function' => 'utility', 'clicks' => 0, 'impr' => 0, 'discovery' => 'orphaned' ),
 );
-$q = insightweb_index_queue( $items, $w );
+$q   = insightweb_index_queue( $items );
 $ids = array_column( $q['queue'], 'id' );
-iq_chk( array( 'b', 'a', 'd', 'e' ) === $ids, 'queue: by value, ties by id (b 315, a and d 50 tie so a first, e 11)' );
-iq_chk( array( 'c' ) === array_column( $q['intended'], 'id' ), 'queue: intended listed apart' );
-iq_chk( ! in_array( 'c', $ids, true ), 'queue: intended never in the queue' );
-iq_chk( isset( $q['queue'][0]['value'] ) && 315.0 === $q['queue'][0]['value'], 'queue: each entry carries its value' );
+iq_chk(
+	array( 'service-nodata', 'case-full', 'case-orphaned', 'content-clicks', 'utility-tie-a', 'utility-tie-b' ) === $ids,
+	'queue: ordered by 5-signal precedence (commercial w/o GSC ahead of content, full discovery ahead of orphaned, ties by id)'
+);
+iq_chk( array( 'intended-high' ) === array_column( $q['intended'], 'id' ), 'queue: intended listed apart' );
+iq_chk( ! in_array( 'intended-high', $ids, true ), 'queue: intended never in the queue' );
+iq_chk( isset( $q['queue'][0]['signals']['function'] ) && 3 === $q['queue'][0]['signals']['function'], 'queue: each entry carries its 5-signal tuple' );
 
-// 6. The live rule output matches the recorded bytes (the expected values follow rule set 4; G2 raised it from 2 and G7 from 3, and each time the only byte change is the rule_set number).
+// 5. The live rule output matches the recorded bytes (unchanged).
 $g1 = array( 'section' => 'news', 'class' => 'google_choice', 'members' => array( '/news/a/', '/news/b/', '/news/a/', '/news/c/' ), 'reasons' => array( 'Crawled - currently not indexed' => 3, 'Discovered - currently not indexed' => 1 ), 'impr' => 120, 'impr_known' => 3 );
 $g2 = array( 'section' => 'home', 'class' => 'intended', 'members' => array( '/' ), 'reasons' => array(), 'impr' => null, 'impr_known' => 0 );
 iq_chk( 'cfd461ba5b91028757632d66034a6096' === md5( serialize( insightweb_rec_not_indexed_group( 'news|google_choice', $g1 ) ) ), 'rule output: a google_choice group is byte-identical to before' );

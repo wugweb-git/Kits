@@ -90,6 +90,9 @@ add_action( 'insightweb_si_load_tab_rising', 'insightweb_rising_load' );
 function insightweb_page_rising(): void {
 	require_once __DIR__ . '/../tables/class-insightweb-rising-table.php';
 	// phpcs:disable WordPress.Security.NonceVerification -- messages only.
+	if ( isset( $_GET['market_saved'] ) ) {
+		wp_admin_notice( esc_html__( 'Trending market saved.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
+	}
 	if ( isset( $_GET['marked'] ) ) {
 		$n = absint( wp_unslash( $_GET['marked'] ) );
 		wp_admin_notice( esc_html( $n ? __( 'Saved.', 'insightweb' ) : __( 'No term was selected, so nothing changed.', 'insightweb' ) ), array( 'type' => $n ? 'success' : 'warning', 'additional_classes' => array( 'inline' ) ) );
@@ -126,8 +129,24 @@ function insightweb_page_rising(): void {
 	insightweb_table_toolbar( $table, __( 'Search terms', 'insightweb' ), 'insightweb-rising', array( 'source' ) );
 	echo '</form>';
 	insightweb_si_rising_drops_section();
+	insightweb_rising_market_form();
 	insightweb_rising_add_form();
 	insightweb_rising_paste_form();
+}
+
+/** Market selector form for Trending terms (Bug 27): country and language override for Google Trends, News & autocomplete. */
+function insightweb_rising_market_form(): void {
+	$m = insightweb_si_rising_market();
+	echo '<h2>' . esc_html__( 'Market', 'insightweb' ) . '</h2>';
+	echo '<p>' . esc_html( sprintf( __( 'Country and language used for Google Trends, Google News and autocomplete (active: %1$s / %2$s, %3$s). Leave blank to follow the site locale.', 'insightweb' ), $m['country'], $m['language'], $m['hl'] ) ) . '</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_rising_market">';
+	wp_nonce_field( 'insightweb_rising_market' );
+	echo '<div class="insightweb-card">';
+	echo insightweb_field( 'insightweb-market-country', __( 'Country code', 'insightweb' ), '<input type="text" id="insightweb-market-country" name="country" maxlength="6" value="' . esc_attr( $m['country'] ) . '" placeholder="US">', __( 'Two-letter ISO country code (for example US, GB, IN, or US-CA).', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_field( 'insightweb-market-language', __( 'Language code', 'insightweb' ), '<input type="text" id="insightweb-market-language" name="language" maxlength="3" value="' . esc_attr( $m['language'] ) . '" placeholder="en">', __( 'Two- or three-letter language code (for example en, es, de, fr, hi).', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div>';
+	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Save market', 'insightweb' ), 'save', '', 'submit' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</form>';
 }
 
 add_action( 'insightweb_si_tab_rising', 'insightweb_page_rising' );

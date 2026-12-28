@@ -18,6 +18,26 @@ add_filter(
 	3
 );
 
+// Sync the 10 optional evidence columns (Section 14.5.7.3) with WordPress Screen Options by default.
+add_filter(
+	'default_hidden_columns',
+	function ( array $hidden, $screen ) {
+		if ( ! is_object( $screen ) || false === strpos( (string) ( $screen->id ?? '' ), 'insightweb' ) ) {
+			return $hidden;
+		}
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- screen tab check only.
+		if ( 'keywords' !== $tab || ! class_exists( 'InsightWeb_SI_Keywords_Table' ) ) {
+			return $hidden;
+		}
+		if ( method_exists( 'InsightWeb_SI_Keywords_Table', 'default_hidden_columns' ) ) {
+			return array_values( array_unique( array_merge( $hidden, InsightWeb_SI_Keywords_Table::default_hidden_columns() ) ) );
+		}
+		return $hidden;
+	},
+	10,
+	2
+);
+
 /** Bulk and row priority overrides. The only write this screen makes, and only to Search Insights' own table. */
 function insightweb_keywords_save_overrides(): void {
 	$action = '';
@@ -152,6 +172,47 @@ function insightweb_keywords_decision_form( int $id ): void {
 	echo '</form>';
 }
 
+/**
+ * Read-only Keyword detail/evidence panel (Section 14.5.7.5).
+ * Displays stored Keyword Rank model outputs, signal states, ownership, and figures — never recalculates.
+ *
+ * @param int $kw_id Keyword row ID.
+ */
+function insightweb_keywords_detail_panel( int $kw_id ): void {
+	global $wpdb;
+	$kw = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', insightweb_si_table( 'keywords' ), $kw_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( ! is_array( $kw ) ) {
+		return;
+	}
+	$sc = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE kw_id = %d', insightweb_si_table( 'scores' ), $kw_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$sc = is_array( $sc ) ? $sc : array();
+	$rows = array(
+		__( 'Keyword', 'insightweb' )          => (string) ( $kw['label'] ?? '' ),
+		__( 'Priority', 'insightweb' )         => (string) ( $kw['priority_override'] ?: ( $kw['priority'] ?? '' ) ),
+		__( 'Status', 'insightweb' )           => (string) ( $kw['status'] ?? '' ),
+		__( 'Owning page', 'insightweb' )      => (string) ( $kw['page'] ?? '' ) ?: __( 'None', 'insightweb' ),
+		__( 'Impressions', 'insightweb' )      => isset( $kw['impr28'] ) ? number_format_i18n( (int) $kw['impr28'] ) : __( 'Not yet', 'insightweb' ),
+		__( 'Clicks', 'insightweb' )           => isset( $kw['clicks28'] ) ? number_format_i18n( (int) $kw['clicks28'] ) : __( 'Not yet', 'insightweb' ),
+		__( 'Position', 'insightweb' )         => isset( $kw['pos28'] ) && null !== $kw['pos28'] ? number_format_i18n( (float) $kw['pos28'], 1 ) : __( 'Not yet', 'insightweb' ),
+		__( 'KR Score', 'insightweb' )         => isset( $sc['score'] ) ? number_format_i18n( (float) $sc['score'], 1 ) : __( 'Not calculated', 'insightweb' ),
+		__( 'Cohort', 'insightweb' )           => (string) ( $sc['kr_cohort'] ?? __( 'Not calculated', 'insightweb' ) ),
+		__( 'KR Status', 'insightweb' )        => (string) ( $sc['kr_status'] ?? __( 'Not calculated', 'insightweb' ) ),
+		__( 'Coverage', 'insightweb' )         => isset( $sc['kr_coverage'] ) ? number_format_i18n( (float) $sc['kr_coverage'], 1 ) . '%' : __( 'Not yet', 'insightweb' ),
+		__( 'Signal states (D / O / M / E)', 'insightweb' ) => sprintf( '%s / %s / %s / %s', (string) ( $sc['kr_state_d'] ?? '—' ), (string) ( $sc['kr_state_o'] ?? '—' ), (string) ( $sc['kr_state_m'] ?? '—' ), (string) ( $sc['kr_state_e'] ?? '—' ) ),
+		__( 'Input window', 'insightweb' )     => ! empty( $sc['kr_input_from'] ) ? sprintf( '%s → %s', (string) $sc['kr_input_from'], (string) ( $sc['kr_input_to'] ?? '' ) ) : __( 'Not yet', 'insightweb' ),
+		__( 'Disposition', 'insightweb' )      => ! empty( $kw['disposition_reason'] ) ? (string) $kw['disposition_reason'] . ( ! empty( $kw['disposition_note'] ) ? ' — ' . (string) $kw['disposition_note'] : '' ) : __( 'None', 'insightweb' ),
+	);
+	echo '<div class="insightweb-card" role="region" aria-label="' . esc_attr__( 'Keyword evidence detail', 'insightweb' ) . '">';
+	echo '<h2>' . esc_html( sprintf( /* translators: %s: keyword label. */ __( 'Evidence: %s', 'insightweb' ), (string) ( $kw['label'] ?? '' ) ) ) . '</h2>';
+	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Field', 'insightweb' ) . '</th><th>' . esc_html__( 'Stored value', 'insightweb' ) . '</th></tr></thead><tbody>';
+	foreach ( $rows as $label => $val ) {
+		echo '<tr><td><strong>' . esc_html( $label ) . '</strong></td><td>' . esc_html( $val ) . '</td></tr>';
+	}
+	echo '</tbody></table>';
+	echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Close detail', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'keywords' ), 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div>';
+}
+
 /** The Keywords tab: views, search and the list (bulk and row priority overrides). */
 function insightweb_page_keywords(): void {
 	echo insightweb_keywords_subtabs_html( insightweb_sk_requested() ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
@@ -179,6 +240,9 @@ function insightweb_page_keywords(): void {
 	}
 	if ( isset( $_GET['decide_kw'] ) && absint( wp_unslash( $_GET['decide_kw'] ) ) > 0 ) {
 		insightweb_keywords_decision_form( absint( wp_unslash( $_GET['decide_kw'] ) ) );
+	}
+	if ( isset( $_GET['kw_detail'] ) && absint( wp_unslash( $_GET['kw_detail'] ) ) > 0 ) {
+		insightweb_keywords_detail_panel( absint( wp_unslash( $_GET['kw_detail'] ) ) );
 	}
 	// phpcs:enable
 	$table = new InsightWeb_SI_Keywords_Table();

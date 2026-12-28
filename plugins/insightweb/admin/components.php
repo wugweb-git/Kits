@@ -609,7 +609,36 @@ function insightweb_filters_open( array $keys ): void {
 
 /** Close the filters group opened by insightweb_filters_open(). */
 function insightweb_filters_close(): void {
-	echo '</div></details>' . insightweb_submit( __( 'Apply', 'insightweb' ), 'check', '', 'filter_action' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built. The one Apply of the bar: it submits the bulk action and the filters together.
+	echo '</div></details>' . insightweb_submit( __( 'Apply filters', 'insightweb' ), 'check', '', 'filter_action' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+}
+
+/**
+ * Shared segmented time-range filter component used across Overview, Ads, Pages, and Clarity.
+ * Renders a crisp segmented control (no pill styling) with no-JS link fallback and optional AJAX data attribute.
+ *
+ * @param int                 $active   Currently selected day count.
+ * @param string              $base_url Base tab URL.
+ * @param int[]               $ranges   Day options (e.g. [7, 28, 90] or [7, 28, 90, 180, 365]).
+ * @param array<string,mixed> $opts     Optional: live (bool, default true), data_attr (string, e.g. 'data-iw-range').
+ */
+function insightweb_time_filter( int $active, string $base_url, array $ranges = array( 7, 28, 90 ), array $opts = array() ): string {
+	$live      = ! array_key_exists( 'live', $opts ) || (bool) $opts['live'];
+	$data_attr = isset( $opts['data_attr'] ) ? preg_replace( '/[^a-z0-9-]/i', '', (string) $opts['data_attr'] ) : '';
+	$out       = '<div class="insightweb-pills" role="group" aria-label="' . esc_attr__( 'Time range', 'insightweb' ) . '">';
+	foreach ( $ranges as $d ) {
+		$d = (int) $d;
+		if ( $d <= 0 ) {
+			continue;
+		}
+		/* translators: %d: number of days. */
+		$text = sprintf( _n( '%d day', '%d days', $d, 'insightweb' ), $d );
+		$on   = $d === $active;
+		$attr = '' !== $data_attr ? ' ' . $data_attr . '="' . esc_attr( (string) $d ) . '"' : '';
+		$out .= $live
+			? '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '"' . $attr . ' href="' . esc_url( add_query_arg( 'range', $d, $base_url ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( $text ) . '</a>'
+			: '<span class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" aria-disabled="true">' . esc_html( $text ) . '</span>';
+	}
+	return $out . '</div>';
 }
 
 /**

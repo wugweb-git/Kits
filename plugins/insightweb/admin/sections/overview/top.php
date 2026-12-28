@@ -42,16 +42,10 @@ function insightweb_overview_table_html( string $title, array $head, array $rows
 
 /** The 7 / 28 / 90 day picker as choice pills (links: they work without script). */
 function insightweb_overview_range_pills( int $range, bool $live ): string {
-	$out = '<div class="insightweb-pills" role="group" aria-label="' . esc_attr__( 'Time range', 'insightweb' ) . '">';
-	foreach ( array( 7, 28, 90 ) as $d ) {
-		/* translators: %d: number of days. */
-		$text = sprintf( _n( '%d day', '%d days', $d, 'insightweb' ), $d );
-		$on   = $d === $range;
-		$out .= $live
-			? '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" href="' . esc_url( add_query_arg( 'range', $d, insightweb_si_url( 'overview' ) ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( $text ) . '</a>'
-			: '<span class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" aria-disabled="true">' . esc_html( $text ) . '</span>';
+	if ( function_exists( 'insightweb_time_filter' ) ) {
+		return insightweb_time_filter( $range, insightweb_si_url( 'overview' ), array( 7, 28, 90 ), array( 'live' => $live, 'data_attr' => 'data-iw-range' ) );
 	}
-	return $out . '</div>';
+	return '';
 }
 
 /** The icon of each KPI card (the keys of insightweb_dash_shape()'s tiles). */
@@ -179,7 +173,7 @@ function insightweb_section_overview_top( array $p ): void {
 			if ( empty( $series[ $key ] ) ) {
 				continue;
 			}
-			$chips .= '<a class="insightweb-pill insightweb-pill--choice' . ( $key === $metric ? ' is-on' : '' ) . '" href="' . esc_url( add_query_arg( array( 'range' => $range, 'metric' => $key ), insightweb_si_url( 'overview' ) ) ) . '"' . ( $key === $metric ? ' aria-current="true"' : '' ) . '>' . esc_html( $label ) . '</a>';
+			$chips .= '<a class="insightweb-pill insightweb-pill--choice' . ( $key === $metric ? ' is-on' : '' ) . '" data-iw-range="' . esc_attr( (string) $range ) . '" data-iw-metric="' . esc_attr( $key ) . '" href="' . esc_url( add_query_arg( array( 'range' => $range, 'metric' => $key ), insightweb_si_url( 'overview' ) ) ) . '"' . ( $key === $metric ? ' aria-current="true"' : '' ) . '>' . esc_html( $label ) . '</a>';
 		}
 		$chips .= '</div>';
 	}

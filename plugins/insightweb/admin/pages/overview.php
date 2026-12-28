@@ -28,18 +28,18 @@ function insightweb_overview_sections(): array {
 		/* translators: 1: first position, 2: last position, 3: minimum impressions. */
 		'quick'       => array( sprintf( __( 'Quick wins (position %1$d–%2$d, at least %3$d impressions)', 'insightweb' ), $qr[0], $qr[1], INSIGHTWEB_SI_QUICK_MIN ), 'insightweb_section_overview_quick_wins' ),
 		'rising-week' => array( __( 'Trending this week', 'insightweb' ), 'insightweb_section_overview_rising_week' ),
-		'movers'      => array( __( 'Movers (28 days against the 28 before)', 'insightweb' ), 'insightweb_section_overview_movers' ),
+		'movers'      => array( __( 'Movers', 'insightweb' ), 'insightweb_section_overview_movers' ),
 		'brand'       => array( __( 'Brand', 'insightweb' ), 'insightweb_section_overview_brand' ),
-		'ai'          => array( __( 'AI referrals (GA4, 28 days)', 'insightweb' ), 'insightweb_section_overview_ai_referrals' ),
+		'ai'          => array( __( 'AI referrals', 'insightweb' ), 'insightweb_section_overview_ai_referrals' ),
 		'ai-cited'    => array( __( 'AI citations and prompts (imported)', 'insightweb' ), 'insightweb_section_overview_ai_citations' ),
 		'referrers'   => array( __( 'Top referrers (GA4)', 'insightweb' ), 'insightweb_section_overview_referrers' ),
 		'campaigns'   => array( (string) ( $camp['title'] ?? '' ), 'insightweb_section_overview_campaigns' ),
-		'nf'          => array( __( 'Not found (404s, GA4, 28 days)', 'insightweb' ), 'insightweb_section_overview_not_found' ),
+		'nf'          => array( __( 'Not found (404s)', 'insightweb' ), 'insightweb_section_overview_not_found' ),
 		'index'       => array( __( 'Index status (Search Console totals, and the pages we inspected)', 'insightweb' ), 'insightweb_section_overview_index_status' ),
 		'request'     => array( __( 'Request indexing (10 a day)', 'insightweb' ), 'insightweb_section_overview_request_indexing' ),
-		'gsc-types'   => array( __( 'Discover and Google News (Search Console, 28 days)', 'insightweb' ), 'insightweb_section_overview_discover_and_news' ),
-		'clarity'     => array( __( 'Clarity (28 days)', 'insightweb' ), 'insightweb_section_overview_clarity' ),
-		'site-search' => array( __( 'Searches on our site (28 days, minimum)', 'insightweb' ), 'insightweb_section_overview_site_search' ),
+		'gsc-types'   => array( __( 'Discover and Google News', 'insightweb' ), 'insightweb_section_overview_discover_and_news' ),
+		'clarity'     => array( __( 'Clarity', 'insightweb' ), 'insightweb_section_overview_clarity' ),
+		'site-search' => array( __( 'Searches on our site', 'insightweb' ), 'insightweb_section_overview_site_search' ),
 		'gaps'        => array( __( 'Content gaps (keyword map gaps and P2)', 'insightweb' ), 'insightweb_section_overview_content_gaps' ),
 	);
 	if ( ! $camp || ! insightweb_si_campaigns_live() ) {
@@ -59,7 +59,11 @@ function insightweb_page_overview(): void {
 	$shape = insightweb_overview_shape( insightweb_overview_facts() );
 	// With no figures yet the top section draws the same layout, empty, and says why; the boxes below stay, as on the earlier Overview.
 	if ( function_exists( 'insightweb_section_overview_top' ) ) {
+		$top_nonce = wp_create_nonce( 'insightweb_overview_top' );
+		echo '<div id="insightweb-overview-top" data-iw-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-iw-top-nonce="' . esc_attr( $top_nonce ) . '">';
 		insightweb_section_overview_top( insightweb_dashboard_payload() );
+		echo '</div>';
+		echo '<script>(function(){var wrap=document.getElementById("insightweb-overview-top");if(!wrap||!window.fetch){return;}wrap.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[data-iw-range],a[data-iw-metric]"):null;if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0){return;}e.preventDefault();var href=a.getAttribute("href")||"";var u;try{u=new URL(href,window.location.href);}catch(_){window.location.href=href;return;}var q=new URLSearchParams({action:"insightweb_overview_top",nonce:wrap.getAttribute("data-iw-top-nonce")||"",range:a.getAttribute("data-iw-range")||u.searchParams.get("range")||"28",metric:a.getAttribute("data-iw-metric")||u.searchParams.get("metric")||"clicks"});wrap.setAttribute("aria-busy","true");fetch(wrap.getAttribute("data-iw-ajax")+"?"+q.toString(),{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){if(j&&j.success&&j.data&&typeof j.data.html==="string"){wrap.innerHTML=j.data.html;if(window.history&&window.history.replaceState){window.history.replaceState(null,"",href);}}else{window.location.href=href;}}).catch(function(){window.location.href=href;}).finally(function(){wrap.removeAttribute("aria-busy");});});})();</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static progressive-enhancement script.
 	}
 	foreach ( $shape['counters'] as $c ) {
 		echo '<div class="postbox"><div class="inside iw-counter"><strong class="iw-counter__value">' . esc_html( $c['value'] ) . '</strong><span class="iw-counter__body"><span class="iw-counter__label">' . insightweb_icon( 'warning' ) . ' ' . esc_html( $c['label'] ) . '</span><span class="iw-counter__purpose">' . esc_html( $c['purpose'] ) . '</span></span>' . insightweb_btn( (string) $c['button']['label'], 'arrow-right', array( 'href' => $c['button']['href'] ) ) . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
@@ -127,3 +131,32 @@ function insightweb_overview_mini_table( array $rows, array $cols ): void {
 	}
 	echo '</tbody></table>';
 }
+
+/**
+ * AJAX handler for swapping the Overview 7 / 28 / 90 day range & chart metric without a full page reload.
+ * Keeps full-page links as a no-JS fallback.
+ */
+add_action(
+	'wp_ajax_insightweb_overview_top',
+	function () {
+		if ( ! current_user_can( insightweb_si_cap() ) ) {
+			wp_send_json_error( array( 'message' => __( 'Not allowed.', 'insightweb' ) ), 403 );
+		}
+		check_ajax_referer( 'insightweb_overview_top', 'nonce' );
+		$range = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28;
+		if ( ! in_array( $range, array( 7, 28, 90 ), true ) ) {
+			$range = 28;
+		}
+		$metric = isset( $_GET['metric'] ) ? sanitize_key( wp_unslash( $_GET['metric'] ) ) : 'clicks';
+		if ( ! in_array( $metric, array( 'clicks', 'impr', 'pos' ), true ) ) {
+			$metric = 'clicks';
+		}
+		$_GET['range']  = (string) $range;
+		$_GET['metric'] = $metric;
+		ob_start();
+		if ( function_exists( 'insightweb_section_overview_top' ) ) {
+			insightweb_section_overview_top( insightweb_dashboard_payload() );
+		}
+		wp_send_json_success( array( 'html' => (string) ob_get_clean() ) );
+	}
+);
