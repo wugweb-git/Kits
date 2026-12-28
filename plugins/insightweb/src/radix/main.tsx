@@ -133,7 +133,15 @@ function exportTableJson(table: HTMLTableElement, hiddenCols: Set<number>): void
 
 /* ── 1. Data Table Toolbar (Radix Popover + DropdownMenu + Checkbox) ─────── */
 
-function TableToolbar({ table, tableId }: { table: HTMLTableElement; tableId: string }) {
+function TableToolbar({
+	table,
+	tableId,
+	inline = false,
+}: {
+	table: HTMLTableElement;
+	tableId: string;
+	inline?: boolean;
+}) {
 	const cols = useMemo<ColMeta[]>(() => {
 		const row = table.querySelector('thead tr:first-child');
 		if (!row) return [];
@@ -211,35 +219,41 @@ function TableToolbar({ table, tableId }: { table: HTMLTableElement; tableId: st
 
 	return (
 		<Tooltip.Provider delayDuration={250}>
-			<div className="iw-rx-toolbar" role="region" aria-label="Table controls">
-				<div className="iw-rx-toolbar-left">
-					<div className="iw-rx-search-wrap">
-						<Search size={14} className="iw-rx-search-ico" aria-hidden="true" />
-						<input
-							type="search"
-							className="iw-rx-search-input"
-							placeholder="Filter visible rows…"
-							aria-label="Filter visible rows"
-							value={query}
-							onChange={(e) => setQuery(e.target.value)}
-						/>
-						{query && (
-							<button
-								type="button"
-								className="iw-rx-search-clear"
-								aria-label="Clear filter"
-								onClick={() => setQuery('')}
-							>
-								<X size={12} />
-							</button>
+			<div
+				className={inline ? 'iw-rx-toolbar iw-rx-toolbar--inline' : 'iw-rx-toolbar'}
+				role="region"
+				aria-label="Table controls"
+			>
+				{!inline && (
+					<div className="iw-rx-toolbar-left">
+						<div className="iw-rx-search-wrap">
+							<Search size={14} className="iw-rx-search-ico" aria-hidden="true" />
+							<input
+								type="search"
+								className="iw-rx-search-input"
+								placeholder="Filter visible rows…"
+								aria-label="Filter visible rows"
+								value={query}
+								onChange={(e) => setQuery(e.target.value)}
+							/>
+							{query && (
+								<button
+									type="button"
+									className="iw-rx-search-clear"
+									aria-label="Clear filter"
+									onClick={() => setQuery('')}
+								>
+									<X size={12} />
+								</button>
+							)}
+						</div>
+						{totalCount > 0 && (
+							<span className="iw-rx-count-pill" aria-live="polite">
+								{query ? `${visibleCount} / ${totalCount}` : `${totalCount} rows`}
+							</span>
 						)}
 					</div>
-					{totalCount > 0 && (
-						<span className="iw-rx-count-pill" aria-live="polite">
-							{query ? `${visibleCount} / ${totalCount}` : `${totalCount} rows`}
-						</span>
-					)}
-				</div>
+				)}
 
 				<div className="iw-rx-toolbar-right">
 					{cols.length > 2 && (
@@ -485,8 +499,8 @@ function GlobalTooltipHost() {
 	const [tip, setTip] = useState<{ text: string; rect: DOMRect } | null>(null);
 
 	useEffect(() => {
-		const resolveText = (el: Element | null): { text: string; target: Element } | null => {
-			if (!el) return null;
+		const resolveText = (el: EventTarget | null): { text: string; target: Element } | null => {
+			if (!(el instanceof Element)) return null;
 			const target = el.closest('[data-iw-tip], .insightweb-info, .insightweb-topnav a[title], button[title], th abbr[title]');
 			if (!target) return null;
 			if (target.hasAttribute('title') && !target.hasAttribute('data-iw-tip')) {
@@ -501,7 +515,7 @@ function GlobalTooltipHost() {
 		};
 
 		const show = (e: Event) => {
-			const res = resolveText(e.target as Element | null);
+			const res = resolveText(e.target);
 			if (!res) return;
 			setTip({ text: res.text, rect: res.target.getBoundingClientRect() });
 		};
@@ -643,7 +657,27 @@ function enhanceTables() {
 		const rows = table.querySelectorAll('tbody tr');
 		if (rows.length < 2) return; // Don't clutter single-row empty tables
 		table.classList.add('iw-rx-table-enhanced');
+
+		// Overview summary cards stay clean with a single table header & zero redundant toolbars.
+		if (table.closest('.insightweb-boxes') || table.closest('#insightweb-overview-top')) {
+			mountedRoots.set(table, { render() {}, unmount() {} } as unknown as Root);
+			return;
+		}
+
+		// When a WP_List_Table already has .tablenav.top, mount compact utilities inline inside it
+		// so every table has ONE unified action/filter bar instead of two stacked bars.
+		const scope = table.closest('.insightweb-bulk-form, form') || table.parentElement;
+		const existingNav = scope ? scope.querySelector('.tablenav.top') : null;
 		const host = document.createElement('div');
+		if (existingNav) {
+			host.className = 'iw-rx-toolbar-host iw-rx-toolbar-host--inline alignleft actions';
+			existingNav.appendChild(host);
+			const root = createRoot(host);
+			root.render(<TableToolbar table={table} tableId={table.id || String(idx)} inline />);
+			mountedRoots.set(table, root);
+			return;
+		}
+
 		host.className = 'iw-rx-toolbar-host';
 		const scrollWrap = table.closest('.insightweb-table-wrap') || table;
 		if (!scrollWrap.parentNode) return;

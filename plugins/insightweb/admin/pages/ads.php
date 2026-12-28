@@ -46,8 +46,18 @@ add_action(
 		$caps     = function_exists( 'insightweb_ads_channel_capabilities' ) ? insightweb_ads_channel_capabilities() : array();
 		$conns    = function_exists( 'insightweb_connections' ) ? insightweb_connections() : array();
 		$checks   = defined( 'INSIGHTWEB_CHECKS_OPTION' ) ? (array) get_option( INSIGHTWEB_CHECKS_OPTION, array() ) : array();
+		$days = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display range filter.
+		if ( ! in_array( $days, array( 7, 28, 90, 180, 365 ), true ) ) {
+			$days = 28;
+		}
 		echo '<section class="insightweb-section insightweb-ads-overview"><h2>' . esc_html__( 'Paid channels & ad connectors', 'insightweb' ) . '</h2>';
 		echo '<p class="description">' . esc_html__( 'Normalized ad metrics (spend, impressions, clicks, CTR, CPC, conversions, ROAS) stay separate from organic SEO scores.', 'insightweb' ) . '</p>';
+		$ads_nonce = wp_create_nonce( 'insightweb_ads_range' );
+		echo '<div id="insightweb-ads-body" data-iw-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-iw-ads-nonce="' . esc_attr( $ads_nonce ) . '">';
+		insightweb_ads_render_range_body( $days );
+		echo '</div>';
+		echo '<script>(function(){var wrap=document.getElementById("insightweb-ads-body");if(!wrap||!window.fetch){return;}wrap.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[data-iw-ads-range]"):null;if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0){return;}e.preventDefault();var href=a.getAttribute("href")||"";var q=new URLSearchParams({action:"insightweb_ads_range",nonce:wrap.getAttribute("data-iw-ads-nonce")||"",range:a.getAttribute("data-iw-ads-range")||"28"});wrap.setAttribute("aria-busy","true");fetch(wrap.getAttribute("data-iw-ajax")+"?"+q.toString(),{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){if(j&&j.success&&j.data&&typeof j.data.html==="string"){wrap.innerHTML=j.data.html;if(window.history&&window.history.replaceState){window.history.replaceState(null,"",href);}}else{window.location.href=href;}}).catch(function(){window.location.href=href;}).finally(function(){wrap.removeAttribute("aria-busy");});});})();</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static progressive-enhancement script.
+		echo '<h3>' . esc_html__( 'Connected channels', 'insightweb' ) . '</h3>';
 		echo '<table class="widefat striped"><thead><tr>'
 			. '<th>' . esc_html__( 'Channel', 'insightweb' ) . '</th>'
 			. '<th>' . esc_html__( 'Auth method', 'insightweb' ) . '</th>'
@@ -77,15 +87,6 @@ add_action(
 				. '</tr>';
 		}
 		echo '</tbody></table>';
-		$days = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display range filter.
-		if ( ! in_array( $days, array( 7, 28, 90, 180, 365 ), true ) ) {
-			$days = 28;
-		}
-		$ads_nonce = wp_create_nonce( 'insightweb_ads_range' );
-		echo '<div id="insightweb-ads-body" data-iw-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-iw-ads-nonce="' . esc_attr( $ads_nonce ) . '">';
-		insightweb_ads_render_range_body( $days );
-		echo '</div>';
-		echo '<script>(function(){var wrap=document.getElementById("insightweb-ads-body");if(!wrap||!window.fetch){return;}wrap.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[data-iw-ads-range]"):null;if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0){return;}e.preventDefault();var href=a.getAttribute("href")||"";var q=new URLSearchParams({action:"insightweb_ads_range",nonce:wrap.getAttribute("data-iw-ads-nonce")||"",range:a.getAttribute("data-iw-ads-range")||"28"});wrap.setAttribute("aria-busy","true");fetch(wrap.getAttribute("data-iw-ajax")+"?"+q.toString(),{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){if(j&&j.success&&j.data&&typeof j.data.html==="string"){wrap.innerHTML=j.data.html;if(window.history&&window.history.replaceState){window.history.replaceState(null,"",href);}}else{window.location.href=href;}}).catch(function(){window.location.href=href;}).finally(function(){wrap.removeAttribute("aria-busy");});});})();</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static progressive-enhancement script.
 		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Manage connections', 'insightweb' ), 'plug', array( 'href' => add_query_arg( 'section', 'connections', insightweb_si_url( 'settings' ) ), 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</section>';
 	}

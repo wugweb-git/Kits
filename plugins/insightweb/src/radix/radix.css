@@ -222,7 +222,7 @@
 	align-items: center;
 	height: 22px;
 	padding: 0 8px;
-	border-radius: 999px;
+	border-radius: 5px;
 	background: #e2e8f0;
 	color: var(--iw-rx-ink);
 	font-size: 11px;
@@ -281,25 +281,21 @@
 	border-color: var(--iw-rx-danger-hover);
 }
 
-/* ── Enhanced Table Density, Visual Tokens & Sticky Headers ─────────────── */
+/* ── Enhanced Table Density, Visual Tokens & Clean Header Alignment ─────── */
 .iw-rx-table-enhanced {
 	font-variant-numeric: tabular-nums;
 	border: 1px solid var(--iw-rx-border) !important;
 	border-radius: var(--iw-rx-radius) !important;
-	border-collapse: separate !important;
-	border-spacing: 0 !important;
+	border-collapse: collapse !important;
 	background: var(--iw-rx-bg) !important;
 	box-shadow: var(--iw-rx-shadow-sm);
-	overflow: clip;
 }
 
-.iw-rx-table-enhanced thead th {
-	position: sticky;
-	top: 32px;
-	z-index: 2;
+.iw-rx-table-enhanced thead th,
+.iw-rx-table-enhanced thead td {
+	position: static;
 	background: var(--iw-rx-surface);
-	backdrop-filter: blur(6px);
-	box-shadow: inset 0 -1px 0 var(--iw-rx-border);
+	border-bottom: 1px solid var(--iw-rx-border) !important;
 	color: var(--iw-rx-ink-muted) !important;
 	font-size: 11px !important;
 	font-weight: 600 !important;
@@ -307,7 +303,15 @@
 	text-transform: uppercase;
 	padding-top: 9px !important;
 	padding-bottom: 9px !important;
+	vertical-align: middle;
 	white-space: nowrap;
+}
+
+.iw-rx-table-enhanced thead td.check-column,
+.iw-rx-table-enhanced tbody th.check-column {
+	vertical-align: middle;
+	padding-top: 8px !important;
+	padding-bottom: 8px !important;
 }
 
 .iw-rx-table-enhanced tbody td,
@@ -340,6 +344,28 @@
 
 .iw-rx-toolbar-host {
 	margin-top: 8px;
+}
+
+.iw-rx-toolbar-host--inline {
+	margin-top: 0;
+	padding: 0;
+	float: none !important;
+	display: inline-flex;
+	align-items: center;
+}
+
+.iw-rx-toolbar--inline {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+
+/* ── Unified Filter Chips (no 999px pill spam) ──────────────────────────── */
+body.pw-ui .subsubsub li > a,
+body.pw-ui .subsubsub li > span {
+	border-radius: 6px !important;
 }
 
 /* ── Segmented Controls (replaces pill spam across tabs, filters & buttons) ─ */
