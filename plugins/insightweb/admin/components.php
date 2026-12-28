@@ -281,6 +281,7 @@ function insightweb_tab_icon( string $key ): string {
 		'pages'     => 'file-text',
 		'links'     => 'link',
 		'clarity'   => 'activity',
+		'ads'       => 'bar-chart',
 		'server'    => 'server',
 		'checklist' => 'checklist',
 		'settings'  => 'settings',
