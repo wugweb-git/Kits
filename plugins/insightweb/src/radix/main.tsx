@@ -644,6 +644,74 @@ function CommandPaletteHost() {
 	);
 }
 
+/* ── 5. Radix Right-Side Slide-Over Drawer for Keyword Evidence (?kw_detail=) */
+
+function KwDetailDrawerHost() {
+	const [open, setOpen] = useState(false);
+	const [loading, setLoading] = useState(false);
+	const [title, setTitle] = useState('Keyword evidence');
+	const [html, setHtml] = useState('');
+
+	useEffect(() => {
+		const onClick = (e: MouseEvent) => {
+			if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+			const target = e.target;
+			if (!(target instanceof Element)) return;
+			const link = target.closest('a[href*="kw_detail="]') as HTMLAnchorElement | null;
+			if (!link || !link.href) return;
+			e.preventDefault();
+			setOpen(true);
+			setLoading(true);
+			setTitle('Keyword evidence');
+			setHtml('');
+			fetch(link.href, { credentials: 'same-origin' })
+				.then((r) => r.text())
+				.then((docText) => {
+					const doc = new DOMParser().parseFromString(docText, 'text/html');
+					const panel = doc.querySelector('.insightweb-kw-detail, #insightweb-kw-detail, .postbox');
+					if (panel) {
+						const h = panel.querySelector('h2, h3');
+						if (h && h.textContent) setTitle(h.textContent.trim());
+						setHtml(panel.innerHTML);
+					} else {
+						window.location.href = link.href;
+					}
+				})
+				.catch(() => {
+					window.location.href = link.href;
+				})
+				.finally(() => setLoading(false));
+		};
+		document.addEventListener('click', onClick, true);
+		return () => document.removeEventListener('click', onClick, true);
+	}, []);
+
+	return (
+		<Dialog.Root open={open} onOpenChange={setOpen}>
+			<Dialog.Portal>
+				<Dialog.Overlay className="iw-rx-overlay" />
+				<Dialog.Content className="iw-rx-drawer" aria-describedby={undefined}>
+					<div className="iw-rx-drawer-head">
+						<Dialog.Title className="iw-rx-drawer-title">{title}</Dialog.Title>
+						<Dialog.Close asChild>
+							<button type="button" className="iw-rx-btn" aria-label="Close drawer">
+								<X size={16} aria-hidden="true" />
+							</button>
+						</Dialog.Close>
+					</div>
+					<div className="iw-rx-drawer-body">
+						{loading ? (
+							<p className="description">Loading evidence…</p>
+						) : (
+							<div dangerouslySetInnerHTML={{ __html: html }} />
+						)}
+					</div>
+				</Dialog.Content>
+			</Dialog.Portal>
+		</Dialog.Root>
+	);
+}
+
 /* ── Boot & Table Discovery ──────────────────────────────────────────────── */
 
 const mountedRoots = new WeakMap<HTMLTableElement, Root>();
@@ -698,6 +766,7 @@ function boot() {
 			<GlobalTooltipHost />
 			<ConfirmDialogHost />
 			<CommandPaletteHost />
+			<KwDetailDrawerHost />
 		</>,
 	);
 
