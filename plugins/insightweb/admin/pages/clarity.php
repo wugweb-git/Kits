@@ -63,12 +63,7 @@ add_action(
 		if ( ! in_array( $range, array( 7, 28, 90 ), true ) ) {
 			$range = 28;
 		}
-		echo '<div class="insightweb-toolbar"><div class="insightweb-pills" role="group" aria-label="' . esc_attr__( 'Time range', 'insightweb' ) . '">';
-		foreach ( array( 7, 28, 90 ) as $d ) {
-			$on = $d === $range;
-			echo '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" href="' . esc_url( add_query_arg( 'range', $d, insightweb_si_url( 'clarity' ) ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( sprintf( /* translators: %d: days. */ _n( '%d day', '%d days', $d, 'insightweb' ), $d ) ) . '</a>';
-		}
-		echo '</div></div>';
+		echo '<div class="insightweb-toolbar">' . insightweb_time_filter( $range, insightweb_si_url( 'clarity' ), array( 7, 28, 90 ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		$summary = function_exists( 'insightweb_si_clarity_summary' ) && function_exists( 'insightweb_si_clarity_on' ) && insightweb_si_clarity_on() ? (array) insightweb_si_clarity_summary( $range ) : array();
 		if ( ! empty( $summary['days'] ) ) {
 			$days = (int) $summary['days'];

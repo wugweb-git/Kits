@@ -341,12 +341,7 @@ add_action(
 		if ( ! in_array( $range, array( 7, 28, 90 ), true ) ) {
 			$range = 28;
 		}
-		echo '<div class="insightweb-toolbar"><div class="insightweb-pills" role="group" aria-label="' . esc_attr__( 'Time range', 'insightweb' ) . '">';
-		foreach ( array( 7, 28, 90 ) as $d ) {
-			$on = $d === $range;
-			echo '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" href="' . esc_url( add_query_arg( 'range', $d, $base ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( sprintf( /* translators: %d: days. */ _n( '%d day', '%d days', $d, 'insightweb' ), $d ) ) . '</a>';
-		}
-		echo '</div></div>';
+		echo '<div class="insightweb-toolbar">' . insightweb_time_filter( $range, $base, array( 7, 28, 90 ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		$table = new InsightWeb_SI_Pages_Table();
 		$table->prepare_items();
 		$table->views();

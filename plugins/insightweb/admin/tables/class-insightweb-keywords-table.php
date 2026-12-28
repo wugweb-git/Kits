@@ -543,6 +543,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( (int) $item->dismissed ) {
 			$actions['reopen'] = insightweb_btn( __( 'Reopen suggestion', 'insightweb' ), 'refresh', array( 'href' => insightweb_si_kw_action_url( 'reopen', (int) $item->id ), 'size' => 'sm' ) );
 		} elseif ( '' !== (string) $item->action ) {
+			$actions['detail'] = insightweb_btn( __( 'Evidence', 'insightweb' ), 'info', array( 'href' => add_query_arg( array( 'kw_detail' => (int) $item->id ), insightweb_si_url( 'keywords' ) ), 'size' => 'sm' ) );
 			$actions['decide'] = insightweb_btn( __( 'Decide, with reason', 'insightweb' ), 'check', array( 'href' => add_query_arg( array( 'decide_kw' => (int) $item->id ), insightweb_si_url( 'keywords' ) ), 'size' => 'sm' ) );
 		}
 		// The text takes the room; the "…" menu sits at the end of the first line.

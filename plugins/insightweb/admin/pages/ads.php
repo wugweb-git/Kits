@@ -100,12 +100,7 @@ function insightweb_ads_render_range_body( int $days ): void {
 	if ( ! in_array( $days, array( 7, 28, 90, 180, 365 ), true ) ) {
 		$days = 28;
 	}
-	echo '<div class="insightweb-toolbar"><div class="insightweb-pills" role="group" aria-label="' . esc_attr__( 'Time range', 'insightweb' ) . '">';
-	foreach ( array( 7, 28, 90, 180, 365 ) as $d ) {
-		$on = $d === $days;
-		echo '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" data-iw-ads-range="' . esc_attr( (string) $d ) . '" href="' . esc_url( add_query_arg( 'range', $d, insightweb_si_url( 'ads' ) ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( sprintf( /* translators: %d: days. */ _n( '%d day', '%d days', $d, 'insightweb' ), $d ) ) . '</a>';
-	}
-	echo '</div></div>';
+	echo '<div class="insightweb-toolbar">' . insightweb_time_filter( $days, insightweb_si_url( 'ads' ), array( 7, 28, 90, 180, 365 ), array( 'data_attr' => 'data-iw-ads-range' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	$totals = function_exists( 'insightweb_ads_summary' ) ? insightweb_ads_summary( $days ) : array();
 	echo '<h2>' . esc_html__( 'Campaign totals', 'insightweb' ) . '</h2>';
 	if ( ! $totals ) {
