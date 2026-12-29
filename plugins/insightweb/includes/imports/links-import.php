@@ -432,6 +432,7 @@ function insightweb_si_links_reads_section(): void {
 			),
 		);
 	}
+	echo '<div class="iw-summary-card">';
 	insightweb_si_simple_table(
 		'link-reads',
 		array(
@@ -448,6 +449,7 @@ function insightweb_si_links_reads_section(): void {
 			),
 		)
 	);
+	echo '</div>';
 	if ( ! empty( $pages['rows'] ) ) {
 		/* translators: %s: date read. */
 		echo '<h2>' . esc_html( sprintf( __( 'Top linked pages (Search Console, read %s)', 'insightweb' ), mysql2date( 'j M Y', (string) $pages['day'] ) ) ) . '</h2>';
@@ -464,6 +466,7 @@ function insightweb_si_links_reads_section(): void {
 				),
 			);
 		}
+		echo '<div class="iw-summary-card">';
 		insightweb_si_simple_table(
 			'linked-pages',
 			array(
@@ -480,5 +483,6 @@ function insightweb_si_links_reads_section(): void {
 				),
 			)
 		);
+		echo '</div>';
 	}
 }

@@ -726,8 +726,12 @@ function enhanceTables() {
 		if (rows.length < 2) return; // Don't clutter single-row empty tables
 		table.classList.add('iw-rx-table-enhanced');
 
-		// Overview summary cards stay clean with a single table header & zero redundant toolbars.
-		if (table.closest('.insightweb-boxes') || table.closest('#insightweb-overview-top')) {
+		// Overview summary cards and compact summary tables stay clean with zero redundant toolbars.
+		if (
+			table.closest('.insightweb-boxes') ||
+			table.closest('#insightweb-overview-top') ||
+			table.closest('.iw-summary-card')
+		) {
 			mountedRoots.set(table, { render() {}, unmount() {} } as unknown as Root);
 			return;
 		}

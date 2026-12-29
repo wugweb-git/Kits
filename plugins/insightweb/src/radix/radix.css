@@ -370,13 +370,16 @@
 	background: var(--iw-rx-surface-hover) !important;
 }
 
-/* Keep Overview summary cards clean (no top/bottom Bulk actions & Apply clutter) */
+/* Keep Overview summary cards & compact summary tables clean (no Bulk actions & Apply clutter) */
 #insightweb-overview-top .tablenav,
 .insightweb-boxes .tablenav,
+.iw-summary-card .tablenav,
 #insightweb-overview-top .check-column,
 .insightweb-boxes .check-column,
+.iw-summary-card .check-column,
 #insightweb-overview-top tfoot,
-.insightweb-boxes tfoot {
+.insightweb-boxes tfoot,
+.iw-summary-card tfoot {
 	display: none !important;
 }
 
@@ -419,14 +422,16 @@
 
 /* ── Unified Filter Chips (Google-clean 6px chips, no 999px pill spam) ──── */
 body.pw-ui .subsubsub li > a,
-body.pw-ui .subsubsub li > span {
+body.pw-ui .subsubsub li > span,
+body.pw-ui .insightweb-rec__pill {
 	border-radius: 6px !important;
 	border-color: var(--iw-rx-border-strong) !important;
 	font-size: 12.5px !important;
 	padding: 5px 10px !important;
 }
 
-body.pw-ui .subsubsub a.current {
+body.pw-ui .subsubsub a.current,
+body.pw-ui .insightweb-rec__pill[aria-current='page'] {
 	background: #e8f0fe !important;
 	border-color: #d2e3fc !important;
 	color: #0b57d0 !important;
