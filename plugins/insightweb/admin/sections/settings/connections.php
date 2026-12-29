@@ -1384,6 +1384,36 @@ add_action(
 		echo function_exists( 'insightweb_si_cron_notice_html' ) ? insightweb_si_cron_notice_html() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '<p class="description">' . esc_html__( 'Where the figures come from. Connect keeps reading a service every day; Disconnect pauses it and keeps what is stored.', 'insightweb' ) . '</p>';
 		echo insightweb_conn_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+		if ( function_exists( 'insightweb_conn_methods' ) ) {
+			$methods_map = insightweb_conn_methods();
+			$prefs       = function_exists( 'insightweb_conn_method_prefs' ) ? insightweb_conn_method_prefs() : array();
+			echo '<h3>' . esc_html__( 'Connection methods & fallback order', 'insightweb' ) . '</h3>';
+			echo '<p class="description">' . esc_html__( 'Choose the preferred connection method for providers that support multiple auth paths. Existing stored credentials stay intact.', 'insightweb' ) . '</p>';
+			echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
+				. '<th>' . esc_html__( 'Provider', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Active method', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Fallback order', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Action', 'insightweb' ) . '</th>'
+				. '</tr></thead><tbody>';
+			foreach ( $methods_map as $pid => $meta ) {
+				$first  = (string) ( $meta['methods'][0]['id'] ?? '' );
+				$active = (string) ( $prefs[ $pid ] ?? $first );
+				echo '<tr><td><strong>' . esc_html( (string) $meta['label'] ) . '</strong></td>'
+					. '<td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="insightweb-actions" style="display:flex;gap:6px;align-items:center;">'
+					. '<input type="hidden" name="action" value="insightweb_conn_method">'
+					. '<input type="hidden" name="provider" value="' . esc_attr( (string) $pid ) . '">'
+					. wp_nonce_field( 'insightweb_conn_method', '_wpnonce', true, false )
+					. '<select name="method" aria-label="' . esc_attr( sprintf( /* translators: %s: provider name. */ __( 'Method for %s', 'insightweb' ), (string) $meta['label'] ) ) . '">';
+				foreach ( (array) $meta['methods'] as $m ) {
+					$mid = (string) ( $m['id'] ?? '' );
+					echo '<option value="' . esc_attr( $mid ) . '"' . selected( $active, $mid, false ) . '>' . esc_html( (string) ( $m['label'] ?? $mid ) ) . '</option>';
+				}
+				echo '</select></td>'
+					. '<td><code>' . esc_html( (string) ( $meta['fallback'] ?? '' ) ) . '</code></td>'
+					. '<td><button type="submit" class="button button-small">' . esc_html__( 'Save', 'insightweb' ) . '</button></form></td></tr>';
+			}
+			echo '</tbody></table></div>';
+		}
 		echo '</td></tr>';
 	},
 	1

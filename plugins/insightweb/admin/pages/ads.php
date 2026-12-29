@@ -87,6 +87,31 @@ add_action(
 				. '</tr>';
 		}
 		echo '</tbody></table>';
+		if ( function_exists( 'insightweb_ai_spend_providers' ) && function_exists( 'insightweb_ai_spend_get' ) ) {
+			$ai_providers = insightweb_ai_spend_providers();
+			$ai_snap      = insightweb_ai_spend_get();
+			$ai_sum       = insightweb_ai_spend_summary( (array) $ai_snap['rows'] );
+			echo '<h3>' . esc_html__( 'Metered AI spend (separate from Ads)', 'insightweb' ) . '</h3>';
+			echo '<p class="description">' . esc_html__( 'Provider-reported billing/usage only. Currencies are never combined, and unavailable providers are never shown as zero spend.', 'insightweb' ) . '</p>';
+			echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
+				. '<th>' . esc_html__( 'Provider', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Billing API', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Cost', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Provenance', 'insightweb' ) . '</th>'
+				. '</tr></thead><tbody>';
+			foreach ( $ai_providers as $apid => $apmeta ) {
+				$prow = $ai_sum['providers'][ $apid ] ?? null;
+				$cost = ( is_array( $prow ) && null !== $prow['cost'] && 'unavailable' !== $prow['cost_type'] )
+					? esc_html( trim( $prow['currency'] . ' ' . number_format_i18n( (float) $prow['cost'], 4 ) ) )
+					: esc_html__( 'Unavailable', 'insightweb' );
+				$prov = is_array( $prow ) ? (string) $prow['cost_type'] : ( ! empty( $apmeta['billing'] ) ? __( 'Not connected', 'insightweb' ) : __( 'No standard API', 'insightweb' ) );
+				echo '<tr><td><strong>' . esc_html( (string) $apmeta['label'] ) . '</strong></td>'
+					. '<td>' . esc_html( (string) $apmeta['auth'] ) . '</td>'
+					. '<td>' . $cost . '</td>'
+					. '<td>' . esc_html( $prov ) . '</td></tr>';
+			}
+			echo '</tbody></table></div>';
+		}
 		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Manage connections', 'insightweb' ), 'plug', array( 'href' => add_query_arg( 'section', 'connections', insightweb_si_url( 'settings' ) ), 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</section>';
 	}

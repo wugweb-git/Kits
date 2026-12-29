@@ -1055,6 +1055,24 @@ function insightweb_rec_canonical_map(): array {
 }
 
 /**
+ * Optional threshold evaluation for Rank Math SEO Score evidence (Section 14.5.8). Pure.
+ * Never silently alters recommendation ranking when no explicit threshold is configured.
+ *
+ * @param int|null $score     Rank Math score (0..100) or null when missing.
+ * @param int|null $threshold Owner-configured threshold (1..100) or null when unconfigured.
+ * @return string 'missing'|'unconfigured'|'below'|'meets'
+ */
+function insightweb_rec_rankmath_score_flag( ?int $score, ?int $threshold = null ): string {
+	if ( null === $score ) {
+		return 'missing';
+	}
+	if ( null === $threshold || $threshold <= 0 ) {
+		return 'unconfigured';
+	}
+	return $score < $threshold ? 'below' : 'meets';
+}
+
+/**
  * Pure evidence wrapper for Rank Math SEO Score per path (Section 14.5.2).
  * Explicitly preserves missing (available=false, score=null) vs numeric zero (available=true, score=0).
  * No threshold or scoring weight is applied here.

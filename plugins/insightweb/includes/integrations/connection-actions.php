@@ -104,3 +104,56 @@ function insightweb_conn_methods(): array {
 		),
 	);
 }
+
+/** Option storing preferred active method per multi-method provider (Section 14.5.6, non-autoloaded). */
+const INSIGHTWEB_CONN_METHOD_PREFS_OPT = 'insightweb_conn_method_prefs';
+
+/**
+ * Read saved preferred connection method per provider.
+ *
+ * @return array<string,string>
+ */
+function insightweb_conn_method_prefs(): array {
+	$raw = function_exists( 'get_option' ) ? get_option( INSIGHTWEB_CONN_METHOD_PREFS_OPT, array() ) : array();
+	return is_array( $raw ) ? array_map( 'sanitize_key', $raw ) : array();
+}
+
+/**
+ * Sanitize a provider => method choice against insightweb_conn_methods(). Pure.
+ *
+ * @param string $provider Provider slug.
+ * @param string $method   Method slug.
+ */
+function insightweb_conn_method_valid( string $provider, string $method ): bool {
+	$all = insightweb_conn_methods();
+	if ( ! isset( $all[ $provider ]['methods'] ) ) {
+		return false;
+	}
+	foreach ( (array) $all[ $provider ]['methods'] as $m ) {
+		if ( (string) ( $m['id'] ?? '' ) === $method ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+if ( function_exists( 'add_action' ) ) {
+	add_action(
+		'admin_post_insightweb_conn_method',
+		function () {
+			if ( ! current_user_can( insightweb_si_cap() ) ) {
+				wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+			}
+			check_admin_referer( 'insightweb_conn_method' );
+			$provider = isset( $_POST['provider'] ) ? sanitize_key( wp_unslash( $_POST['provider'] ) ) : '';
+			$method   = isset( $_POST['method'] ) ? sanitize_key( wp_unslash( $_POST['method'] ) ) : '';
+			if ( insightweb_conn_method_valid( $provider, $method ) ) {
+				$prefs              = insightweb_conn_method_prefs();
+				$prefs[ $provider ] = $method;
+				update_option( INSIGHTWEB_CONN_METHOD_PREFS_OPT, $prefs, false );
+			}
+			wp_safe_redirect( add_query_arg( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'settings', 'section' => 'connections', 'msg' => 'saved' ), admin_url( 'admin.php' ) ) );
+			exit;
+		}
+	);
+}

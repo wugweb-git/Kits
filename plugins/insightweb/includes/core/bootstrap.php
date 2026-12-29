@@ -186,6 +186,9 @@ foreach ( array(
 	'includes/integrations/openai.php',
 	'includes/integrations/google-ads.php',
 	'includes/integrations/ads-ingest.php',
+	'includes/integrations/ai-spend.php',
+	'includes/integrations/meta-organic.php',
+	'includes/functions/opportunity-intel.php',
 	'includes/integrations/seranking.php',
 	'includes/integrations/amplitude.php', // the Amplitude tag in the front end's head: a key row on Settings → Connections, inert until a consent tool allows analytics
 	'includes/integrations/hotjar.php', // the Hotjar tag in the front end's head: a Site ID row on Settings → Connections, inert until a consent tool allows analytics
