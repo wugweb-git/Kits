@@ -2,9 +2,12 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
-## 1.8.0 (27 Dec 2026)
+## 1.8.0 (29 Dec 2026)
 
-- Added: Radix UI progressive-enhancement layer (`src/radix/`, built to `assets/admin/insightweb-radix.js` & `.css`) adding live row filtering, column visibility popovers, row density selector, CSV & JSON exports, sticky headers, accessible tooltips, AlertDialog confirms, and `⌘K` command palette over all InsightWeb admin screens.
+- Added: Approved Section 14.4.1 & 14.5.4–14.5.8 wave (`38cadf3c`): pure Opportunity Intelligence correlation (`includes/functions/opportunity-intel.php`), cross-provider metered AI spend inventory & table on `Ads` (`includes/integrations/ai-spend.php`, separate from paid Ads spend), Meta organic Page clicks canonical join helper (`includes/integrations/meta-organic.php`), interactive Connection method-switcher UI (`admin/sections/settings/connections.php` + `admin_post_insightweb_conn_method`), optional Rank Math threshold helper (`insightweb_rec_rankmath_score_flag()`), and `tests/section-14-approved-wave-test.php` (`24/24`).
+- Fixed: `insightweb_rec_source_states()` (`556612d3`) no longer marks `rising` as `late` when at least one active rising source (`rising_trends_rss`) is fresh.
+- Fixed & Improved: Material 3 / Google-clean UI polish and Radix UI fixes (`5c6cc3fb`, `2628497c`, `4d8be8c2`, `9a6e1fa9`): guarded `GlobalTooltipHost` against non-`Element` targets, removed broken sticky `thead` overlap, unified inline `.tablenav.top` toolbars, added Radix right-side slide-over Evidence drawer for `?kw_detail=`, shortened verbose table headers, added `Ads` nav icon (`bar-chart`), converted `Recommendations` chips to `6px` tonal style, and hid redundant summary chrome on Overview & Backlinks cards.
+- Added: Radix UI progressive-enhancement layer (`src/radix/`, built to `assets/admin/insightweb-radix.js` & `.css`) adding live row filtering, column visibility popovers, row density selector, CSV & JSON exports, accessible tooltips, AlertDialog confirms, and `⌘K` command palette over all InsightWeb admin screens.
 - Added: Pure JSON table export helpers (`insightweb_table_json()`, `insightweb_table_json_name()`) in `includes/functions/table-export.php` and `tests/table-export-json-test.php`.
 - Changed: Google Trends RSS refresh cadence updated from `daily` (24h) to `twicedaily` (12h) with automatic rescheduling of existing events and an on-action refresh helper (`insightweb_si_trends_refresh_now()`).
 - Added: Extended WP-CLI `wp insightweb fetch` with `trends`, `ads`, `amplitude`, and `seranking`, and added `wp insightweb integrations` and `wp insightweb export --source=ads|keywords|connections --format=json|csv`.

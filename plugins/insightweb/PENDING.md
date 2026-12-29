@@ -1,8 +1,8 @@
 # InsightWeb: Pending & Roadmap
 
-## Status, 27 Dec 2026 (1.8.0 — `feature/insightweb-section-16-closure`)
+## Status, 29 Dec 2026 (1.8.0 — `main` @ `38cadf3c`)
 
-> **Notion note:** Reconciled directly against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` (Sections 14.2, 14.3, 14.3.1, 14.5, and Build Plans B5–B12 / O9), plus repository source code, Git history, executed tests, and read-only SSH checks on `test.wugweb.com` & `wugweb.com`. Notion itself is not edited automatically.
+> **Notion note:** Reconciled directly against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` (Sections 14.2, 14.3, 14.3.1, 14.4, 14.5, and Build Plans B5–B12 / O9), plus repository source code, Git history, `212/212` passing plain tests, green CI (`52451191217` on `38cadf3c`), and live SSH verification across `test.wugweb.com`, `wugweb.com`, `staging.animalwrites.in`, `ikanhealth.in`, and `musiclinkd.com`. Notion itself is kept read-only until manually reconciled.
 
 ### Evidence-Backed Open-Item Register (1.8.0 Audit)
 
@@ -37,17 +37,23 @@
 | **Section 14.5.1–14.5.3 (GA4 key events, Rank Math score, canonical)** | **DONE** | `c0de71e0` (`section-14-5-evidence-test.php` **14/14**): GA4 `key_events` slice/reader, Rank Math missing vs `0` evidence, read-only canonical collector wired into duplicate evidence. |
 | **B10 device click curve & B11 `brandedClassification` storage** | **DONE** | `6f69b0dc` (`b10-b11-o9-helpers-test.php` **11/11**): `insightweb_si_ctr_curve_by_device()`, non-autoloaded `insightweb_gsc_branded` store/get + `schema.php` cleanup. |
 | **Clean UI window labels & AJAX 7/28/90 range swap** | **DONE** | `d929681a`, `a84f1b73`, `2a038d43` cleaned Overview/Ads/Clarity/Pages/Recommendations/table labels; AJAX `insightweb_overview_top` range/metric swap with no-JS link fallback. |
+| **Section 14.4.1 — Opportunity Intelligence correlation** | **DONE** | `38cadf3c` (`includes/functions/opportunity-intel.php`, `section-14-approved-wave-test.php`): pure `insightweb_opportunity_correlate()` covering all 5 mismatch types without duplicating P1/P2 rules. |
+| **Section 14.5.4 — Metered AI spend (separate from Ads)** | **DONE** | `38cadf3c` (`includes/integrations/ai-spend.php`, `admin/pages/ads.php`): 4-provider billing inventory, currency isolation, measured `0` vs `unavailable`; live billing rows await admin API keys (`INSIGHTWEB_OPENAI_ADMIN_KEY`). |
+| **Section 14.5.5 — Meta organic Page clicks per linked page** | **DONE** | `38cadf3c` (`includes/integrations/meta-organic.php`): strict canonical same-host URL matching, `organic` scope separate from paid Ads, aggregate-only rows never split; live data awaits Meta Page Insights permissions. |
+| **Section 14.5.6 — Interactive method-switcher UI** | **DONE** | `38cadf3c` (`connection-actions.php` + `admin/sections/settings/connections.php`): `admin_post_insightweb_conn_method` + non-autoloaded `insightweb_conn_method_prefs` + live Connections table built on `insightweb_conn_methods()`. |
+| **Section 14.5.8 — Rank Math optional threshold helper** | **DONE** | `38cadf3c` (`includes/functions/rec-sources.php`): `insightweb_rec_rankmath_score_flag( ?int $score, ?int $threshold = null )` returns `missing` / `unconfigured` / `below` / `meets` (never alters ranking silently). |
+| **Recommendation `rising` freshness & UI polish** | **DONE** | `556612d3` fixed `rising` falsely marked `late` when `rising_trends_rss` was fresh (live `state: "ok", fresh: true`); `5c6cc3fb`, `2628497c`, `4d8be8c2`, `9a6e1fa9` fixed tooltip `Element` crash, sticky header overlap, duplicate toolbars, Material 3 tonal system, Radix Evidence drawer, `6px` `Recommendations` chips, and clean `Backlinks` summary tables. |
 | **PR #10 (`agent/brand-os-evidence-audit`)** | **DEFERRED** | Build fixed (`a5c34c44`, CI **green**); kept as **Draft** until owner approves merge. |
 | **Manual Safari & VoiceOver screen-reader QA** | **DEFERRED** | Explicitly deferred by owner; Chrome responsive QA (`1440px`/`768px`/`375px`) completed on 13/13 active tabs. |
 | **Failing provider keys (`PSI`, `Ahrefs`, `Semrush`, `OpenRush`, `Pinterest`)** | **OWNER ACTION REQUIRED** | Provider-side 400/401/expired credentials; rotate or replace in Connections. Also rotate the previously pasted OpenSEO key when convenient. |
 
 ### Register Summary Counts (1.8.0)
-- **DONE:** `15`
+- **DONE:** `21` *(all unblocked code & UI items verified on `main` @ `38cadf3c` and deployed across 5 sites)*
 - **IMPLEMENTED — VALIDATION PENDING:** `5`
 - **OWNER ACTION REQUIRED:** `3`
 - **DEFERRED:** `2`
 - **REJECTED:** `1`
-- **OPEN — IMPLEMENTATION:** `0` *(no unblocked code-level gaps remaining inside this PR scope)*
+- **OPEN — IMPLEMENTATION:** `0` *(no unblocked code-level gaps remaining)*
 
 ---
 
