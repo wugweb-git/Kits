@@ -343,10 +343,13 @@ function insightweb_rec_source_states( ?array $window = null ): array {
 	);
 
 	// Rising terms: every rising source together (a blocked source is a known limit, not a failure, as in Site Health).
-	$problem = '';
-	$dry     = 0;
-	$late    = false;
-	$any_run = false;
+	// Rising is late only when NO active (unblocked) rising source has a fresh run, so one stale optional source does not
+	// block the daily Recommendation run from judging fresh Trends RSS / related results.
+	$problem   = '';
+	$dry       = 0;
+	$any_fresh = false;
+	$any_late  = false;
+	$any_run   = false;
 	if ( function_exists( 'insightweb_si_runs' ) ) {
 		foreach ( array_keys( insightweb_si_runs() ) as $rk ) {
 			if ( 0 !== strpos( (string) $rk, 'rising_' ) ) {
@@ -359,9 +362,14 @@ function insightweb_rec_source_states( ?array $window = null ): array {
 			}
 			$problem = '' === $problem ? $facts['problem'] : $problem;
 			$dry     = max( $dry, $facts['dry_days'] );
-			$late    = $late || $facts['late'];
+			if ( $facts['late'] ) {
+				$any_late = true;
+			} else {
+				$any_fresh = true;
+			}
 		}
 	}
+	$late = $any_late && ! $any_fresh;
 	$out['rising'] = insightweb_rec_source_state(
 		array(
 			'installed' => true,
@@ -372,7 +380,7 @@ function insightweb_rec_source_states( ?array $window = null ): array {
 		)
 	);
 
-	// Duplicates: the old-address redirects (Rank Math redirections and old post slugs). Canonical is not stored anywhere.
+	// Duplicates: old-address redirects (Rank Math redirections and old post slugs) plus read-only canonical map.
 	$out['redirects'] = insightweb_rec_source_state(
 		array(
 			'installed' => true,
