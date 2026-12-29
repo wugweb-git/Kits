@@ -1,8 +1,8 @@
 # InsightWeb: Pending & Roadmap
 
-## Status, 29 Dec 2026 (1.8.0 — `main` @ `38cadf3c`)
+## Status, 29 Dec 2026 (1.8.0 — `main` @ `44c442c9`)
 
-> **Notion note:** Reconciled directly against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` (Sections 14.2, 14.3, 14.3.1, 14.4, 14.5, and Build Plans B5–B12 / O9), plus repository source code, Git history, `212/212` passing plain tests, green CI (`52451191217` on `38cadf3c`), and live SSH verification across `test.wugweb.com`, `wugweb.com`, `staging.animalwrites.in`, `ikanhealth.in`, and `musiclinkd.com`. Notion itself is kept read-only until manually reconciled.
+> **Notion note:** Reconciled directly against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` (updated 29 Dec 2026 with PR #132 merged at `ca654425`, `14.4.1`, `14.5.4–14.5.8`), repository source code, `212/212` passing plain tests, green CI (`52451191217` on `38cadf3c`; `52457831318` running on `44c442c9`), and live SSH verification across `test.wugweb.com`, `wugweb.com`, `staging.animalwrites.in`, `ikanhealth.in`, and `musiclinkd.com`.
 
 ### Evidence-Backed Open-Item Register (1.8.0 Audit)
 
@@ -38,7 +38,7 @@
 | **B10 device click curve & B11 `brandedClassification` storage** | **DONE** | `6f69b0dc` (`b10-b11-o9-helpers-test.php` **11/11**): `insightweb_si_ctr_curve_by_device()`, non-autoloaded `insightweb_gsc_branded` store/get + `schema.php` cleanup. |
 | **Clean UI window labels & AJAX 7/28/90 range swap** | **DONE** | `d929681a`, `a84f1b73`, `2a038d43` cleaned Overview/Ads/Clarity/Pages/Recommendations/table labels; AJAX `insightweb_overview_top` range/metric swap with no-JS link fallback. |
 | **Section 14.4.1 — Opportunity Intelligence correlation** | **DONE** | `38cadf3c` (`includes/functions/opportunity-intel.php`, `section-14-approved-wave-test.php`): pure `insightweb_opportunity_correlate()` covering all 5 mismatch types without duplicating P1/P2 rules. |
-| **Section 14.5.4 — Metered AI spend (separate from Ads)** | **DONE** | `38cadf3c` (`includes/integrations/ai-spend.php`, `admin/pages/ads.php`): 4-provider billing inventory, currency isolation, measured `0` vs `unavailable`; live billing rows await admin API keys (`INSIGHTWEB_OPENAI_ADMIN_KEY`). |
+| **Section 14.5.4 — Metered AI spend (separate from Ads)** | **DONE** | `38cadf3c` + `44c442c9` (`includes/integrations/ai-spend.php`, `admin/pages/ads.php`): 4-provider billing inventory, currency isolation, live OpenRouter `/api/v1/credits` fetcher (`USD 0.148807` actual, `complete`, `insightweb_ai_spend_daily` cron verified on `test.wugweb.com` & `wugweb.com`); OpenAI billing awaits `INSIGHTWEB_OPENAI_ADMIN_KEY`. |
 | **Section 14.5.5 — Meta organic Page clicks per linked page** | **DONE** | `38cadf3c` (`includes/integrations/meta-organic.php`): strict canonical same-host URL matching, `organic` scope separate from paid Ads, aggregate-only rows never split; live data awaits Meta Page Insights permissions. |
 | **Section 14.5.6 — Interactive method-switcher UI** | **DONE** | `38cadf3c` (`connection-actions.php` + `admin/sections/settings/connections.php`): `admin_post_insightweb_conn_method` + non-autoloaded `insightweb_conn_method_prefs` + live Connections table built on `insightweb_conn_methods()`. |
 | **Section 14.5.8 — Rank Math optional threshold helper** | **DONE** | `38cadf3c` (`includes/functions/rec-sources.php`): `insightweb_rec_rankmath_score_flag( ?int $score, ?int $threshold = null )` returns `missing` / `unconfigured` / `below` / `meets` (never alters ranking silently). |
