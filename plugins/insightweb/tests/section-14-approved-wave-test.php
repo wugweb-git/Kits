@@ -49,6 +49,10 @@ iw_assert( true === $sum['has_estimated'], '14.5.4 flags estimated cost presence
 iw_assert( in_array( 'gemini', $sum['unavailable_providers'], true ), '14.5.4 records unavailable provider separately from zero' );
 iw_assert( 0.0 === (float) ( $sum['providers']['openrouter']['cost'] ?? -1 ), '14.5.4 preserves measured zero cost' );
 
+$or_row = insightweb_ai_spend_parse_openrouter( array( 'data' => array( 'total_credits' => 0, 'total_usage' => 0.148807083 ) ), 1700000000 );
+iw_assert( is_array( $or_row ) && 'actual' === $or_row['cost_type'] && 'USD' === $or_row['currency'] && abs( 0.148807 - (float) $or_row['cost'] ) < 0.00001, '14.5.4 parses real OpenRouter /api/v1/credits response' );
+iw_assert( null === insightweb_ai_spend_parse_openrouter( array( 'error' => 'bad' ), 1700000000 ), '14.5.4 rejects malformed OpenRouter credits payload' );
+
 // --- 14.5.5 Meta organic Page clicks per linked page ---
 iw_assert( '/blog/post/' === insightweb_meta_organic_canonical_path( 'https://www.wugweb.com/blog/post/?utm_source=fb', 'wugweb.com' ), '14.5.5 canonicalizes same-site URL and strips query' );
 iw_assert( null === insightweb_meta_organic_canonical_path( 'https://example.com/other/', 'wugweb.com' ), '14.5.5 rejects external host URLs' );

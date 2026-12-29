@@ -166,3 +166,141 @@ function insightweb_ai_spend_get(): array {
 		'updated_at' => (int) ( $raw['updated_at'] ?? 0 ),
 	);
 }
+
+/**
+ * Parse OpenRouter /api/v1/credits JSON payload into a normalized row. Pure.
+ *
+ * @param array<string,mixed> $body Decoded JSON response.
+ * @param int                 $now  Unix timestamp.
+ * @return array<string,mixed>|null
+ */
+function insightweb_ai_spend_parse_openrouter( array $body, int $now = 0 ): ?array {
+	if ( ! isset( $body['data'] ) || ! is_array( $body['data'] ) || ! isset( $body['data']['total_usage'] ) || ! is_numeric( $body['data']['total_usage'] ) ) {
+		return null;
+	}
+	$usage = (float) $body['data']['total_usage'];
+	return insightweb_ai_spend_normalize_row(
+		array(
+			'provider'        => 'openrouter',
+			'metric'          => 'total_usage',
+			'unit'            => 'USD',
+			'quantity'        => isset( $body['data']['total_credits'] ) && is_numeric( $body['data']['total_credits'] ) ? (float) $body['data']['total_credits'] : null,
+			'model'           => 'account_total',
+			'period_start'    => '',
+			'period_end'      => gmdate( 'Y-m-d', $now > 0 ? $now : time() ),
+			'currency'        => 'USD',
+			'cost'            => $usage,
+			'cost_type'       => 'actual',
+			'source_endpoint' => 'https://openrouter.ai/api/v1/credits',
+			'fetched_at'      => $now > 0 ? $now : time(),
+			'completeness'    => 'complete',
+		)
+	);
+}
+
+/**
+ * Fetch live metered AI spend from configured official billing endpoints and store the snapshot.
+ * Never fabricates costs for unconfigured or unsupported providers.
+ *
+ * @return array<int,array<string,mixed>> Stored normalized rows.
+ */
+function insightweb_ai_spend_fetch_all(): array {
+	$now  = time();
+	$rows = array();
+
+	// 1. OpenRouter (/api/v1/credits) — uses existing INSIGHTWEB_AI_KEY.
+	$or_key = function_exists( 'insightweb_key' ) ? (string) insightweb_key( 'INSIGHTWEB_AI_KEY' ) : ( defined( 'INSIGHTWEB_AI_KEY' ) ? (string) INSIGHTWEB_AI_KEY : '' );
+	if ( '' !== trim( $or_key ) && function_exists( 'wp_remote_get' ) ) {
+		$res = wp_remote_get(
+			'https://openrouter.ai/api/v1/credits',
+			array(
+				'headers' => array( 'Authorization' => 'Bearer ' . trim( $or_key ) ),
+				'timeout' => 15,
+			)
+		);
+		if ( ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) ) {
+			$decoded = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+			$parsed  = is_array( $decoded ) ? insightweb_ai_spend_parse_openrouter( $decoded, $now ) : null;
+			if ( $parsed ) {
+				$rows[] = $parsed;
+			}
+		}
+	}
+
+	// 2. OpenAI (/v1/organization/costs) — requires Admin API key (INSIGHTWEB_OPENAI_ADMIN_KEY).
+	$oa_key = function_exists( 'insightweb_key' ) ? (string) insightweb_key( 'INSIGHTWEB_OPENAI_ADMIN_KEY' ) : ( defined( 'INSIGHTWEB_OPENAI_ADMIN_KEY' ) ? (string) INSIGHTWEB_OPENAI_ADMIN_KEY : '' );
+	if ( '' !== trim( $oa_key ) && function_exists( 'wp_remote_get' ) ) {
+		$start = $now - 30 * DAY_IN_SECONDS;
+		$url   = 'https://api.openai.com/v1/organization/costs?start_time=' . $start . '&limit=30';
+		$res   = wp_remote_get(
+			$url,
+			array(
+				'headers' => array( 'Authorization' => 'Bearer ' . trim( $oa_key ) ),
+				'timeout' => 15,
+			)
+		);
+		if ( ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) ) {
+			$decoded = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+			$sum     = 0.0;
+			$cur     = 'USD';
+			$found   = false;
+			foreach ( (array) ( $decoded['data'] ?? array() ) as $bucket ) {
+				foreach ( (array) ( $bucket['results'] ?? array() ) as $item ) {
+					if ( isset( $item['amount']['value'] ) && is_numeric( $item['amount']['value'] ) ) {
+						$sum  += (float) $item['amount']['value'];
+						$cur   = strtoupper( (string) ( $item['amount']['currency'] ?? 'USD' ) );
+						$found = true;
+					}
+				}
+			}
+			if ( $found ) {
+				$rows[] = insightweb_ai_spend_normalize_row(
+					array(
+						'provider'        => 'openai',
+						'metric'          => 'organization_costs',
+						'unit'            => $cur,
+						'model'           => 'account_total',
+						'period_start'    => gmdate( 'Y-m-d', $start ),
+						'period_end'      => gmdate( 'Y-m-d', $now ),
+						'currency'        => $cur,
+						'cost'            => $sum,
+						'cost_type'       => 'actual',
+						'source_endpoint' => 'https://api.openai.com/v1/organization/costs',
+						'fetched_at'      => $now,
+						'completeness'    => 'complete',
+					)
+				);
+			}
+		}
+	}
+
+	// Mark remaining unsupported/unconfigured providers explicitly as unavailable.
+	$have = array_fill_keys( array_column( $rows, 'provider' ), true );
+	foreach ( insightweb_ai_spend_providers() as $pid => $meta ) {
+		if ( ! isset( $have[ $pid ] ) ) {
+			$rows[] = insightweb_ai_spend_normalize_row(
+				array(
+					'provider'     => $pid,
+					'cost_type'    => 'unavailable',
+					'completeness' => 'unavailable',
+					'fetched_at'   => $now,
+				)
+			);
+		}
+	}
+
+	insightweb_ai_spend_store( array_values( array_filter( $rows ) ) );
+	return array_values( array_filter( $rows ) );
+}
+
+if ( function_exists( 'add_action' ) ) {
+	add_action( 'insightweb_ai_spend_daily', 'insightweb_ai_spend_fetch_all' );
+	add_action(
+		'init',
+		function () {
+			if ( function_exists( 'wp_next_scheduled' ) && function_exists( 'wp_schedule_event' ) && ! wp_next_scheduled( 'insightweb_ai_spend_daily' ) ) {
+				wp_schedule_event( time() + 600, 'daily', 'insightweb_ai_spend_daily' );
+			}
+		}
+	);
+}
