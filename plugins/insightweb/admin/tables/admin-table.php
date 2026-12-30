@@ -60,7 +60,7 @@ function insightweb_si_standard_tables( string $html, string $scope = '', ?calla
 			if ( substr_count( $open, '<form' ) > substr_count( $open, '</form>' ) ) {
 				return $table; // inside a form.
 			}
-			if ( ! preg_match( '#<thead[^>]*>\s*<tr[^>]*>(.*?)</tr>\s*</thead>#s', $table, $h ) || ! preg_match_all( '#<th\b[^ scope="col">]*>(.*?)</th>#s', $h[1], $ths ) ) {
+			if ( ! preg_match( '#<thead[^>]*>\s*<tr[^>]*>(.*?)</tr>\s*</thead>#s', $table, $h ) || ! preg_match_all( '#<th\b[^>]*>(.*?)</th>#s', $h[1], $ths ) ) {
 				return $table;
 			}
 			if ( ! preg_match( '#<tbody[^>]*>(.*)</tbody>#s', $table, $b ) ) {
