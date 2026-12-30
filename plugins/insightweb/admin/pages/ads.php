@@ -59,11 +59,11 @@ add_action(
 		echo '<script>(function(){var wrap=document.getElementById("insightweb-ads-body");if(!wrap||!window.fetch){return;}wrap.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[data-iw-ads-range]"):null;if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0){return;}e.preventDefault();var href=a.getAttribute("href")||"";var q=new URLSearchParams({action:"insightweb_ads_range",nonce:wrap.getAttribute("data-iw-ads-nonce")||"",range:a.getAttribute("data-iw-ads-range")||"28"});wrap.setAttribute("aria-busy","true");fetch(wrap.getAttribute("data-iw-ajax")+"?"+q.toString(),{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){if(j&&j.success&&j.data&&typeof j.data.html==="string"){wrap.innerHTML=j.data.html;if(window.history&&window.history.replaceState){window.history.replaceState(null,"",href);}}else{window.location.href=href;}}).catch(function(){window.location.href=href;}).finally(function(){wrap.removeAttribute("aria-busy");});});})();</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static progressive-enhancement script.
 		echo '<h3>' . esc_html__( 'Connected channels', 'insightweb' ) . '</h3>';
 		echo '<table class="widefat striped"><thead><tr>'
-			. '<th>' . esc_html__( 'Channel', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'Auth method', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'Ingest reader', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'Status', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'Last check', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Channel', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Auth method', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Ingest reader', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Status', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Last check', 'insightweb' ) . '</th>'
 			. '</tr></thead><tbody>';
 		foreach ( $channels as $id => $meta ) {
 			$cap   = $caps[ $meta[0] ] ?? array( 'reader' => 'pending', 'note' => '' );
@@ -94,10 +94,10 @@ add_action(
 			echo '<h3>' . esc_html__( 'Metered AI spend (separate from Ads)', 'insightweb' ) . '</h3>';
 			echo '<p class="description">' . esc_html__( 'Provider-reported billing/usage only. Currencies are never combined, and unavailable providers are never shown as zero spend.', 'insightweb' ) . '</p>';
 			echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
-				. '<th>' . esc_html__( 'Provider', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Billing API', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Cost', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Provenance', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Provider', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Billing API', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Cost', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Provenance', 'insightweb' ) . '</th>'
 				. '</tr></thead><tbody>';
 			foreach ( $ai_providers as $apid => $apmeta ) {
 				$prow = $ai_sum['providers'][ $apid ] ?? null;
@@ -133,14 +133,14 @@ function insightweb_ads_render_range_body( int $days ): void {
 		echo '<p class="description">' . esc_html__( 'No normalized ad spend rows recorded yet. Daily ingestion runs automatically once a channel reports metrics.', 'insightweb' ) . '</p>';
 	} else {
 		echo '<table class="widefat striped"><thead><tr>'
-			. '<th>' . esc_html__( 'Channel', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'Spend', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'Impressions', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'Clicks', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'CTR', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'CPC', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'Conversions', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'ROAS', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Channel', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Spend', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Impressions', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Clicks', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'CTR', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'CPC', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Conversions', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'ROAS', 'insightweb' ) . '</th>'
 			. '</tr></thead><tbody>';
 		foreach ( $totals as $ch => $m ) {
 			$spend = (float) ( $m['spend'] ?? 0 );
@@ -186,10 +186,10 @@ function insightweb_ads_render_range_body( int $days ): void {
 		$actr = isset( $adsense_rows['ctr'] ) && (int) $adsense_rows['ctr']->days > 0 ? number_format_i18n( ( (float) $adsense_rows['ctr']->total / (int) $adsense_rows['ctr']->days ) * 100, 2 ) . '%' : insightweb_missing( 'not_yet' );
 		$arpm = isset( $adsense_rows['rpm'] ) && (int) $adsense_rows['rpm']->days > 0 ? number_format_i18n( (float) $adsense_rows['rpm']->total / (int) $adsense_rows['rpm']->days, 2 ) : insightweb_missing( 'not_yet' );
 		echo '<table class="widefat striped"><thead><tr>'
-			. '<th>' . esc_html__( 'Estimated earnings', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'Impressions', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'Page views CTR', 'insightweb' ) . '</th>'
-			. '<th>' . esc_html__( 'Page views RPM', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Estimated earnings', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Impressions', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Page views CTR', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Page views RPM', 'insightweb' ) . '</th>'
 			. '</tr></thead><tbody><tr>'
 			. '<td>' . esc_html( $earn ) . '</td>'
 			. '<td>' . esc_html( $aimp ) . '</td>'

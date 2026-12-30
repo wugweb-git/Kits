@@ -91,10 +91,10 @@ add_action(
 			}
 			echo '<h3>' . esc_html__( 'Bing Webmaster health (live snapshot)', 'insightweb' ) . '</h3>';
 			echo '<table class="widefat striped"><thead><tr>'
-				. '<th>' . esc_html__( 'Crawl stat points', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Crawl issues', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Sitemaps / feeds', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Daily URL submission quota', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Crawl stat points', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Crawl issues', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Sitemaps / feeds', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Daily URL submission quota', 'insightweb' ) . '</th>'
 				. '</tr></thead><tbody><tr>'
 				. '<td>' . esc_html( null !== $snap['stats'] ? number_format_i18n( (int) $snap['stats'] ) : insightweb_missing( 'not_yet' ) ) . '</td>'
 				. '<td>' . esc_html( null !== $snap['issues'] ? number_format_i18n( (int) $snap['issues'] ) : insightweb_missing( 'not_yet' ) ) . '</td>'
@@ -108,10 +108,10 @@ add_action(
 				echo '<p class="description">' . esc_html__( 'No per-page Bing crawl issues stored yet (updated during the weekly Bing crawl run).', 'insightweb' ) . '</p>';
 			} else {
 				echo '<table class="widefat striped"><thead><tr>'
-					. '<th>' . esc_html__( 'URL', 'insightweb' ) . '</th>'
-					. '<th>' . esc_html__( 'HTTP code', 'insightweb' ) . '</th>'
-					. '<th>' . esc_html__( 'Issue', 'insightweb' ) . '</th>'
-					. '<th>' . esc_html__( 'Inbound links', 'insightweb' ) . '</th>'
+					. '<th scope="col">' . esc_html__( 'URL', 'insightweb' ) . '</th>'
+					. '<th scope="col">' . esc_html__( 'HTTP code', 'insightweb' ) . '</th>'
+					. '<th scope="col">' . esc_html__( 'Issue', 'insightweb' ) . '</th>'
+					. '<th scope="col">' . esc_html__( 'Inbound links', 'insightweb' ) . '</th>'
 					. '</tr></thead><tbody>';
 				foreach ( $stored_issues as $ir ) {
 					if ( ! is_array( $ir ) || empty( $ir['url'] ) ) {

@@ -75,16 +75,16 @@ add_action(
 			}
 			echo '<section class="insightweb-section insightweb-clarity-summary"><h2>' . esc_html__( 'Site totals', 'insightweb' ) . '</h2>';
 			echo '<table class="widefat striped"><thead><tr>'
-				. '<th>' . esc_html__( 'Sessions', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Users', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Bots', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Pages per session', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Scroll depth', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Active time', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Dead clicks', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Rage clicks', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Quick backs', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Mobile / PC / Tablet', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Sessions', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Users', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Bots', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Pages per session', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Scroll depth', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Active time', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Dead clicks', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Rage clicks', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Quick backs', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Mobile / PC / Tablet', 'insightweb' ) . '</th>'
 				. '</tr></thead><tbody><tr>'
 				. '<td>' . esc_html( number_format_i18n( (int) ( $summary['sessions'] ?? 0 ) ) ) . '</td>'
 				. '<td>' . esc_html( number_format_i18n( (int) ( $summary['users'] ?? 0 ) ) ) . '</td>'
@@ -106,10 +106,10 @@ add_action(
 		if ( '' !== $hj_id || '' !== $amp_key ) {
 			echo '<section class="insightweb-section insightweb-behavior-tags"><h2>' . esc_html__( 'Behavior & event tags', 'insightweb' ) . '</h2>';
 			echo '<table class="widefat striped"><thead><tr>'
-				. '<th>' . esc_html__( 'Tool', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Tag status', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Events tracked (after consent)', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'API access', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Tool', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Tag status', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Events tracked (after consent)', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'API access', 'insightweb' ) . '</th>'
 				. '</tr></thead><tbody>';
 			if ( '' !== $hj_id ) {
 				echo '<tr>'

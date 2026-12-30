@@ -204,7 +204,7 @@ function insightweb_keywords_detail_panel( int $kw_id ): void {
 	);
 	echo '<div class="insightweb-card" role="region" aria-label="' . esc_attr__( 'Keyword evidence detail', 'insightweb' ) . '">';
 	echo '<h2>' . esc_html( sprintf( /* translators: %s: keyword label. */ __( 'Evidence: %s', 'insightweb' ), (string) ( $kw['label'] ?? '' ) ) ) . '</h2>';
-	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Field', 'insightweb' ) . '</th><th>' . esc_html__( 'Stored value', 'insightweb' ) . '</th></tr></thead><tbody>';
+	echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Field', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Stored value', 'insightweb' ) . '</th></tr></thead><tbody>';
 	foreach ( $rows as $label => $val ) {
 		echo '<tr><td><strong>' . esc_html( $label ) . '</strong></td><td>' . esc_html( $val ) . '</td></tr>';
 	}
@@ -250,10 +250,10 @@ function insightweb_page_keywords(): void {
 		$bt = (array) ( $br['totals'] ?? array() );
 		if ( ! empty( $bt['BRANDED'] ) || ! empty( $bt['NON_BRANDED'] ) ) {
 			echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
-				. '<th>' . esc_html__( 'GSC Brand classification', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Clicks', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Impressions', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Window', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'GSC Brand classification', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Clicks', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Impressions', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Window', 'insightweb' ) . '</th>'
 				. '</tr></thead><tbody>';
 			foreach ( array( 'BRANDED' => __( 'Branded', 'insightweb' ), 'NON_BRANDED' => __( 'Non-branded', 'insightweb' ) ) as $bk => $bl ) {
 				$brow = (array) ( $bt[ $bk ] ?? array() );

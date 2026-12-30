@@ -381,8 +381,8 @@ add_action(
 				/* translators: %s: date string. */
 				echo '<p class="description">' . esc_html( sprintf( __( 'Cached for 1 hour · sample day %s.', 'insightweb' ), (string) ( $ga_snap['day'] ?? '' ) ) ) . '</p>';
 				echo '<table class="widefat striped"><thead><tr>'
-					. '<th>' . esc_html__( 'Slice', 'insightweb' ) . '</th>'
-					. '<th>' . esc_html__( 'Rows returned (top 10)', 'insightweb' ) . '</th>'
+					. '<th scope="col">' . esc_html__( 'Slice', 'insightweb' ) . '</th>'
+					. '<th scope="col">' . esc_html__( 'Rows returned (top 10)', 'insightweb' ) . '</th>'
 					. '</tr></thead><tbody>'
 					. '<tr><td><strong>' . esc_html__( 'Device category', 'insightweb' ) . '</strong></td><td>' . esc_html( number_format_i18n( count( (array) ( $ga_snap['device'] ?? array() ) ) ) ) . '</td></tr>'
 					. '<tr><td><strong>' . esc_html__( 'Country', 'insightweb' ) . '</strong></td><td>' . esc_html( number_format_i18n( count( (array) ( $ga_snap['country'] ?? array() ) ) ) ) . '</td></tr>'

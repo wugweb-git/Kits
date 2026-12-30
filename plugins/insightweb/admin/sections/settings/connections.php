@@ -1390,10 +1390,10 @@ add_action(
 			echo '<h3>' . esc_html__( 'Connection methods & fallback order', 'insightweb' ) . '</h3>';
 			echo '<p class="description">' . esc_html__( 'Choose the preferred connection method for providers that support multiple auth paths. Existing stored credentials stay intact.', 'insightweb' ) . '</p>';
 			echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
-				. '<th>' . esc_html__( 'Provider', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Active method', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Fallback order', 'insightweb' ) . '</th>'
-				. '<th>' . esc_html__( 'Action', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Provider', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Active method', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Fallback order', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Action', 'insightweb' ) . '</th>'
 				. '</tr></thead><tbody>';
 			foreach ( $methods_map as $pid => $meta ) {
 				$first  = (string) ( $meta['methods'][0]['id'] ?? '' );
