@@ -900,3 +900,13 @@ body.pw-ui .iw-rx-table-enhanced tbody tr:hover > th {
 .iw-text-lower {
 	text-transform: lowercase;
 }
+
+.insightweb-topnav__brand {
+	margin-right: 12px;
+}
+
+.wrap .wp-list-table .column-page,
+.wrap .wp-list-table .column-target {
+	min-width: 240px;
+	overflow-wrap: anywhere;
+}

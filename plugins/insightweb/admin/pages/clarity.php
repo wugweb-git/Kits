@@ -74,7 +74,7 @@ add_action(
 				$meta .= ' · ' . sprintf( __( 'last day %s', 'insightweb' ), mysql2date( 'j M Y', (string) $summary['last'] ) );
 			}
 			echo '<section class="insightweb-section insightweb-clarity-summary"><h2>' . esc_html__( 'Site totals', 'insightweb' ) . '</h2>';
-			echo '<table class="widefat striped"><thead><tr>'
+			echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
 				. '<th scope="col">' . esc_html__( 'Sessions', 'insightweb' ) . '</th>'
 				. '<th scope="col">' . esc_html__( 'Users', 'insightweb' ) . '</th>'
 				. '<th scope="col">' . esc_html__( 'Bots', 'insightweb' ) . '</th>'
@@ -96,7 +96,7 @@ add_action(
 				. '<td>' . esc_html( insightweb_overview_clarity_pct( $summary['rage'] ?? null ) ) . '</td>'
 				. '<td>' . esc_html( insightweb_overview_clarity_pct( $summary['quickback'] ?? null ) ) . '</td>'
 				. '<td>' . esc_html( insightweb_overview_clarity_devices_txt( $summary['devices'] ?? array() ) ) . '</td>'
-				. '</tr></tbody></table>';
+				. '</tr></tbody></table></div>';
 			echo '<p class="description">' . esc_html( $meta ) . '</p></section>';
 		}
 		$hj_id   = function_exists( 'insightweb_key' ) && defined( 'INSIGHTWEB_HOTJAR_KEY' ) ? insightweb_key( INSIGHTWEB_HOTJAR_KEY ) : '';
@@ -105,7 +105,7 @@ add_action(
 		$amp_key = function_exists( 'insightweb_key' ) && defined( 'INSIGHTWEB_AMPLITUDE_KEY' ) ? insightweb_key( INSIGHTWEB_AMPLITUDE_KEY ) : '';
 		if ( '' !== $hj_id || '' !== $amp_key ) {
 			echo '<section class="insightweb-section insightweb-behavior-tags"><h2>' . esc_html__( 'Behavior & event tags', 'insightweb' ) . '</h2>';
-			echo '<table class="widefat striped"><thead><tr>'
+			echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
 				. '<th scope="col">' . esc_html__( 'Tool', 'insightweb' ) . '</th>'
 				. '<th scope="col">' . esc_html__( 'Tag status', 'insightweb' ) . '</th>'
 				. '<th scope="col">' . esc_html__( 'Events tracked (after consent)', 'insightweb' ) . '</th>'
@@ -133,7 +133,7 @@ add_action(
 					. '<td>' . esc_html( $amp_api ) . '</td>'
 					. '</tr>';
 			}
-			echo '</tbody></table></section>';
+			echo '</tbody></table></div></section>';
 		}
 		$proj_id = (string) get_option( 'clarity_project_id', '' );
 		if ( '' === $proj_id && defined( 'INSIGHTWEB_CLARITY_PROJECT_ID' ) ) {
