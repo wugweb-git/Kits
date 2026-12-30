@@ -54,8 +54,12 @@ function insightweb_request_done_post(): void {
 	if ( ! insightweb_request_path_ok( $path ) || null === $state || $state[0] || insightweb_request_is_noindex( (string) $state[1] ) ) {
 		wp_die( esc_html__( 'That page is not on the list.', 'insightweb' ), 400 );
 	}
+	$now = time();
 	$log = (array) get_option( INSIGHTWEB_REQUEST_LOG_OPTION, array() );
-	update_option( INSIGHTWEB_REQUEST_LOG_OPTION, insightweb_request_log_add( $log, $path, time(), get_current_user_id() ), false );
+	update_option( INSIGHTWEB_REQUEST_LOG_OPTION, insightweb_request_log_add( $log, $path, $now, get_current_user_id() ), false );
+	if ( function_exists( 'insightweb_index_recheck_add' ) ) {
+		insightweb_index_recheck_add( $path, $now, (bool) $state[0] );
+	}
 	wp_safe_redirect( add_query_arg( 'requested', 1, insightweb_si_url( 'overview' ) ) );
 	exit;
 }

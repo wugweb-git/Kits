@@ -548,11 +548,12 @@ function insightweb_si_gsc_run( array $args = array() ): array {
 				$dim_start = (string) reset( $dim_days );
 				$dim_end   = (string) end( $dim_days );
 				$dims      = insightweb_si_gsc_fetch_dims( $module, $dim_start, $dim_end );
-				if ( $dims['device'] || $dims['search_appearance'] ) {
-					insightweb_si_gsc_store_dims( $dims['device'], $dims['search_appearance'], $dim_start, $dim_end );
+				if ( $dims['device'] || $dims['search_appearance'] || ! empty( $dims['device_positions'] ) ) {
+					insightweb_si_gsc_store_dims( $dims['device'], $dims['search_appearance'], $dim_start, $dim_end, (array) ( $dims['device_positions'] ?? array() ) );
 					$rep['dims'] = array(
 						'device'            => count( $dims['device'] ),
 						'search_appearance' => count( $dims['search_appearance'] ),
+						'device_positions'  => count( (array) ( $dims['device_positions'] ?? array() ) ),
 					);
 				}
 			}
@@ -719,7 +720,7 @@ function insightweb_si_gsc_shape_search_appearance( $rows ): array {
  * @param string $start      Window start (Y-m-d).
  * @param string $end        Window end (Y-m-d).
  */
-function insightweb_si_gsc_store_dims( array $device, array $appearance, string $start, string $end ): bool {
+function insightweb_si_gsc_store_dims( array $device, array $appearance, string $start, string $end, array $device_positions = array() ): bool {
 	return function_exists( 'update_option' )
 		? (bool) update_option(
 			INSIGHTWEB_SI_GSC_DIMS_OPT,
@@ -729,6 +730,7 @@ function insightweb_si_gsc_store_dims( array $device, array $appearance, string 
 				'updated_at'        => gmdate( 'c' ),
 				'device'            => $device,
 				'search_appearance' => $appearance,
+				'device_positions'  => array_slice( array_values( $device_positions ), 0, 500 ),
 			),
 			false
 		)
@@ -736,9 +738,9 @@ function insightweb_si_gsc_store_dims( array $device, array $appearance, string 
 }
 
 /**
- * Read stored GSC device and searchAppearance totals.
+ * Read stored GSC device and searchAppearance totals plus per-position device samples.
  *
- * @return array{start:string,end:string,updated_at:string,device:array,search_appearance:array}
+ * @return array{start:string,end:string,updated_at:string,device:array,search_appearance:array,device_positions:array}
  */
 function insightweb_si_gsc_get_dims(): array {
 	$raw = function_exists( 'get_option' ) ? get_option( INSIGHTWEB_SI_GSC_DIMS_OPT, array() ) : array();
@@ -751,26 +753,62 @@ function insightweb_si_gsc_get_dims(): array {
 		'updated_at'        => (string) ( $raw['updated_at'] ?? '' ),
 		'device'            => is_array( $raw['device'] ?? null ) ? $raw['device'] : array(),
 		'search_appearance' => is_array( $raw['search_appearance'] ?? null ) ? $raw['search_appearance'] : array(),
+		'device_positions'  => is_array( $raw['device_positions'] ?? null ) ? $raw['device_positions'] : array(),
 	);
 }
 
 /**
- * Fetch device and searchAppearance aggregates for a date window via Site Kit or Service Account (IW-01).
+ * Shape GSC ['device', 'page'] rows into B10 per-position samples: [pos, clicks, impr, false, device]. Pure.
+ *
+ * @param mixed $rows  Raw Search Analytics rows with keys = [device, page].
+ * @param int   $limit Maximum samples to keep (default 500).
+ * @return array<int, array{0:float,1:int,2:int,3:bool,4:string}>
+ */
+function insightweb_si_gsc_shape_device_positions( $rows, int $limit = 500 ): array {
+	$out     = array();
+	$allowed = array( 'desktop', 'mobile', 'tablet' );
+	foreach ( (array) $rows as $r ) {
+		$keys = is_array( $r ) ? (array) ( $r['keys'] ?? array() ) : (array) ( $r->keys ?? array() );
+		$dev  = strtolower( trim( (string) ( $keys[0] ?? '' ) ) );
+		if ( ! in_array( $dev, $allowed, true ) ) {
+			continue;
+		}
+		$pos = is_array( $r ) ? ( $r['position'] ?? null ) : ( $r->position ?? null );
+		if ( ! is_numeric( $pos ) ) {
+			continue;
+		}
+		$clicks = (int) ( is_array( $r ) ? ( $r['clicks'] ?? 0 ) : ( $r->clicks ?? 0 ) );
+		$impr   = (int) ( is_array( $r ) ? ( $r['impressions'] ?? 0 ) : ( $r->impressions ?? 0 ) );
+		if ( $impr <= 0 ) {
+			continue;
+		}
+		$out[] = array( (float) $pos, $clicks, $impr, false, $dev );
+		if ( count( $out ) >= max( 1, $limit ) ) {
+			break;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Fetch device and searchAppearance aggregates plus per-page device position samples (IW-01 / B10).
  * Failures return empty arrays so the core daily Search Console run is never blocked.
  *
  * @param mixed  $module Search Console module or InsightWeb_Google_SA instance.
  * @param string $start  Start date (Y-m-d).
  * @param string $end    End date (Y-m-d).
- * @return array{device:array,search_appearance:array}
+ * @return array{device:array,search_appearance:array,device_positions:array}
  */
 function insightweb_si_gsc_fetch_dims( $module, string $start, string $end ): array {
 	$out = array(
 		'device'            => array(),
 		'search_appearance' => array(),
+		'device_positions'  => array(),
 	);
 	foreach ( array(
-		'device'            => array( 'device', 'insightweb_si_gsc_shape_device' ),
-		'search_appearance' => array( 'searchAppearance', 'insightweb_si_gsc_shape_search_appearance' ),
+		'device'            => array( array( 'device' ), 'insightweb_si_gsc_shape_device', 100 ),
+		'search_appearance' => array( array( 'searchAppearance' ), 'insightweb_si_gsc_shape_search_appearance', 100 ),
+		'device_positions'  => array( array( 'device', 'page' ), 'insightweb_si_gsc_shape_device_positions', 500 ),
 	) as $key => $cfg ) {
 		try {
 			$rows = $module->get_data(
@@ -778,8 +816,8 @@ function insightweb_si_gsc_fetch_dims( $module, string $start, string $end ): ar
 				array(
 					'startDate'  => $start,
 					'endDate'    => $end,
-					'dimensions' => array( $cfg[0] ),
-					'rowLimit'   => 100,
+					'dimensions' => $cfg[0],
+					'rowLimit'   => $cfg[2],
 				)
 			);
 			if ( ! is_wp_error( $rows ) && is_array( $rows ) ) {

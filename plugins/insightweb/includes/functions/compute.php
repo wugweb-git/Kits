@@ -300,7 +300,11 @@ function insightweb_si_ctr_curve_by_device( array $rows, int $min_n = 5 ): array
  * @param int   $min_n         Fewest rows a position bucket needs inside a device.
  * @return array<string, array<int, float>>
  */
-function insightweb_si_ctr_curve_by_device_from_dims( int $min_n = 5, array $position_rows = array() ): array {
+function insightweb_si_ctr_curve_by_device_from_dims( int $min_n = 5, ?array $position_rows = null ): array {
+	if ( null === $position_rows ) {
+		$dims          = function_exists( 'insightweb_si_gsc_get_dims' ) ? insightweb_si_gsc_get_dims() : array();
+		$position_rows = is_array( $dims['device_positions'] ?? null ) ? $dims['device_positions'] : array();
+	}
 	return insightweb_si_ctr_curve_by_device( $position_rows, max( 1, $min_n ) );
 }
 

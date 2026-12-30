@@ -18,6 +18,13 @@ if ( ! defined( 'DAY_IN_SECONDS' ) ) {
 require_once __DIR__ . '/../includes/functions/compute.php';
 require_once __DIR__ . '/../includes/functions/index-queue.php';
 require_once __DIR__ . '/../includes/functions/index-coverage.php';
+if ( ! function_exists( 'add_filter' ) ) {
+	function add_filter( $h, $cb ) {}
+}
+if ( ! function_exists( 'add_action' ) ) {
+	function add_action( $h, $cb ) {}
+}
+require_once __DIR__ . '/../includes/integrations/search-console.php';
 
 $pass = 0;
 $fail = 0;
@@ -71,6 +78,20 @@ $ok( 'error' === $applied['/c/']['verdict'], 'O9 apply_states marks missing path
 $sum = insightweb_index_recheck_summary( $applied, $t0 + 7 * DAY_IN_SECONDS );
 $ok( 1 === $sum['before_indexed'] && 1 === $sum['indexed'] && 1 === $sum['not_indexed'] && 1 === $sum['errors'], 'O9 summary reports real before_indexed, indexed, not_indexed, and errors' );
 $ok( 3 === $sum['total'], 'O9 summary total matches all entries' );
+
+// 4. O9 enqueue trigger wired into Request Indexing handler.
+$ri_src = (string) file_get_contents( __DIR__ . '/../admin/sections/overview/request-indexing.php' );
+$ok( false !== strpos( $ri_src, 'insightweb_index_recheck_add( $path, $now, (bool) $state[0] )' ), 'O9 Requested button enqueues path with real baseline state' );
+
+// 5. B10 GSC ['device', 'page'] shaper preserves per-page position samples and skips invalid/zero-impr rows.
+$samples = insightweb_si_gsc_shape_device_positions(
+	array(
+		array( 'keys' => array( 'MOBILE', 'https://example.com/a/' ), 'clicks' => 4, 'impressions' => 100, 'position' => 3.2 ),
+		array( 'keys' => array( 'DESKTOP', 'https://example.com/b/' ), 'clicks' => 0, 'impressions' => 0, 'position' => 5.0 ),
+		array( 'keys' => array( 'SMARTWATCH', 'https://example.com/c/' ), 'clicks' => 1, 'impressions' => 10, 'position' => 2.0 ),
+	)
+);
+$ok( 1 === count( $samples ) && 'mobile' === $samples[0][4] && 3.2 === $samples[0][0], 'B10 shapes valid device+page position samples and drops invalid rows' );
 
 echo "\nTotal: $pass passed, $fail failed\n";
 exit( $fail > 0 ? 1 : 0 );
