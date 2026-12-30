@@ -10,7 +10,7 @@
 |---|---|---|
 | **Keyword Rank scoring model & store** | **DONE** | Implemented on `main` (`kr_*` columns, DB v10, `INSIGHTWEB_SI_SCORE_FLOOR`, cohort & coverage columns, brand-term exclusion, drop-out record). |
 | **Recommendation Engine (rule set 4)** | **DONE** | Implemented (`rec-daily.php`, `rec-patterns.php`, `recommendations.php`), including `decay` (REC-C9), brand-term exclusion, and per-run source window checks. |
-| **Rank Math SEO Score recommendation signal** | **IMPLEMENTED — INTEGRATION PENDING** | Read-only score evidence preserves missing vs numeric zero and the optional threshold helper returns `missing` / `unconfigured` / `below` / `meets` (`includes/functions/rec-sources.php`). However, `insightweb_rec_feed_rankmath_scores()` has no caller in the current recommendation pipeline; this is not yet an active recommendation signal. Wire it into the approved rule/evidence path and add lifecycle/UI tests before marking complete. |
+| **Section 14.5.2 — Rank Math SEO Score recommendation signal** | **IMPLEMENTED — INTEGRATION PENDING** | Read-only score evidence preserves missing vs numeric zero and the optional threshold helper returns `missing` / `unconfigured` / `below` / `meets` (`includes/functions/rec-sources.php`). However, `insightweb_rec_feed_rankmath_scores()` has no caller in the current recommendation pipeline; this is not yet an active recommendation signal. Wire it into the approved rule/evidence path and add lifecycle/UI tests before marking complete. |
 | **Canonical links for duplicate detection** | **DONE** | Approved and implemented (`recommendations.php`, `rec-patterns.php` read `canonical` & `redirect_to` evidence). |
 | **GA4 ingestion & optional slices** | **DONE** | `includes/integrations/ga4.php` + cached `device`, `country`, and `engagement` slices surfaced on `admin/pages/pages.php`. |
 | **Google Trends 12-hour cadence + on-action refresh** | **DONE** | Updated to `twicedaily` (`12 * HOUR_IN_SECONDS`) in `trends.php` & `rising.php` with auto-rescheduling and `insightweb_si_trends_refresh_now()`. |
@@ -34,7 +34,8 @@
 | **O9 5-signal deterministic model & Phase 3b helpers** | **DONE** | Owner approved 5-signal model (`2774bdd8`) replacing rejected `hub/article/listing` `3/2/1` weights (`index-queue-test.php` **12/12**); Phase 3b verdict (`a7d240b0`) + `day_7`/`day_21` schedule, 200-page cap, sitemap helpers (`6f69b0dc`). |
 | **Bug 27 Trending/Rising market selector UI** | **DONE** | Non-autoloaded `insightweb_rising_market`, sanitizer, Market card, and isolated-`eval` guard (`4b6c6460`, `34602742`; `rising-market-ui-test.php` **6/6**, `neutral-defaults-test.php` **all ok**). |
 | **B12 (`30/0.8/1.2`), Bug 12 carry-over, Bug 20 AdSense panel** | **DONE** | Confirmed by owner (`7fb1936d`): `rec-track-test.php` **25/25**, `bug-intended-carry-test.php` **16/16**, read-only AdSense (Site Kit) table on `admin/pages/ads.php` (`adsense-read-test.php` **17/17**). |
-| **Section 14.5.1–14.5.3 (GA4 key events, Rank Math score, canonical)** | **DONE** | `c0de71e0` (`section-14-5-evidence-test.php` **14/14**): GA4 `key_events` slice/reader, Rank Math missing vs `0` evidence, read-only canonical collector wired into duplicate evidence. |
+| **Section 14.5.1 — GA4 key events by landing page** | **IMPLEMENTED — ACCEPTANCE PENDING** | `c0de71e0` (`section-14-5-evidence-test.php` **14/14**): `key_events` slice/reader exists, but the current reader exposes aggregate keyEvents by landing page, not the approved event-name breakdown and full supported attribution dimensions. Keep the full 14.5.1 acceptance open. |
+| **Section 14.5.3 — Canonical URL evidence for duplicate groups** | **DONE** | `c0de71e0` (`section-14-5-evidence-test.php` **14/14**): read-only canonical collector is wired into duplicate evidence; canonical and redirect evidence are consumed without changing page SEO settings. |
 | **B10 device click curve & B11 `brandedClassification` storage** | **DONE** | `6f69b0dc` (`b10-b11-o9-helpers-test.php` **11/11**): `insightweb_si_ctr_curve_by_device()`, non-autoloaded `insightweb_gsc_branded` store/get + `schema.php` cleanup. |
 | **Clean UI window labels & AJAX 7/28/90 range swap** | **DONE** | `d929681a`, `a84f1b73`, `2a038d43` cleaned Overview/Ads/Clarity/Pages/Recommendations/table labels; AJAX `insightweb_overview_top` range/metric swap with no-JS link fallback. |
 | **Section 14.4.1 — Opportunity Intelligence correlation** | **DONE** | `38cadf3c` (`includes/functions/opportunity-intel.php`, `section-14-approved-wave-test.php`): pure `insightweb_opportunity_correlate()` covering all 5 mismatch types without duplicating P1/P2 rules. |
@@ -50,7 +51,7 @@
 
 ### Register Summary Counts (1.8.0)
 - **DONE:** `20` *(all unblocked code & UI items verified on `main` @ `5bce44fa`; deployment evidence recorded across 5 sites at `44c442c9`)*
-- **IMPLEMENTED — VALIDATION PENDING:** `6`
+- **IMPLEMENTED — VALIDATION PENDING:** `7`
 - **OWNER ACTION REQUIRED:** `3`
 - **DEFERRED:** `2`
 - **REJECTED:** `1`
