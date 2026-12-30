@@ -2,7 +2,7 @@
 
 ## Status, 31 Dec 2026 (1.8.0 — `main` @ `5bce44fa`)
 
- > **Notion note:** Reconciled against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` and the Keyword Rank / Recommendation Engine specs on 31 Dec 2026. PR #132 merged as `ca654425`; current main is `5bce44fa`. `212/212` plain tests pass; CI runs `52457831318` (44c442c9) and `52458724608` (5bce44fa) both completed successfully. SSH deployment verification across `test.wugweb.com`, `wugweb.com`, `staging.animalwrites.in`, `ikanhealth.in`, and `musiclinkd.com` is recorded at `44c442c9`.
+> **Notion note:** Reconciled against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` and the Keyword Rank / Recommendation Engine specs on 31 Dec 2026. PR #132 merged as `ca654425`; current main is `5bce44fa`. `212/212` plain tests pass; CI runs `52457831318` (44c442c9) and `52458724608` (5bce44fa) both completed successfully. SSH deployment verification across `test.wugweb.com`, `wugweb.com`, `staging.animalwrites.in`, `ikanhealth.in`, and `musiclinkd.com` is recorded at `44c442c9`.
 
 ### Evidence-Backed Open-Item Register (1.8.0 Audit)
 
