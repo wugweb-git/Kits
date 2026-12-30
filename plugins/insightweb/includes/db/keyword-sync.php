@@ -354,17 +354,19 @@ function insightweb_si_seed(): array {
 		$fail                     += insightweb_si_link_page( $id, $type, $obj, $path, 'primary' === $row['kind'] ? 'owner' : 'secondary', 'seed' ) ? 0 : 1;
 		++$count['pages'];
 		if ( null !== $row['trends'] ) {
-			$fail += insightweb_si_obs_put( $id, '', 'trends', 'index', '12m', '2026-10-15', array( 'value' => (float) $row['trends'] ) ) ? 0 : 1;
+			$trends_date = isset( $seed['trends_date'] ) && is_string( $seed['trends_date'] ) && '' !== $seed['trends_date'] ? $seed['trends_date'] : '2026-10-15';
+			$fail       += insightweb_si_obs_put( $id, '', 'trends', 'index', '12m', $trends_date, array( 'value' => (float) $row['trends'] ) ) ? 0 : 1;
 		}
 		if ( null !== $row['rank'] ) {
-			$num   = is_int( $row['rank'] ) ? (float) $row['rank'] : null;
-			$fail += insightweb_si_obs_put(
+			$rank_date = isset( $seed['rank_date'] ) && is_string( $seed['rank_date'] ) && '' !== $seed['rank_date'] ? $seed['rank_date'] : '2026-10-22';
+			$num       = is_int( $row['rank'] ) ? (float) $row['rank'] : null;
+			$fail     += insightweb_si_obs_put(
 				$id,
 				'',
 				'live',
 				'position',
 				'month',
-				'2026-10-22',
+				$rank_date,
 				array(
 					'value' => $num,
 					'txt'   => (string) $row['rank'],

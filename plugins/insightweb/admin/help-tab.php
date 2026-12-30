@@ -49,9 +49,10 @@ function insightweb_si_help_tab( $screen ) {
 		)
 	);
 	$data = function_exists( 'get_file_data' ) ? get_file_data( INSIGHTWEB_DIR . 'insightweb.php', array( 'Version' => 'Version' ) ) : array();
+	$vendor_url = (string) apply_filters( 'insightweb_vendor_url', 'https://wugweb.com' );
 	$screen->set_help_sidebar(
 		'<p><strong>InsightWeb</strong>' . ( empty( $data['Version'] ) ? '' : ' ' . esc_html( $data['Version'] ) ) . '</p>'
 		. '<p><a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Plugins', 'insightweb' ) . '</a></p>'
-		. '<p><a href="https://wugweb.com" target="_blank" rel="noopener noreferrer">Wugweb<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'insightweb' ) . '</span></a></p>'
+		. '<p><a href="' . esc_url( $vendor_url ) . '" target="_blank" rel="noopener noreferrer">Wugweb<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'insightweb' ) . '</span></a></p>'
 	);
 }
