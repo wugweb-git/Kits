@@ -188,6 +188,7 @@ foreach ( array(
 	'includes/integrations/ads-ingest.php',
 	'includes/integrations/ai-spend.php',
 	'includes/integrations/meta-organic.php',
+	'includes/integrations/expansion-readers.php',
 	'includes/functions/opportunity-intel.php',
 	'includes/integrations/seranking.php',
 	'includes/integrations/amplitude.php', // the Amplitude tag in the front end's head: a key row on Settings → Connections, inert until a consent tool allows analytics
