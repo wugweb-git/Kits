@@ -325,3 +325,41 @@ function insightweb_si_psi_step(): array {
 }
 add_action( INSIGHTWEB_SI_PSI_CRON, 'insightweb_si_psi_start' );
 add_action( INSIGHTWEB_SI_PSI_MORE, 'insightweb_si_psi_step' );
+
+/**
+ * Extract top actionable Lighthouse diagnostic opportunities from a PageSpeed payload (Section 9.30 IW-03). Pure.
+ * Keeps only compact fields (id, title, score, display_value, savings_ms) sorted by savings descending.
+ *
+ * @param array<string,mixed> $lighthouse Decoded lighthouseResult object.
+ * @param int                 $limit      Max opportunities to keep (default 5).
+ * @return array<int,array{id:string,title:string,score:float|null,display_value:string,savings_ms:float}>
+ */
+function insightweb_psi_extract_opportunities( array $lighthouse, int $limit = 5 ): array {
+	$audits = (array) ( $lighthouse['audits'] ?? array() );
+	$items  = array();
+	foreach ( $audits as $id => $audit ) {
+		if ( ! is_array( $audit ) ) {
+			continue;
+		}
+		$type    = (string) ( $audit['details']['type'] ?? '' );
+		$savings = isset( $audit['details']['overallSavingsMs'] ) && is_numeric( $audit['details']['overallSavingsMs'] )
+			? (float) $audit['details']['overallSavingsMs']
+			: 0.0;
+		$score   = isset( $audit['score'] ) && is_numeric( $audit['score'] ) ? (float) $audit['score'] : null;
+		if ( 'opportunity' !== $type || ( $savings <= 0 && ( null === $score || $score >= 0.9 ) ) ) {
+			continue;
+		}
+		$items[] = array(
+			'id'            => (string) $id,
+			'title'         => (string) ( $audit['title'] ?? $id ),
+			'score'         => $score,
+			'display_value' => (string) ( $audit['displayValue'] ?? '' ),
+			'savings_ms'    => round( $savings, 1 ),
+		);
+	}
+	usort(
+		$items,
+		static fn( array $a, array $b ): int => $b['savings_ms'] <=> $a['savings_ms']
+	);
+	return array_slice( $items, 0, max( 0, $limit ) );
+}

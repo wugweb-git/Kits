@@ -635,3 +635,106 @@ function insightweb_si_page_metrics_for( array $paths, int $days = 28 ): array {
 	}
 	return $out;
 }
+
+/** Non-autoloaded option storing GSC device and searchAppearance dimension totals (Section 9.30 IW-01). */
+const INSIGHTWEB_SI_GSC_DIMS_OPT = 'insightweb_gsc_dims';
+
+/**
+ * Normalize Google Search Console device dimension rows (MOBILE, DESKTOP, TABLET). Pure.
+ *
+ * @param array $rows Raw Search Analytics rows with keys[0] = device.
+ * @return array<string,array{clicks:int,impressions:int,position:float|null}>
+ */
+function insightweb_si_gsc_shape_device( $rows ): array {
+	$out     = array();
+	$allowed = array( 'DESKTOP', 'MOBILE', 'TABLET' );
+	foreach ( (array) $rows as $r ) {
+		$key = strtoupper( trim( (string) ( ( is_array( $r ) ? ( $r['keys'][0] ?? '' ) : ( $r->keys[0] ?? '' ) ) ) ) );
+		if ( ! in_array( $key, $allowed, true ) ) {
+			continue;
+		}
+		$clicks = (int) ( is_array( $r ) ? ( $r['clicks'] ?? 0 ) : ( $r->clicks ?? 0 ) );
+		$impr   = (int) ( is_array( $r ) ? ( $r['impressions'] ?? 0 ) : ( $r->impressions ?? 0 ) );
+		$pos    = is_array( $r ) ? ( $r['position'] ?? null ) : ( $r->position ?? null );
+		if ( ! isset( $out[ $key ] ) ) {
+			$out[ $key ] = array( 'clicks' => 0, 'impressions' => 0, 'position' => null );
+		}
+		$out[ $key ]['clicks']      += $clicks;
+		$out[ $key ]['impressions'] += $impr;
+		if ( is_numeric( $pos ) ) {
+			$out[ $key ]['position'] = round( (float) $pos, 2 );
+		}
+	}
+	return $out;
+}
+
+/**
+ * Normalize Google Search Console searchAppearance dimension rows. Pure.
+ *
+ * @param array $rows Raw Search Analytics rows with keys[0] = searchAppearance.
+ * @return array<string,array{clicks:int,impressions:int,position:float|null}>
+ */
+function insightweb_si_gsc_shape_search_appearance( $rows ): array {
+	$out = array();
+	foreach ( (array) $rows as $r ) {
+		$key = strtoupper( preg_replace( '/[^A-Za-z0-9_]/', '', (string) ( is_array( $r ) ? ( $r['keys'][0] ?? '' ) : ( $r->keys[0] ?? '' ) ) ) );
+		if ( '' === $key ) {
+			continue;
+		}
+		$clicks = (int) ( is_array( $r ) ? ( $r['clicks'] ?? 0 ) : ( $r->clicks ?? 0 ) );
+		$impr   = (int) ( is_array( $r ) ? ( $r['impressions'] ?? 0 ) : ( $r->impressions ?? 0 ) );
+		$pos    = is_array( $r ) ? ( $r['position'] ?? null ) : ( $r->position ?? null );
+		if ( ! isset( $out[ $key ] ) ) {
+			$out[ $key ] = array( 'clicks' => 0, 'impressions' => 0, 'position' => null );
+		}
+		$out[ $key ]['clicks']      += $clicks;
+		$out[ $key ]['impressions'] += $impr;
+		if ( is_numeric( $pos ) ) {
+			$out[ $key ]['position'] = round( (float) $pos, 2 );
+		}
+	}
+	return $out;
+}
+
+/**
+ * Store normalized GSC device and searchAppearance totals (non-autoloaded).
+ *
+ * @param array  $device     Output of insightweb_si_gsc_shape_device().
+ * @param array  $appearance Output of insightweb_si_gsc_shape_search_appearance().
+ * @param string $start      Window start (Y-m-d).
+ * @param string $end        Window end (Y-m-d).
+ */
+function insightweb_si_gsc_store_dims( array $device, array $appearance, string $start, string $end ): bool {
+	return function_exists( 'update_option' )
+		? (bool) update_option(
+			INSIGHTWEB_SI_GSC_DIMS_OPT,
+			array(
+				'start'             => $start,
+				'end'               => $end,
+				'updated_at'        => gmdate( 'c' ),
+				'device'            => $device,
+				'search_appearance' => $appearance,
+			),
+			false
+		)
+		: false;
+}
+
+/**
+ * Read stored GSC device and searchAppearance totals.
+ *
+ * @return array{start:string,end:string,updated_at:string,device:array,search_appearance:array}
+ */
+function insightweb_si_gsc_get_dims(): array {
+	$raw = function_exists( 'get_option' ) ? get_option( INSIGHTWEB_SI_GSC_DIMS_OPT, array() ) : array();
+	if ( ! is_array( $raw ) ) {
+		$raw = array();
+	}
+	return array(
+		'start'             => (string) ( $raw['start'] ?? '' ),
+		'end'               => (string) ( $raw['end'] ?? '' ),
+		'updated_at'        => (string) ( $raw['updated_at'] ?? '' ),
+		'device'            => is_array( $raw['device'] ?? null ) ? $raw['device'] : array(),
+		'search_appearance' => is_array( $raw['search_appearance'] ?? null ) ? $raw['search_appearance'] : array(),
+	);
+}

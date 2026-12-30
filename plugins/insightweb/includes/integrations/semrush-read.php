@@ -19,8 +19,24 @@ const INSIGHTWEB_SEMRUSH_OPT_VERIFIED = 'insightweb_semrush_verified'; // Finger
 const INSIGHTWEB_SEMRUSH_OPT_LEDGER   = 'insightweb_semrush_ledger';  // Month and units sent in it.
 const INSIGHTWEB_SEMRUSH_OPT_LAST     = 'insightweb_semrush_last';    // The last read: domain, date, traffic, keywords, units.
 const INSIGHTWEB_SEMRUSH_OPT_CAP      = 'insightweb_semrush_cap';     // Units per month.
-const INSIGHTWEB_SEMRUSH_COUNTRY      = 'us';                         // Database for the read; the owner's own country is not guessed.
+const INSIGHTWEB_SEMRUSH_COUNTRY      = 'us';                         // Default database when option unset.
 const INSIGHTWEB_SEMRUSH_DEVICE       = 'desktop';
+const INSIGHTWEB_SEMRUSH_OPT_COUNTRY  = 'insightweb_semrush_country'; // Optional ISO-2 database override (Section 9.30 IW-14).
+const INSIGHTWEB_SEMRUSH_OPT_DEVICE   = 'insightweb_semrush_device';  // Optional desktop|mobile override (Section 9.30 IW-14).
+
+/** Configured Semrush country database (2-letter ISO code, default 'us'). Pure when passed $raw. */
+function insightweb_semrush_country( ?string $raw = null ): string {
+	$val = null !== $raw ? $raw : ( function_exists( 'get_option' ) ? (string) get_option( INSIGHTWEB_SEMRUSH_OPT_COUNTRY, INSIGHTWEB_SEMRUSH_COUNTRY ) : INSIGHTWEB_SEMRUSH_COUNTRY );
+	$val = strtolower( preg_replace( '/[^a-zA-Z]/', '', $val ) );
+	return 2 === strlen( $val ) ? $val : INSIGHTWEB_SEMRUSH_COUNTRY;
+}
+
+/** Configured Semrush device type ('desktop' or 'mobile', default 'desktop'). Pure when passed $raw. */
+function insightweb_semrush_device( ?string $raw = null ): string {
+	$val = null !== $raw ? $raw : ( function_exists( 'get_option' ) ? (string) get_option( INSIGHTWEB_SEMRUSH_OPT_DEVICE, INSIGHTWEB_SEMRUSH_DEVICE ) : INSIGHTWEB_SEMRUSH_DEVICE );
+	$val = strtolower( trim( $val ) );
+	return in_array( $val, array( 'desktop', 'mobile' ), true ) ? $val : INSIGHTWEB_SEMRUSH_DEVICE;
+}
 
 /** A fingerprint of a key for "did this key pass its test": keyed with the site's salt, so the key itself is not stored. */
 function insightweb_semrush_fingerprint( string $key ): string {
@@ -119,8 +135,8 @@ function insightweb_semrush_read_now( string $domain, int $now = 0 ) {
 		array(
 			'url'         => $domain,
 			'scope'       => 'domain',
-			'country'     => INSIGHTWEB_SEMRUSH_COUNTRY,
-			'device_type' => INSIGHTWEB_SEMRUSH_DEVICE,
+			'country'     => insightweb_semrush_country(),
+			'device_type' => insightweb_semrush_device(),
 		)
 	);
 	$res = wp_remote_get(
