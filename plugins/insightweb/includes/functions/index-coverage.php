@@ -370,7 +370,7 @@ function insightweb_index_recheck_summary( array $queue, int $now = 0 ): array {
 function insightweb_index_recheck_due( array $queue, int $now ): array {
 	$due = array();
 	foreach ( $queue as $entry ) {
-		if ( ! is_array( $entry ) || 'indexed' === (string) ( $entry['verdict'] ?? '' ) ) {
+		if ( ! is_array( $entry ) ) {
 			continue;
 		}
 		$d7  = (int) ( $entry['day_7'] ?? 0 );

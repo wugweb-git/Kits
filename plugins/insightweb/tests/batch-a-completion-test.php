@@ -53,7 +53,9 @@ ba_assert( 0 === count( insightweb_index_recheck_due( $q, $t0 + 10 * 86400 ) ), 
 ba_assert( 1 === count( insightweb_index_recheck_due( $q, $t0 + 21 * 86400 ) ), 'O9 recheck due again at day 21' );
 
 $q['/blog/sample/']['verdict'] = 'indexed';
-ba_assert( 0 === count( insightweb_index_recheck_due( $q, $t0 + 30 * 86400 ) ), 'O9 recheck skips already indexed URL' );
+ba_assert( 1 === count( insightweb_index_recheck_due( $q, $t0 + 21 * 86400 ) ), 'O9 recheck still verifies day-7 indexed URL at day 21' );
+$q['/blog/sample/']['checked_at'] = $t0 + 21 * 86400;
+ba_assert( 0 === count( insightweb_index_recheck_due( $q, $t0 + 30 * 86400 ) ), 'O9 recheck stops after day-21 check completes' );
 
 // Empty path ignored
 $q2 = insightweb_index_recheck_enqueue( array(), '   ', $t0 );
