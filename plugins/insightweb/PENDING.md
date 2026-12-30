@@ -1,8 +1,8 @@
 # InsightWeb: Pending & Roadmap
 
-## Status, 31 Dec 2026 (1.8.0 — `main` @ `da4edb58`+)
+## Status, 31 Dec 2026 (1.8.0 — source baseline `main` @ `bedc3ec8`; docs baseline `8252c877`)
 
-> **Notion note:** Reconciled against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` (`9.29`, `9.30`, `14.2`–`14.5`). PR #132 merged as `ca654425`; `test.wugweb.com` deploy-only target rule locked. Verified live on `test.wugweb.com`: Rank Math feed (`206` checked, `6` scored), OpenRouter live completion (`HTTP 200`, `2487ms`, `openai/gpt-6.2-sol`), OpenRouter live billing (`USD 0.148807`, daily cron), Bug 13 prefix isolation (`wp_` vs `wwl_`), B9 history depth (`metric='total'` 18m vs `metric='p'` 4m), Batch A (`ff337354`), Section 9.30 coverage (`b42b7bca`, `13cbdf51`, `dee2ff9b`), `14.4.1` qualified `"may"` wording + `ux_friction` (`da4edb58`), and read-only PSI summed row count helper.
+> **Notion note:** Canonical project record: [InsightWeb in Notion](https://app.notion.com/417bb710b9ab81c68977dbeaaa579a48). PR #132 is merged. Routine development deployment target remains `test.wugweb.com` only; production and tenant sites are untouched unless separately authorised. Latest code change in this audit: `bedc3ec8` adds `scope="col"` to 64 table headers across 9 admin templates. Operator-reported validation: PHP lint across 482/482 plugin PHP files; static audit across 67 admin templates found 0 images without alt, 0 positive tabindex values, 0 empty buttons and 0 unlabeled selects; missing table-header scopes reduced 64 to 0. These are static checks, not manual screen-reader/device acceptance. The following register is an implementation and acceptance ledger, not a live provider coverage claim. Provider credentials, live reads, scheduled execution, persisted data and UI read-back remain separate evidence gates.
 
 ### Evidence-Backed Open-Item Register (1.8.0 Audit)
 
@@ -49,16 +49,13 @@
 | **B9 — history depth diagnostic** | **IMPLEMENTED — DATA PENDING** | Site-wide `metric='total'` = `18` distinct months (`2025-07-01..2026-12-28`, `83` rows); qualifying page-level `metric='p'` = `4` distinct months (`2026-09-01..2026-12-28`, `739` rows). |
 | **Recommendation `rising` freshness & UI polish** | **DONE** | `556612d3` fixed `rising` falsely marked `late` when `rising_trends_rss` was fresh (live `state: "ok", fresh: true`); `5c6cc3fb`, `2628497c`, `4d8be8c2`, `9a6e1fa9` fixed tooltip `Element` crash, sticky header overlap, duplicate toolbars, Material 3 tonal system, Radix Evidence drawer, `6px` `Recommendations` chips, and clean `Backlinks` summary tables. |
 | **PR #10 (`agent/brand-os-evidence-audit`)** | **DEFERRED** | Build fixed (`a5c34c44`, CI **green**); kept as **Draft** until owner approves merge. |
-| **Manual Safari & VoiceOver screen-reader QA** | **DEFERRED** | Explicitly deferred by owner; Chrome responsive QA (`1440px`/`768px`/`375px`) completed on 13/13 active tabs. |
+| ~~Manual Safari / VoiceOver / NVDA / real-device QA~~ | **REMOVED FROM ACTIVE SCOPE** | Static audit evidence is recorded above. Do not carry this as an open Section 14 blocker. |
 | **Failing provider keys (`PSI`, `Ahrefs`, `Semrush`, `OpenRush`, `Pinterest`)** | **OWNER ACTION REQUIRED** | Provider-side 400/401/expired credentials; rotate or replace in Connections. Also rotate the previously pasted OpenSEO key when convenient. |
 
 ### Register Summary Counts (1.8.0)
-- **DONE:** `31` *(all unblocked code, UI, Batch A, Section 9.30 code gaps, OpenRouter live completion, and Bug 13 verified on `main` @ `b42b7bca`)*
-- **IMPLEMENTED — VALIDATION PENDING:** `4`
-- **IMPLEMENTED — ACCEPTANCE / DATA PENDING:** `2` *(14.5.1 GA4 key-event live rows; B9 page-level `metric='p'` ≥6–12m)*
-- **IMPLEMENTED:** `1` *(Hotjar consent-gated browser tag/events; not server-side ingestion)*
-- **OWNER ACTION REQUIRED:** `3`
-- **OPEN — IMPLEMENTATION:** `0` *(no unblocked code-level gaps remaining)*
+
+~~The earlier aggregate counts are retired.~~ They were calculated against a stale snapshot and are not an acceptance measure. Use the individual evidence-backed rows above and the canonical Section 14 registers in Notion. Do not infer completion from aggregate counts.
+
 
 ---
 
