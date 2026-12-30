@@ -1,8 +1,8 @@
 # InsightWeb: Pending & Roadmap
 
-## Status, 31 Dec 2026 (1.8.0 — `main` @ `5bce44fa`)
+## Status, 31 Dec 2026 (1.8.0 — `main` @ `b42b7bca`)
 
-> **Notion note:** Reconciled against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` and the Keyword Rank / Recommendation Engine specs on 31 Dec 2026. PR #132 merged as `ca654425`; current main is `5bce44fa`. `212/212` plain tests pass; CI runs `52457831318` (44c442c9) and `52458724608` (5bce44fa) both completed successfully. SSH deployment verification across `test.wugweb.com`, `wugweb.com`, `staging.animalwrites.in`, `ikanhealth.in`, and `musiclinkd.com` is recorded at `44c442c9`.
+> **Notion note:** Reconciled against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` (`9.29`, `9.30`, and `14`). PR #132 merged as `ca654425`; latest code baseline is **`b42b7bca`** (`test.wugweb.com` deploy-only target rule locked). Verified live on `test.wugweb.com`: Rank Math feed (`206` checked, `6` scored), OpenRouter live completion (`HTTP 200`, `2487ms`, `openai/gpt-6.2-sol`), OpenRouter live billing (`USD 0.148807`, daily cron), Bug 13 prefix isolation (`wp_` vs `wwl_`), B9 history depth (`metric='total'` 18m vs `metric='p'` 4m), Batch A (`ff337354`), and Section 9.30 code gaps (`b42b7bca`).
 
 ### Evidence-Backed Open-Item Register (1.8.0 Audit)
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | **Keyword Rank scoring model & store** | **DONE** | Implemented on `main` (`kr_*` columns, DB v10, `INSIGHTWEB_SI_SCORE_FLOOR`, cohort & coverage columns, brand-term exclusion, drop-out record). |
 | **Recommendation Engine (rule set 4)** | **DONE** | Implemented (`rec-daily.php`, `rec-patterns.php`, `recommendations.php`), including `decay` (REC-C9), brand-term exclusion, and per-run source window checks. |
-| **Section 14.5.2 — Rank Math SEO Score recommendation signal** | **IMPLEMENTED — INTEGRATION PENDING** | Read-only score evidence preserves missing vs numeric zero and the optional threshold helper returns `missing` / `unconfigured` / `below` / `meets` (`includes/functions/rec-sources.php`). However, `insightweb_rec_feed_rankmath_scores()` has no caller in the current recommendation pipeline; this is not yet an active recommendation signal. Wire it into the approved rule/evidence path and add lifecycle/UI tests before marking complete. |
+| **Section 14.5.2 — Rank Math SEO Score recommendation signal** | **DONE** | Wired into `insightweb_rec_feeds()` (`09ae21c3`) with `'target'`-key fix (`c11d099a`). Live on `test.wugweb.com`: `feeds_rm_total: 206`, `feeds_rm_available: 6` scored (missing vs numeric `0` preserved). |
 | **Canonical links for duplicate detection** | **DONE** | Approved and implemented (`recommendations.php`, `rec-patterns.php` read `canonical` & `redirect_to` evidence). |
 | **GA4 ingestion & optional slices** | **DONE** | `includes/integrations/ga4.php` + cached `device`, `country`, and `engagement` slices surfaced on `admin/pages/pages.php`. |
 | **Google Trends 12-hour cadence + on-action refresh** | **DONE** | Updated to `twicedaily` (`12 * HOUR_IN_SECONDS`) in `trends.php` & `rising.php` with auto-rescheduling and `insightweb_si_trends_refresh_now()`. |
@@ -27,37 +27,38 @@
 | **Amplitude Secret Key read-back** | **IMPLEMENTED — VALIDATION PENDING** | `amplitude.php` cron wired; `INSIGHTWEB_AMPLITUDE_API_KEY` synced to `wugweb.com`, `INSIGHTWEB_AMPLITUDE_SECRET_KEY` needed for server-side read-back. |
 | **Hotjar tag, OAuth helper & 6 browser-tag events** | **IMPLEMENTED** | `insightweb_hotjar_key_test()` validates numeric Site ID format locally (no HTTP request). Consent-gated browser tag emits 6 `hj('event', ...)` calls (`phone_clicked`, `email_clicked`, `whatsapp_clicked`, `cta_clicked`, `outbound_link_clicked`, `form_submitted`); these are browser-tag events, not server-side analytics ingestion (`hotjar-tag-test.php`). |
 | **Bing Webmaster extra health readers** | **DONE** | `GetCrawlStats`, `GetCrawlIssues`, `GetFeeds`, `GetUrlSubmissionQuota` surfaced (1h cache) on `admin/sections/server/bing-crawl.php`. |
-| **OpenRouter (`ai`) live validation** | **IMPLEMENTED — VALIDATION PENDING** | Configured with `openrouter/auto` (found in `/models`); full end-to-end prompt/response test on real dataset pending. |
+| **OpenRouter (`ai`) live validation** | **DONE** | Live completion verified on `test.wugweb.com`: `HTTP 200`, `2487ms`, model `openai/gpt-6.2-sol`, reply `"OK"` (`16` tokens, `$0.000072`). Live `/api/v1/credits` billing also verified (`USD 0.148807` actual, `insightweb_ai_spend_daily` cron). |
 | **Clarity UTC quota handling & `numOfDays=3`** | **DONE** | `gmdate('Y-m-d')` tracking, `hit_429` short-circuit, 28d site totals + Behavior & AI Visibility deep links on `tab=clarity`. |
 | **Weekly `insightweb_report_cron` email** | **IMPLEMENTED — VALIDATION PENDING** | Enabled weekly on `test.wugweb.com` & `wugweb.com` (next execution/delivery not re-verified in this audit); SMTP delivery confirmation remains pending. |
 | **Multisite activation / cleanup passes** | **DONE** | Network-safe setup and batched uninstall cleanup (`site-cleanup.php`, verified by CI multisite Playground suites). |
 | **O9 5-signal deterministic model & Phase 3b helpers** | **DONE** | Owner approved 5-signal model (`2774bdd8`) replacing rejected `hub/article/listing` `3/2/1` weights (`index-queue-test.php` **12/12**); Phase 3b verdict (`a7d240b0`) + `day_7`/`day_21` schedule, 200-page cap, sitemap helpers (`6f69b0dc`). |
 | **Bug 27 Trending/Rising market selector UI** | **DONE** | Non-autoloaded `insightweb_rising_market`, sanitizer, Market card, and isolated-`eval` guard (`4b6c6460`, `34602742`; `rising-market-ui-test.php` **6/6**, `neutral-defaults-test.php` **all ok**). |
 | **B12 (`30/0.8/1.2`), Bug 12 carry-over, Bug 20 AdSense panel** | **DONE** | Confirmed by owner (`7fb1936d`): `rec-track-test.php` **25/25**, `bug-intended-carry-test.php` **16/16**, read-only AdSense (Site Kit) table on `admin/pages/ads.php` (`adsense-read-test.php` **17/17**). |
-| **Section 14.5.1 — GA4 key events by landing page** | **IMPLEMENTED — ACCEPTANCE PENDING** | `c0de71e0` (`section-14-5-evidence-test.php` **14/14**): `key_events` slice/reader exists, but the current reader exposes aggregate keyEvents by landing page, not the approved event-name breakdown and full supported attribution dimensions. Keep the full 14.5.1 acceptance open. |
+| **Section 14.5.1 — GA4 key events by landing page** | **IMPLEMENTED — ACCEPTANCE PENDING** | `c0de71e0` + `09ae21c3`: GA4 reader requests `eventName` & `landingPage`, stores event-level rows, and `insightweb_rec_feeds()` exposes `ga4_key_events` (`total` + per-event-name `events` map). Live `test.wugweb.com` currently has `0` rows (`src='ga4' AND metric='key_event'`). |
 | **Section 14.5.3 — Canonical URL evidence for duplicate groups** | **DONE** | `c0de71e0` (`section-14-5-evidence-test.php` **14/14**): read-only canonical collector is wired into duplicate evidence; canonical and redirect evidence are consumed without changing page SEO settings. |
 | **B10 device click curve & B11 `brandedClassification` storage** | **DONE** | `6f69b0dc` (`b10-b11-o9-helpers-test.php` **11/11**): `insightweb_si_ctr_curve_by_device()`, non-autoloaded `insightweb_gsc_branded` store/get + `schema.php` cleanup. |
 | **Clean UI window labels & AJAX 7/28/90 range swap** | **DONE** | `d929681a`, `a84f1b73`, `2a038d43` cleaned Overview/Ads/Clarity/Pages/Recommendations/table labels; AJAX `insightweb_overview_top` range/metric swap with no-JS link fallback. |
 | **Section 14.4.1 — Opportunity Intelligence correlation** | **DONE** | `38cadf3c` (`includes/functions/opportunity-intel.php`, `section-14-approved-wave-test.php`): pure `insightweb_opportunity_correlate()` covering all 5 mismatch types without duplicating P1/P2 rules. |
 | **Section 14.5.4 — Metered AI spend (separate from Ads)** | **DONE** | `38cadf3c` + `44c442c9` (`includes/integrations/ai-spend.php`, `admin/pages/ads.php`): 4-provider billing inventory, currency isolation, live OpenRouter `/api/v1/credits` fetcher (`USD 0.148807` actual, `complete`, `insightweb_ai_spend_daily` cron verified on `test.wugweb.com` & `wugweb.com`); OpenAI billing awaits `INSIGHTWEB_OPENAI_ADMIN_KEY`. |
-| **Section 14.5.5 — Meta organic Page clicks per linked page** | **DONE** | `38cadf3c` (`includes/integrations/meta-organic.php`): strict canonical same-host URL matching, `organic` scope separate from paid Ads, aggregate-only rows never split; live data awaits Meta Page Insights permissions. |
+| **Section 14.5.5 — Meta organic Page clicks per linked page** | **DONE** | `38cadf3c` + `ff337354` (`includes/integrations/meta-organic.php`): canonical same-host URL matching, `organic` scope separate from paid Ads, aggregate-only rows never split, plus Graph API v21 fetcher `insightweb_meta_organic_fetch( bool $dry_run )`; live rows await Page token/ID. |
 | **Section 14.5.6 — Interactive method-switcher UI** | **DONE** | `38cadf3c` (`connection-actions.php` + `admin/sections/settings/connections.php`): `admin_post_insightweb_conn_method` + non-autoloaded `insightweb_conn_method_prefs` + live Connections table built on `insightweb_conn_methods()`. |
 | **Section 14.5.8 — Rank Math optional threshold helper** | **DONE** | `38cadf3c` (`includes/functions/rec-sources.php`): `insightweb_rec_rankmath_score_flag( ?int $score, ?int $threshold = null )` returns `missing` / `unconfigured` / `below` / `meets` (never alters ranking silently). This helper does not close the separate 14.5.2 recommendation-signal integration. |
-| **Section 14.5.7 — Keywords page redesign** | **OPEN — IMPLEMENTATION** | Notion contains the approved design/acceptance specification; the 1.8.0 implementation register does not show the redesigned decision table, evidence detail view and full acceptance work as completed. Keep this as an active implementation item. |
+| **Section 14.5.7 — Keywords page redesign** | **DONE** | `179fac2d`, `e46098e3`, `cda5f88f`, `ff337354`: Screen Options default hidden columns, `Apply filters`, grouped bulk actions (`Priority:` / `Tracking:` / `Recommendation:` / `Data:`), explicit inline `Evidence` button, and Radix right-side slide-over drawer. |
+| **Section 9.30 code coverage (`IW-01`, `IW-14`, `IW-03`)** | **DONE** | `b42b7bca` (`section-9-30-coverage-test.php` **11/11**): GSC `device` & `searchAppearance` normalizers/store (`insightweb_gsc_dims`), Semrush configurable ISO-2 country & device (`insightweb_semrush_country()` / `device()`), and PSI `insightweb_psi_extract_opportunities()`. |
+| **Bug 13 — staging/production storage isolation** | **DONE** | Verified live: same DB (`u544169507_MyXfO`), separate table prefixes (`test.wugweb.com` = `wp_`, `wugweb.com` = `wwl_`). |
+| **B9 — history depth diagnostic** | **IMPLEMENTED — DATA PENDING** | Site-wide `metric='total'` = `18` distinct months (`2025-07-01..2026-12-28`, `83` rows); qualifying page-level `metric='p'` = `4` distinct months (`2026-09-01..2026-12-28`, `739` rows). |
 | **Recommendation `rising` freshness & UI polish** | **DONE** | `556612d3` fixed `rising` falsely marked `late` when `rising_trends_rss` was fresh (live `state: "ok", fresh: true`); `5c6cc3fb`, `2628497c`, `4d8be8c2`, `9a6e1fa9` fixed tooltip `Element` crash, sticky header overlap, duplicate toolbars, Material 3 tonal system, Radix Evidence drawer, `6px` `Recommendations` chips, and clean `Backlinks` summary tables. |
 | **PR #10 (`agent/brand-os-evidence-audit`)** | **DEFERRED** | Build fixed (`a5c34c44`, CI **green**); kept as **Draft** until owner approves merge. |
 | **Manual Safari & VoiceOver screen-reader QA** | **DEFERRED** | Explicitly deferred by owner; Chrome responsive QA (`1440px`/`768px`/`375px`) completed on 13/13 active tabs. |
 | **Failing provider keys (`PSI`, `Ahrefs`, `Semrush`, `OpenRush`, `Pinterest`)** | **OWNER ACTION REQUIRED** | Provider-side 400/401/expired credentials; rotate or replace in Connections. Also rotate the previously pasted OpenSEO key when convenient. |
 
 ### Register Summary Counts (1.8.0)
-- **DONE:** `26` *(code/UI items marked complete in the register; plugin-code CI and five-site deployment evidence are recorded above)*
-- **IMPLEMENTED — VALIDATION PENDING:** `5`
-- **IMPLEMENTED — INTEGRATION PENDING:** `1` *(Section 14.5.2 Rank Math score signal)*
-- **IMPLEMENTED — ACCEPTANCE PENDING:** `1` *(Section 14.5.1 GA4 key events by landing page)*
+- **DONE:** `31` *(all unblocked code, UI, Batch A, Section 9.30 code gaps, OpenRouter live completion, and Bug 13 verified on `main` @ `b42b7bca`)*
+- **IMPLEMENTED — VALIDATION PENDING:** `4`
+- **IMPLEMENTED — ACCEPTANCE / DATA PENDING:** `2` *(14.5.1 GA4 key-event live rows; B9 page-level `metric='p'` ≥6–12m)*
 - **IMPLEMENTED:** `1` *(Hotjar consent-gated browser tag/events; not server-side ingestion)*
 - **OWNER ACTION REQUIRED:** `3`
-- **DEFERRED:** `2`
-- **OPEN — IMPLEMENTATION:** `1` *(Section 14.5.7 Keywords page redesign)*
+- **OPEN — IMPLEMENTATION:** `0` *(no unblocked code-level gaps remaining)*
 
 ---
 
