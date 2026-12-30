@@ -248,6 +248,10 @@ function insightweb_index_recheck_enqueue( array $queue, string $path, int $now,
 	if ( '' === $path ) {
 		return $queue;
 	}
+	// Idempotent: if already queued and not yet indexed, keep original enqueued_at/day_7/day_21 baseline.
+	if ( isset( $queue[ $path ] ) && is_array( $queue[ $path ] ) && 'indexed' !== (string) ( $queue[ $path ]['verdict'] ?? '' ) ) {
+		return $queue;
+	}
 	$day = defined( 'DAY_IN_SECONDS' ) ? DAY_IN_SECONDS : 86400;
 	$queue[ $path ] = array(
 		'path'           => $path,

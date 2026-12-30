@@ -91,7 +91,12 @@ $samples = insightweb_si_gsc_shape_device_positions(
 		array( 'keys' => array( 'SMARTWATCH', 'https://example.com/c/' ), 'clicks' => 1, 'impressions' => 10, 'position' => 2.0 ),
 	)
 );
-$ok( 1 === count( $samples ) && 'mobile' === $samples[0][4] && 3.2 === $samples[0][0], 'B10 shapes valid device+page position samples and drops invalid rows' );
+$ok( 1 === count( $samples ) && 'mobile' === $samples[0][4] && 3.2 === $samples[0][0] && 'https://example.com/a/' === $samples[0][5], 'B10 shapes valid device+page position samples with page key and drops invalid rows' );
+
+// 6. O9 enqueue idempotency keeps original enqueued_at/day_7/day_21 when already pending.
+$q_idem = insightweb_index_recheck_enqueue( array(), '/dup/', $t0, false );
+$q_idem = insightweb_index_recheck_enqueue( $q_idem, '/dup/', $t0 + 5 * DAY_IN_SECONDS, true );
+$ok( $t0 === $q_idem['/dup/']['enqueued_at'] && false === $q_idem['/dup/']['before_indexed'], 'O9 enqueue is idempotent for pending entries' );
 
 echo "\nTotal: $pass passed, $fail failed\n";
 exit( $fail > 0 ? 1 : 0 );

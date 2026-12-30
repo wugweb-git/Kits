@@ -782,7 +782,8 @@ function insightweb_si_gsc_shape_device_positions( $rows, int $limit = 500 ): ar
 		if ( $impr <= 0 ) {
 			continue;
 		}
-		$out[] = array( (float) $pos, $clicks, $impr, false, $dev );
+		$page  = trim( (string) ( $keys[1] ?? '' ) );
+		$out[] = array( (float) $pos, $clicks, $impr, false, $dev, $page );
 		if ( count( $out ) >= max( 1, $limit ) ) {
 			break;
 		}

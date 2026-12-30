@@ -200,10 +200,14 @@ function insightweb_ahrefs_shape_backlinks( array $rows ): array {
 	return $out;
 }
 
-/** IW-13: Store Ahrefs backlink rows (non-autoloaded). */
+/** IW-13: Store Ahrefs backlink rows (non-autoloaded) and persist new/lost diff against prior snapshot. */
 function insightweb_ahrefs_store_backlinks( array $rows ): int {
+	$prev  = get_option( INSIGHTWEB_OPT_AHREFS_BACKLINKS, array() );
+	$prev  = is_array( $prev ) ? $prev : array();
 	$clean = insightweb_ahrefs_shape_backlinks( $rows );
+	$diff  = insightweb_backlinks_diff( $prev, $clean );
 	update_option( INSIGHTWEB_OPT_AHREFS_BACKLINKS, $clean, false );
+	update_option( INSIGHTWEB_OPT_AHREFS_BACKLINKS . '_diff', $diff, false );
 	return count( $clean );
 }
 
@@ -514,10 +518,10 @@ function insightweb_backlinks_diff( array $previous, array $current ): array {
  * @param int    $tokens     Total tokens consumed.
  * @param int    $latency_ms Request duration in milliseconds.
  * @param bool   $ok         Whether the call succeeded.
- * @param float  $cost_usd   Actual cost in USD when returned.
+ * @param float|null $cost_usd   Actual cost in USD when returned; null = unknown (distinct from 0.0).
  * @return array<string,mixed> Updated model rollup.
  */
-function insightweb_ai_obs_record( string $model, int $tokens, int $latency_ms, bool $ok, float $cost_usd = 0.0 ): array {
+function insightweb_ai_obs_record( string $model, int $tokens, int $latency_ms, bool $ok, ?float $cost_usd = null ): array {
 	$key = trim( $model );
 	if ( '' === $key ) {
 		$key = 'unknown';
@@ -528,7 +532,7 @@ function insightweb_ai_obs_record( string $model, int $tokens, int $latency_ms, 
 	}
 	$cur = is_array( $all[ $key ] ?? null )
 		? $all[ $key ]
-		: array( 'requests' => 0, 'failures' => 0, 'tokens' => 0, 'total_latency_ms' => 0, 'avg_latency_ms' => 0, 'cost_usd' => 0.0, 'updated_at' => '' );
+		: array( 'requests' => 0, 'failures' => 0, 'tokens' => 0, 'total_latency_ms' => 0, 'avg_latency_ms' => 0, 'cost_usd' => 0.0, 'cost_known_requests' => 0, 'updated_at' => '' );
 
 	++$cur['requests'];
 	if ( ! $ok ) {
@@ -537,7 +541,10 @@ function insightweb_ai_obs_record( string $model, int $tokens, int $latency_ms, 
 	$cur['tokens']           += max( 0, $tokens );
 	$cur['total_latency_ms'] += max( 0, $latency_ms );
 	$cur['avg_latency_ms']    = (int) round( $cur['total_latency_ms'] / max( 1, $cur['requests'] ) );
-	$cur['cost_usd']          = round( (float) $cur['cost_usd'] + max( 0.0, $cost_usd ), 6 );
+	if ( null !== $cost_usd ) {
+		$cur['cost_usd'] = round( (float) $cur['cost_usd'] + max( 0.0, $cost_usd ), 6 );
+		$cur['cost_known_requests'] = (int) ( $cur['cost_known_requests'] ?? 0 ) + 1;
+	}
 	$cur['updated_at']        = gmdate( 'c' );
 	$all[ $key ]              = $cur;
 	if ( count( $all ) > 50 ) {

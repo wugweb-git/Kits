@@ -102,10 +102,10 @@ $diff = insightweb_backlinks_diff(
 );
 $ok( 1 === count( $diff['new'] ) && 1 === count( $diff['lost'] ) && 1 === $diff['retained'], 'Backlink diff tracks new, lost and retained links' );
 
-// AI model observability rollups.
+// AI model observability rollups (null cost distinct from measured 0.0).
 insightweb_ai_obs_record( 'openai/gpt-6.2-sol', 16, 2400, true, 0.000072 );
-$obs = insightweb_ai_obs_record( 'openai/gpt-6.2-sol', 24, 1600, false, 0.0 );
-$ok( 2 === $obs['requests'] && 1 === $obs['failures'] && 40 === $obs['tokens'] && 2000 === $obs['avg_latency_ms'], 'AI observability accumulates requests, failures, tokens and avg latency' );
+$obs = insightweb_ai_obs_record( 'openai/gpt-6.2-sol', 24, 1600, false, null );
+$ok( 2 === $obs['requests'] && 1 === $obs['failures'] && 40 === $obs['tokens'] && 2000 === $obs['avg_latency_ms'] && 1 === $obs['cost_known_requests'], 'AI observability distinguishes unknown null cost from known cost' );
 
 echo "\nTotal: $pass passed, $fail failed\n";
 exit( $fail > 0 ? 1 : 0 );
