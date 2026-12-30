@@ -553,3 +553,95 @@ function insightweb_ai_obs_record( string $model, int $tokens, int $latency_ms, 
 	update_option( INSIGHTWEB_OPT_AI_OBS, $all, false );
 	return $cur;
 }
+
+/**
+ * IW-13: Callable live Ahrefs backlinks fetcher (dry_run & credential gated).
+ * Endpoint: https://api.ahrefs.com/v3/site-explorer/all-backlinks
+ *
+ * @param string $target  Host or URL to inspect.
+ * @param bool   $dry_run When true, skips HTTP and DB writes.
+ * @return array{ok:bool,skipped:bool,reason?:string,stored?:int,endpoint?:string}
+ */
+function insightweb_ahrefs_fetch_backlinks( string $target, bool $dry_run = false ): array {
+	$key = function_exists( 'insightweb_si_key' ) ? (string) insightweb_si_key( 'INSIGHTWEB_AHREFS_KEY' ) : '';
+	if ( '' === $key ) {
+		return array( 'ok' => false, 'skipped' => true, 'reason' => 'missing_key' );
+	}
+	$url = add_query_arg(
+		array(
+			'target' => $target,
+			'limit'  => 100,
+			'select' => 'url_from,url_to,anchor,domain_rating_source,is_nofollow',
+		),
+		'https://api.ahrefs.com/v3/site-explorer/all-backlinks'
+	);
+	if ( $dry_run ) {
+		return array( 'ok' => true, 'skipped' => true, 'reason' => 'dry_run', 'endpoint' => $url );
+	}
+	$res = wp_remote_get(
+		$url,
+		array(
+			'timeout' => 30,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $key,
+				'Accept'        => 'application/json',
+			),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return array( 'ok' => false, 'skipped' => false, 'reason' => $res->get_error_message() );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	if ( 200 !== $code ) {
+		return array( 'ok' => false, 'skipped' => false, 'reason' => 'http_' . $code );
+	}
+	$json = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	$rows = is_array( $json['backlinks'] ?? null ) ? $json['backlinks'] : array();
+	return array(
+		'ok'      => true,
+		'skipped' => false,
+		'stored'  => insightweb_ahrefs_store_backlinks( $rows ),
+	);
+}
+
+/**
+ * IW-35: Callable live SE Ranking keyword positions fetcher (dry_run & credential gated).
+ *
+ * @param string $site_id SE Ranking site ID.
+ * @param bool   $dry_run When true, skips HTTP and DB writes.
+ * @return array{ok:bool,skipped:bool,reason?:string,stored?:int,endpoint?:string}
+ */
+function insightweb_seranking_fetch_keywords( string $site_id, bool $dry_run = false ): array {
+	$key = function_exists( 'insightweb_si_key' ) ? (string) insightweb_si_key( 'INSIGHTWEB_SERANKING_KEY' ) : '';
+	if ( '' === $key || '' === trim( $site_id ) ) {
+		return array( 'ok' => false, 'skipped' => true, 'reason' => 'missing_key_or_site_id' );
+	}
+	$url = 'https://api4.seranking.com/sites/' . rawurlencode( $site_id ) . '/keywords';
+	if ( $dry_run ) {
+		return array( 'ok' => true, 'skipped' => true, 'reason' => 'dry_run', 'endpoint' => $url );
+	}
+	$res = wp_remote_get(
+		$url,
+		array(
+			'timeout' => 30,
+			'headers' => array(
+				'Authorization' => 'Token ' . $key,
+				'Accept'        => 'application/json',
+			),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return array( 'ok' => false, 'skipped' => false, 'reason' => $res->get_error_message() );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	if ( 200 !== $code ) {
+		return array( 'ok' => false, 'skipped' => false, 'reason' => 'http_' . $code );
+	}
+	$json = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	$rows = is_array( $json ) ? $json : array();
+	return array(
+		'ok'      => true,
+		'skipped' => false,
+		'stored'  => insightweb_seranking_store_keywords( $rows ),
+	);
+}

@@ -358,6 +358,38 @@ add_action(
 		echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="pages"><input type="hidden" name="range" value="' . esc_attr( (string) $range ) . '">';
 		insightweb_table_toolbar( $table, __( 'Search pages', 'insightweb' ), 'insightweb-pages' );
 		echo '</form>';
+
+		echo '<h3>' . esc_html__( 'PageSpeed audit history (90 days)', 'insightweb' ) . '</h3>';
+		$psi_hist = defined( 'INSIGHTWEB_OPT_PSI_HISTORY' ) ? get_option( INSIGHTWEB_OPT_PSI_HISTORY, array() ) : array();
+		if ( ! is_array( $psi_hist ) || ! $psi_hist ) {
+			echo '<p class="description">' . esc_html__( 'No PageSpeed audit snapshots recorded yet. Snapshots appear after the next PageSpeed run completes.', 'insightweb' ) . '</p>';
+		} else {
+			echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
+				. '<th scope="col">' . esc_html__( 'Date', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Page', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Strategy', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'Score', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'LCP', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'CLS', 'insightweb' ) . '</th>'
+				. '<th scope="col">' . esc_html__( 'TBT', 'insightweb' ) . '</th>'
+				. '</tr></thead><tbody>';
+			foreach ( array_slice( $psi_hist, 0, 25 ) as $h ) {
+				if ( ! is_array( $h ) ) {
+					continue;
+				}
+				$m = (array) ( $h['metrics'] ?? array() );
+				echo '<tr>'
+					. '<td>' . esc_html( (string) ( $h['day'] ?? '' ) ) . '</td>'
+					. '<td><code>' . esc_html( (string) ( $h['path'] ?? '' ) ) . '</code></td>'
+					. '<td>' . esc_html( (string) ( $h['strategy'] ?? '' ) ) . '</td>'
+					. '<td>' . esc_html( isset( $m['score'] ) ? (string) $m['score'] : insightweb_missing( 'not_yet' ) ) . '</td>'
+					. '<td>' . esc_html( isset( $m['lcp'] ) ? (string) $m['lcp'] : insightweb_missing( 'not_yet' ) ) . '</td>'
+					. '<td>' . esc_html( isset( $m['cls'] ) ? (string) $m['cls'] : insightweb_missing( 'not_yet' ) ) . '</td>'
+					. '<td>' . esc_html( isset( $m['tbt'] ) ? (string) $m['tbt'] : insightweb_missing( 'not_yet' ) ) . '</td>'
+					. '</tr>';
+			}
+			echo '</tbody></table></div>';
+		}
 		if ( function_exists( 'insightweb_si_ga4_day_reports' ) && function_exists( 'insightweb_si_sitekit_module' ) ) {
 			$ga_snap = get_transient( 'insightweb_ga4_slices_summary' );
 			if ( ! is_array( $ga_snap ) ) {

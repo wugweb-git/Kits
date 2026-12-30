@@ -197,6 +197,39 @@ function insightweb_ads_render_range_body( int $days ): void {
 			. '<td>' . esc_html( $arpm ) . '</td>'
 			. '</tr></tbody></table>';
 	}
+
+	echo '<h3>' . esc_html__( 'AI model observability', 'insightweb' ) . '</h3>';
+	$ai_obs = defined( 'INSIGHTWEB_OPT_AI_OBS' ) ? get_option( INSIGHTWEB_OPT_AI_OBS, array() ) : array();
+	if ( ! is_array( $ai_obs ) || ! $ai_obs ) {
+		echo '<p class="description">' . esc_html__( 'No AI model calls recorded yet. Per-model requests, failures, tokens, latency, and cost appear after the first completion call.', 'insightweb' ) . '</p>';
+	} else {
+		echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
+			. '<th scope="col">' . esc_html__( 'Model', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Requests', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Failures', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Tokens', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Avg latency (ms)', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Cost known calls', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'USD cost', 'insightweb' ) . '</th>'
+			. '</tr></thead><tbody>';
+		foreach ( $ai_obs as $model => $m ) {
+			if ( ! is_array( $m ) ) {
+				continue;
+			}
+			$known    = (int) ( $m['cost_known_requests'] ?? 0 );
+			$cost_txt = $known > 0 ? '$' . number_format_i18n( (float) ( $m['cost_usd'] ?? 0.0 ), 6 ) : insightweb_missing( 'not_yet' );
+			echo '<tr>'
+				. '<td><code>' . esc_html( (string) $model ) . '</code></td>'
+				. '<td>' . esc_html( number_format_i18n( (int) ( $m['requests'] ?? 0 ) ) ) . '</td>'
+				. '<td>' . esc_html( number_format_i18n( (int) ( $m['failures'] ?? 0 ) ) ) . '</td>'
+				. '<td>' . esc_html( number_format_i18n( (int) ( $m['tokens'] ?? 0 ) ) ) . '</td>'
+				. '<td>' . esc_html( number_format_i18n( (int) ( $m['avg_latency_ms'] ?? 0 ) ) ) . '</td>'
+				. '<td>' . esc_html( number_format_i18n( $known ) ) . '</td>'
+				. '<td>' . esc_html( $cost_txt ) . '</td>'
+				. '</tr>';
+		}
+		echo '</tbody></table></div>';
+	}
 }
 
 add_action(
