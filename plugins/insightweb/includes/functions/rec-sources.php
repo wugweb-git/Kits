@@ -1453,6 +1453,22 @@ function insightweb_rec_feeds(): array {
 	$not_indexed = insightweb_rec_feed_not_indexed( $gsc );
 	$crawler     = insightweb_rec_feed_crawler_access( $gsc );
 	$dup         = insightweb_rec_feed_duplicate_evidence( $gsc );
+	$rm_paths    = array();
+	foreach ( array_merge( (array) $not_indexed, (array) $crawler ) as $row ) {
+		if ( ! empty( $row['page'] ) ) {
+			$rm_paths[] = (string) $row['page'];
+		}
+	}
+	if ( is_array( $dup ) && ! empty( $dup['rows'] ) ) {
+		foreach ( (array) $dup['rows'] as $row ) {
+			if ( ! empty( $row['page'] ) ) {
+				$rm_paths[] = (string) $row['page'];
+			}
+		}
+	}
+	$rm_paths    = array_values( array_unique( array_filter( $rm_paths ) ) );
+	$rm_scores   = function_exists( 'insightweb_rec_feed_rankmath_scores' ) ? insightweb_rec_feed_rankmath_scores( $rm_paths ) : array();
+	$ga4_ke      = function_exists( 'insightweb_si_ga4_key_events_by_page' ) ? insightweb_si_ga4_key_events_by_page() : array();
 	return array(
 		'window'             => $window,
 		'gaps'               => insightweb_rec_feed_gaps(),
@@ -1463,13 +1479,15 @@ function insightweb_rec_feeds(): array {
 		'pagespeed_flags'    => insightweb_rec_feed_pagespeed_flags( $gsc ),
 		'rising'             => insightweb_rec_feed_rising(),
 		'duplicate_evidence' => $dup,
+		'rankmath_scores'    => $rm_scores,
+		'ga4_key_events'     => $ga4_ke,
 		'query_pages'        => insightweb_rec_feed_query_pages( $gsc ),
 		'decay'              => insightweb_rec_feed_decay( $gsc, insightweb_rec_decay_blocked( $not_indexed, $crawler, $dup, insightweb_rec_redirect_map() ), $today ),
 		'source_states'      => $states,
 		'not_available'      => array(
-			'canonical'           => 'not_stored',       // rel="canonical" of each address: not kept anywhere.
+			'canonical'           => ( is_array( $dup ) && ! empty( $dup['canonical_available'] ) ) ? 'available' : 'not_stored',
 			'rising_impr'         => 'not_collected',    // a rising term's own impressions and position.
-			'bing_crawl_per_page' => 'not_stored',       // Bing crawl errors per address: counted in the run log only.
+			'bing_crawl_per_page' => function_exists( 'insightweb_si_bing_crawl_issues' ) ? 'stored_summary' : 'not_stored',
 			'url_inspection_all'  => 'partial_queue',    // URL Inspection checks a daily queue, not every page.
 			'bing_volume_other'   => 'top_keywords_only', // Bing volumes exist for priority and quick-win keywords only.
 		),
