@@ -1,8 +1,8 @@
 # InsightWeb: Pending & Roadmap
 
-## Status, 29 Dec 2026 (1.8.0 — `main` @ `44c442c9`)
+## Status, 31 Dec 2026 (1.8.0 — `main` @ `5bce44fa`)
 
-> **Notion note:** Reconciled directly against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` (updated 29 Dec 2026 with PR #132 merged at `ca654425`, `14.4.1`, `14.5.4–14.5.8`), repository source code, `212/212` passing plain tests, green CI (`52451191217` on `38cadf3c`; `52457831318` running on `44c442c9`), and live SSH verification across `test.wugweb.com`, `wugweb.com`, `staging.animalwrites.in`, `ikanhealth.in`, and `musiclinkd.com`.
+ > **Notion note:** Reconciled against canonical Notion page `417bb710b9ab81c68977dbeaaa579a48` and the Keyword Rank / Recommendation Engine specs on 31 Dec 2026. PR #132 merged as `ca654425`; current main is `5bce44fa`. `212/212` plain tests pass; CI runs `52457831318` (44c442c9) and `52458724608` (5bce44fa) both completed successfully. SSH deployment verification across `test.wugweb.com`, `wugweb.com`, `staging.animalwrites.in`, `ikanhealth.in`, and `musiclinkd.com` is recorded at `44c442c9`.
 
 ### Evidence-Backed Open-Item Register (1.8.0 Audit)
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | **Keyword Rank scoring model & store** | **DONE** | Implemented on `main` (`kr_*` columns, DB v10, `INSIGHTWEB_SI_SCORE_FLOOR`, cohort & coverage columns, brand-term exclusion, drop-out record). |
 | **Recommendation Engine (rule set 4)** | **DONE** | Implemented (`rec-daily.php`, `rec-patterns.php`, `recommendations.php`), including `decay` (REC-C9), brand-term exclusion, and per-run source window checks. |
-| **Rank Math SEO Score recommendations** | **DONE** | Approved and read-only (`includes/integrations/rank-math.php`, including `insightweb_rm_content_ai_snapshot()`). |
+| **Rank Math SEO Score evidence + optional threshold helper** | **DONE** | Read-only score evidence preserves missing vs numeric zero; optional threshold helper returns `missing` / `unconfigured` / `below` / `meets` (`includes/functions/rec-sources.php`). This is not a standalone Recommendation Engine rule or an automatic SEO-score recommendation. |
 | **Canonical links for duplicate detection** | **DONE** | Approved and implemented (`recommendations.php`, `rec-patterns.php` read `canonical` & `redirect_to` evidence). |
 | **GA4 ingestion & optional slices** | **DONE** | `includes/integrations/ga4.php` + cached `device`, `country`, and `engagement` slices surfaced on `admin/pages/pages.php`. |
 | **Google Trends 12-hour cadence + on-action refresh** | **DONE** | Updated to `twicedaily` (`12 * HOUR_IN_SECONDS`) in `trends.php` & `rising.php` with auto-rescheduling and `insightweb_si_trends_refresh_now()`. |
@@ -29,7 +29,7 @@
 | **Bing Webmaster extra health readers** | **DONE** | `GetCrawlStats`, `GetCrawlIssues`, `GetFeeds`, `GetUrlSubmissionQuota` surfaced (1h cache) on `admin/sections/server/bing-crawl.php`. |
 | **OpenRouter (`ai`) live validation** | **IMPLEMENTED — VALIDATION PENDING** | Configured with `openrouter/auto` (found in `/models`); full end-to-end prompt/response test on real dataset pending. |
 | **Clarity UTC quota handling & `numOfDays=3`** | **DONE** | `gmdate('Y-m-d')` tracking, `hit_429` short-circuit, 28d site totals + Behavior & AI Visibility deep links on `tab=clarity`. |
-| **Weekly `insightweb_report_cron` email** | **IMPLEMENTED — VALIDATION PENDING** | Enabled weekly on `test.wugweb.com` & `wugweb.com` (`next=2026-12-28T08:55:00Z`); SMTP delivery confirmation pending. |
+| **Weekly `insightweb_report_cron` email** | **IMPLEMENTED — VALIDATION PENDING** | Enabled weekly on `test.wugweb.com` & `wugweb.com` (next execution/delivery not re-verified in this audit); SMTP delivery confirmation remains pending. |
 | **Multisite activation / cleanup passes** | **DONE** | Network-safe setup and batched uninstall cleanup (`site-cleanup.php`, verified by CI multisite Playground suites). |
 | **O9 5-signal deterministic model & Phase 3b helpers** | **DONE** | Owner approved 5-signal model (`2774bdd8`) replacing rejected `hub/article/listing` `3/2/1` weights (`index-queue-test.php` **12/12**); Phase 3b verdict (`a7d240b0`) + `day_7`/`day_21` schedule, 200-page cap, sitemap helpers (`6f69b0dc`). |
 | **Bug 27 Trending/Rising market selector UI** | **DONE** | Non-autoloaded `insightweb_rising_market`, sanitizer, Market card, and isolated-`eval` guard (`4b6c6460`, `34602742`; `rising-market-ui-test.php` **6/6**, `neutral-defaults-test.php` **all ok**). |
@@ -48,7 +48,7 @@
 | **Failing provider keys (`PSI`, `Ahrefs`, `Semrush`, `OpenRush`, `Pinterest`)** | **OWNER ACTION REQUIRED** | Provider-side 400/401/expired credentials; rotate or replace in Connections. Also rotate the previously pasted OpenSEO key when convenient. |
 
 ### Register Summary Counts (1.8.0)
-- **DONE:** `21` *(all unblocked code & UI items verified on `main` @ `38cadf3c` and deployed across 5 sites)*
+- **DONE:** `21` *(all unblocked code & UI items verified on `main` @ `5bce44fa`; deployment evidence recorded across 5 sites at `44c442c9`)*
 - **IMPLEMENTED — VALIDATION PENDING:** `5`
 - **OWNER ACTION REQUIRED:** `3`
 - **DEFERRED:** `2`
