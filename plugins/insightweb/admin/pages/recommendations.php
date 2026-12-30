@@ -295,6 +295,17 @@ function insightweb_rec_inspector( array $v, array $ctx ): string {
 	if ( '' !== $v['baseline_text'] ) {
 		$out .= '<p class="description">' . esc_html( $v['baseline_text'] . '.' ) . '</p>';
 	}
+	if ( '' !== $v['target'] && function_exists( 'insightweb_si_rankmath_scores' ) ) {
+		$rm_all   = (array) insightweb_si_rankmath_scores();
+		$rm_has   = array_key_exists( $v['target'], $rm_all ) && is_numeric( $rm_all[ $v['target'] ] );
+		$rm_score = $rm_has ? (int) $rm_all[ $v['target'] ] : null;
+		$rm_flag  = function_exists( 'insightweb_rec_rankmath_score_flag' ) ? insightweb_rec_rankmath_score_flag( $rm_score ) : ( null === $rm_score ? 'missing' : 'unconfigured' );
+		$rm_text  = null === $rm_score
+			? __( 'Rank Math SEO Score: missing (not recorded).', 'insightweb' )
+			/* translators: 1: score, 2: status flag. */
+			: sprintf( __( 'Rank Math SEO Score: %1$d / 100 (%2$s).', 'insightweb' ), $rm_score, $rm_flag );
+		$out     .= '<p class="description">' . esc_html( $rm_text ) . '</p>';
+	}
 	$out .= '</div>';
 
 	// A done or checked item: what was compared.

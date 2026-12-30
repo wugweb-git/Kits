@@ -292,25 +292,16 @@ function insightweb_si_ctr_curve_by_device( array $rows, int $min_n = 5 ): array
 }
 
 /**
- * Compute B10 device-split CTR curve from stored GSC device totals when available (read-only).
- * Never substitutes site-wide totals for missing device buckets.
+ * Compute B10 device-split CTR curve from true per-position samples (read-only).
+ * Stored insightweb_gsc_dims holds only one aggregate row per device, so it is NEVER fed
+ * into a median-by-position curve; when $position_rows is empty, empty device curves return.
  *
- * @param int $min_n Fewest rows a position bucket needs inside a device.
+ * @param array $position_rows Rows of [pos, clicks, impr, brand (optional), device (optional)].
+ * @param int   $min_n         Fewest rows a position bucket needs inside a device.
  * @return array<string, array<int, float>>
  */
-function insightweb_si_ctr_curve_by_device_from_dims( int $min_n = 1 ): array {
-	if ( ! function_exists( 'insightweb_si_gsc_get_dims' ) ) {
-		return insightweb_si_ctr_curve_by_device( array(), $min_n );
-	}
-	$dims = insightweb_si_gsc_get_dims();
-	$rows = array();
-	foreach ( (array) ( $dims['device'] ?? array() ) as $dev => $m ) {
-		if ( ! is_array( $m ) || null === ( $m['position'] ?? null ) ) {
-			continue;
-		}
-		$rows[] = array( (float) $m['position'], (int) ( $m['clicks'] ?? 0 ), (int) ( $m['impressions'] ?? 0 ), false, strtolower( (string) $dev ) );
-	}
-	return insightweb_si_ctr_curve_by_device( $rows, $min_n );
+function insightweb_si_ctr_curve_by_device_from_dims( int $min_n = 5, array $position_rows = array() ): array {
+	return insightweb_si_ctr_curve_by_device( $position_rows, max( 1, $min_n ) );
 }
 
 /**

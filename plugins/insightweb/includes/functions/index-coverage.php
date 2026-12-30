@@ -243,19 +243,20 @@ const INSIGHTWEB_INDEX_RECHECK_QUEUE_OPT = 'insightweb_index_recheck_queue';
  * @param int                               $now   Unix timestamp when marked requested/fixed.
  * @return array<string,array<string,mixed>> Updated queue.
  */
-function insightweb_index_recheck_enqueue( array $queue, string $path, int $now ): array {
+function insightweb_index_recheck_enqueue( array $queue, string $path, int $now, bool $before_indexed = false ): array {
 	$path = trim( $path );
 	if ( '' === $path ) {
 		return $queue;
 	}
 	$day = defined( 'DAY_IN_SECONDS' ) ? DAY_IN_SECONDS : 86400;
 	$queue[ $path ] = array(
-		'path'        => $path,
-		'enqueued_at' => $now,
-		'day_7'       => $now + 7 * $day,
-		'day_21'      => $now + 21 * $day,
-		'verdict'     => 'pending',
-		'checked_at'  => 0,
+		'path'           => $path,
+		'enqueued_at'    => $now,
+		'day_7'          => $now + 7 * $day,
+		'day_21'         => $now + 21 * $day,
+		'before_indexed' => $before_indexed,
+		'verdict'        => 'pending',
+		'checked_at'     => 0,
 	);
 	return $queue;
 }
@@ -263,29 +264,61 @@ function insightweb_index_recheck_enqueue( array $queue, string $path, int $now 
 /**
  * Persist a path into the O9 Phase 3b recheck queue option (non-autoloaded).
  *
- * @param string $path Site-relative path.
- * @param int    $now  Optional Unix timestamp (0 = now).
+ * @param string $path           Site-relative path.
+ * @param int    $now            Optional Unix timestamp (0 = now).
+ * @param bool   $before_indexed Whether the path was indexed when enqueued.
  * @return array<string,array<string,mixed>>
  */
-function insightweb_index_recheck_add( string $path, int $now = 0 ): array {
+function insightweb_index_recheck_add( string $path, int $now = 0, bool $before_indexed = false ): array {
 	$queue = (array) get_option( INSIGHTWEB_INDEX_RECHECK_QUEUE_OPT, array() );
-	$queue = insightweb_index_recheck_enqueue( $queue, $path, $now > 0 ? $now : time() );
+	$queue = insightweb_index_recheck_enqueue( $queue, $path, $now > 0 ? $now : time(), $before_indexed );
 	update_option( INSIGHTWEB_INDEX_RECHECK_QUEUE_OPT, $queue, false );
 	return $queue;
 }
 
 /**
- * Summarize O9 Phase 3b queue state counts and overall verdict (pure).
+ * Apply stored insightweb_si_index_states() tuples (path => [bool indexed, string reason, string fetched])
+ * to all due entries in the O9 Phase 3b recheck queue (pure).
+ *
+ * @param array<string,array<string,mixed>> $queue  Queue keyed by path.
+ * @param array<string,array<int,mixed>>    $states Map from insightweb_si_index_states().
+ * @param int                               $now    Current Unix timestamp.
+ * @return array<string,array<string,mixed>>
+ */
+function insightweb_index_recheck_apply_states( array $queue, array $states, int $now ): array {
+	$due = insightweb_index_recheck_due( $queue, $now );
+	foreach ( $due as $entry ) {
+		$path = (string) ( $entry['path'] ?? '' );
+		if ( '' === $path || ! isset( $queue[ $path ] ) ) {
+			continue;
+		}
+		if ( ! array_key_exists( $path, $states ) || ! is_array( $states[ $path ] ) ) {
+			$queue[ $path ]['checked_at'] = $now;
+			$queue[ $path ]['verdict']    = 'error';
+			continue;
+		}
+		$st                           = $states[ $path ];
+		$queue[ $path ]['checked_at'] = $now;
+		$queue[ $path ]['verdict']    = ! empty( $st[0] ) ? 'indexed' : 'not_indexed';
+		$queue[ $path ]['reason']     = (string) ( $st[1] ?? '' );
+	}
+	return $queue;
+}
+
+/**
+ * Summarize O9 Phase 3b queue state counts and overall verdict using each entry's before_indexed baseline (pure).
  *
  * @param array<string,array<string,mixed>> $queue Queue keyed by path.
  * @param int                               $now   Current Unix timestamp.
- * @return array{total:int,pending:int,indexed:int,not_indexed:int,due_now:int,verdict:string}
+ * @return array{total:int,pending:int,before_indexed:int,indexed:int,not_indexed:int,errors:int,due_now:int,verdict:string}
  */
 function insightweb_index_recheck_summary( array $queue, int $now = 0 ): array {
 	$now     = $now > 0 ? $now : time();
 	$pending = 0;
+	$before  = 0;
 	$indexed = 0;
 	$not_idx = 0;
+	$errors  = 0;
 	foreach ( $queue as $e ) {
 		if ( ! is_array( $e ) ) {
 			continue;
@@ -293,23 +326,33 @@ function insightweb_index_recheck_summary( array $queue, int $now = 0 ): array {
 		$v = (string) ( $e['verdict'] ?? 'pending' );
 		if ( 'indexed' === $v ) {
 			++$indexed;
+			if ( ! empty( $e['before_indexed'] ) ) {
+				++$before;
+			}
 		} elseif ( 'not_indexed' === $v ) {
 			++$not_idx;
+			if ( ! empty( $e['before_indexed'] ) ) {
+				++$before;
+			}
+		} elseif ( 'error' === $v ) {
+			++$errors;
 		} else {
 			++$pending;
 		}
 	}
 	$checked = $indexed + $not_idx;
 	$verdict = function_exists( 'insightweb_index_recheck_verdict' )
-		? insightweb_index_recheck_verdict( 0, $indexed, 0, $checked )
-		: ( $checked > 0 && $indexed > 0 ? 'helped' : 'pending' );
+		? insightweb_index_recheck_verdict( $before, $indexed, $errors, $checked + $errors )
+		: ( $checked > 0 && $indexed > $before ? 'helped' : 'pending' );
 	return array(
-		'total'       => $pending + $checked,
-		'pending'     => $pending,
-		'indexed'     => $indexed,
-		'not_indexed' => $not_idx,
-		'due_now'     => count( insightweb_index_recheck_due( $queue, $now ) ),
-		'verdict'     => $verdict,
+		'total'          => $pending + $checked + $errors,
+		'pending'        => $pending,
+		'before_indexed' => $before,
+		'indexed'        => $indexed,
+		'not_indexed'    => $not_idx,
+		'errors'         => $errors,
+		'due_now'        => count( insightweb_index_recheck_due( $queue, $now ) ),
+		'verdict'        => $verdict,
 	);
 }
 
@@ -345,20 +388,11 @@ if ( function_exists( 'add_action' ) ) {
 				return;
 			}
 			$now = time();
-			$due = insightweb_index_recheck_due( $queue, $now );
-			if ( ! $due ) {
+			if ( ! insightweb_index_recheck_due( $queue, $now ) ) {
 				return;
 			}
 			$states = function_exists( 'insightweb_si_index_states' ) ? (array) insightweb_si_index_states() : array();
-			foreach ( $due as $entry ) {
-				$path = (string) ( $entry['path'] ?? '' );
-				if ( '' === $path || ! isset( $queue[ $path ] ) ) {
-					continue;
-				}
-				$st = (array) ( $states[ $path ] ?? array() );
-				$queue[ $path ]['checked_at'] = $now;
-				$queue[ $path ]['verdict']    = ! empty( $st['indexed'] ) ? 'indexed' : 'not_indexed';
-			}
+			$queue  = insightweb_index_recheck_apply_states( $queue, $states, $now );
 			update_option( INSIGHTWEB_INDEX_RECHECK_QUEUE_OPT, $queue, false );
 		}
 	);
