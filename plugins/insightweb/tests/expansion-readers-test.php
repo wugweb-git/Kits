@@ -89,5 +89,23 @@ $ok( 1 === insightweb_hotjar_store_aggregate( array( array( 'day' => '2026-12-29
 $amp = insightweb_amplitude_store_export( array( 'sessions' => array( 10, 20 ), 'retention' => array( 0.4 ), 'funnels' => array( 'f1' ), 'cohorts' => array( 'c1' ) ) );
 $ok( 2 === count( $amp['sessions'] ) && 1 === count( $amp['cohorts'] ), 'IW-37 stores Amplitude aggregate export' );
 
+// Backlink new/lost diff.
+$diff = insightweb_backlinks_diff(
+	array(
+		array( 'url_from' => 'https://a.example/', 'url_to' => '/' ),
+		array( 'url_from' => 'https://old.example/', 'url_to' => '/services/' ),
+	),
+	array(
+		array( 'url_from' => 'https://a.example/', 'url_to' => '/' ),
+		array( 'url_from' => 'https://new.example/', 'url_to' => '/work/' ),
+	)
+);
+$ok( 1 === count( $diff['new'] ) && 1 === count( $diff['lost'] ) && 1 === $diff['retained'], 'Backlink diff tracks new, lost and retained links' );
+
+// AI model observability rollups.
+insightweb_ai_obs_record( 'openai/gpt-6.2-sol', 16, 2400, true, 0.000072 );
+$obs = insightweb_ai_obs_record( 'openai/gpt-6.2-sol', 24, 1600, false, 0.0 );
+$ok( 2 === $obs['requests'] && 1 === $obs['failures'] && 40 === $obs['tokens'] && 2000 === $obs['avg_latency_ms'], 'AI observability accumulates requests, failures, tokens and avg latency' );
+
 echo "\nTotal: $pass passed, $fail failed\n";
 exit( $fail > 0 ? 1 : 0 );

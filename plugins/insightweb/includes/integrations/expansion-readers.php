@@ -34,6 +34,7 @@ const INSIGHTWEB_OPT_ADS_ENTITIES       = 'insightweb_ads_entities';
 const INSIGHTWEB_OPT_SERANKING_KW       = 'insightweb_seranking_keywords';
 const INSIGHTWEB_OPT_HOTJAR_AGG         = 'insightweb_hotjar_aggregate';
 const INSIGHTWEB_OPT_AMPLITUDE_EXPORT   = 'insightweb_amplitude_export';
+const INSIGHTWEB_OPT_AI_OBS             = 'insightweb_ai_obs';
 
 /**
  * IW-02: Normalize GA4 ecommerce/revenue rows while keeping currencies strictly separate. Pure.
@@ -474,4 +475,74 @@ function insightweb_amplitude_store_export( array $payload ): array {
 	$clean = insightweb_amplitude_shape_export( $payload );
 	update_option( INSIGHTWEB_OPT_AMPLITUDE_EXPORT, $clean, false );
 	return $clean;
+}
+
+/**
+ * Backlink intelligence: compute new vs lost links between two snapshots keyed by url_from|url_to. Pure.
+ *
+ * @param array $previous Prior backlink rows (url_from, url_to, anchor, dr).
+ * @param array $current  Current backlink rows (url_from, url_to, anchor, dr).
+ * @return array{new:array,lost:array,retained:int}
+ */
+function insightweb_backlinks_diff( array $previous, array $current ): array {
+	$idx = static function ( array $rows ): array {
+		$map = array();
+		foreach ( $rows as $r ) {
+			if ( ! is_array( $r ) ) {
+				continue;
+			}
+			$k = trim( (string) ( $r['url_from'] ?? '' ) ) . '|' . trim( (string) ( $r['url_to'] ?? '' ) );
+			if ( '|' !== $k ) {
+				$map[ $k ] = $r;
+			}
+		}
+		return $map;
+	};
+	$prev = $idx( $previous );
+	$curr = $idx( $current );
+	return array(
+		'new'      => array_values( array_diff_key( $curr, $prev ) ),
+		'lost'     => array_values( array_diff_key( $prev, $curr ) ),
+		'retained' => count( array_intersect_key( $prev, $curr ) ),
+	);
+}
+
+/**
+ * AI observability: record per-model request, failure, token, latency and cost rollups (non-autoloaded).
+ *
+ * @param string $model      Model identifier (e.g. openai/gpt-6.2-sol).
+ * @param int    $tokens     Total tokens consumed.
+ * @param int    $latency_ms Request duration in milliseconds.
+ * @param bool   $ok         Whether the call succeeded.
+ * @param float  $cost_usd   Actual cost in USD when returned.
+ * @return array<string,mixed> Updated model rollup.
+ */
+function insightweb_ai_obs_record( string $model, int $tokens, int $latency_ms, bool $ok, float $cost_usd = 0.0 ): array {
+	$key = trim( $model );
+	if ( '' === $key ) {
+		$key = 'unknown';
+	}
+	$all = get_option( INSIGHTWEB_OPT_AI_OBS, array() );
+	if ( ! is_array( $all ) ) {
+		$all = array();
+	}
+	$cur = is_array( $all[ $key ] ?? null )
+		? $all[ $key ]
+		: array( 'requests' => 0, 'failures' => 0, 'tokens' => 0, 'total_latency_ms' => 0, 'avg_latency_ms' => 0, 'cost_usd' => 0.0, 'updated_at' => '' );
+
+	++$cur['requests'];
+	if ( ! $ok ) {
+		++$cur['failures'];
+	}
+	$cur['tokens']           += max( 0, $tokens );
+	$cur['total_latency_ms'] += max( 0, $latency_ms );
+	$cur['avg_latency_ms']    = (int) round( $cur['total_latency_ms'] / max( 1, $cur['requests'] ) );
+	$cur['cost_usd']          = round( (float) $cur['cost_usd'] + max( 0.0, $cost_usd ), 6 );
+	$cur['updated_at']        = gmdate( 'c' );
+	$all[ $key ]              = $cur;
+	if ( count( $all ) > 50 ) {
+		$all = array_slice( $all, -50, null, true );
+	}
+	update_option( INSIGHTWEB_OPT_AI_OBS, $all, false );
+	return $cur;
 }
