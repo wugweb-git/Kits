@@ -244,6 +244,27 @@ function insightweb_page_keywords(): void {
 	if ( isset( $_GET['kw_detail'] ) && absint( wp_unslash( $_GET['kw_detail'] ) ) > 0 ) {
 		insightweb_keywords_detail_panel( absint( wp_unslash( $_GET['kw_detail'] ) ) );
 	}
+	// Read-only B11 Branded vs Non-Branded summary (shown only when real stored totals exist).
+	if ( function_exists( 'insightweb_si_gsc_get_branded' ) ) {
+		$br = insightweb_si_gsc_get_branded();
+		$bt = (array) ( $br['totals'] ?? array() );
+		if ( ! empty( $bt['BRANDED'] ) || ! empty( $bt['NON_BRANDED'] ) ) {
+			echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
+				. '<th>' . esc_html__( 'GSC Brand classification', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Clicks', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Impressions', 'insightweb' ) . '</th>'
+				. '<th>' . esc_html__( 'Window', 'insightweb' ) . '</th>'
+				. '</tr></thead><tbody>';
+			foreach ( array( 'BRANDED' => __( 'Branded', 'insightweb' ), 'NON_BRANDED' => __( 'Non-branded', 'insightweb' ) ) as $bk => $bl ) {
+				$brow = (array) ( $bt[ $bk ] ?? array() );
+				echo '<tr><td><strong>' . esc_html( $bl ) . '</strong></td>'
+					. '<td>' . esc_html( number_format_i18n( (int) ( $brow['clicks'] ?? 0 ) ) ) . '</td>'
+					. '<td>' . esc_html( number_format_i18n( (int) ( $brow['impressions'] ?? 0 ) ) ) . '</td>'
+					. '<td>' . esc_html( trim( $br['start'] . ' → ' . $br['end'] ) ) . '</td></tr>';
+			}
+			echo '</tbody></table></div>';
+		}
+	}
 	// phpcs:enable
 	$table = new InsightWeb_SI_Keywords_Table();
 	$table->prepare_items();

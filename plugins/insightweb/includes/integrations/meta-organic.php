@@ -136,3 +136,80 @@ function insightweb_meta_organic_get(): array {
 		'updated_at' => (int) ( $raw['updated_at'] ?? 0 ),
 	);
 }
+
+/**
+ * Fetch Meta organic post link clicks from Graph API v21.0 (Section 14.5.4 / IW-21).
+ * Strictly organic scope (separate from paid Meta Ads ads_read).
+ * Dry-run performs zero HTTP requests and zero DB writes.
+ *
+ * @param bool $dry_run True to skip HTTP and storage.
+ * @return array{ok: bool, skipped?: bool, reason?: string, count?: int}
+ */
+function insightweb_meta_organic_fetch( bool $dry_run = false ): array {
+	$token   = function_exists( 'insightweb_key' ) ? (string) insightweb_key( 'INSIGHTWEB_META_PAGE_TOKEN' ) : ( defined( 'INSIGHTWEB_META_PAGE_TOKEN' ) ? (string) INSIGHTWEB_META_PAGE_TOKEN : '' );
+	$page_id = function_exists( 'insightweb_key' ) ? (string) insightweb_key( 'INSIGHTWEB_META_PAGE_ID' ) : ( defined( 'INSIGHTWEB_META_PAGE_ID' ) ? (string) INSIGHTWEB_META_PAGE_ID : '' );
+	if ( $dry_run ) {
+		return array(
+			'ok'      => true,
+			'skipped' => true,
+			'reason'  => 'dry_run',
+			'count'   => 0,
+		);
+	}
+	if ( '' === trim( $token ) || '' === trim( $page_id ) ) {
+		return array(
+			'ok'      => false,
+			'skipped' => true,
+			'reason'  => 'missing_page_token_or_id',
+		);
+	}
+	if ( ! function_exists( 'wp_remote_get' ) ) {
+		return array( 'ok' => false, 'reason' => 'http_unavailable' );
+	}
+	$url = 'https://graph.facebook.com/v21.0/' . rawurlencode( trim( $page_id ) ) . '/posts?fields=id,permalink_url,insights.metric(post_clicks_by_type)&limit=25';
+	$res = wp_remote_get(
+		$url,
+		array(
+			'headers' => array( 'Authorization' => 'Bearer ' . trim( $token ) ),
+			'timeout' => 15,
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return array( 'ok' => false, 'reason' => $res->get_error_message() );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	if ( 200 !== $code ) {
+		return array( 'ok' => false, 'reason' => 'http_' . $code );
+	}
+	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	$host = function_exists( 'home_url' ) ? (string) parse_url( home_url(), PHP_URL_HOST ) : '';
+	$rows = array();
+	foreach ( (array) ( $body['data'] ?? array() ) as $post ) {
+		$link_clicks = null;
+		foreach ( (array) ( $post['insights']['data'] ?? array() ) as $metric ) {
+			if ( 'post_clicks_by_type' === (string) ( $metric['name'] ?? '' ) ) {
+				$vals = (array) ( $metric['values'][0]['value'] ?? array() );
+				if ( isset( $vals['link clicks'] ) && is_numeric( $vals['link clicks'] ) ) {
+					$link_clicks = (int) $vals['link clicks'];
+				}
+			}
+		}
+		$norm = insightweb_meta_organic_normalize_row(
+			array(
+				'page_id'        => trim( $page_id ),
+				'post_id'        => (string) ( $post['id'] ?? '' ),
+				'metric'         => 'post_clicks_link',
+				'linked_url'     => (string) ( $post['permalink_url'] ?? '' ),
+				'value'          => $link_clicks,
+				'period'         => gmdate( 'Y-m-d' ),
+				'source_version' => 'graph_v21',
+			),
+			$host
+		);
+		if ( $norm ) {
+			$rows[] = $norm;
+		}
+	}
+	insightweb_meta_organic_store( $rows );
+	return array( 'ok' => true, 'count' => count( $rows ) );
+}

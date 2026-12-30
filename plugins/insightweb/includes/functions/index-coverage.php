@@ -230,3 +230,91 @@ function insightweb_index_url_in_sitemap( string $url, array $sitemap_urls ): bo
 	}
 	return false;
 }
+
+/** Non-autoloaded option holding O9 Phase 3b day-7 / day-21 recheck queue entries. */
+const INSIGHTWEB_INDEX_RECHECK_QUEUE_OPT = 'insightweb_index_recheck_queue';
+
+/**
+ * Enqueue a URL/path for O9 Phase 3b day-7 and day-21 rechecks (pure when passed $queue).
+ * Never calls Google's Indexing API or requests automated indexing.
+ *
+ * @param array<string,array<string,mixed>> $queue Existing queue keyed by path.
+ * @param string                            $path  Site-relative path.
+ * @param int                               $now   Unix timestamp when marked requested/fixed.
+ * @return array<string,array<string,mixed>> Updated queue.
+ */
+function insightweb_index_recheck_enqueue( array $queue, string $path, int $now ): array {
+	$path = trim( $path );
+	if ( '' === $path ) {
+		return $queue;
+	}
+	$day = defined( 'DAY_IN_SECONDS' ) ? DAY_IN_SECONDS : 86400;
+	$queue[ $path ] = array(
+		'path'        => $path,
+		'enqueued_at' => $now,
+		'day_7'       => $now + 7 * $day,
+		'day_21'      => $now + 21 * $day,
+		'verdict'     => 'pending',
+		'checked_at'  => 0,
+	);
+	return $queue;
+}
+
+/**
+ * Return queued O9 recheck paths whose day_7 or day_21 window is due (pure).
+ *
+ * @param array<string,array<string,mixed>> $queue Queue keyed by path.
+ * @param int                               $now   Current Unix timestamp.
+ * @return array<int,array<string,mixed>> Due entries.
+ */
+function insightweb_index_recheck_due( array $queue, int $now ): array {
+	$due = array();
+	foreach ( $queue as $entry ) {
+		if ( ! is_array( $entry ) || 'indexed' === (string) ( $entry['verdict'] ?? '' ) ) {
+			continue;
+		}
+		$d7  = (int) ( $entry['day_7'] ?? 0 );
+		$d21 = (int) ( $entry['day_21'] ?? 0 );
+		$chk = (int) ( $entry['checked_at'] ?? 0 );
+		if ( ( $d7 > 0 && $now >= $d7 && $chk < $d7 ) || ( $d21 > 0 && $now >= $d21 && $chk < $d21 ) ) {
+			$due[] = $entry;
+		}
+	}
+	return $due;
+}
+
+if ( function_exists( 'add_action' ) ) {
+	add_action(
+		'insightweb_index_recheck_daily',
+		function () {
+			$queue = (array) get_option( INSIGHTWEB_INDEX_RECHECK_QUEUE_OPT, array() );
+			if ( ! $queue ) {
+				return;
+			}
+			$now = time();
+			$due = insightweb_index_recheck_due( $queue, $now );
+			if ( ! $due ) {
+				return;
+			}
+			$states = function_exists( 'insightweb_si_index_states' ) ? (array) insightweb_si_index_states() : array();
+			foreach ( $due as $entry ) {
+				$path = (string) ( $entry['path'] ?? '' );
+				if ( '' === $path || ! isset( $queue[ $path ] ) ) {
+					continue;
+				}
+				$st = (array) ( $states[ $path ] ?? array() );
+				$queue[ $path ]['checked_at'] = $now;
+				$queue[ $path ]['verdict']    = ! empty( $st['indexed'] ) ? 'indexed' : 'not_indexed';
+			}
+			update_option( INSIGHTWEB_INDEX_RECHECK_QUEUE_OPT, $queue, false );
+		}
+	);
+	add_action(
+		'init',
+		function () {
+			if ( function_exists( 'wp_next_scheduled' ) && function_exists( 'wp_schedule_event' ) && ! wp_next_scheduled( 'insightweb_index_recheck_daily' ) ) {
+				wp_schedule_event( time() + 1200, 'daily', 'insightweb_index_recheck_daily' );
+			}
+		}
+	);
+}

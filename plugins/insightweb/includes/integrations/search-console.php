@@ -258,6 +258,46 @@ function insightweb_si_gsc_get_branded(): array {
 }
 
 /**
+ * Daily B11 brandedClassification reader (scheduled cron).
+ * Uses the Google Search Console service-account path; skips cleanly when not configured.
+ *
+ * @param bool $dry_run When true, performs zero HTTP calls and zero DB writes.
+ * @return array{ok: bool, skipped?: bool, reason?: string, stored?: bool, start?: string, end?: string}
+ */
+function insightweb_si_gsc_branded_cron( bool $dry_run = false ): array {
+	if ( ! class_exists( 'InsightWeb_Google_SA' ) ) {
+		return array( 'ok' => false, 'skipped' => true, 'reason' => 'sa_class_missing' );
+	}
+	$end   = gmdate( 'Y-m-d', time() - 3 * DAY_IN_SECONDS );
+	$start = gmdate( 'Y-m-d', time() - 30 * DAY_IN_SECONDS );
+	if ( $dry_run ) {
+		return array( 'ok' => true, 'skipped' => true, 'reason' => 'dry_run', 'start' => $start, 'end' => $end );
+	}
+	$sa = new InsightWeb_Google_SA( 'search-console' );
+	if ( method_exists( $sa, 'is_ready' ) && ! $sa->is_ready() ) {
+		return array( 'ok' => false, 'skipped' => true, 'reason' => 'sa_not_ready' );
+	}
+	$res = insightweb_si_gsc_sa_branded_query( $sa, $start, $end );
+	if ( is_wp_error( $res ) ) {
+		return array( 'ok' => false, 'reason' => $res->get_error_message() );
+	}
+	$stored = insightweb_si_gsc_store_branded( $res, $start, $end );
+	return array( 'ok' => true, 'stored' => $stored, 'start' => $start, 'end' => $end );
+}
+
+if ( function_exists( 'add_action' ) ) {
+	add_action( 'insightweb_gsc_branded_daily', 'insightweb_si_gsc_branded_cron' );
+	add_action(
+		'init',
+		function () {
+			if ( function_exists( 'wp_next_scheduled' ) && function_exists( 'wp_schedule_event' ) && ! wp_next_scheduled( 'insightweb_gsc_branded_daily' ) ) {
+				wp_schedule_event( time() + 900, 'daily', 'insightweb_gsc_branded_daily' );
+			}
+		}
+	);
+}
+
+/**
  * Fetch one day: site total, queries, queries by page.
  *
  * @param object $module Site Kit's Search Console module.
