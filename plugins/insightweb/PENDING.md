@@ -50,11 +50,13 @@
 | **Failing provider keys (`PSI`, `Ahrefs`, `Semrush`, `OpenRush`, `Pinterest`)** | **OWNER ACTION REQUIRED** | Provider-side 400/401/expired credentials; rotate or replace in Connections. Also rotate the previously pasted OpenSEO key when convenient. |
 
 ### Register Summary Counts (1.8.0)
-- **DONE:** `20` *(all unblocked code & UI items verified on `main` @ `5bce44fa`; deployment evidence recorded across 5 sites at `44c442c9`)*
-- **IMPLEMENTED — VALIDATION PENDING:** `7`
+- **DONE:** `26` *(code/UI items marked complete in the register; plugin-code CI and five-site deployment evidence are recorded above)*
+- **IMPLEMENTED — VALIDATION PENDING:** `5`
+- **IMPLEMENTED — INTEGRATION PENDING:** `1` *(Section 14.5.2 Rank Math score signal)*
+- **IMPLEMENTED — ACCEPTANCE PENDING:** `1` *(Section 14.5.1 GA4 key events by landing page)*
+- **IMPLEMENTED:** `1` *(Hotjar consent-gated browser tag/events; not server-side ingestion)*
 - **OWNER ACTION REQUIRED:** `3`
 - **DEFERRED:** `2`
-- **REJECTED:** `1`
 - **OPEN — IMPLEMENTATION:** `1` *(Section 14.5.7 Keywords page redesign)*
 
 ---
