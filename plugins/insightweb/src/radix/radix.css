@@ -906,7 +906,8 @@ body.pw-ui .iw-rx-table-enhanced tbody tr:hover > th {
 }
 
 .wrap .wp-list-table .column-page,
-.wrap .wp-list-table .column-target {
+.wrap .wp-list-table .column-target,
+.wrap .wp-list-table .column-keyword {
 	min-width: 240px;
 	overflow-wrap: anywhere;
 }

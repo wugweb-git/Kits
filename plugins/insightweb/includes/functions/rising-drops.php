@@ -128,6 +128,7 @@ function insightweb_si_rising_drops_section(): void {
 			$terms[] = array( $label, (string) ( $t[0] ?? '' ), insightweb_si_rising_drop_label( (string) ( $t[1] ?? '' ) ) );
 		}
 	}
+	echo '<div class="iw-summary-card">';
 	insightweb_si_simple_table(
 		'rising-runs',
 		array(
@@ -147,6 +148,7 @@ function insightweb_si_rising_drops_section(): void {
 			),
 		)
 	);
+	echo '</div>';
 	if ( $terms ) {
 		$cells = array();
 		foreach ( $terms as $t ) {
@@ -156,6 +158,7 @@ function insightweb_si_rising_drops_section(): void {
 				'filter' => esc_html( $t[2] ),
 			);
 		}
+		echo '<div class="iw-summary-card">';
 		insightweb_si_simple_table(
 			'rising-dropped',
 			array(
@@ -172,6 +175,7 @@ function insightweb_si_rising_drops_section(): void {
 				),
 			)
 		);
+		echo '</div>';
 	}
 	echo '<p class="description">' . esc_html__( 'The worker sends counts for its own filters; the terms it dropped are listed one by one only once it sends them. Terms the site itself refused are always listed. A term you saw elsewhere can be added by hand below.', 'insightweb' ) . '</p>';
 }
