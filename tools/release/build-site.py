@@ -199,16 +199,16 @@ def tile(label: str, value: str, sub: str = "", href: str = "") -> str:
     return f'<li class="tile"><span class="tile-label">{esc(label)}</span><span class="tile-value">{v}</span>{s}</li>'
 
 
-def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None = None, header: str = "", desc: str = "", path: str = "", ld: dict | None = None) -> str:
+def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None = None, header: str = "", desc: str = "", path: str = "", ld: dict | None = None, brand_name: str = "InsightWeb", has_icon: bool = False) -> str:
     up = "../" * depth
     url = f"{pi.PAGES}/{path}"
     meta = ""
     if desc:
-        meta += f'<meta name="description" content="{esc(desc)}">\\n<meta property="og:description" content="{esc(desc)}">\\n'
-    meta += f'<link rel="canonical" href="{esc(url)}">\\n<meta property="og:title" content="{esc(title)}">\\n<meta property="og:type" content="website">\\n<meta property="og:url" content="{esc(url)}">\\n<meta name="twitter:card" content="summary">\\n<meta name="theme-color" content="#141414">\\n'
-    meta += '<link rel="icon" href="' + up + 'assets/icon.svg" type="image/svg+xml">\\n'
+        meta += f'<meta name="description" content="{esc(desc)}">\n<meta property="og:description" content="{esc(desc)}">\n'
+    meta += f'<link rel="canonical" href="{esc(url)}">\n<meta property="og:title" content="{esc(title)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="{esc(url)}">\n<meta name="twitter:card" content="summary">\n<meta name="theme-color" content="#141414">\n'
+    meta += '<link rel="icon" href="' + up + 'assets/icon.svg" type="image/svg+xml">\n'
     if ld:
-        meta += '<script type="application/ld+json">' + json.dumps(ld).replace("</", "<\\/") + "</script>\\n"
+        meta += '<script type="application/ld+json">' + json.dumps(ld).replace("</", "<\\/") + "</script>\n"
 
     nav = ""
     if tabs:
@@ -231,18 +231,23 @@ def layout(title: str, body: str, depth: int, tabs: list[tuple[str, str]] | None
                 f'<li><a class="insightweb-topnav__link{current}" href="{esc(href)}"{aria}>'
                 f'<svg class="insightweb-ico insightweb-ico--{icon_names[k]}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{icon_paths[k]}</svg><span>{esc(label)}</span></a></li>'
             )
+        logo_img = '<img class="insightweb-topnav__logo" src="assets/icon.svg" alt="" width="20" height="20">' if has_icon else ""
+        if brand_name.lower() == "insightweb":
+            brand_html = f'{logo_img}<span class="insightweb-topnav__insight">insight</span><span class="insightweb-topnav__web">web</span>'
+        else:
+            brand_html = f'{logo_img}<span class="insightweb-topnav__insight">{esc(brand_name)}</span>'
         nav = (
-            '<nav class="insightweb-topnav" aria-label="InsightWeb product sections">'
-            '<a class="insightweb-topnav__brand" href="#main" aria-label="InsightWeb"><span class="insightweb-topnav__insight">insight</span><span class="insightweb-topnav__web">web</span></a>'
+            f'<nav class="insightweb-topnav" aria-label="{esc(brand_name)} product sections">'
+            f'<a class="insightweb-topnav__brand" href="#main" aria-label="{esc(brand_name)}">{brand_html}</a>'
             f'<ul class="insightweb-topnav__list">{"".join(items)}</ul></nav>'
         )
 
     top_header = ""
     if not tabs:
         top_header = (
-            f'<header class="top"><div class="wrap bar">\\n'
-            f'<a class="brand" href="{up}" aria-label="Kits by Wugweb home"><span class="brand-mark">K</span><span class="brand-word">Kits <small>by Wugweb</small></span></a>\\n'
-            f'<nav class="site-nav" aria-label="Primary navigation"><a href="{up}">Products</a><a href="{up}plugins/">Plugins</a><a href="{up}registry/index.json">Registry</a><a href="https://github.com/{pi.GITHUB}">GitHub <span aria-hidden="true">↗</span></a></nav>\\n'
+            f'<header class="top"><div class="wrap bar">\n'
+            f'<a class="brand" href="{up}" aria-label="Kits by Wugweb home"><span class="brand-mark">K</span><span class="brand-word">Kits <small>by Wugweb</small></span></a>\n'
+            f'<nav class="site-nav" aria-label="Primary navigation"><a href="{up}">Products</a><a href="{up}plugins/">Plugins</a><a href="{up}registry/index.json">Registry</a><a href="https://github.com/{pi.GITHUB}">GitHub <span aria-hidden="true">↗</span></a></nav>\n'
             '</div></header>'
         )
 
@@ -333,7 +338,8 @@ def product_page(i: dict, rel: dict | None) -> str:
           "license": i["license_uri"] or None, "url": i["page"], "author": {"@type": "Organization", "name": i["author"] or "Wugweb"}}
     ld = {k: v for k, v in ld.items() if v}
     body = f'<ul class="tiles">{"".join(tiles)}</ul>' + "\n".join(cards)
-    return layout(f'{i["name"]} {i["version"]} | Kits by Wugweb', body, 2, tabs, header, i["short_description"], f'{"themes" if theme else "plugins"}/{i["slug"]}/', ld)
+    has_icon = (pi.folder(i["slug"]) / "assets" / "icon.svg").is_file()
+    return layout(f'{i["name"]} {i["version"]} | Kits by Wugweb', body, 2, tabs, header, i["short_description"], f'{"themes" if theme else "plugins"}/{i["slug"]}/', ld, brand_name=i["name"], has_icon=has_icon)
 
 
 def index_page(infos: list[dict], facts: dict) -> str:
@@ -356,7 +362,7 @@ def plugins_index_page(infos: list[dict], facts: dict) -> str:
             continue
         rel = facts.get(i["slug"])
         status = f'Released {esc(rel["version"])}' if rel else "Not released yet"
-        href = f'plugins/{esc(i["slug"])}/'
+        href = f'{esc(i["slug"])}/'
         cards.append(f'<li class="tile"><span class="tile-label">Plugin</span><h2 class="tile-value"><a href="{href}">{esc(i["name"])}</a></h2>'
                      f'<span class="tile-sub">{status} · source {esc(i["version"])}</span><span class="tile-desc">{esc(i["short_description"])}</span></li>')
     header = '<div class="ah"><div class="ah-icon" aria-hidden="true">P</div><div><h1>Plugins</h1><p class="lead">Kits by Wugweb plugins for WordPress. Each has its own version, changelog and release.</p></div></div>'
