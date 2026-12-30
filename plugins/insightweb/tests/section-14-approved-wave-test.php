@@ -80,6 +80,8 @@ $opps = insightweb_opportunity_correlate(
 		'click_delta_pct'    => 5,
 		'ga4_sessions'       => 50,
 		'key_events'         => 0,
+		'clarity_rage_pct'   => 6.5,
+		'clarity_dead_pct'   => 12.0,
 		'last_action_days'   => 28,
 		'post_action_delta'  => -2,
 		'competing_pages'    => 3,
@@ -90,9 +92,17 @@ iw_assert( in_array( 'visibility_engagement', $types, true ), '14.4.1 detects vi
 iw_assert( in_array( 'engagement_outcome', $types, true ), '14.4.1 detects engagement_outcome mismatch' );
 iw_assert( in_array( 'action_result', $types, true ), '14.4.1 detects action_result mismatch' );
 iw_assert( in_array( 'coverage_competition', $types, true ), '14.4.1 detects coverage_competition mismatch' );
+iw_assert( in_array( 'ux_friction', $types, true ), '14.4.1 detects Clarity ux_friction mismatch' );
+$all_may = true;
+foreach ( $opps as $o ) {
+	if ( false === strpos( strtolower( $o['hypothesis'] ), ' may ' ) ) {
+		$all_may = false;
+	}
+}
+iw_assert( $all_may, '14.4.1 every hypothesis uses qualified "may" wording' );
 
 $demand = insightweb_opportunity_correlate( array( 'topic' => 'new topic', 'page' => '', 'rising_trend' => true ) );
-iw_assert( 'demand_visibility' === (string) ( $demand[0]['type'] ?? '' ), '14.4.1 detects demand_visibility mismatch' );
+iw_assert( 'demand_visibility' === (string) ( $demand[0]['type'] ?? '' ) && false !== strpos( strtolower( $demand[0]['hypothesis'] ), ' may ' ), '14.4.1 detects demand_visibility mismatch with qualified "may" wording' );
 
 // --- 14.5.8 Rank Math score optional threshold ---
 iw_assert( 'missing' === insightweb_rec_rankmath_score_flag( null, 70 ), '14.5.8 preserves missing score' );

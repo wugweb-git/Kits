@@ -30,6 +30,7 @@ function insightweb_opportunity_correlate( array $signals ): array {
 	$sessions    = isset( $signals['ga4_sessions'] ) && is_numeric( $signals['ga4_sessions'] ) ? (int) $signals['ga4_sessions'] : null;
 	$key_events  = isset( $signals['key_events'] ) && is_numeric( $signals['key_events'] ) ? (int) $signals['key_events'] : null;
 	$rage_pct    = isset( $signals['clarity_rage_pct'] ) && is_numeric( $signals['clarity_rage_pct'] ) ? (float) $signals['clarity_rage_pct'] : null;
+	$dead_pct    = isset( $signals['clarity_dead_pct'] ) && is_numeric( $signals['clarity_dead_pct'] ) ? (float) $signals['clarity_dead_pct'] : null;
 	$scroll_pct  = isset( $signals['clarity_scroll_pct'] ) && is_numeric( $signals['clarity_scroll_pct'] ) ? (float) $signals['clarity_scroll_pct'] : null;
 	$action_days = isset( $signals['last_action_days'] ) && is_numeric( $signals['last_action_days'] ) ? (int) $signals['last_action_days'] : null;
 	$action_d    = isset( $signals['post_action_delta'] ) && is_numeric( $signals['post_action_delta'] ) ? (float) $signals['post_action_delta'] : null;
@@ -41,7 +42,7 @@ function insightweb_opportunity_correlate( array $signals ): array {
 			'type'        => 'demand_visibility',
 			'topic'       => $topic,
 			'page'        => $page,
-			'hypothesis'  => 'Market demand is rising while site visibility is missing or flat.',
+			'hypothesis'  => 'Market demand is rising while site visibility is missing or flat, which may indicate an uncovered topic or content gap.',
 			'next_action' => 'Review target coverage and decide whether to create or expand a dedicated page.',
 			'evidence'    => array( 'rising_trend' => true, 'impr_delta_pct' => $impr_delta ),
 		);
@@ -53,7 +54,7 @@ function insightweb_opportunity_correlate( array $signals ): array {
 			'type'        => 'visibility_engagement',
 			'topic'       => $topic,
 			'page'        => $page,
-			'hypothesis'  => 'Search impressions are growing faster than clicks, suggesting an intent, snippet, or content mismatch.',
+			'hypothesis'  => 'Search impressions are growing faster than clicks, which may indicate an intent, snippet, or content mismatch.',
 			'next_action' => 'Inspect query-to-page match, title/snippet relevance, and above-the-fold clarity.',
 			'evidence'    => array( 'impr_delta_pct' => $impr_delta, 'click_delta_pct' => $click_delta, 'clarity_rage_pct' => $rage_pct, 'clarity_scroll_pct' => $scroll_pct ),
 		);
@@ -65,7 +66,7 @@ function insightweb_opportunity_correlate( array $signals ): array {
 			'type'        => 'engagement_outcome',
 			'topic'       => $topic,
 			'page'        => $page,
-			'hypothesis'  => 'Visitors reach the page but complete zero key events.',
+			'hypothesis'  => 'Visitors reach the page but complete zero key events, which may reflect CTA placement, UX friction, or tracking gaps.',
 			'next_action' => 'Verify CTA placement, UX friction signals, and key-event tracking coverage.',
 			'evidence'    => array( 'ga4_sessions' => $sessions, 'key_events' => $key_events, 'clarity_rage_pct' => $rage_pct ),
 		);
@@ -77,7 +78,7 @@ function insightweb_opportunity_correlate( array $signals ): array {
 			'type'        => 'action_result',
 			'topic'       => $topic,
 			'page'        => $page,
-			'hypothesis'  => 'A prior change completed over 21 days ago without measurable uplift.',
+			'hypothesis'  => 'A prior change completed over 21 days ago without measurable uplift, which may mean it did not address the primary blocker.',
 			'next_action' => 'Re-check SERP intent, crawl/index state, and whether the hypothesis addressed the real blocker.',
 			'evidence'    => array( 'last_action_days' => $action_days, 'post_action_delta' => $action_d ),
 		);
@@ -89,9 +90,21 @@ function insightweb_opportunity_correlate( array $signals ): array {
 			'type'        => 'coverage_competition',
 			'topic'       => $topic,
 			'page'        => $page,
-			'hypothesis'  => 'Multiple site pages appear to compete for the same search intent.',
+			'hypothesis'  => 'Multiple site pages appear to compete for the same search intent, which may split relevance signals across URLs.',
 			'next_action' => 'Audit canonical ownership and consolidate or differentiate competing pages.',
 			'evidence'    => array( 'competing_pages' => $competing ),
+		);
+	}
+
+	// 6. Traffic vs Clarity UX struggle mismatch.
+	if ( null !== $sessions && $sessions >= 20 && ( ( null !== $rage_pct && $rage_pct >= 5.0 ) || ( null !== $dead_pct && $dead_pct >= 10.0 ) ) ) {
+		$out[] = array(
+			'type'        => 'ux_friction',
+			'topic'       => $topic,
+			'page'        => $page,
+			'hypothesis'  => 'Microsoft Clarity shows elevated rage or dead clicks on a visited page, which may indicate confusing UI or broken controls.',
+			'next_action' => 'Review the page in Clarity Recordings/Heatmaps and check interactive elements above and below the fold.',
+			'evidence'    => array( 'ga4_sessions' => $sessions, 'clarity_rage_pct' => $rage_pct, 'clarity_dead_pct' => $dead_pct, 'clarity_scroll_pct' => $scroll_pct ),
 		);
 	}
 
