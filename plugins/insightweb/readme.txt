@@ -131,7 +131,8 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * Added: WP-CLI `wp insightweb fetch` support for `trends`, `ads`, `amplitude`, and `seranking`, plus `wp insightweb integrations` and `wp insightweb export --format=json|csv`.
 * Added: Ads tab (`admin/pages/ads.php`), daily Ads ingest cron, Amplitude Secret Key read-back, SE Ranking weekly cron, Google Ads v22 Keyword Planner, Bing live health on Server tab, GA4 optional slices on Pages, and weekly report email cron.
 * Fixed: Content-type choices filtered to `public => true` post types plus `insightweb_role_defs` filter; inline info notice for unavailable/disabled tabs (incl. `?tab=skills`).
-* Reconciled `PENDING.md` against repository evidence (Notion was unavailable).
+* Added: Section 9.30 & 14.4–14.5 updates (`b42b7bca`–`bedc3ec8`): Rank Math 10 read-only checks & inspector display, Clarity capability matrix/events/deep links, Bing 90-day crawl-error history & AI Performance storage, GSC `device`/`searchAppearance` & `device+page` position samples (B10), PSI opportunities & read-only summed row count helper, Semrush market/device Connections UI, O9 Phase 3b idempotent day-7/day-21 recheck lifecycle wired to **Requested**, Opportunity Intelligence qualified "may" wording + Clarity `ux_friction`, 11 Section 9.30 expansion normalizers & bounded stores (`expansion-readers.php`), backlink new/lost diff, AI observability rollups, and WCAG 1.3.1 `scope="col"` on all 64 bare admin table headers.
+* Reconciled `PENDING.md` and Notion against live GitHub/staging evidence.
 
 = 1.7.0 =
 * Recommendations ranked by one unit: about how many extra clicks in 28 days, times confidence and ease. Three places: Fix first, Ranked by priority, and Investigate (what cannot be ranked yet, with the missing input named).
