@@ -1414,6 +1414,23 @@ add_action(
 			}
 			echo '</tbody></table></div>';
 		}
+		if ( function_exists( 'insightweb_semrush_country' ) && function_exists( 'insightweb_semrush_device' ) ) {
+			$sr_country = insightweb_semrush_country();
+			$sr_device  = insightweb_semrush_device();
+			echo '<h3>' . esc_html__( 'Semrush market & device', 'insightweb' ) . '</h3>';
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">'
+				. '<input type="hidden" name="action" value="insightweb_semrush_locale">'
+				. wp_nonce_field( 'insightweb_semrush_locale', '_wpnonce', true, false )
+				. '<label>' . esc_html__( 'Country (ISO-2)', 'insightweb' ) . ' '
+				. '<input type="text" name="country" value="' . esc_attr( $sr_country ) . '" maxlength="2" pattern="[A-Za-z]{2}" class="small-text" style="text-transform:lowercase;" aria-label="' . esc_attr__( 'Semrush country code', 'insightweb' ) . '"></label>'
+				. '<label>' . esc_html__( 'Device', 'insightweb' ) . ' '
+				. '<select name="device" aria-label="' . esc_attr__( 'Semrush device', 'insightweb' ) . '">'
+				. '<option value="desktop"' . selected( $sr_device, 'desktop', false ) . '>' . esc_html__( 'Desktop', 'insightweb' ) . '</option>'
+				. '<option value="mobile"' . selected( $sr_device, 'mobile', false ) . '>' . esc_html__( 'Mobile', 'insightweb' ) . '</option>'
+				. '</select></label>'
+				. '<button type="submit" class="button button-small">' . esc_html__( 'Save', 'insightweb' ) . '</button>'
+				. '</form>';
+		}
 		echo '</td></tr>';
 	},
 	1

@@ -541,6 +541,21 @@ function insightweb_si_gsc_run( array $args = array() ): array {
 					$rep['sample'][ $day ] = array_slice( $data['q'], 0, 5 );
 				}
 			}
+			// Section 9.30 IW-01: persist device and searchAppearance totals for the latest fetched window.
+			if ( ! $dry && empty( $rep['error'] ) && ! empty( $rep['days'] ) ) {
+				$dim_days = array_keys( $rep['days'] );
+				sort( $dim_days );
+				$dim_start = (string) reset( $dim_days );
+				$dim_end   = (string) end( $dim_days );
+				$dims      = insightweb_si_gsc_fetch_dims( $module, $dim_start, $dim_end );
+				if ( $dims['device'] || $dims['search_appearance'] ) {
+					insightweb_si_gsc_store_dims( $dims['device'], $dims['search_appearance'], $dim_start, $dim_end );
+					$rep['dims'] = array(
+						'device'            => count( $dims['device'] ),
+						'search_appearance' => count( $dims['search_appearance'] ),
+					);
+				}
+			}
 			return $rep;
 		}
 	);
@@ -737,4 +752,43 @@ function insightweb_si_gsc_get_dims(): array {
 		'device'            => is_array( $raw['device'] ?? null ) ? $raw['device'] : array(),
 		'search_appearance' => is_array( $raw['search_appearance'] ?? null ) ? $raw['search_appearance'] : array(),
 	);
+}
+
+/**
+ * Fetch device and searchAppearance aggregates for a date window via Site Kit or Service Account (IW-01).
+ * Failures return empty arrays so the core daily Search Console run is never blocked.
+ *
+ * @param mixed  $module Search Console module or InsightWeb_Google_SA instance.
+ * @param string $start  Start date (Y-m-d).
+ * @param string $end    End date (Y-m-d).
+ * @return array{device:array,search_appearance:array}
+ */
+function insightweb_si_gsc_fetch_dims( $module, string $start, string $end ): array {
+	$out = array(
+		'device'            => array(),
+		'search_appearance' => array(),
+	);
+	foreach ( array(
+		'device'            => array( 'device', 'insightweb_si_gsc_shape_device' ),
+		'search_appearance' => array( 'searchAppearance', 'insightweb_si_gsc_shape_search_appearance' ),
+	) as $key => $cfg ) {
+		try {
+			$rows = $module->get_data(
+				'searchanalytics',
+				array(
+					'startDate'  => $start,
+					'endDate'    => $end,
+					'dimensions' => array( $cfg[0] ),
+					'rowLimit'   => 100,
+				)
+			);
+			if ( ! is_wp_error( $rows ) && is_array( $rows ) ) {
+				$fn          = $cfg[1];
+				$out[ $key ] = $fn( $rows );
+			}
+		} catch ( Throwable $e ) {
+			// Dimension read is optional; keep the core daily GSC figures intact.
+		}
+	}
+	return $out;
 }

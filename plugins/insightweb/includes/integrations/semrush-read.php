@@ -252,3 +252,21 @@ add_action(
 		exit;
 	}
 );
+
+/** Form handler: save Semrush country (ISO-2) and device (desktop|mobile) overrides (IW-14). */
+add_action(
+	'admin_post_insightweb_semrush_locale',
+	function () {
+		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+		if ( ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( $nonce, 'insightweb_semrush_locale' ) ) {
+			wp_die( 'Not allowed.', '', array( 'response' => 403 ) );
+		}
+		$country = insightweb_semrush_country( isset( $_POST['country'] ) ? sanitize_text_field( wp_unslash( $_POST['country'] ) ) : '' );
+		$device  = insightweb_semrush_device( isset( $_POST['device'] ) ? sanitize_text_field( wp_unslash( $_POST['device'] ) ) : '' );
+		update_option( INSIGHTWEB_SEMRUSH_OPT_COUNTRY, $country, false );
+		update_option( INSIGHTWEB_SEMRUSH_OPT_DEVICE, $device, false );
+		$back = wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=insightweb&tab=settings&sub=connections' );
+		wp_safe_redirect( add_query_arg( 'iw_conn', 'saved', $back ) . '#iw-conn' );
+		exit;
+	}
+);

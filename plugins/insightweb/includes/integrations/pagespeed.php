@@ -136,7 +136,7 @@ function insightweb_si_psi_field( array $exp, string $prefix ): array {
  * @param string $strategy mobile or desktop.
  * @return array|WP_Error What insightweb_si_psi_figures() returns.
  */
-function insightweb_si_psi_call( string $path, string $strategy, string &$how = '' ) {
+function insightweb_si_psi_call( string $path, string $strategy, string &$how = '', array &$opps = array() ) {
 	$url  = home_url( $path );
 	$resp = insightweb_si_with_module(
 		'pagespeed-insights',
@@ -185,7 +185,10 @@ function insightweb_si_psi_call( string $path, string $strategy, string &$how = 
 	if ( is_wp_error( $resp ) ) {
 		return $resp;
 	}
-	$fig = insightweb_si_psi_figures( $resp );
+	$opps = is_array( $resp ) && isset( $resp['lighthouseResult'] ) && is_array( $resp['lighthouseResult'] )
+		? insightweb_psi_extract_opportunities( $resp['lighthouseResult'] )
+		: array();
+	$fig  = insightweb_si_psi_figures( $resp );
 	return null === $fig['score'] ? new WP_Error( 'insightweb_psi', __( 'PageSpeed returned no performance score.', 'insightweb' ) ) : $fig;
 }
 
@@ -281,8 +284,9 @@ function insightweb_si_psi_step(): array {
 		$q['tries'] = $tries;
 		update_option( INSIGHTWEB_SI_PSI_QUEUE, $q, false ); // Saved before the call, so a cut-off try is counted on the next step.
 		array_shift( $q['todo'] );
-		$how = '';
-		$fig = insightweb_si_psi_call( $path, $strategy, $how );
+		$how  = '';
+		$opps = array();
+		$fig  = insightweb_si_psi_call( $path, $strategy, $how, $opps );
 		if ( is_wp_error( $fig ) ) {
 			$q['errors'][] = $path . ' (' . $strategy . '): ' . $fig->get_error_message();
 		} else {
@@ -293,6 +297,9 @@ function insightweb_si_psi_step(): array {
 			}
 			if ( 'mobile' === $strategy ) {
 				insightweb_si_obs_put( 0, $path, 'psi', 'flag', 'day', $q['d'], array( 'value' => $fig['score'] < INSIGHTWEB_SI_PSI_FLAG ? 1.0 : 0.0 ) );
+			}
+			if ( $opps ) {
+				insightweb_psi_store_opportunities( $path, $strategy, (string) $q['d'], $opps );
 			}
 			++$q['done'];
 			$q['by'] = insightweb_si_psi_note_by( (array) ( $q['by'] ?? array() ), $how );
@@ -362,4 +369,32 @@ function insightweb_psi_extract_opportunities( array $lighthouse, int $limit = 5
 		static fn( array $a, array $b ): int => $b['savings_ms'] <=> $a['savings_ms']
 	);
 	return array_slice( $items, 0, max( 0, $limit ) );
+}
+
+const INSIGHTWEB_SI_PSI_OPPS_OPT = 'insightweb_psi_opps';
+
+/**
+ * Persist compact Lighthouse opportunities per page and strategy (non-autoloaded, capped at 100).
+ *
+ * @param string $path     Site path.
+ * @param string $strategy mobile or desktop.
+ * @param string $day      Snapshot date (Y-m-d).
+ * @param array  $opps     Output of insightweb_psi_extract_opportunities().
+ */
+function insightweb_psi_store_opportunities( string $path, string $strategy, string $day, array $opps ): bool {
+	$all = get_option( INSIGHTWEB_SI_PSI_OPPS_OPT, array() );
+	if ( ! is_array( $all ) ) {
+		$all = array();
+	}
+	$key         = $path . '|' . $strategy;
+	$all[ $key ] = array(
+		'path'     => $path,
+		'strategy' => $strategy,
+		'day'      => $day,
+		'items'    => array_slice( array_values( $opps ), 0, 5 ),
+	);
+	if ( count( $all ) > 100 ) {
+		$all = array_slice( $all, -100, null, true );
+	}
+	return (bool) update_option( INSIGHTWEB_SI_PSI_OPPS_OPT, $all, false );
 }
