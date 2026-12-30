@@ -301,6 +301,9 @@ function insightweb_si_psi_step(): array {
 			if ( $opps ) {
 				insightweb_psi_store_opportunities( $path, $strategy, (string) $q['d'], $opps );
 			}
+			if ( function_exists( 'insightweb_psi_record_audit' ) ) {
+				insightweb_psi_record_audit( $path, $strategy, (string) $q['d'], $fig );
+			}
 			++$q['done'];
 			$q['by'] = insightweb_si_psi_note_by( (array) ( $q['by'] ?? array() ), $how );
 		}

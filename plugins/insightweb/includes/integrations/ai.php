@@ -90,6 +90,7 @@ function insightweb_ai_generate_text( string $prompt ) {
 		return is_wp_error( $r ) || is_string( $r ) ? $r : new WP_Error( 'insightweb_ai_failed', __( 'The AI connection did not answer.', 'insightweb' ) );
 	}
 	$c   = insightweb_ai_connection();
+	$t0  = microtime( true );
 	$res = wp_remote_post(
 		$c['url'] . '/chat/completions',
 		array(
@@ -112,20 +113,35 @@ function insightweb_ai_generate_text( string $prompt ) {
 			),
 		)
 	);
+	$ms = (int) round( ( microtime( true ) - $t0 ) * 1000 );
 	if ( is_wp_error( $res ) ) {
+		if ( function_exists( 'insightweb_ai_obs_record' ) ) {
+			insightweb_ai_obs_record( (string) $c['model'], 0, $ms, false, null );
+		}
 		return new WP_Error( 'insightweb_ai_failed', insightweb_key_scrub( $res->get_error_message(), $c['key'] ) );
 	}
-	$code = (int) wp_remote_retrieve_response_code( $res );
-	$json = json_decode( (string) wp_remote_retrieve_body( $res ), true );
-	$text = is_array( $json ) ? ( $json['choices'][0]['message']['content'] ?? null ) : null;
+	$code   = (int) wp_remote_retrieve_response_code( $res );
+	$json   = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	$text   = is_array( $json ) ? ( $json['choices'][0]['message']['content'] ?? null ) : null;
+	$tokens = is_array( $json ) ? (int) ( $json['usage']['total_tokens'] ?? 0 ) : 0;
+	$cost   = is_array( $json ) && isset( $json['usage']['cost'] ) && is_numeric( $json['usage']['cost'] ) ? (float) $json['usage']['cost'] : null;
 	if ( 402 === $code ) { // A 402 says the account has no credit; it does not show the key's state, so the message does not say the key is fine.
+		if ( function_exists( 'insightweb_ai_obs_record' ) ) {
+			insightweb_ai_obs_record( (string) $c['model'], $tokens, $ms, false, $cost );
+		}
 		return new WP_Error( 'insightweb_ai_failed', preg_match( '/(^|\.)openrouter\.ai$/i', (string) wp_parse_url( $c['url'], PHP_URL_HOST ) )
 			? __( 'No credit on this account (HTTP 402). Add credit to the OpenRouter account at openrouter.ai (Credits), then try again.', 'insightweb' )
 			: __( 'No credit on this account (HTTP 402). Add credit to the account that owns the key, then try again.', 'insightweb' ) );
 	}
 	if ( $code < 200 || $code >= 300 || ! is_string( $text ) ) {
+		if ( function_exists( 'insightweb_ai_obs_record' ) ) {
+			insightweb_ai_obs_record( (string) $c['model'], $tokens, $ms, false, $cost );
+		}
 		/* translators: %d: HTTP status. */
 		return new WP_Error( 'insightweb_ai_failed', sprintf( __( 'The AI connection did not answer (HTTP %d).', 'insightweb' ), $code ) );
+	}
+	if ( function_exists( 'insightweb_ai_obs_record' ) ) {
+		insightweb_ai_obs_record( (string) $c['model'], $tokens, $ms, true, $cost );
 	}
 	return $text;
 }
