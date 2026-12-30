@@ -10,7 +10,7 @@
 |---|---|---|
 | **Keyword Rank scoring model & store** | **DONE** | Implemented on `main` (`kr_*` columns, DB v10, `INSIGHTWEB_SI_SCORE_FLOOR`, cohort & coverage columns, brand-term exclusion, drop-out record). |
 | **Recommendation Engine (rule set 4)** | **DONE** | Implemented (`rec-daily.php`, `rec-patterns.php`, `recommendations.php`), including `decay` (REC-C9), brand-term exclusion, and per-run source window checks. |
-| **Rank Math SEO Score evidence + optional threshold helper** | **DONE** | Read-only score evidence preserves missing vs numeric zero; optional threshold helper returns `missing` / `unconfigured` / `below` / `meets` (`includes/functions/rec-sources.php`). This is not a standalone Recommendation Engine rule or an automatic SEO-score recommendation. |
+| **Rank Math SEO Score recommendation signal** | **IMPLEMENTED — INTEGRATION PENDING** | Read-only score evidence preserves missing vs numeric zero and the optional threshold helper returns `missing` / `unconfigured` / `below` / `meets` (`includes/functions/rec-sources.php`). However, `insightweb_rec_feed_rankmath_scores()` has no caller in the current recommendation pipeline; this is not yet an active recommendation signal. Wire it into the approved rule/evidence path and add lifecycle/UI tests before marking complete. |
 | **Canonical links for duplicate detection** | **DONE** | Approved and implemented (`recommendations.php`, `rec-patterns.php` read `canonical` & `redirect_to` evidence). |
 | **GA4 ingestion & optional slices** | **DONE** | `includes/integrations/ga4.php` + cached `device`, `country`, and `engagement` slices surfaced on `admin/pages/pages.php`. |
 | **Google Trends 12-hour cadence + on-action refresh** | **DONE** | Updated to `twicedaily` (`12 * HOUR_IN_SECONDS`) in `trends.php` & `rising.php` with auto-rescheduling and `insightweb_si_trends_refresh_now()`. |
@@ -41,19 +41,20 @@
 | **Section 14.5.4 — Metered AI spend (separate from Ads)** | **DONE** | `38cadf3c` + `44c442c9` (`includes/integrations/ai-spend.php`, `admin/pages/ads.php`): 4-provider billing inventory, currency isolation, live OpenRouter `/api/v1/credits` fetcher (`USD 0.148807` actual, `complete`, `insightweb_ai_spend_daily` cron verified on `test.wugweb.com` & `wugweb.com`); OpenAI billing awaits `INSIGHTWEB_OPENAI_ADMIN_KEY`. |
 | **Section 14.5.5 — Meta organic Page clicks per linked page** | **DONE** | `38cadf3c` (`includes/integrations/meta-organic.php`): strict canonical same-host URL matching, `organic` scope separate from paid Ads, aggregate-only rows never split; live data awaits Meta Page Insights permissions. |
 | **Section 14.5.6 — Interactive method-switcher UI** | **DONE** | `38cadf3c` (`connection-actions.php` + `admin/sections/settings/connections.php`): `admin_post_insightweb_conn_method` + non-autoloaded `insightweb_conn_method_prefs` + live Connections table built on `insightweb_conn_methods()`. |
-| **Section 14.5.8 — Rank Math optional threshold helper** | **DONE** | `38cadf3c` (`includes/functions/rec-sources.php`): `insightweb_rec_rankmath_score_flag( ?int $score, ?int $threshold = null )` returns `missing` / `unconfigured` / `below` / `meets` (never alters ranking silently). |
+| **Section 14.5.8 — Rank Math optional threshold helper** | **DONE** | `38cadf3c` (`includes/functions/rec-sources.php`): `insightweb_rec_rankmath_score_flag( ?int $score, ?int $threshold = null )` returns `missing` / `unconfigured` / `below` / `meets` (never alters ranking silently). This helper does not close the separate 14.5.2 recommendation-signal integration. |
+| **Section 14.5.7 — Keywords page redesign** | **OPEN — IMPLEMENTATION** | Notion contains the approved design/acceptance specification; the 1.8.0 implementation register does not show the redesigned decision table, evidence detail view and full acceptance work as completed. Keep this as an active implementation item. |
 | **Recommendation `rising` freshness & UI polish** | **DONE** | `556612d3` fixed `rising` falsely marked `late` when `rising_trends_rss` was fresh (live `state: "ok", fresh: true`); `5c6cc3fb`, `2628497c`, `4d8be8c2`, `9a6e1fa9` fixed tooltip `Element` crash, sticky header overlap, duplicate toolbars, Material 3 tonal system, Radix Evidence drawer, `6px` `Recommendations` chips, and clean `Backlinks` summary tables. |
 | **PR #10 (`agent/brand-os-evidence-audit`)** | **DEFERRED** | Build fixed (`a5c34c44`, CI **green**); kept as **Draft** until owner approves merge. |
 | **Manual Safari & VoiceOver screen-reader QA** | **DEFERRED** | Explicitly deferred by owner; Chrome responsive QA (`1440px`/`768px`/`375px`) completed on 13/13 active tabs. |
 | **Failing provider keys (`PSI`, `Ahrefs`, `Semrush`, `OpenRush`, `Pinterest`)** | **OWNER ACTION REQUIRED** | Provider-side 400/401/expired credentials; rotate or replace in Connections. Also rotate the previously pasted OpenSEO key when convenient. |
 
 ### Register Summary Counts (1.8.0)
-- **DONE:** `21` *(all unblocked code & UI items verified on `main` @ `5bce44fa`; deployment evidence recorded across 5 sites at `44c442c9`)*
-- **IMPLEMENTED — VALIDATION PENDING:** `5`
+- **DONE:** `20` *(all unblocked code & UI items verified on `main` @ `5bce44fa`; deployment evidence recorded across 5 sites at `44c442c9`)*
+- **IMPLEMENTED — VALIDATION PENDING:** `6`
 - **OWNER ACTION REQUIRED:** `3`
 - **DEFERRED:** `2`
 - **REJECTED:** `1`
-- **OPEN — IMPLEMENTATION:** `0` *(no unblocked code-level gaps remaining)*
+- **OPEN — IMPLEMENTATION:** `1` *(Section 14.5.7 Keywords page redesign)*
 
 ---
 
