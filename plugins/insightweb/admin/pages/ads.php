@@ -78,8 +78,10 @@ add_action(
 			$reader_label = 'implemented' === ( $cap['reader'] ?? '' )
 				? __( 'Implemented', 'insightweb' )
 				: __( 'Pending OAuth/API', 'insightweb' );
+			$ico_slug = (string) ( $id === 'openai-ads' ? 'openai' : $id );
+			$ico_html = function_exists( 'insightweb_brand_icon' ) ? insightweb_brand_icon( $ico_slug, 'source', '', $meta[1] ) . ' ' : '';
 			echo '<tr>'
-				. '<td><strong>' . esc_html( $meta[1] ) . '</strong></td>'
+				. '<td><span class="iw-inline-form">' . $ico_html . '<strong>' . esc_html( $meta[1] ) . '</strong></span></td>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- insightweb_brand_icon() uses wp_kses().
 				. '<td>' . esc_html( $meta[2] ) . '</td>'
 				. '<td>' . esc_html( $reader_label ) . '</td>'
 				. '<td>' . esc_html( $state ) . '</td>'
@@ -105,7 +107,8 @@ add_action(
 					? esc_html( trim( $prow['currency'] . ' ' . number_format_i18n( (float) $prow['cost'], 4 ) ) )
 					: esc_html__( 'Unavailable', 'insightweb' );
 				$prov = is_array( $prow ) ? (string) $prow['cost_type'] : ( ! empty( $apmeta['billing'] ) ? __( 'Not connected', 'insightweb' ) : __( 'No standard API', 'insightweb' ) );
-				echo '<tr><td><strong>' . esc_html( (string) $apmeta['label'] ) . '</strong></td>'
+				$ap_ico = function_exists( 'insightweb_brand_icon' ) ? insightweb_brand_icon( (string) $apid, 'ai', '', (string) $apmeta['label'] ) . ' ' : '';
+				echo '<tr><td><span class="iw-inline-form">' . $ap_ico . '<strong>' . esc_html( (string) $apmeta['label'] ) . '</strong></span></td>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- insightweb_brand_icon() uses wp_kses().
 					. '<td>' . esc_html( (string) $apmeta['auth'] ) . '</td>'
 					. '<td>' . $cost . '</td>'
 					. '<td>' . esc_html( $prov ) . '</td></tr>';

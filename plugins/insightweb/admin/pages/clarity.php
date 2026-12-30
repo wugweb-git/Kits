@@ -112,8 +112,9 @@ add_action(
 				. '<th scope="col">' . esc_html__( 'API access', 'insightweb' ) . '</th>'
 				. '</tr></thead><tbody>';
 			if ( '' !== $hj_id ) {
+				$hj_ico = function_exists( 'insightweb_brand_icon' ) ? insightweb_brand_icon( 'hotjar', 'source', '', 'Hotjar' ) . ' ' : '';
 				echo '<tr>'
-					. '<td><strong>' . esc_html__( 'Hotjar', 'insightweb' ) . '</strong></td>'
+					. '<td><span class="iw-inline-form">' . $hj_ico . '<strong>' . esc_html__( 'Hotjar', 'insightweb' ) . '</strong></span></td>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- insightweb_brand_icon() uses wp_kses().
 					. '<td>' . esc_html( sprintf( /* translators: %s: Hotjar Site ID. */ __( 'Active (Site ID %s)', 'insightweb' ), $hj_id ) ) . '</td>'
 					. '<td>' . esc_html( 'phone_clicked, email_clicked, whatsapp_clicked, cta_clicked, outbound_link_clicked, form_submitted' ) . '</td>'
 					. '<td>' . esc_html( ( '' !== $hj_cid && '' !== $hj_csec ) ? __( 'OAuth configured (api.hotjar.io/v1)', 'insightweb' ) : __( 'Tag & events only (add Client ID / Secret for API)', 'insightweb' ) ) . '</td>'
@@ -126,8 +127,9 @@ add_action(
 				$amp_api    = '' !== $amp_sec
 					? ( $amp_totals ? sprintf( /* translators: %d: total event count. */ __( 'Read-back active (%d events, 28d)', 'insightweb' ), array_sum( $amp_totals ) ) : __( 'Secret Key saved (awaiting first daily read)', 'insightweb' ) )
 					: __( 'Project API key only (add Secret Key for read-back)', 'insightweb' );
+				$amp_ico = function_exists( 'insightweb_brand_icon' ) ? insightweb_brand_icon( 'amplitude', 'source', '', 'Amplitude' ) . ' ' : '';
 				echo '<tr>'
-					. '<td><strong>' . esc_html__( 'Amplitude', 'insightweb' ) . '</strong></td>'
+					. '<td><span class="iw-inline-form">' . $amp_ico . '<strong>' . esc_html__( 'Amplitude', 'insightweb' ) . '</strong></span></td>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- insightweb_brand_icon() uses wp_kses().
 					. '<td>' . esc_html__( 'Active (consent-gated)', 'insightweb' ) . '</td>'
 					. '<td>' . esc_html( $amp_events ) . '</td>'
 					. '<td>' . esc_html( $amp_api ) . '</td>'
