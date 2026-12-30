@@ -22,6 +22,26 @@
 	--iw-rx-shadow-lg: 0 12px 28px rgba(60, 64, 67, 0.2), 0 2px 6px rgba(60, 64, 67, 0.1);
 	--iw-rx-radius: 8px;
 	--iw-rx-radius-sm: 6px;
+	--iw-rx-canvas: #f8fafd;
+	--iw-rx-line: #e1e3e1;
+	--iw-rx-line-strong: #c4c7c5;
+	--iw-rx-ink-body: #3c4043;
+	--iw-rx-ink-dark: #27272a;
+	--iw-rx-ink-inverse: #f8fafc;
+	--iw-rx-slate-line: #e2e8f0;
+	--iw-rx-slate-muted: #94a3b8;
+	--iw-rx-tonal-bg: #e8f0fe;
+	--iw-rx-tonal-line: #d2e3fc;
+	--iw-rx-tonal-ink: #0b57d0;
+	--iw-rx-ok-bg: #e6f4ea;
+	--iw-rx-ok-line: #ceead6;
+	--iw-rx-ok-ink: #137333;
+	--iw-rx-warn-bg: #fef7e0;
+	--iw-rx-warn-line: #fde293;
+	--iw-rx-warn-ink: #b06000;
+	--iw-rx-bad-bg: #fce8e6;
+	--iw-rx-bad-line: #fad2cf;
+	--iw-rx-bad-ink: #c5221f;
 }
 
 /* ── Tooltips (Radix Tooltip) ────────────────────────────────────────────── */
@@ -31,7 +51,7 @@
 	padding: 6px 10px;
 	border-radius: var(--iw-rx-radius-sm);
 	background: var(--iw-rx-ink);
-	color: #f8fafc;
+	color: var(--iw-rx-ink-inverse);
 	font-size: 12px;
 	line-height: 1.45;
 	font-weight: 500;
@@ -223,7 +243,7 @@
 	height: 22px;
 	padding: 0 8px;
 	border-radius: 5px;
-	background: #e2e8f0;
+	background: var(--iw-rx-slate-line);
 	color: var(--iw-rx-ink);
 	font-size: 11px;
 	font-weight: 600;
@@ -251,7 +271,7 @@
 
 .iw-rx-btn:hover {
 	background: var(--iw-rx-surface-hover);
-	border-color: #94a3b8;
+	border-color: var(--iw-rx-slate-muted);
 }
 
 .iw-rx-btn:focus-visible {
@@ -266,14 +286,14 @@
 }
 
 .iw-rx-btn--primary:hover {
-	background: #27272a;
-	border-color: #27272a;
+	background: var(--iw-rx-ink-dark);
+	border-color: var(--iw-rx-ink-dark);
 }
 
 .iw-rx-btn--danger {
 	background: var(--iw-rx-danger);
 	border-color: var(--iw-rx-danger);
-	color: #fff;
+	color: var(--iw-rx-bg);
 }
 
 .iw-rx-btn--danger:hover {
@@ -432,9 +452,9 @@ body.pw-ui .insightweb-rec__pill {
 
 body.pw-ui .subsubsub a.current,
 body.pw-ui .insightweb-rec__pill[aria-current='page'] {
-	background: #e8f0fe !important;
-	border-color: #d2e3fc !important;
-	color: #0b57d0 !important;
+	background: var(--iw-rx-tonal-bg) !important;
+	border-color: var(--iw-rx-tonal-line) !important;
+	color: var(--iw-rx-tonal-ink) !important;
 	font-weight: 600 !important;
 }
 
@@ -442,14 +462,14 @@ body.pw-ui .insightweb-rec__pill[aria-current='page'] {
 body.pw-ui,
 body.pw-ui #wpcontent,
 body.pw-ui #wpbody-content {
-	background: #f8fafd;
+	background: var(--iw-rx-canvas);
 }
 
 body.pw-ui .postbox,
 body.pw-ui .insightweb-card,
 body.pw-ui .insightweb-section {
-	background: #ffffff;
-	border: 1px solid #e1e3e1;
+	background: var(--iw-rx-bg);
+	border: 1px solid var(--iw-rx-line);
 	border-radius: 12px;
 	box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
 }
@@ -471,64 +491,64 @@ body.pw-ui .insightweb-kpis {
 
 body.pw-ui .iw-kpi,
 body.pw-ui .insightweb-kpi {
-	border: 1px solid #e1e3e1 !important;
+	border: 1px solid var(--iw-rx-line) !important;
 	border-radius: 10px !important;
-	background: #ffffff !important;
+	background: var(--iw-rx-bg) !important;
 	font-variant-numeric: tabular-nums;
 	transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 
 body.pw-ui .iw-kpi:hover,
 body.pw-ui .insightweb-kpi:hover {
-	background: #f8fafd !important;
-	border-color: #c4c7c5 !important;
+	background: var(--iw-rx-canvas) !important;
+	border-color: var(--iw-rx-line-strong) !important;
 }
 
 body.pw-ui .iw-kpi.is-on,
 body.pw-ui .insightweb-kpi.is-on,
 body.pw-ui .iw-kpi[aria-current='true'] {
-	border-top: 3px solid #1a73e8 !important;
-	background: #e8f0fe !important;
+	border-top: 3px solid var(--iw-rx-accent) !important;
+	background: var(--iw-rx-tonal-bg) !important;
 }
 
 /* Material 3 semantic tonal status pills */
 body.pw-ui .insightweb-pill--ok,
 body.pw-ui .insightweb-status--ok {
-	background: #e6f4ea !important;
-	border-color: #ceead6 !important;
-	color: #137333 !important;
+	background: var(--iw-rx-ok-bg) !important;
+	border-color: var(--iw-rx-ok-line) !important;
+	color: var(--iw-rx-ok-ink) !important;
 	border-radius: 6px !important;
 }
 
 body.pw-ui .insightweb-pill--warn,
 body.pw-ui .insightweb-status--warn {
-	background: #fef7e0 !important;
-	border-color: #fde293 !important;
-	color: #b06000 !important;
+	background: var(--iw-rx-warn-bg) !important;
+	border-color: var(--iw-rx-warn-line) !important;
+	color: var(--iw-rx-warn-ink) !important;
 	border-radius: 6px !important;
 }
 
 body.pw-ui .insightweb-pill--bad,
 body.pw-ui .insightweb-status--bad {
-	background: #fce8e6 !important;
-	border-color: #fad2cf !important;
-	color: #c5221f !important;
+	background: var(--iw-rx-bad-bg) !important;
+	border-color: var(--iw-rx-bad-line) !important;
+	color: var(--iw-rx-bad-ink) !important;
 	border-radius: 6px !important;
 }
 
 body.pw-ui .insightweb-pill--info,
 body.pw-ui .insightweb-status--info {
-	background: #e8f0fe !important;
-	border-color: #d2e3fc !important;
-	color: #0b57d0 !important;
+	background: var(--iw-rx-tonal-bg) !important;
+	border-color: var(--iw-rx-tonal-line) !important;
+	color: var(--iw-rx-tonal-ink) !important;
 	border-radius: 6px !important;
 }
 
 body.pw-ui .insightweb-pill--neutral,
 body.pw-ui .insightweb-status--neutral {
-	background: #f1f3f4 !important;
-	border-color: #e8eaed !important;
-	color: #3c4043 !important;
+	background: var(--iw-rx-surface-hover) !important;
+	border-color: var(--iw-rx-border) !important;
+	color: var(--iw-rx-ink-body) !important;
 	border-radius: 6px !important;
 }
 
@@ -538,7 +558,7 @@ body.pw-ui .insightweb-pill--choice:focus-visible,
 body.pw-ui .subsubsub a:focus-visible,
 body.pw-ui .iw-rx-btn:focus-visible,
 body.pw-ui .button:focus-visible {
-	outline: 2px solid #0b57d0 !important;
+	outline: 2px solid var(--iw-rx-tonal-ink) !important;
 	outline-offset: 2px !important;
 	box-shadow: none !important;
 }
@@ -551,7 +571,7 @@ body.pw-ui .tablenav .button {
 
 body.pw-ui .iw-rx-table-enhanced tbody tr:hover > td,
 body.pw-ui .iw-rx-table-enhanced tbody tr:hover > th {
-	background: #f8fafd !important;
+	background: var(--iw-rx-canvas) !important;
 }
 
 /* ── Radix Right-Side Slide-Over Drawer (Material 3 inspector) ──────────── */
@@ -564,8 +584,8 @@ body.pw-ui .iw-rx-table-enhanced tbody tr:hover > th {
 	width: min(460px, 92vw);
 	display: flex;
 	flex-direction: column;
-	background: #ffffff;
-	border-left: 1px solid #e1e3e1;
+	background: var(--iw-rx-bg);
+	border-left: 1px solid var(--iw-rx-line);
 	box-shadow: -8px 0 32px rgba(60, 64, 67, 0.16);
 	animation: iwRxSlideIn 180ms cubic-bezier(0.2, 0, 0, 1);
 }
@@ -576,15 +596,15 @@ body.pw-ui .iw-rx-table-enhanced tbody tr:hover > th {
 	justify-content: space-between;
 	gap: 12px;
 	padding: 16px 20px;
-	border-bottom: 1px solid #e8eaed;
-	background: #f8fafd;
+	border-bottom: 1px solid var(--iw-rx-border);
+	background: var(--iw-rx-canvas);
 }
 
 .iw-rx-drawer-title {
 	margin: 0;
 	font-size: 16px;
 	font-weight: 600;
-	color: #202124;
+	color: var(--iw-rx-ink);
 }
 
 .iw-rx-drawer-body {
