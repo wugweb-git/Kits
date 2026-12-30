@@ -1455,14 +1455,16 @@ function insightweb_rec_feeds(): array {
 	$dup         = insightweb_rec_feed_duplicate_evidence( $gsc );
 	$rm_paths    = array();
 	foreach ( array_merge( (array) $not_indexed, (array) $crawler ) as $row ) {
-		if ( ! empty( $row['page'] ) ) {
-			$rm_paths[] = (string) $row['page'];
+		$rp = (string) ( $row['target'] ?? $row['page'] ?? '' );
+		if ( '' !== $rp ) {
+			$rm_paths[] = $rp;
 		}
 	}
 	if ( is_array( $dup ) && ! empty( $dup['rows'] ) ) {
 		foreach ( (array) $dup['rows'] as $row ) {
-			if ( ! empty( $row['page'] ) ) {
-				$rm_paths[] = (string) $row['page'];
+			$rp = (string) ( $row['target'] ?? $row['page'] ?? '' );
+			if ( '' !== $rp ) {
+				$rm_paths[] = $rp;
 			}
 		}
 	}
