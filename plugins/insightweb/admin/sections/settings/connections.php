@@ -1399,7 +1399,7 @@ add_action(
 				$first  = (string) ( $meta['methods'][0]['id'] ?? '' );
 				$active = (string) ( $prefs[ $pid ] ?? $first );
 				echo '<tr><td><strong>' . esc_html( (string) $meta['label'] ) . '</strong></td>'
-					. '<td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="insightweb-actions" style="display:flex;gap:6px;align-items:center;">'
+					. '<td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="insightweb-actions iw-inline-form">'
 					. '<input type="hidden" name="action" value="insightweb_conn_method">'
 					. '<input type="hidden" name="provider" value="' . esc_attr( (string) $pid ) . '">'
 					. wp_nonce_field( 'insightweb_conn_method', '_wpnonce', true, false )
@@ -1418,11 +1418,11 @@ add_action(
 			$sr_country = insightweb_semrush_country();
 			$sr_device  = insightweb_semrush_device();
 			echo '<h3>' . esc_html__( 'Semrush market & device', 'insightweb' ) . '</h3>';
-			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">'
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="iw-inline-form iw-inline-form--wrap">'
 				. '<input type="hidden" name="action" value="insightweb_semrush_locale">'
 				. wp_nonce_field( 'insightweb_semrush_locale', '_wpnonce', true, false )
 				. '<label>' . esc_html__( 'Country (ISO-2)', 'insightweb' ) . ' '
-				. '<input type="text" name="country" value="' . esc_attr( $sr_country ) . '" maxlength="2" pattern="[A-Za-z]{2}" class="small-text" style="text-transform:lowercase;" aria-label="' . esc_attr__( 'Semrush country code', 'insightweb' ) . '"></label>'
+				. '<input type="text" name="country" value="' . esc_attr( $sr_country ) . '" maxlength="2" pattern="[A-Za-z]{2}" class="small-text iw-text-lower" aria-label="' . esc_attr__( 'Semrush country code', 'insightweb' ) . '"></label>'
 				. '<label>' . esc_html__( 'Device', 'insightweb' ) . ' '
 				. '<select name="device" aria-label="' . esc_attr__( 'Semrush device', 'insightweb' ) . '">'
 				. '<option value="desktop"' . selected( $sr_device, 'desktop', false ) . '>' . esc_html__( 'Desktop', 'insightweb' ) . '</option>'

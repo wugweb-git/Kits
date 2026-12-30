@@ -198,12 +198,12 @@
 
 .iw-rx-search-clear {
 	position: absolute;
-	right: 6px;
+	right: 4px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 18px;
-	height: 18px;
+	width: 24px;
+	height: 24px;
 	border: 0;
 	border-radius: 50%;
 	background: transparent;
@@ -864,4 +864,19 @@ body.pw-ui .iw-rx-table-enhanced tbody tr:hover > th {
 	.iw-rx-cmdk-content {
 		animation: none !important;
 	}
+}
+
+.iw-inline-form {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+}
+
+.iw-inline-form--wrap {
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.iw-text-lower {
+	text-transform: lowercase;
 }
