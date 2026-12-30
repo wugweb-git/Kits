@@ -398,3 +398,40 @@ function insightweb_psi_store_opportunities( string $path, string $strategy, str
 	}
 	return (bool) update_option( INSIGHTWEB_SI_PSI_OPPS_OPT, $all, false );
 }
+
+/**
+ * Read-only count of PageSpeed rows already stored/summed in obs (Section 14.3 row 11).
+ *
+ * @return array{total:int,day:int,month:int,pages:int,flags:int}
+ */
+function insightweb_si_psi_summed_counts(): array {
+	global $wpdb;
+	if ( ! isset( $wpdb ) || ! function_exists( 'insightweb_si_table' ) ) {
+		return array( 'total' => 0, 'day' => 0, 'month' => 0, 'pages' => 0, 'flags' => 0 );
+	}
+	$t = insightweb_si_table( 'obs' );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only count from plugin's own obs table.
+	$rows = (array) $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT period, metric, COUNT(*) AS c, COUNT(DISTINCT page) AS p FROM %i WHERE src = 'psi' GROUP BY period, metric",
+			$t
+		),
+		ARRAY_A
+	);
+	$out = array( 'total' => 0, 'day' => 0, 'month' => 0, 'pages' => 0, 'flags' => 0 );
+	foreach ( $rows as $r ) {
+		$c            = (int) ( $r['c'] ?? 0 );
+		$out['total'] += $c;
+		$period       = (string) ( $r['period'] ?? '' );
+		if ( 'day' === $period ) {
+			$out['day'] += $c;
+		} elseif ( 'month' === $period ) {
+			$out['month'] += $c;
+		}
+		if ( 'flag' === (string) ( $r['metric'] ?? '' ) ) {
+			$out['flags'] += $c;
+		}
+		$out['pages'] = max( $out['pages'], (int) ( $r['p'] ?? 0 ) );
+	}
+	return $out;
+}
