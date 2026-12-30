@@ -23,7 +23,9 @@ const INSIGHTWEB_SI_BING_KW_NEXT    = 'insightweb_bing_kw_next'; // Where the ne
 const INSIGHTWEB_SI_BING_KW_MORE    = 'insightweb_bing_kw_more'; // The follow-up step a run the budget cut short books (A18).
 const INSIGHTWEB_SI_BING_KW_STEP    = 300; // Seconds until that follow-up: 5 minutes, as PageSpeed and URL Inspection.
 const INSIGHTWEB_SI_BING_KW_PASS    = 'insightweb_bing_kw_pass'; // This month's pass: the month and how many keywords it covered.
-const INSIGHTWEB_SI_BING_ISSUES_OPT = 'insightweb_bing_crawl_issues'; // Per-page Bing crawl issues from GetCrawlIssues (Bug 25).
+const INSIGHTWEB_SI_BING_ISSUES_OPT  = 'insightweb_bing_crawl_issues'; // Per-page Bing crawl issues from GetCrawlIssues (Bug 25).
+const INSIGHTWEB_SI_BING_HISTORY_OPT = 'insightweb_bing_crawl_history'; // Dated per-page crawl-error history snapshots (IW-07).
+const INSIGHTWEB_SI_BING_AI_OPT      = 'insightweb_bing_ai_perf'; // Bing AI Performance citation/grounding rows (IW-07).
 const INSIGHTWEB_SI_BING_CRAWL_MAP  = array(
 	'CrawledPages'       => 'crawl-pages',
 	'CrawlErrors'        => 'crawl-errors',
@@ -126,6 +128,13 @@ function insightweb_si_bing_crawl_run_unguarded( bool $dry = false ): array {
 	if ( ! $dry ) {
 		if ( ! is_wp_error( $issues ) ) {
 			update_option( INSIGHTWEB_SI_BING_ISSUES_OPT, $issue_rows, false );
+			$hist_day = '' !== $up_to ? $up_to : gmdate( 'Y-m-d' );
+			$history  = get_option( INSIGHTWEB_SI_BING_HISTORY_OPT, array() );
+			update_option(
+				INSIGHTWEB_SI_BING_HISTORY_OPT,
+				insightweb_si_bing_append_crawl_history( is_array( $history ) ? $history : array(), $hist_day, $issue_rows, 90 ),
+				false
+			);
 		}
 		insightweb_si_run_ok( 'bing_crawl', $info );
 	}
@@ -163,6 +172,109 @@ function insightweb_si_bing_shape_crawl_issues( $raw, int $limit = 50 ): array {
 		}
 	}
 	return $out;
+}
+
+/**
+ * Append a dated per-page Bing crawl-error snapshot and prune entries older than $keep_days (IW-07). Pure.
+ *
+ * @param array<string, array> $history    Existing day => issue_rows map.
+ * @param string               $day        Snapshot date (Y-m-d).
+ * @param array                $issue_rows Normalized issue rows from insightweb_si_bing_shape_crawl_issues().
+ * @param int                  $keep_days  Retention window in days (default 90).
+ * @return array<string, array>
+ */
+function insightweb_si_bing_append_crawl_history( array $history, string $day, array $issue_rows, int $keep_days = 90 ): array {
+	if ( 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ) {
+		return $history;
+	}
+	$history[ $day ] = array_slice( array_values( $issue_rows ), 0, 50 );
+	$cutoff          = gmdate( 'Y-m-d', strtotime( $day . ' -' . max( 1, $keep_days ) . ' days' ) );
+	foreach ( array_keys( $history ) as $d ) {
+		if ( ! is_string( $d ) || $d < $cutoff ) {
+			unset( $history[ $d ] );
+		}
+	}
+	krsort( $history );
+	return array_slice( $history, 0, max( 1, $keep_days ), true );
+}
+
+/**
+ * Normalize Bing AI Performance citation/grounding rows from API or CSV/JSON import (IW-07). Pure.
+ *
+ * @param mixed $raw   Raw decoded rows.
+ * @param int   $limit Maximum rows to return (default 100).
+ * @return array<int, array{day: string, url: string, query: string, citations: int, impressions: int}>
+ */
+function insightweb_si_bing_shape_ai_perf( $raw, int $limit = 100 ): array {
+	if ( ! is_array( $raw ) ) {
+		return array();
+	}
+	$out = array();
+	foreach ( $raw as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$url = trim( (string) ( $row['url'] ?? $row['Url'] ?? $row['page'] ?? $row['Page'] ?? '' ) );
+		$q   = trim( (string) ( $row['query'] ?? $row['Query'] ?? $row['grounding_query'] ?? '' ) );
+		if ( '' === $url && '' === $q ) {
+			continue;
+		}
+		$day = trim( (string) ( $row['day'] ?? $row['date'] ?? $row['Date'] ?? '' ) );
+		if ( 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ) {
+			$day = gmdate( 'Y-m-d' );
+		}
+		$out[] = array(
+			'day'         => $day,
+			'url'         => $url,
+			'query'       => $q,
+			'citations'   => max( 0, (int) ( $row['citations'] ?? $row['Citations'] ?? $row['cite_count'] ?? 0 ) ),
+			'impressions' => max( 0, (int) ( $row['impressions'] ?? $row['Impressions'] ?? 0 ) ),
+		);
+		if ( count( $out ) >= max( 1, $limit ) ) {
+			break;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Store normalized Bing AI Performance rows (non-autoloaded, capped at 500) and mirror daily
+ * citation counts into obs (src='bing', metric='ai_cite') when obs storage is available (IW-07).
+ *
+ * @param array  $rows   Normalized or raw AI Performance rows.
+ * @param string $source Label ('api' or 'import').
+ * @return array{stored: int, total: int, source: string}
+ */
+function insightweb_si_bing_ai_perf_store( array $rows, string $source = 'import' ): array {
+	$clean    = insightweb_si_bing_shape_ai_perf( $rows, 500 );
+	$existing = get_option( INSIGHTWEB_SI_BING_AI_OPT, array() );
+	$by_key   = array();
+	if ( is_array( $existing ) ) {
+		foreach ( $existing as $e ) {
+			if ( is_array( $e ) ) {
+				$by_key[ ( $e['day'] ?? '' ) . '|' . ( $e['url'] ?? '' ) . '|' . ( $e['query'] ?? '' ) ] = $e;
+			}
+		}
+	}
+	$stored = 0;
+	foreach ( $clean as $r ) {
+		$key            = $r['day'] . '|' . $r['url'] . '|' . $r['query'];
+		$r['source']    = $source;
+		$by_key[ $key ] = $r;
+		++$stored;
+		if ( function_exists( 'insightweb_si_obs_put' ) && $r['citations'] > 0 ) {
+			insightweb_si_obs_put( 0, $r['url'], 'bing', 'ai_cite', 'day', $r['day'], array( 'value' => (float) $r['citations'], 'txt' => $r['query'] ) );
+		}
+	}
+	$merged = array_values( $by_key );
+	usort( $merged, fn( $a, $b ) => strcmp( (string) ( $b['day'] ?? '' ), (string) ( $a['day'] ?? '' ) ) );
+	$merged = array_slice( $merged, 0, 500 );
+	update_option( INSIGHTWEB_SI_BING_AI_OPT, $merged, false );
+	return array(
+		'stored' => $stored,
+		'total'  => count( $merged ),
+		'source' => $source,
+	);
 }
 add_action( INSIGHTWEB_SI_BING_CRAWL_CRON, fn() => insightweb_si_bing_crawl_run() );
 

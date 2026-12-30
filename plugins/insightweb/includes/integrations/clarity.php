@@ -619,3 +619,119 @@ add_action(
 		exit;
 	}
 );
+
+/**
+ * Honest capability matrix for Microsoft Clarity's public Data Export API (IW-06).
+ * Clarity's export API returns aggregated metrics only — it does NOT expose raw session
+ * recordings, session IDs, full heatmap coordinates, or funnel definitions.
+ *
+ * @return array<string, array{api_supported: bool, mode: string, note: string}>
+ */
+function insightweb_si_clarity_capabilities(): array {
+	return array(
+		'aggregate_metrics'  => array(
+			'api_supported' => true,
+			'mode'          => 'export_api',
+			'note'          => 'Sessions, users, bots, scroll depth, engagement time, dead/rage/quickback/error clicks.',
+		),
+		'extra_dimensions'   => array(
+			'api_supported' => true,
+			'mode'          => 'export_api',
+			'note'          => 'Up to 3 dimensions per call (URL, Device, OS, Browser, Country, Source) within 10 calls/day.',
+		),
+		'custom_event_tags'  => array(
+			'api_supported' => true,
+			'mode'          => 'export_or_import',
+			'note'          => 'Aggregated custom event counts normalized via insightweb_si_clarity_custom_events_normalize().',
+		),
+		'session_recordings' => array(
+			'api_supported' => false,
+			'mode'          => 'dashboard_deep_link',
+			'note'          => 'Not exposed by Clarity Data Export API; open Recordings directly in Clarity dashboard.',
+		),
+		'session_ids'        => array(
+			'api_supported' => false,
+			'mode'          => 'not_available',
+			'note'          => 'Never exported by Clarity Data Export API and intentionally never stored (privacy rule).',
+		),
+		'raw_heatmaps'       => array(
+			'api_supported' => false,
+			'mode'          => 'dashboard_deep_link',
+			'note'          => 'Coordinate-level heatmaps are not exposed by the Export API; open Heatmaps in Clarity dashboard.',
+		),
+		'raw_funnels'        => array(
+			'api_supported' => false,
+			'mode'          => 'dashboard_deep_link',
+			'note'          => 'Funnel definitions/step breakdowns are not exposed by the Export API; open Funnels in Clarity dashboard.',
+		),
+	);
+}
+
+/**
+ * Normalize Clarity custom event rows from export blocks or manual imports (IW-06). Pure.
+ *
+ * @param array $raw Array of event rows or Clarity metric blocks.
+ * @return array<int, array{event: string, count: int, url: string}>
+ */
+function insightweb_si_clarity_custom_events_normalize( array $raw ): array {
+	$out = array();
+	foreach ( $raw as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		if ( isset( $row['metricName'], $row['information'] ) && is_array( $row['information'] ) ) {
+			$name = strtolower( (string) $row['metricName'] );
+			if ( false === strpos( $name, 'custom' ) && false === strpos( $name, 'event' ) ) {
+				continue;
+			}
+			foreach ( $row['information'] as $info ) {
+				if ( ! is_array( $info ) ) {
+					continue;
+				}
+				$ev = trim( (string) ( $info['customEventName'] ?? $info['eventName'] ?? $info['name'] ?? '' ) );
+				if ( '' === $ev ) {
+					continue;
+				}
+				$out[] = array(
+					'event' => $ev,
+					'count' => (int) ( $info['sessionsCount'] ?? $info['count'] ?? $info['totalSessionCount'] ?? 0 ),
+					'url'   => trim( (string) ( $info['Url'] ?? $info['URL'] ?? $info['url'] ?? '' ) ),
+				);
+			}
+			continue;
+		}
+		$ev = trim( (string) ( $row['event'] ?? $row['customEventName'] ?? $row['eventName'] ?? $row['name'] ?? '' ) );
+		if ( '' === $ev ) {
+			continue;
+		}
+		$out[] = array(
+			'event' => $ev,
+			'count' => (int) ( $row['count'] ?? $row['sessionsCount'] ?? 0 ),
+			'url'   => trim( (string) ( $row['url'] ?? $row['Url'] ?? '' ) ),
+		);
+	}
+	return $out;
+}
+
+/**
+ * Direct Clarity dashboard deep links for views not exposed by the Export API (IW-06). Pure.
+ *
+ * @param string $project_id Optional Clarity project ID.
+ * @return array{recordings: string, heatmaps: string, funnels: string}
+ */
+function insightweb_si_clarity_dashboard_links( string $project_id = '' ): array {
+	$id = preg_replace( '/[^a-zA-Z0-9_-]/', '', $project_id );
+	if ( '' === $id ) {
+		return array(
+			'recordings' => 'https://clarity.microsoft.com/projects',
+			'heatmaps'   => 'https://clarity.microsoft.com/projects',
+			'funnels'    => 'https://clarity.microsoft.com/projects',
+		);
+	}
+	$base = 'https://clarity.microsoft.com/projects/view/' . $id;
+	return array(
+		'recordings' => $base . '/impressions',
+		'heatmaps'   => $base . '/heatmaps',
+		'funnels'    => $base . '/funnels',
+	);
+}

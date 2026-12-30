@@ -233,3 +233,136 @@ function insightweb_rm_content_ai_snapshot(): array {
 		'viewed'  => (bool) get_option( 'rank_math_content_ai_viewed', false ),
 	);
 }
+
+/**
+ * Evaluate individual Rank Math SEO score components & analysis checks (IW-05).
+ * Pure: no WordPress DB or HTTP calls. Never writes to Rank Math.
+ *
+ * @param array $meta Keys: score (?int), focus_keyword (string), title (string), description (string),
+ *                    slug (string), content (string), canonical (string), robots (string|array), pillar (bool).
+ * @return array{score: ?int, focus_keywords: string[], has_custom_title: bool, has_custom_description: bool, has_canonical: bool, is_pillar: bool, is_noindex: bool, content_word_count: int, title_length: int, description_length: int, checks: array<string, array{status: string, value: mixed}>, passed: int, total: int}
+ */
+function insightweb_rm_evaluate_checks( array $meta ): array {
+	$raw_score = $meta['score'] ?? null;
+	$score     = is_numeric( $raw_score ) ? max( 0, min( 100, (int) $raw_score ) ) : null;
+	$kw_raw    = (string) ( $meta['focus_keyword'] ?? '' );
+	$kws       = array_values( array_filter( array_map( 'trim', explode( ',', $kw_raw ) ), fn( $k ) => '' !== $k ) );
+	$primary   = $kws[0] ?? '';
+	$primary_l = strtolower( $primary );
+
+	$title       = trim( (string) ( $meta['title'] ?? '' ) );
+	$description = trim( (string) ( $meta['description'] ?? '' ) );
+	$slug        = trim( (string) ( $meta['slug'] ?? '' ) );
+	$content     = trim( (string) ( $meta['content'] ?? '' ) );
+	$plain       = trim( (string) preg_replace( '/\s+/', ' ', strip_tags( $content ) ) );
+	$words       = '' === $plain ? 0 : count( preg_split( '/\s+/', $plain ) ?: array() );
+	$canonical   = trim( (string) ( $meta['canonical'] ?? '' ) );
+
+	$robots_raw = $meta['robots'] ?? array();
+	$robots     = is_array( $robots_raw ) ? array_map( 'strtolower', array_map( 'strval', $robots_raw ) ) : array_map( 'trim', explode( ',', strtolower( (string) $robots_raw ) ) );
+	$is_noindex = in_array( 'noindex', $robots, true );
+	$is_pillar  = ! empty( $meta['pillar'] );
+
+	$title_len = function_exists( 'mb_strlen' ) ? mb_strlen( $title ) : strlen( $title );
+	$desc_len  = function_exists( 'mb_strlen' ) ? mb_strlen( $description ) : strlen( $description );
+
+	$has_kw    = '' !== $primary_l;
+	$slug_norm = str_replace( array( '-', '_' ), ' ', strtolower( $slug ) );
+	$checks    = array(
+		'focus_keyword_set'            => array(
+			'status' => $has_kw ? 'pass' : 'fail',
+			'value'  => count( $kws ),
+		),
+		'focus_keyword_in_title'       => array(
+			'status' => ! $has_kw ? 'missing' : ( false !== strpos( strtolower( $title ), $primary_l ) ? 'pass' : 'fail' ),
+			'value'  => $has_kw ? ( false !== strpos( strtolower( $title ), $primary_l ) ) : null,
+		),
+		'focus_keyword_in_description' => array(
+			'status' => ! $has_kw ? 'missing' : ( false !== strpos( strtolower( $description ), $primary_l ) ? 'pass' : 'fail' ),
+			'value'  => $has_kw ? ( false !== strpos( strtolower( $description ), $primary_l ) ) : null,
+		),
+		'focus_keyword_in_url'         => array(
+			'status' => ! $has_kw ? 'missing' : ( false !== strpos( $slug_norm, $primary_l ) ? 'pass' : 'fail' ),
+			'value'  => $has_kw ? ( false !== strpos( $slug_norm, $primary_l ) ) : null,
+		),
+		'focus_keyword_in_content'     => array(
+			'status' => ! $has_kw ? 'missing' : ( false !== strpos( strtolower( $plain ), $primary_l ) ? 'pass' : 'fail' ),
+			'value'  => $has_kw ? ( false !== strpos( strtolower( $plain ), $primary_l ) ) : null,
+		),
+		'title_length'                 => array(
+			'status' => 0 === $title_len ? 'missing' : ( ( $title_len >= 30 && $title_len <= 60 ) ? 'pass' : 'warn' ),
+			'value'  => $title_len,
+		),
+		'description_length'           => array(
+			'status' => 0 === $desc_len ? 'missing' : ( ( $desc_len >= 70 && $desc_len <= 160 ) ? 'pass' : 'warn' ),
+			'value'  => $desc_len,
+		),
+		'content_length'               => array(
+			'status' => $words >= 600 ? 'pass' : ( $words >= 300 ? 'warn' : 'fail' ),
+			'value'  => $words,
+		),
+		'canonical_set'                => array(
+			'status' => '' !== $canonical ? 'pass' : 'missing',
+			'value'  => '' !== $canonical,
+		),
+		'indexable'                    => array(
+			'status' => $is_noindex ? 'warn' : 'pass',
+			'value'  => ! $is_noindex,
+		),
+	);
+
+	$passed = 0;
+	foreach ( $checks as $c ) {
+		if ( 'pass' === $c['status'] ) {
+			++$passed;
+		}
+	}
+
+	return array(
+		'score'                  => $score,
+		'focus_keywords'         => $kws,
+		'has_custom_title'       => '' !== $title,
+		'has_custom_description' => '' !== $description,
+		'has_canonical'          => '' !== $canonical,
+		'is_pillar'              => $is_pillar,
+		'is_noindex'             => $is_noindex,
+		'content_word_count'     => $words,
+		'title_length'           => $title_len,
+		'description_length'     => $desc_len,
+		'checks'                 => $checks,
+		'passed'                 => $passed,
+		'total'                  => count( $checks ),
+	);
+}
+
+/**
+ * Read-only Rank Math score component breakdown for one published post (IW-05).
+ * Respects Connections disconnect state; never writes to Rank Math.
+ *
+ * @param int $post_id WordPress post ID.
+ * @return array|null Null when disconnected or post does not exist.
+ */
+function insightweb_rm_score_components( int $post_id ): ?array {
+	if ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'rankmath' ) ) {
+		return null;
+	}
+	$post = get_post( $post_id );
+	if ( ! $post ) {
+		return null;
+	}
+	$rm_title = (string) get_post_meta( $post_id, 'rank_math_title', true );
+	$rm_desc  = (string) get_post_meta( $post_id, 'rank_math_description', true );
+	return insightweb_rm_evaluate_checks(
+		array(
+			'score'         => get_post_meta( $post_id, 'rank_math_seo_score', true ),
+			'focus_keyword' => (string) get_post_meta( $post_id, 'rank_math_focus_keyword', true ),
+			'title'         => '' !== trim( $rm_title ) ? $rm_title : (string) $post->post_title,
+			'description'   => '' !== trim( $rm_desc ) ? $rm_desc : (string) $post->post_excerpt,
+			'slug'          => (string) $post->post_name,
+			'content'       => (string) $post->post_content,
+			'canonical'     => (string) get_post_meta( $post_id, 'rank_math_canonical_url', true ),
+			'robots'        => get_post_meta( $post_id, 'rank_math_robots', true ),
+			'pillar'        => 'on' === (string) get_post_meta( $post_id, 'rank_math_pillar_content', true ),
+		)
+	);
+}
