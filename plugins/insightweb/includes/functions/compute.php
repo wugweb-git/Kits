@@ -292,6 +292,28 @@ function insightweb_si_ctr_curve_by_device( array $rows, int $min_n = 5 ): array
 }
 
 /**
+ * Compute B10 device-split CTR curve from stored GSC device totals when available (read-only).
+ * Never substitutes site-wide totals for missing device buckets.
+ *
+ * @param int $min_n Fewest rows a position bucket needs inside a device.
+ * @return array<string, array<int, float>>
+ */
+function insightweb_si_ctr_curve_by_device_from_dims( int $min_n = 1 ): array {
+	if ( ! function_exists( 'insightweb_si_gsc_get_dims' ) ) {
+		return insightweb_si_ctr_curve_by_device( array(), $min_n );
+	}
+	$dims = insightweb_si_gsc_get_dims();
+	$rows = array();
+	foreach ( (array) ( $dims['device'] ?? array() ) as $dev => $m ) {
+		if ( ! is_array( $m ) || null === ( $m['position'] ?? null ) ) {
+			continue;
+		}
+		$rows[] = array( (float) $m['position'], (int) ( $m['clicks'] ?? 0 ), (int) ( $m['impressions'] ?? 0 ), false, strtolower( (string) $dev ) );
+	}
+	return insightweb_si_ctr_curve_by_device( $rows, $min_n );
+}
+
+/**
  * This site's typical click rate by rounded position (1 to 20) for pages, built the same way as the term curve but from
  * the by-page rows: pages with at least 10 impressions over 28 days, at least 5 pages per position. Kept for a day.
  * Used by the low click-rate rule (REC-C2), so pages are compared with pages.

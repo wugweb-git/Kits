@@ -261,6 +261,59 @@ function insightweb_index_recheck_enqueue( array $queue, string $path, int $now 
 }
 
 /**
+ * Persist a path into the O9 Phase 3b recheck queue option (non-autoloaded).
+ *
+ * @param string $path Site-relative path.
+ * @param int    $now  Optional Unix timestamp (0 = now).
+ * @return array<string,array<string,mixed>>
+ */
+function insightweb_index_recheck_add( string $path, int $now = 0 ): array {
+	$queue = (array) get_option( INSIGHTWEB_INDEX_RECHECK_QUEUE_OPT, array() );
+	$queue = insightweb_index_recheck_enqueue( $queue, $path, $now > 0 ? $now : time() );
+	update_option( INSIGHTWEB_INDEX_RECHECK_QUEUE_OPT, $queue, false );
+	return $queue;
+}
+
+/**
+ * Summarize O9 Phase 3b queue state counts and overall verdict (pure).
+ *
+ * @param array<string,array<string,mixed>> $queue Queue keyed by path.
+ * @param int                               $now   Current Unix timestamp.
+ * @return array{total:int,pending:int,indexed:int,not_indexed:int,due_now:int,verdict:string}
+ */
+function insightweb_index_recheck_summary( array $queue, int $now = 0 ): array {
+	$now     = $now > 0 ? $now : time();
+	$pending = 0;
+	$indexed = 0;
+	$not_idx = 0;
+	foreach ( $queue as $e ) {
+		if ( ! is_array( $e ) ) {
+			continue;
+		}
+		$v = (string) ( $e['verdict'] ?? 'pending' );
+		if ( 'indexed' === $v ) {
+			++$indexed;
+		} elseif ( 'not_indexed' === $v ) {
+			++$not_idx;
+		} else {
+			++$pending;
+		}
+	}
+	$checked = $indexed + $not_idx;
+	$verdict = function_exists( 'insightweb_index_recheck_verdict' )
+		? insightweb_index_recheck_verdict( 0, $indexed, 0, $checked )
+		: ( $checked > 0 && $indexed > 0 ? 'helped' : 'pending' );
+	return array(
+		'total'       => $pending + $checked,
+		'pending'     => $pending,
+		'indexed'     => $indexed,
+		'not_indexed' => $not_idx,
+		'due_now'     => count( insightweb_index_recheck_due( $queue, $now ) ),
+		'verdict'     => $verdict,
+	);
+}
+
+/**
  * Return queued O9 recheck paths whose day_7 or day_21 window is due (pure).
  *
  * @param array<string,array<string,mixed>> $queue Queue keyed by path.

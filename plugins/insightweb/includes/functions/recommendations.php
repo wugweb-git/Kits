@@ -1862,10 +1862,21 @@ function insightweb_rec_live_list( int $limit, int $per_rule ): array {
 	// The quota is applied before Opportunity Intelligence, so only the kept items are read for it. It adds keys only, so
 	// the order is the one the rules gave.
 	$res          = $per_rule > 0 ? insightweb_rec_build_quota( $kw, $pages, $opt ) : array( 'items' => insightweb_rec_build( $kw, $pages, $opt ) ) + $none;
-	$res['items'] = (array) apply_filters(
-		'insightweb_recommendations',
-		insightweb_rec_attach_oi( $res['items'], function_exists( 'insightweb_rec_oi_context' ) ? 'insightweb_rec_oi_context' : null )
-	);
+	$res['items'] = insightweb_rec_attach_oi( $res['items'], function_exists( 'insightweb_rec_oi_context' ) ? 'insightweb_rec_oi_context' : null );
+	// Section 14.5.2: attach read-only Rank Math SEO Score evidence where available (never alters rank ordering).
+	$rm_scores = (array) ( $feeds['rankmath_scores'] ?? array() );
+	if ( $rm_scores ) {
+		foreach ( $res['items'] as &$it ) {
+			$target = (string) ( $it['target'] ?? $it['page'] ?? '' );
+			if ( '' !== $target && isset( $rm_scores[ $target ] ) && is_array( $rm_scores[ $target ] ) ) {
+				$rm_score = isset( $rm_scores[ $target ]['score'] ) && is_numeric( $rm_scores[ $target ]['score'] ) ? (int) $rm_scores[ $target ]['score'] : null;
+				$it['rankmath_score'] = $rm_score;
+				$it['rankmath_flag']  = function_exists( 'insightweb_rec_rankmath_score_flag' ) ? insightweb_rec_rankmath_score_flag( $rm_score ) : ( null === $rm_score ? 'missing' : 'unconfigured' );
+			}
+		}
+		unset( $it );
+	}
+	$res['items'] = (array) apply_filters( 'insightweb_recommendations', $res['items'] );
 	return $res;
 }
 
