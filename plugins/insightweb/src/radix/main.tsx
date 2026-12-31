@@ -497,8 +497,23 @@ function ConfirmDialogHost() {
 
 function GlobalTooltipHost() {
 	const [tip, setTip] = useState<{ text: string; rect: DOMRect } | null>(null);
+	const tooltipId = 'iw-rx-global-tooltip';
 
 	useEffect(() => {
+		let activeTarget: Element | null = null;
+		let prevDescribedBy: string | null = null;
+
+		const detach = () => {
+			if (!activeTarget) return;
+			if (null === prevDescribedBy) {
+				activeTarget.removeAttribute('aria-describedby');
+			} else {
+				activeTarget.setAttribute('aria-describedby', prevDescribedBy);
+			}
+			activeTarget = null;
+			prevDescribedBy = null;
+		};
+
 		const resolveText = (el: EventTarget | null): { text: string; target: Element } | null => {
 			if (!(el instanceof Element)) return null;
 			const target = el.closest('[data-iw-tip], .insightweb-info, .insightweb-topnav a[title], button[title], th abbr[title]');
@@ -517,21 +532,36 @@ function GlobalTooltipHost() {
 		const show = (e: Event) => {
 			const res = resolveText(e.target);
 			if (!res) return;
+			detach();
+			activeTarget = res.target;
+			prevDescribedBy = res.target.getAttribute('aria-describedby');
+			const ids = prevDescribedBy ? prevDescribedBy.split(/\s+/).filter(Boolean) : [];
+			if (!ids.includes(tooltipId)) ids.push(tooltipId);
+			res.target.setAttribute('aria-describedby', ids.join(' '));
 			setTip({ text: res.text, rect: res.target.getBoundingClientRect() });
 		};
-		const hide = () => setTip(null);
+		const hide = () => {
+			detach();
+			setTip(null);
+		};
+		const onKey = (e: KeyboardEvent) => {
+			if ('Escape' === e.key) hide();
+		};
 
 		document.addEventListener('pointerenter', show, true);
 		document.addEventListener('focusin', show, true);
 		document.addEventListener('pointerleave', hide, true);
 		document.addEventListener('focusout', hide, true);
 		document.addEventListener('scroll', hide, true);
+		document.addEventListener('keydown', onKey, true);
 		return () => {
+			detach();
 			document.removeEventListener('pointerenter', show, true);
 			document.removeEventListener('focusin', show, true);
 			document.removeEventListener('pointerleave', hide, true);
 			document.removeEventListener('focusout', hide, true);
 			document.removeEventListener('scroll', hide, true);
+			document.removeEventListener('keydown', onKey, true);
 		};
 	}, []);
 
@@ -543,6 +573,7 @@ function GlobalTooltipHost() {
 
 	return (
 		<div
+			id={tooltipId}
 			className="iw-rx-tooltip"
 			role="tooltip"
 			style={{

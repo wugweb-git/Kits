@@ -3,7 +3,7 @@
  * Scoped with .iw-rx-* classes so it never leaks outside InsightWeb screens.
  */
 
-:root {
+body.pw-ui {
 	--iw-rx-bg: #ffffff;
 	--iw-rx-surface: #f8f9fa;
 	--iw-rx-surface-hover: #f1f3f4;
