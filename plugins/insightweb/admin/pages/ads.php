@@ -182,7 +182,7 @@ function insightweb_ads_render_range_body( int $days ): void {
 		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only aggregate.
 	}
 	if ( ! $adsense_rows ) {
-		echo '<p class="description">' . esc_html__( 'No AdSense rows stored yet. Connect AdSense in Site Kit to populate daily earnings, impressions, CTR, and RPM.', 'insightweb' ) . '</p>';
+		echo insightweb_state( 'disconnected', __( 'No AdSense data yet', 'insightweb' ), __( 'Connect AdSense in Site Kit to populate daily earnings, impressions, CTR, and RPM. Nothing is estimated while disconnected.', 'insightweb' ), insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'ghost', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	} else {
 		$earn = isset( $adsense_rows['earnings'] ) ? number_format_i18n( (float) $adsense_rows['earnings']->total, 2 ) : insightweb_missing( 'not_yet' );
 		$aimp = isset( $adsense_rows['impressions'] ) ? number_format_i18n( (float) $adsense_rows['impressions']->total ) : insightweb_missing( 'not_yet' );
@@ -204,7 +204,7 @@ function insightweb_ads_render_range_body( int $days ): void {
 	echo '<h3>' . esc_html__( 'AI model observability', 'insightweb' ) . '</h3>';
 	$ai_obs = defined( 'INSIGHTWEB_OPT_AI_OBS' ) ? get_option( INSIGHTWEB_OPT_AI_OBS, array() ) : array();
 	if ( ! is_array( $ai_obs ) || ! $ai_obs ) {
-		echo '<p class="description">' . esc_html__( 'No AI model calls recorded yet. Per-model requests, failures, tokens, latency, and cost appear after the first completion call.', 'insightweb' ) . '</p>';
+		echo insightweb_state( 'empty', __( 'Waiting for AI model calls', 'insightweb' ), __( 'Per-model requests, failures, tokens, latency, and cost appear after the first completion call. Unknown costs remain blank rather than showing $0.', 'insightweb' ), insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'ghost', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	} else {
 		echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
 			. '<th scope="col">' . esc_html__( 'Model', 'insightweb' ) . '</th>'
@@ -238,7 +238,15 @@ function insightweb_ads_render_range_body( int $days ): void {
 	$mo_snap = function_exists( 'insightweb_meta_organic_get' ) ? insightweb_meta_organic_get() : array( 'rows' => array(), 'updated_at' => 0 );
 	$mo_rows = (array) ( $mo_snap['rows'] ?? array() );
 	if ( ! $mo_rows ) {
-		echo '<p class="description">' . esc_html__( 'No Meta organic Page click rows stored yet. Separate from paid Meta Ads; requires a Page access token and Page ID.', 'insightweb' ) . '</p>';
+		$mo_tok  = function_exists( 'insightweb_key' ) ? (string) insightweb_key( 'INSIGHTWEB_META_PAGE_TOKEN' ) : ( defined( 'INSIGHTWEB_META_PAGE_TOKEN' ) ? (string) INSIGHTWEB_META_PAGE_TOKEN : '' );
+		$mo_pid  = function_exists( 'insightweb_key' ) ? (string) insightweb_key( 'INSIGHTWEB_META_PAGE_ID' ) : ( defined( 'INSIGHTWEB_META_PAGE_ID' ) ? (string) INSIGHTWEB_META_PAGE_ID : '' );
+		$mo_has  = '' !== trim( $mo_tok ) && '' !== trim( $mo_pid );
+		$mo_act  = insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'ghost', 'size' => 'sm' ) );
+		if ( $mo_has ) {
+			echo insightweb_state( 'empty', __( 'Waiting for Meta organic data', 'insightweb' ), __( 'Page token and Page ID are configured. Organic post link clicks appear after the next daily scheduled run (separate from paid Meta Ads).', 'insightweb' ), $mo_act ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		} else {
+			echo insightweb_state( 'disconnected', __( 'Meta organic not connected', 'insightweb' ), __( 'Add a Meta Page access token and Page ID to fetch organic post link clicks. Strictly separate from paid Meta Ads; aggregate rows are never split into pages.', 'insightweb' ), $mo_act ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
 	} else {
 		echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
 			. '<th scope="col">' . esc_html__( 'Post ID', 'insightweb' ) . '</th>'

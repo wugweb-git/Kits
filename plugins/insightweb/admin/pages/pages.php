@@ -362,7 +362,7 @@ add_action(
 		echo '<h3>' . esc_html__( 'PageSpeed audit history (90 days)', 'insightweb' ) . '</h3>';
 		$psi_hist = defined( 'INSIGHTWEB_OPT_PSI_HISTORY' ) ? get_option( INSIGHTWEB_OPT_PSI_HISTORY, array() ) : array();
 		if ( ! is_array( $psi_hist ) || ! $psi_hist ) {
-			echo '<p class="description">' . esc_html__( 'No PageSpeed audit snapshots recorded yet. Snapshots appear after the next PageSpeed run completes.', 'insightweb' ) . '</p>';
+			echo insightweb_state( 'empty', __( 'No PageSpeed snapshots yet', 'insightweb' ), __( 'Up to 90 days of mobile and desktop audit snapshots appear here after the next scheduled PageSpeed run completes.', 'insightweb' ), insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'ghost', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		} else {
 			echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
 				. '<th scope="col">' . esc_html__( 'Date', 'insightweb' ) . '</th>'
