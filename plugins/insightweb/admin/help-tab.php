@@ -30,10 +30,16 @@ function insightweb_si_help_tab( $screen ) {
 		return;
 	}
 	$screens = array(
-		__( 'Overview', 'insightweb' ) => __( 'the site at a glance', 'insightweb' ),
-		__( 'Keywords', 'insightweb' ) => __( 'every search the site showed for, with its role and topic', 'insightweb' ),
-		__( 'Pages, Backlinks, Trending', 'insightweb' ) => __( 'pages, backlinks to the site and searches that are growing', 'insightweb' ),
-		__( 'Settings', 'insightweb' ) => __( 'the services and their keys', 'insightweb' ),
+		__( 'Overview', 'insightweb' )        => __( 'the site at a glance, connection health and scheduled jobs', 'insightweb' ),
+		__( 'Recommendations', 'insightweb' ) => __( 'prioritised issues and opportunities with an inline detail inspector', 'insightweb' ),
+		__( 'Keywords', 'insightweb' )        => __( 'every search the site showed for, with its role, topic and evidence drawer', 'insightweb' ),
+		__( 'Pages', 'insightweb' )           => __( 'page performance, PageSpeed history, indexing and AI search signals', 'insightweb' ),
+		__( 'Backlinks', 'insightweb' )       => __( 'referring domains and links pointing to the site', 'insightweb' ),
+		__( 'Trending', 'insightweb' )        => __( 'rising searches and market demand signals', 'insightweb' ),
+		__( 'Ads', 'insightweb' )             => __( 'paid channels, AdSense, metered AI spend, AI observability and Meta organic clicks', 'insightweb' ),
+		__( 'Clarity', 'insightweb' )         => __( 'Microsoft Clarity site totals, behaviour tags and event integrations', 'insightweb' ),
+		__( 'Server', 'insightweb' )          => __( 'crawler access, Bing crawl health and server diagnostics', 'insightweb' ),
+		__( 'Settings', 'insightweb' )        => __( 'connections, API keys, schedules, imports and data controls', 'insightweb' ),
 	);
 	$list = '';
 	foreach ( $screens as $label => $what ) {
@@ -44,7 +50,7 @@ function insightweb_si_help_tab( $screen ) {
 			'id'       => 'insightweb-about',
 			/* translators: %s: plugin name. */
 			'title'    => sprintf( __( 'About %s', 'insightweb' ), 'InsightWeb' ),
-			'content'  => '<p>' . esc_html__( 'Search Console, GA4, Clarity, PageSpeed and Bing in one place, with the keyword table and trending searches. It reads these services; it changes nothing on them.', 'insightweb' ) . '</p><ul>' . $list . '</ul>',
+			'content'  => '<p>' . esc_html__( 'Search Console, GA4, Clarity, PageSpeed, Bing, Ads and AI spend signals in one place, with Recommendations, Keywords, Pages, Backlinks and Trending. It reads these services; it changes nothing on them.', 'insightweb' ) . '</p><ul>' . $list . '</ul>',
 			'priority' => 5,
 		)
 	);
