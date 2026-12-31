@@ -79,7 +79,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 * the next 20 pages), bing-crawl (crawl figures), bing-kw (search volumes) or alerts (Google Alerts feeds).
 			 *
 			 * <source>
-			 * : ga4, psi, clarity, bing, gsc-types, gsc-branded, inspect, bing-crawl, bing-kw, alerts, trends, ads, amplitude or seranking.
+			 * : ga4, psi, clarity, bing, gsc-types, gsc-branded, inspect, bing-crawl, bing-kw, alerts, trends, ads, meta-organic, amplitude or seranking.
 			 *
 			 * [--day=<Y-m-d>]
 			 * : GA4 only: one day.
@@ -196,12 +196,14 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					}
 				} elseif ( 'ads' === $src ) {
 					$out = function_exists( 'insightweb_ads_daily_run' ) ? insightweb_ads_daily_run( $dry ) : array( 'error' => 'Ads ingest module not loaded.' );
+				} elseif ( 'meta-organic' === $src ) {
+					$out = function_exists( 'insightweb_meta_organic_fetch' ) ? insightweb_meta_organic_fetch( $dry ) : array( 'error' => 'Meta organic module not loaded.' );
 				} elseif ( 'amplitude' === $src ) {
 					$out = function_exists( 'insightweb_amplitude_run' ) ? insightweb_amplitude_run( $dry ) : array( 'error' => 'Amplitude reader not loaded.' );
 				} elseif ( 'seranking' === $src ) {
 					$out = function_exists( 'insightweb_seranking_run' ) ? insightweb_seranking_run( $dry ) : array( 'error' => 'SE Ranking reader not loaded.' );
 				} else {
-					WP_CLI::error( 'Source must be ga4, psi, clarity, bing, gsc-types, gsc-branded, inspect, bing-crawl, bing-kw, alerts, trends, ads, amplitude or seranking.' );
+					WP_CLI::error( 'Source must be ga4, psi, clarity, bing, gsc-types, gsc-branded, inspect, bing-crawl, bing-kw, alerts, trends, ads, meta-organic, amplitude or seranking.' );
 				}
 				foreach ( (array) $out as $k => $v ) {
 					if ( is_wp_error( $v ) ) {

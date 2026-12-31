@@ -166,7 +166,7 @@ function insightweb_meta_organic_fetch( bool $dry_run = false ): array {
 	if ( ! function_exists( 'wp_remote_get' ) ) {
 		return array( 'ok' => false, 'reason' => 'http_unavailable' );
 	}
-	$url = 'https://graph.facebook.com/v21.0/' . rawurlencode( trim( $page_id ) ) . '/posts?fields=id,permalink_url,insights.metric(post_clicks_by_type)&limit=25';
+	$url = 'https://graph.facebook.com/v21.0/' . rawurlencode( trim( $page_id ) ) . '/posts?fields=id,permalink_url,attachments{unshimmed_url,url},insights.metric(post_clicks_by_type)&limit=25';
 	$res = wp_remote_get(
 		$url,
 		array(
@@ -194,12 +194,14 @@ function insightweb_meta_organic_fetch( bool $dry_run = false ): array {
 				}
 			}
 		}
-		$norm = insightweb_meta_organic_normalize_row(
+		$att        = (array) ( $post['attachments']['data'][0] ?? array() );
+		$linked_url = (string) ( $post['link'] ?? ( $att['unshimmed_url'] ?? ( $att['url'] ?? ( $post['permalink_url'] ?? '' ) ) ) );
+		$norm       = insightweb_meta_organic_normalize_row(
 			array(
 				'page_id'        => trim( $page_id ),
 				'post_id'        => (string) ( $post['id'] ?? '' ),
 				'metric'         => 'post_clicks_link',
-				'linked_url'     => (string) ( $post['permalink_url'] ?? '' ),
+				'linked_url'     => $linked_url,
 				'value'          => $link_clicks,
 				'period'         => gmdate( 'Y-m-d' ),
 				'source_version' => 'graph_v21',
@@ -212,4 +214,16 @@ function insightweb_meta_organic_fetch( bool $dry_run = false ): array {
 	}
 	insightweb_meta_organic_store( $rows );
 	return array( 'ok' => true, 'count' => count( $rows ) );
+}
+
+if ( function_exists( 'add_action' ) ) {
+	add_action( 'insightweb_meta_organic_daily', 'insightweb_meta_organic_fetch' );
+	add_action(
+		'init',
+		function () {
+			if ( function_exists( 'wp_next_scheduled' ) && function_exists( 'wp_schedule_event' ) && ! wp_next_scheduled( 'insightweb_meta_organic_daily' ) ) {
+				wp_schedule_event( time() + 1500, 'daily', 'insightweb_meta_organic_daily' );
+			}
+		}
+	);
 }

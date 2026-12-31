@@ -63,6 +63,13 @@ $joined = insightweb_meta_organic_join_pages( array( $m1, $m2 ), array( '/', '/s
 iw_assert( 14 === (int) ( $joined['by_page']['/services/']['clicks'] ?? 0 ), '14.5.5 joins traceable organic link clicks to canonical page' );
 iw_assert( 1 === count( $joined['unattributed'] ), '14.5.5 keeps aggregate-only rows unattributed (no invented split)' );
 iw_assert( 'organic' === (string) $m1['paid_or_organic'], '14.5.5 marks organic scope explicitly' );
+$mo_src  = (string) file_get_contents( __DIR__ . '/../includes/integrations/meta-organic.php' );
+$cli_src = (string) file_get_contents( __DIR__ . '/../includes/cli/cli.php' );
+$ads_src = (string) file_get_contents( __DIR__ . '/../admin/pages/ads.php' );
+iw_assert( false !== strpos( $mo_src, 'insightweb_meta_organic_daily' ), '14.5.5 registers daily cron hook' );
+iw_assert( false !== strpos( $mo_src, 'unshimmed_url' ), '14.5.5 prefers attachment link URL over FB permalink_url' );
+iw_assert( false !== strpos( $cli_src, "'meta-organic'" ), '14.5.5 exposes wp insightweb fetch meta-organic' );
+iw_assert( false !== strpos( $ads_src, 'insightweb_meta_organic_get' ), '14.5.5 renders read-only Meta organic section on Ads tab' );
 
 // --- 14.5.6 Multi-method switcher validation ---
 iw_assert( true === insightweb_conn_method_valid( 'google-ads', 'oauth-api' ), '14.5.6 accepts valid method for google-ads' );

@@ -12,3 +12,5 @@ _site/
 plugin-check-out/
 dist-final/
 dist-wporg/
+__pycache__/
+*.pyc

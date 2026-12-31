@@ -233,6 +233,37 @@ function insightweb_ads_render_range_body( int $days ): void {
 		}
 		echo '</tbody></table></div>';
 	}
+
+	echo '<h3>' . esc_html__( 'Meta organic Page clicks', 'insightweb' ) . '</h3>';
+	$mo_snap = function_exists( 'insightweb_meta_organic_get' ) ? insightweb_meta_organic_get() : array( 'rows' => array(), 'updated_at' => 0 );
+	$mo_rows = (array) ( $mo_snap['rows'] ?? array() );
+	if ( ! $mo_rows ) {
+		echo '<p class="description">' . esc_html__( 'No Meta organic Page click rows stored yet. Separate from paid Meta Ads; requires a Page access token and Page ID.', 'insightweb' ) . '</p>';
+	} else {
+		echo '<div class="iw-summary-card"><table class="widefat striped"><thead><tr>'
+			. '<th scope="col">' . esc_html__( 'Post ID', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Page path', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Scope', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Link clicks', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Period', 'insightweb' ) . '</th>'
+			. '<th scope="col">' . esc_html__( 'Availability', 'insightweb' ) . '</th>'
+			. '</tr></thead><tbody>';
+		foreach ( $mo_rows as $mr ) {
+			if ( ! is_array( $mr ) ) {
+				continue;
+			}
+			$mval = isset( $mr['value'] ) && is_numeric( $mr['value'] ) ? number_format_i18n( (int) $mr['value'] ) : insightweb_missing( 'not_yet' );
+			echo '<tr>'
+				. '<td><code>' . esc_html( (string) ( $mr['post_id'] ?? '' ) ) . '</code></td>'
+				. '<td>' . esc_html( (string) ( $mr['page_path'] ?? '' ) ?: insightweb_missing( 'not_yet' ) ) . '</td>'
+				. '<td>' . esc_html( (string) ( $mr['organic_scope'] ?? '' ) ) . '</td>'
+				. '<td>' . esc_html( $mval ) . '</td>'
+				. '<td>' . esc_html( (string) ( $mr['period'] ?? '' ) ) . '</td>'
+				. '<td>' . esc_html( (string) ( $mr['availability'] ?? '' ) ) . '</td>'
+				. '</tr>';
+		}
+		echo '</tbody></table></div>';
+	}
 }
 
 add_action(
