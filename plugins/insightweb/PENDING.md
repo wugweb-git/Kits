@@ -1,8 +1,42 @@
 # InsightWeb: Pending & Roadmap
 
-## Status, 31 Dec 2026 (1.8.0 — `main` @ `202ff268`, CI `52930820599` PASSED on `3622ba31`)
+## Status, 31 Dec 2026 (1.8.0 — `main` @ `bb9ee3f2`, Plugin Check `7/7` GREEN)
 
-> **Notion note:** Canonical project record: [InsightWeb in Notion](https://app.notion.com/417bb710b9ab81c68977dbeaaa579a48). PR #132 is merged (`ca654425`). Routine deployment target remains **`test.wugweb.com` only**; production (`wugweb.com`) and tenant sites are untouched unless separately authorised. Latest commits include `IW-13` Ahrefs & `IW-35` SE Ranking field-mapping fixes + contract tests (`202ff268`), Clarity 3h minimum exponential backoff (`3622ba31`), `bing-crawl.php` guard & synced `24px` help-tip offset (`4ca46f00`), active filter pill / `forced-colors` / `.iw-rx-drawer` reduced-motion / mobile toolbar (`0888b823`), `.iw-rx-count-pill--active` (`957a607f`), unified `errors.php` handler (`7ad4f8de`), `ahrefs_backlinks_diff` & 4 daily crons cleanup (`d9702824`), `insightweb_state()` fallbacks on Ads/Pages (`6059b33e`), `24px` help-tip & 10-screen `help-tab.php` (`e4c57194`), and `IW-21` Meta organic cron/CLI/Ads UI (`a4db0056`). **Verified on `3622ba31`:** `Kits Suite CI/CD` (`52930820599`) **`success`** (all PHP `8.0–8.3` + `58/58` WP Playground suites), `Product pages and registry` (`52930820804`) **`success`**. Local `expansion-readers-test.php` **`18/18`** passed on `202ff268` (`202ff268` CI queued).
+> **Notion note:** Canonical project record: [InsightWeb in Notion](https://app.notion.com/417bb710b9ab81c68977dbeaaa579a48). PR #132 is merged (`ca654425`). Routine deployment target remains **`test.wugweb.com` only**; production (`wugweb.com`) and tenant sites are untouched unless separately authorised. Latest commits include WP core React externalization (`bb9ee3f2` — bundle `281.89 kB` → `137.93 kB`, `42.33 kB` gz, clears all 3 `inlined_react*` errors), 19 `I18n` fixes (`7d248e0e`), 13 Plugin Check phpcs/wp_parse_url/wp_strip_all_tags/esc_like fixes (`a2e91dbb`), `body.pw-ui` Radix token scoping & `aria-describedby`/Escape tooltip (`ede00876`), `insightweb-ia.md` v1.8.0 sync (`2f9f609c`), `IW-13`/`IW-35` field-mapping fixes + contract tests (`202ff268`), Clarity 3h minimum exponential backoff (`3622ba31`), `bing-crawl.php` guard & synced `24px` help-tip offset (`4ca46f00`), active filter pill / `forced-colors` / `.iw-rx-drawer` reduced-motion / mobile toolbar (`0888b823`), `.iw-rx-count-pill--active` (`957a607f`), unified `errors.php` handler (`7ad4f8de`), `ahrefs_backlinks_diff` & 4 daily crons cleanup (`d9702824`), `insightweb_state()` fallbacks (`6059b33e`), `24px` help-tip & 10-screen `help-tab.php` (`e4c57194`), and `IW-21` Meta organic cron/CLI/Ads UI (`a4db0056`). **Verified on `bb9ee3f2`:** `Plugin Check` (`52938117088`) **`success` (7/7 plugins, 0 InsightWeb errors)**, `Product pages and registry` (`52938109541`) **`success`**, `Kits Suite CI/CD` (`52938109543`) `pending` (prior `202ff268` and `3622ba31` both **`success`**). `test.wugweb.com` fully synced (298 runtime files, cache flushed, `insightweb 1.8.0 active`).
+
+### Remaining Pending Items (Active Queue — 31 Dec 2026)
+
+#### A. Code / Expansion Follow-ups (Not Yet Built)
+- **`IW-13` Ahrefs backlinks:** field mapping fixed (`202ff268`); remaining: pagination beyond 100 rows and recurring snapshot schedule.
+- **`IW-35` SE Ranking keywords:** field mapping fixed (`202ff268`); remaining: wire into `seranking.php` weekly cron (currently reads subscription quota/domain overview only).
+- **Expansion HTTP fetchers** (normalizer/storage layers exist only in `expansion-readers.php`): `IW-02` GA4 ecommerce, `IW-04` AdSense breakdown, `IW-14` Semrush expanded, `IW-22` Pinterest breakdown, `IW-23` OpenAI Ads conversion write/read-back, `IW-32/33/34` campaign/ad-group/ad entities, `IW-36` Hotjar aggregates, `IW-37` Amplitude export.
+- **Dedicated UI tables for stored-only expansion options:** `insightweb_ahrefs_backlinks*`, `insightweb_seranking_keywords`, `insightweb_semrush_expanded`, `insightweb_adsense_breakdown`, `insightweb_pinterest_breakdown`, `insightweb_ads_entities`, `insightweb_hotjar_aggregate`, `insightweb_amplitude_export`.
+- **Confirm dialog & command palette QA (`14.5.12`):** end-to-end browser test of focus return, submitter preservation, and route filtering on authenticated staging.
+
+#### B. Owner Decisions & Credentials / Account Access
+- **Bug 26:** decide whether an external crawler worker is required and approve scope before provisioning.
+- **Product / release decisions:** whether to rename the multi-provider `Clarity` tab, Connections functional grouping, cutting a `1.8.0` GitHub release tag, and Draft **PR #10** (`agent/brand-os-evidence-audit`, deferred).
+- **Unapproved (do not implement):** Section `14.5.10` 8-destination IA proposal.
+- **Credentials / setup needed on staging:**
+  - `INSIGHTWEB_META_PAGE_TOKEN` + `INSIGHTWEB_META_PAGE_ID` (`IW-21` live read-back)
+  - `Meta` paid Ads (`ads_read` / pixel ID)
+  - `Ahrefs` (prior `401`), `Semrush` (prior `400`), `OpenRush` (prior `401`)
+  - `Pinterest` (expired token), `SE Ranking` (API key)
+  - `Google Ads` & `Microsoft Ads` (developer tokens, customer IDs, OAuth)
+  - `OpenAI Ads` (read-scoped token; current conversion key is write-only)
+  - `OpenAI` billing (`INSIGHTWEB_OPENAI_ADMIN_KEY`)
+  - `Supermetrics` (plan/key/data-source/account IDs)
+  - `Amplitude` (`INSIGHTWEB_AMPLITUDE_SECRET_KEY` + project/region)
+  - `Bing Webmaster` (add & verify `test.wugweb.com`)
+  - `Clarity` (recheck token status post-25 Dec reset)
+  - `Site Kit` Google reauthentication, `AdSense` property ownership, `FluentSMTP`, `Google Alerts` feed setup
+  - `AI service` credit and `Scrapingdog` credits
+
+#### C. Live-Data / Staging Acceptance Gates (`INSUFFICIENT DATA` on `test.wugweb.com`)
+- **Approved plans:** `B5` (AI search 7d: `ga4/ai = 0`, `ai_cite = 0`), `B8` (real conflicts 8/10: `0` rows), `B9` (`gsc/p = 4` months vs `18` site-wide), `B10` (device × page samples), `B11` (real SA property + branded rows), `B12` (`9/30` checked issues), `O9` (real pre-action baseline + day-7/day-21 persisted outcomes).
+- **Bug acceptances:** `Bug 3` (daily recheck of decided keywords), `Bug 14` (staging MySQL material-change reopen), `Bug 25` (Bing crawl on eligible property), `Bug 28` (Paid Ads per-provider live validation).
+- **Feature acceptances:** `14.5.1` GA4 key events (`0` rows), `14.5.2` Rank Math inspector (scored / `0` / missing), `14.5.4` AI spend provider coverage & model telemetry rows, `IW-21` Meta organic live read-back, `AI obs UI`, `PSI 90d history UI`, `Keyword Rank` floor `55` calibration, `GSC` country/page dimensions, `Bing + GA4` directory join, `Weekly SMTP` report delivery.
+- **Browser / visual QA:** authenticated staging interaction pass, mobile table scrolling, 200%/400% zoom, and full keyboard/screen-reader sweep.
 
 ### Evidence-Backed Open-Item Register (1.8.0 Audit)
 
