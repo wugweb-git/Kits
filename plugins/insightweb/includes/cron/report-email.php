@@ -87,6 +87,7 @@ function insightweb_report_build( array $r, string $site, string $host, string $
 
 	$what = 'monthly' === $freq ? __( 'monthly search report', 'insightweb' ) : __( 'weekly search report', 'insightweb' );
 	return array(
+		/* translators: 1: site name, 2: report label (weekly or monthly search report). */
 		'subject' => sprintf( __( '%1$s: your %2$s', 'insightweb' ), $site, $what ),
 		'body'    => ltrim( implode( "\n", $lines ), "\n" ) . "\n",
 	);

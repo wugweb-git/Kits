@@ -138,6 +138,7 @@ function insightweb_page_rising(): void {
 function insightweb_rising_market_form(): void {
 	$m = insightweb_si_rising_market();
 	echo '<h2>' . esc_html__( 'Market', 'insightweb' ) . '</h2>';
+	/* translators: 1: country code, 2: language code, 3: Google Trends hl code. */
 	echo '<p>' . esc_html( sprintf( __( 'Country and language used for Google Trends, Google News and autocomplete (active: %1$s / %2$s, %3$s). Leave blank to follow the site locale.', 'insightweb' ), $m['country'], $m['language'], $m['hl'] ) ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_rising_market">';
 	wp_nonce_field( 'insightweb_rising_market' );

@@ -23,12 +23,12 @@ function insightweb_section_overview_rising_week(): void {
 		foreach ( array_filter( explode( ',', (string) $r['sources'] ) ) as $s ) {
 			$src[] = (string) ( $all[ $s ]['label'] ?? $s );
 		}
-		/* translators: %s: times the usual level, such as 2.6. */
 		if ( null === $r['growth'] ) {
 			$growth = insightweb_missing( 'not_yet' );
 		} elseif ( (float) $r['growth'] <= 0 ) {
 			$growth = insightweb_missing( 'no_rise' ); // the one dash kept, said for screen readers (owner's ruling)
 		} else {
+			/* translators: %s: times the usual level, such as 2.6. */
 			$growth = esc_html( sprintf( __( '×%s', 'insightweb' ), number_format_i18n( (float) $r['growth'], 1 ) ) );
 		}
 		// The page and the action belong to the linked keyword when there is one; the note says which (observations, item 1).
