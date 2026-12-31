@@ -213,7 +213,7 @@ function insightweb_index_recheck_sample( array $pages, int $cap = 200 ): array 
  */
 function insightweb_index_url_in_sitemap( string $url, array $sitemap_urls ): bool {
 	$norm = static function ( string $u ): string {
-		$p = (string) ( parse_url( trim( $u ), PHP_URL_PATH ) ?: '' );
+		$p = (string) ( ( function_exists( 'wp_parse_url' ) ? wp_parse_url( trim( $u ), PHP_URL_PATH ) : parse_url( trim( $u ), PHP_URL_PATH ) ) ?: '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- fallback for plain-PHP tests.
 		if ( '' === $p ) {
 			return '';
 		}

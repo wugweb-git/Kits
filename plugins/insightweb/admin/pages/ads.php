@@ -110,7 +110,7 @@ add_action(
 				$ap_ico = function_exists( 'insightweb_brand_icon' ) ? insightweb_brand_icon( (string) $apid, 'ai', '', (string) $apmeta['label'] ) . ' ' : '';
 				echo '<tr><td><span class="iw-inline-form">' . $ap_ico . '<strong>' . esc_html( (string) $apmeta['label'] ) . '</strong></span></td>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- insightweb_brand_icon() uses wp_kses().
 					. '<td>' . esc_html( (string) $apmeta['auth'] ) . '</td>'
-					. '<td>' . $cost . '</td>'
+					. '<td>' . $cost . '</td>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $cost is built with esc_html().
 					. '<td>' . esc_html( $prov ) . '</td></tr>';
 			}
 			echo '</tbody></table></div>';

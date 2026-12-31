@@ -113,7 +113,8 @@ function insightweb_ads_summary( int $days = 28 ): array {
 	$since = gmdate( 'Y-m-d', time() - ( max( 1, $days ) * DAY_IN_SECONDS ) );
 	$tbl   = insightweb_si_table( 'obs' );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT src, metric, SUM(value) AS total FROM %i WHERE src LIKE 'ads\_%%' AND period = 'day' AND d >= %s GROUP BY src, metric", $tbl, $since ), ARRAY_A );
+	$like = $wpdb->esc_like( 'ads_' ) . '%';
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT src, metric, SUM(value) AS total FROM %i WHERE src LIKE %s AND period = 'day' AND d >= %s GROUP BY src, metric", $tbl, $like, $since ), ARRAY_A );
 	$out  = array();
 	foreach ( $rows as $r ) {
 		$ch                   = preg_replace( '/^ads_/', '', (string) $r['src'] );

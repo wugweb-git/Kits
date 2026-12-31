@@ -25,7 +25,7 @@ function insightweb_meta_organic_canonical_path( string $url, string $site_host 
 	if ( '' === $url ) {
 		return null;
 	}
-	$parts = parse_url( $url );
+	$parts = function_exists( 'wp_parse_url' ) ? wp_parse_url( $url ) : parse_url( $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- fallback for plain-PHP tests.
 	if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
 		return null;
 	}
@@ -182,7 +182,7 @@ function insightweb_meta_organic_fetch( bool $dry_run = false ): array {
 		return array( 'ok' => false, 'reason' => 'http_' . $code );
 	}
 	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
-	$host = function_exists( 'home_url' ) ? (string) parse_url( home_url(), PHP_URL_HOST ) : '';
+	$host = function_exists( 'home_url' ) ? (string) wp_parse_url( home_url(), PHP_URL_HOST ) : '';
 	$rows = array();
 	foreach ( (array) ( $body['data'] ?? array() ) as $post ) {
 		$link_clicks = null;

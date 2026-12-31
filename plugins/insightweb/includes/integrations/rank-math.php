@@ -254,7 +254,8 @@ function insightweb_rm_evaluate_checks( array $meta ): array {
 	$description = trim( (string) ( $meta['description'] ?? '' ) );
 	$slug        = trim( (string) ( $meta['slug'] ?? '' ) );
 	$content     = trim( (string) ( $meta['content'] ?? '' ) );
-	$plain       = trim( (string) preg_replace( '/\s+/', ' ', strip_tags( $content ) ) );
+	$stripped    = function_exists( 'wp_strip_all_tags' ) ? wp_strip_all_tags( $content ) : strip_tags( $content ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- fallback for plain-PHP tests.
+	$plain       = trim( (string) preg_replace( '/\s+/', ' ', $stripped ) );
 	$words       = '' === $plain ? 0 : count( preg_split( '/\s+/', $plain ) ?: array() );
 	$canonical   = trim( (string) ( $meta['canonical'] ?? '' ) );
 

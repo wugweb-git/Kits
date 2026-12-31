@@ -71,7 +71,7 @@ function insightweb_attachment_list(): array {
 				'numberposts'      => -1,
 				'fields'           => 'ids',
 				'meta_key'         => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one uninstall, once per site.
-				'suppress_filters' => true,
+				'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- uninstall must see every attachment regardless of active filters.
 			)
 		) as $id ) {
 			$found[ (int) $id ] = true;

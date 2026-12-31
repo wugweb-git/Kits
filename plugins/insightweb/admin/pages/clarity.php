@@ -147,11 +147,11 @@ add_action(
 			echo '<section class="insightweb-section insightweb-clarity-links"><h2>' . esc_html__( 'Clarity AI & Brand Agent views', 'insightweb' ) . '</h2>';
 			echo '<p class="description">' . esc_html__( 'These views are currently dashboard-only in Microsoft Clarity (not yet exposed in the Data Export API).', 'insightweb' ) . '</p>';
 			echo '<p class="insightweb-actions">'
-				. insightweb_btn( __( 'Brand Agent', 'insightweb' ), 'external-link', array( 'href' => $base . '/agentdashboard', 'target' => '_blank', 'rel' => 'noopener', 'size' => 'sm' ) ) . ' '
-				. insightweb_btn( __( 'Topic Insights', 'insightweb' ), 'external-link', array( 'href' => $base . '/aivisibility?aiTab=topicInsights', 'target' => '_blank', 'rel' => 'noopener', 'size' => 'sm' ) ) . ' '
-				. insightweb_btn( __( 'Citations', 'insightweb' ), 'external-link', array( 'href' => $base . '/aivisibility?aiTab=citation', 'target' => '_blank', 'rel' => 'noopener', 'size' => 'sm' ) ) . ' '
-				. insightweb_btn( __( 'Crawling Activity', 'insightweb' ), 'external-link', array( 'href' => $base . '/aivisibility?aiTab=crawlingActivity', 'target' => '_blank', 'rel' => 'noopener', 'size' => 'sm' ) )
-				. '</p></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+				. insightweb_btn( __( 'Brand Agent', 'insightweb' ), 'external-link', array( 'href' => $base . '/agentdashboard', 'target' => '_blank', 'rel' => 'noopener', 'size' => 'sm' ) ) . ' ' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in insightweb_btn().
+				. insightweb_btn( __( 'Topic Insights', 'insightweb' ), 'external-link', array( 'href' => $base . '/aivisibility?aiTab=topicInsights', 'target' => '_blank', 'rel' => 'noopener', 'size' => 'sm' ) ) . ' ' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in insightweb_btn().
+				. insightweb_btn( __( 'Citations', 'insightweb' ), 'external-link', array( 'href' => $base . '/aivisibility?aiTab=citation', 'target' => '_blank', 'rel' => 'noopener', 'size' => 'sm' ) ) . ' ' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in insightweb_btn().
+				. insightweb_btn( __( 'Crawling Activity', 'insightweb' ), 'external-link', array( 'href' => $base . '/aivisibility?aiTab=crawlingActivity', 'target' => '_blank', 'rel' => 'noopener', 'size' => 'sm' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in insightweb_btn().
+				. '</p></section>';
 		}
 		$table = new InsightWeb_SI_Clarity_Table();
 		$table->prepare_items();

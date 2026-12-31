@@ -1402,7 +1402,7 @@ add_action(
 					. '<td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="insightweb-actions iw-inline-form">'
 					. '<input type="hidden" name="action" value="insightweb_conn_method">'
 					. '<input type="hidden" name="provider" value="' . esc_attr( (string) $pid ) . '">'
-					. wp_nonce_field( 'insightweb_conn_method', '_wpnonce', true, false )
+					. wp_nonce_field( 'insightweb_conn_method', '_wpnonce', true, false ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_nonce_field() returns escaped HTML.
 					. '<select name="method" aria-label="' . esc_attr( sprintf( /* translators: %s: provider name. */ __( 'Method for %s', 'insightweb' ), (string) $meta['label'] ) ) . '">';
 				foreach ( (array) $meta['methods'] as $m ) {
 					$mid = (string) ( $m['id'] ?? '' );
@@ -1420,7 +1420,7 @@ add_action(
 			echo '<h3>' . esc_html__( 'Semrush market & device', 'insightweb' ) . '</h3>';
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="iw-inline-form iw-inline-form--wrap">'
 				. '<input type="hidden" name="action" value="insightweb_semrush_locale">'
-				. wp_nonce_field( 'insightweb_semrush_locale', '_wpnonce', true, false )
+				. wp_nonce_field( 'insightweb_semrush_locale', '_wpnonce', true, false ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_nonce_field() returns escaped HTML.
 				. '<label>' . esc_html__( 'Country (ISO-2)', 'insightweb' ) . ' '
 				. '<input type="text" name="country" value="' . esc_attr( $sr_country ) . '" maxlength="2" pattern="[A-Za-z]{2}" class="small-text iw-text-lower" aria-label="' . esc_attr__( 'Semrush country code', 'insightweb' ) . '"></label>'
 				. '<label>' . esc_html__( 'Device', 'insightweb' ) . ' '
