@@ -408,7 +408,7 @@ function insightweb_si_clarity_run_unguarded( array $args = array() ): array {
 		$delay = 3 * HOUR_IN_SECONDS;
 		if ( function_exists( 'insightweb_integration_error' ) && function_exists( 'insightweb_get_connection_status' ) && function_exists( 'insightweb_backoff_delay' ) ) {
 			$prior = insightweb_get_connection_status( 'clarity' );
-			$delay = insightweb_backoff_delay( is_array( $prior ) ? (int) ( $prior['failures'] ?? 0 ) : 0 );
+			$delay = max( 3 * HOUR_IN_SECONDS, insightweb_backoff_delay( is_array( $prior ) ? (int) ( $prior['failures'] ?? 0 ) : 0 ) );
 			$code  = false !== strpos( $rep['error'], '429' ) ? '429' : ( false !== strpos( $rep['error'], '401' ) ? '401' : ( false !== strpos( $rep['error'], '403' ) ? '403' : 'error' ) );
 			insightweb_integration_error( 'clarity', $code, $rep['error'] );
 		}
