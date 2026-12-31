@@ -1,6 +1,6 @@
-# InsightWeb: information architecture (v1.7.0)
+# InsightWeb: information architecture (v1.8.0)
 
-Written 30 Nov 2026 from the code and from walking every tab on test.wugweb.com. Brought up to date on 18 Dec 2026 against the code on main (version 1.7.0). It replaces the older proposal in `docs/ux-discovery/2026-11-26-admin-ia-discovery.md`, whose tab order no longer matches the code. Keep this file in step with the screens.
+Written 30 Nov 2026 from the code and from walking every tab on test.wugweb.com. Brought up to date on 31 Dec 2026 against the code on main (version 1.8.0, `main` @ `202ff268`). It replaces the older proposal in `docs/ux-discovery/2026-11-26-admin-ia-discovery.md`, whose tab order no longer matches the code. Keep this file in step with the screens.
 
 Screen: one admin page, `?page=insightweb`, with one in-page navigation bar (the WordPress submenu carries only Overview and Settings, so the menu is not shown twice). Tabs come from `insightweb_si_tab_labels()`, which reads the `insightweb_si_tabs` filter, and the tab order is set in `includes/core/tabs.php`.
 
@@ -15,7 +15,7 @@ The bar is one row under the WordPress admin bar: the wordmark (to Overview), th
 
 The drop-down bar is on origin/main (commits ec3601c9, 14c39b4e, c95eb311, 4e0c784f, the cherry-picks of 011e7e0b, 6c54df70, 64a0f571 and 509fa7c7 on iw/nav-dropdowns-2). Verified in the code on origin/main:
 
-- The bar shows ten items: Overview, Keywords, Trending, Pages, Recommendations, Backlinks, Clarity, Site Health (Server, Check list), Settings (seven sections, then Skills), and More from Kits. Two of them are groups: Site Health and Settings. Until 18 Dec 2026 Keywords, Rising and Pages sat under a Search drop-down. The owner's words that day: "rename rising to Trending / Trending will come on top nav bar / pages will also come on top nav bar / keywords will lso come on top nav bar / Serch wil disappear". So the Search group is gone, the three are top-level items where it was, and Rising is called Trending wherever a person reads it. Its tab key and address are unchanged (`?tab=rising`), as are its table, options and functions.
+- The bar shows eleven top-level items: Overview, Keywords, Trending, Pages, Recommendations, Backlinks, Clarity, Ads, Site Health (Server, Check list), Settings (seven sections, then Skills), and More from Kits. Two of them are groups: Site Health and Settings. Until 18 Dec 2026 Keywords, Rising and Pages sat under a Search drop-down. The owner's words that day: "rename rising to Trending / Trending will come on top nav bar / pages will also come on top nav bar / keywords will lso come on top nav bar / Serch wil disappear". So the Search group is gone, the three are top-level items where it was, and Rising is called Trending wherever a person reads it. Its tab key and address are unchanged (`?tab=rising`), as are its table, options and functions.
 - Skills is the last entry of the Settings drop-down (the owner, 18 Dec 2026: "put skills inside settings"; until then it was an item of its own at the right of the row). A rule sets it apart from the seven sections above it: they are sections of one screen, Skills is a screen of its own (Law of Common Region; the same kind of entry reads alike, different kinds are separated). Its address is unchanged (`?tab=skills`), so every link and bookmark keeps working. On the Skills screen the Settings group is the current one, in the bar and in the narrow Menu (which names Skills beside Settings), and the page title still says Skills. The WordPress side menu registers one entry for the screen (`add_submenu_page` is called once, in `admin/menu.php`) and mirrors no group, so it has no Skills line and is unchanged. More from Kits is a lighter promotional item.
 - Each group is a button that opens its children in a panel. A group is also a link to its first child, so a click without script still lands somewhere. A click opens and closes a group; a mouse hover opens it on the desktop row, and hover never closes a panel the keyboard or a click opened.
 - The full row fits from 1299 px (WordPress menu open) and from 1175 px (folded); it needs 1138 px, measured with the drop-downs closed on the ten-item bar. The compact row (the eight icons before the labels off) needs 994 px and fits from 1155 px and 1031 px, so a 1280 px laptop keeps a row and a 1366 px one keeps the icons too. At 1154 px and below (menu open) and 1030 px and below (folded), the groups become an accordion inside the Menu button.
@@ -31,14 +31,15 @@ The drop-down bar is on origin/main (commits ec3601c9, 14c39b4e, c95eb311, 4e0c7
 | Trending | Trending terms (tab key `rising`) with sources, growth, matching page and status. Add a term; paste Trends figures or topics. | Trends, GDELT, Google Alerts, pastes |
 | Pages | One row per page: search figures, keywords owned, GA4 sessions, Clarity, PageSpeed, Bing, index status, Rank Math score, Clarity note. Below the table, the AI search section: per page over 28 days, AI referral sessions, citations, engines, and crawler visits by kind, with a "Cited, not crawled lately" flag, which starts once 28 days of crawler visits are stored. | Site Kit, Clarity, Rank Math, GA4, imported citations, own counting |
 | Backlinks | Last read per source; the links table (linking site, page, anchor, DR); Import links. | GSC Links export, Ahrefs, pastes |
-| Clarity | Behaviour totals per page (sessions, scroll depth, dead and rage clicks, quick backs, errors, devices, flag). | Clarity export API |
+| Clarity | Behaviour totals per page (sessions, scroll depth, dead and rage clicks, quick backs, errors, devices, flag), plus Hotjar and Amplitude integration summaries. | Clarity export API, Hotjar, Amplitude |
+| Ads | Paid channel totals (Google Ads, Microsoft Ads, Meta Ads, Pinterest Ads, OpenAI Ads, Supermetrics), read-only AdSense (Site Kit) summary, metered AI spend, AI model observability, and read-only Meta organic Page clicks (strictly separate from paid Ads). | `ads-ingest.php`, Site Kit AdSense, `ai-spend.php`, `meta-organic.php` |
 | Server | Crawler requests by crawler and week, visitors, countries, 4xx/5xx, PHP errors, speed, AI visibility, crawler access, Bing crawl. | Own counting, crawl check |
 | Check list | Monthly live check: keywords to check, last result, top three domains, people also ask. | Rules plus bookmarklet results |
 | Skills | A plain list of what the plugin does by itself and when (collecting, calculating, AI, reports, imports by hand, off until switched on). Read only. Reached from Settings, Skills (the last entry of the Settings drop-down). | Code |
 | Settings | Seven groups, below. Its drop-down ends with Skills, a screen of its own. | Options |
 | More from Kits | Other plugins. Last in the bar. | Registry |
 
-The tab order in code is Overview, Keywords, Recommendations, Trending, Pages, Backlinks, Clarity, Server, Check list, Skills, Settings, More from Kits.
+The tab order in code is Overview, Keywords, Recommendations, Trending, Pages, Backlinks, Clarity, Ads, Server, Check list, Skills, Settings, More from Kits.
 
 ## Overview boxes (in order)
 
