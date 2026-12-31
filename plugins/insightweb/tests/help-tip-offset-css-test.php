@@ -18,7 +18,7 @@ $css = (string) file_get_contents( dirname( __DIR__, 3 ) . '/tools/build/vanilla
 preg_match( '/\.insightweb-help-tip__text \{([^}]*)\}/', $css, $m );
 $rule = $m[1] ?? '';
 t( '' !== $rule, 'the tip text rule exists' );
-t( 1 === preg_match( '/bottom:\s*calc\(100% \+ \(var\(--insightweb-h-control\) - 1\.25rem\) \/ 2 \+ var\(--insightweb-space-1\)\)/', $rule ), 'the tip sits above the button by half the control-height difference plus a small gap' );
-t( 1 === preg_match( '/\.insightweb-help-tip__btn \{[^}]*width:\s*1\.25rem;[^}]*height:\s*1\.25rem/', $css ), 'the button is still 1.25 rem square (the offset assumes it)' );
+t( 1 === preg_match( '/bottom:\s*calc\(100% \+ \(var\(--insightweb-h-control\) - var\(--insightweb-space-5\)\) \/ 2 \+ var\(--insightweb-space-1\)\)/', $rule ), 'the tip sits above the button by half the control-height difference plus a small gap' );
+t( 1 === preg_match( '/\.insightweb-help-tip__btn \{[^}]*width:\s*var\(--insightweb-space-5\);[^}]*height:\s*var\(--insightweb-space-5\)/', $css ), 'the button is 24 px (--insightweb-space-5) square (the offset assumes it)' );
 echo $fails ? "\n$fails FAILED\n" : "\nAll passed\n";
 exit( $fails ? 1 : 0 );

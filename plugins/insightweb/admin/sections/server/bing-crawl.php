@@ -13,7 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 function insightweb_section_server_bing_crawl(): void {
 	global $wpdb;
 	if ( ! insightweb_si_ready() ) {
-		echo insightweb_state( 'empty', __( 'Waiting for Bing crawl data', 'insightweb' ), __( 'InsightWeb tables are not ready yet. Complete setup in Settings to start collecting crawl stats.', 'insightweb' ), insightweb_btn( __( 'Open Settings', 'insightweb' ), 'settings', array( 'href' => insightweb_si_url( 'settings' ), 'variant' => 'ghost', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		if ( function_exists( 'insightweb_state' ) && function_exists( 'insightweb_btn' ) ) {
+			echo insightweb_state( 'empty', __( 'Waiting for Bing crawl data', 'insightweb' ), __( 'InsightWeb tables are not ready yet. Complete setup in Settings to start collecting crawl stats.', 'insightweb' ), insightweb_btn( __( 'Open Settings', 'insightweb' ), 'settings', array( 'href' => insightweb_si_url( 'settings' ), 'variant' => 'ghost', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		} else {
+			echo '<p>' . esc_html__( 'Nothing yet.', 'insightweb' ) . '</p>';
+		}
 		return;
 	}
 	$o    = insightweb_si_table( 'obs' );
@@ -23,7 +27,11 @@ function insightweb_section_server_bing_crawl(): void {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT {$wk} wk, MIN(d) since, MAX(d) last, SUM(IF(metric = 'crawl-pages', value, 0)) pages, SUM(IF(metric = 'crawl-errors', value, 0)) errors, SUM(IF(metric = 'code-4xx', value, 0)) c4, SUM(IF(metric = 'code-5xx', value, 0)) c5, SUM(IF(metric = 'robots-blocked', value, 0)) robots, MAX(IF(metric = 'in-index', value, 0)) idx FROM %i WHERE src = 'bing' AND period = 'day' AND metric IN ('crawl-pages', 'crawl-errors', 'code-4xx', 'code-5xx', 'robots-blocked', 'in-index') AND d >= %s GROUP BY wk ORDER BY wk DESC LIMIT 12", $o, $from ) );
 	if ( ! $rows ) {
-		echo insightweb_state( 'empty', __( 'No Bing crawl figures yet', 'insightweb' ), __( 'Bing Webmaster crawl stats are fetched weekly (Monday 06:45 site time). Verify this site is added in Bing Webmaster Tools.', 'insightweb' ), insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'ghost', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		if ( function_exists( 'insightweb_state' ) && function_exists( 'insightweb_btn' ) ) {
+			echo insightweb_state( 'empty', __( 'No Bing crawl figures yet', 'insightweb' ), __( 'Bing Webmaster crawl stats are fetched weekly (Monday 06:45 site time). Verify this site is added in Bing Webmaster Tools.', 'insightweb' ), insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'ghost', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		} else {
+			echo '<p>' . esc_html__( 'No Bing crawl figures yet (weekly, Monday 06:45 site time).', 'insightweb' ) . '</p>';
+		}
 		return;
 	}
 	$n = fn( $v ) => esc_html( number_format_i18n( (int) $v ) );
