@@ -683,6 +683,13 @@ body.pw-ui .iw-rx-table-enhanced tbody tr:hover > th {
 	border: 1px solid var(--iw-rx-border);
 }
 
+.pw-ui .iw-rx-count-pill--active,
+.iw-rx-count-pill--active {
+	background: var(--iw-rx-tonal-bg);
+	border-color: var(--iw-rx-tonal-line);
+	color: var(--iw-rx-tonal-ink);
+}
+
 @media screen and (max-width: 782px) {
 	.iw-rx-table-enhanced thead th {
 		top: 0;
