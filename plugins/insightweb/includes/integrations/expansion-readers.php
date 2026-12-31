@@ -186,12 +186,13 @@ function insightweb_ahrefs_shape_backlinks( array $rows ): array {
 		if ( '' === $src ) {
 			continue;
 		}
-		$out[] = array(
+		$dr_raw = $r['domain_rating_source'] ?? $r['domain_rating'] ?? null;
+		$out[]  = array(
 			'url_from' => $src,
 			'url_to'   => trim( (string) ( $r['url_to'] ?? $r['target'] ?? '' ) ),
 			'anchor'   => trim( (string) ( $r['anchor'] ?? '' ) ),
-			'dr'       => isset( $r['domain_rating'] ) && is_numeric( $r['domain_rating'] ) ? round( (float) $r['domain_rating'], 1 ) : null,
-			'nofollow' => ! empty( $r['nofollow'] ),
+			'dr'       => null !== $dr_raw && is_numeric( $dr_raw ) ? round( (float) $dr_raw, 1 ) : null,
+			'nofollow' => ! empty( $r['is_nofollow'] ) || ! empty( $r['nofollow'] ),
 		);
 		if ( count( $out ) >= 500 ) {
 			break;
@@ -403,7 +404,7 @@ function insightweb_seranking_shape_keywords( array $rows ): array {
 		if ( ! is_array( $r ) ) {
 			continue;
 		}
-		$kw = trim( (string) ( $r['keyword'] ?? '' ) );
+		$kw = trim( (string) ( $r['keyword'] ?? $r['name'] ?? '' ) );
 		if ( '' === $kw ) {
 			continue;
 		}
@@ -411,7 +412,7 @@ function insightweb_seranking_shape_keywords( array $rows ): array {
 			'keyword'  => $kw,
 			'position' => isset( $r['position'] ) && is_numeric( $r['position'] ) ? (int) $r['position'] : null,
 			'volume'   => isset( $r['volume'] ) && is_numeric( $r['volume'] ) ? (int) $r['volume'] : null,
-			'url'      => trim( (string) ( $r['url'] ?? '' ) ),
+			'url'      => trim( (string) ( $r['url'] ?? $r['link'] ?? '' ) ),
 			'day'      => (string) ( $r['day'] ?? $r['date'] ?? '' ),
 		);
 		if ( count( $out ) >= 500 ) {

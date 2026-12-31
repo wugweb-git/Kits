@@ -82,6 +82,32 @@ $ok( 1 === insightweb_ads_store_entity_rows( array( array( 'entity_id' => 'ad_1'
 // IW-35 SE Ranking keywords.
 $ok( 1 === insightweb_seranking_store_keywords( array( array( 'keyword' => 'design agency', 'position' => 7, 'volume' => 880 ) ) ), 'IW-35 stores SE Ranking keywords' );
 
+// IW-13 / IW-35 API response contract tests.
+$ah = insightweb_ahrefs_shape_backlinks(
+	array(
+		array(
+			'url_from'             => 'https://ref.example/article',
+			'url_to'               => 'https://wugweb.com/services/',
+			'anchor'               => 'ux studio',
+			'domain_rating_source' => 72.4,
+			'is_nofollow'          => true,
+		),
+	)
+);
+$ok( 1 === count( $ah ) && 72.4 === $ah[0]['dr'] && true === $ah[0]['nofollow'], 'IW-13 maps Ahrefs v3 domain_rating_source and is_nofollow' );
+
+$sr = insightweb_seranking_shape_keywords(
+	array(
+		array(
+			'name'     => 'brand identity studio',
+			'link'     => 'https://wugweb.com/work/',
+			'position' => 4,
+			'volume'   => 320,
+		),
+	)
+);
+$ok( 1 === count( $sr ) && 'brand identity studio' === $sr[0]['keyword'] && 'https://wugweb.com/work/' === $sr[0]['url'], 'IW-35 maps SE Ranking name and link fields' );
+
 // IW-36 Hotjar privacy-safe aggregate rows.
 $ok( 1 === insightweb_hotjar_store_aggregate( array( array( 'day' => '2026-12-29', 'page' => '/', 'metric' => 'cta_clicked', 'count' => 9 ) ) ), 'IW-36 stores aggregate Hotjar rows' );
 
