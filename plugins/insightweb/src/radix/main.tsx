@@ -248,7 +248,7 @@ function TableToolbar({
 							)}
 						</div>
 						{totalCount > 0 && (
-							<span className="iw-rx-count-pill" aria-live="polite">
+							<span className={`iw-rx-count-pill${query.trim() ? ' iw-rx-count-pill--active' : ''}`} aria-live="polite">
 								{query ? `${visibleCount} / ${totalCount}` : `${totalCount} rows`}
 							</span>
 						)}

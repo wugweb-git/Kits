@@ -694,6 +694,16 @@ body.pw-ui .iw-rx-table-enhanced tbody tr:hover > th {
 	.iw-rx-table-enhanced thead th {
 		top: 0;
 	}
+	.iw-rx-toolbar-left,
+	.iw-rx-toolbar-right,
+	.iw-rx-search-wrap {
+		width: 100%;
+	}
+	.iw-rx-search-input {
+		width: 100% !important;
+		max-width: none !important;
+		min-width: 0;
+	}
 }
 
 .iw-rx-table-enhanced[data-iw-density='compact'] th,
@@ -888,8 +898,29 @@ body.pw-ui .iw-rx-table-enhanced tbody tr:hover > th {
 	.iw-rx-menu,
 	.iw-rx-overlay,
 	.iw-rx-dialog,
+	.iw-rx-drawer,
 	.iw-rx-cmdk-content {
 		animation: none !important;
+	}
+}
+
+@media (forced-colors: active) {
+	.iw-rx-tooltip,
+	.iw-rx-popover,
+	.iw-rx-menu,
+	.iw-rx-dialog,
+	.iw-rx-drawer,
+	.iw-rx-cmdk-content {
+		border: 1px solid CanvasText;
+		forced-color-adjust: auto;
+	}
+	.iw-rx-btn:focus-visible,
+	.iw-rx-search-input:focus,
+	.iw-rx-search-clear:focus-visible,
+	.iw-rx-menu-item:focus-visible,
+	.iw-rx-cmdk-trigger:focus-visible {
+		outline: 2px solid Highlight !important;
+		outline-offset: 2px;
 	}
 }
 

@@ -405,13 +405,23 @@ function insightweb_si_clarity_run_unguarded( array $args = array() ): array {
 	}
 	if ( '' !== $rep['error'] ) {
 		insightweb_si_run_fail( 'clarity', $rep['error'] );
-		// One more try 3 hours later, once a day (calls stay well inside Clarity's 10 a day).
+		$delay = 3 * HOUR_IN_SECONDS;
+		if ( function_exists( 'insightweb_integration_error' ) && function_exists( 'insightweb_get_connection_status' ) && function_exists( 'insightweb_backoff_delay' ) ) {
+			$prior = insightweb_get_connection_status( 'clarity' );
+			$delay = insightweb_backoff_delay( is_array( $prior ) ? (int) ( $prior['failures'] ?? 0 ) : 0 );
+			$code  = false !== strpos( $rep['error'], '429' ) ? '429' : ( false !== strpos( $rep['error'], '401' ) ? '401' : ( false !== strpos( $rep['error'], '403' ) ? '403' : 'error' ) );
+			insightweb_integration_error( 'clarity', $code, $rep['error'] );
+		}
+		// Retry with exponential backoff (1h/3h/6h/12h/24h via errors.php), capped once a day inside Clarity's quota.
 		$today = wp_date( 'Y-m-d' );
 		if ( get_option( 'insightweb_clarity_retried' ) !== $today && ! wp_next_scheduled( INSIGHTWEB_SI_CLARITY_RETRY ) ) {
 			update_option( 'insightweb_clarity_retried', $today, false );
-			wp_schedule_single_event( time() + 3 * HOUR_IN_SECONDS, INSIGHTWEB_SI_CLARITY_RETRY );
+			wp_schedule_single_event( time() + $delay, INSIGHTWEB_SI_CLARITY_RETRY );
 		}
 	} else {
+		if ( function_exists( 'insightweb_reset_error_count' ) ) {
+			insightweb_reset_error_count( 'clarity' );
+		}
 		$shown = $win['write'] ? $win : array(
 			'end'  => (string) ( $stored['end'] ?? '' ),
 			'late' => ! empty( $stored['late'] ),
