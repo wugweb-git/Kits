@@ -22,7 +22,14 @@ export default defineConfig({
 			fileName: () => 'insightweb-radix.js',
 		},
 		rollupOptions: {
+			external: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'],
 			output: {
+				globals: {
+					react: 'React',
+					'react-dom': 'ReactDOM',
+					'react-dom/client': 'ReactDOM',
+					'react/jsx-runtime': 'ReactJSXRuntime',
+				},
 				assetFileNames: (assetInfo) => {
 					if (assetInfo.name && assetInfo.name.endsWith('.css')) {
 						return 'insightweb-radix.css';
